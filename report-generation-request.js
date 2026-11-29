@@ -2380,8 +2380,8 @@ function restoreEvidence(value,prompt){
       ['interpretation','condition'].some(k=>typeof b[k]!=='string'||!b[k].trim())))
     throw Error('AI report service missing verified paragraph basis');
    if(!task)throw Error('AI report service unexpected paragraph topic: '+id+':'+topic);
-   // A local month reading includes its verified opening. Require the
-   // calculated citations, but let the renderer supply that exact sentence.
+   // Verify the original response citations before supplying the local
+   // month reading. Its final text and citations use the checked sources.
    const monthReading=id==='saju_core'&&topic==='strength'&&
     prompt.paidWholeNatalContext===true&&prompt.separateReaderQuestionFromCore===true&&
     prompt.requestedSections.length===1?

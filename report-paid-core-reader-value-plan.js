@@ -205,14 +205,13 @@ function composeReaderParagraph(task,source){
     focus.elementLink?.kind==='hidden-controls-visible'&&
     source?.[visible.sourceId]?.tenGod===visible.tenGod&&
     source?.[central.sourceId]?.tenGod===central.tenGod){
-  const opening=task.calculatedOpening;
-  const roles='태어난 달의 겉글자는 도움을 받아 배우는 뜻이고, 안쪽 글자는 반복해서 드는 비용을 살피는 뜻입니다. 계산에서는 달의 안쪽 글자가 겉글자를 제약합니다.';
-  const condition='가령 매달 수강료를 내며 새 기술을 배운다면, 설명을 들을 수 있어도 혼자 해볼 단계까지 그 비용을 낼 수 있는지가 배울 기간을 가릅니다.';
+  const roles='태어난 달의 겉글자는 도움을 받아 배우는 의미입니다. 전통 풀이에서는 달 안쪽의 자원 관리가 그 배움을 제한하는 관계로 읽습니다.';
+  const condition='이를 새 기술에 대입하면, 배울 곳이 있어도 혼자 해볼 때까지 수강료를 감당하지 못하면 배움이 끊길 수 있습니다.';
   return {
    label:'배움이 이어지는 데 필요한 비용',
-   text:[opening.text,roles,condition].join(' '),
+   text:[roles,condition].join(' '),
    basis:{
-    refs:[...new Set([visible.sourceId,central.sourceId,...opening.refs])],
+    refs:[visible.sourceId,central.sourceId],
     interpretation:roles,
     condition,
     limit:'달의 두 글자에 관한 전통 풀이이며 실제 지출이나 학습 결과는 확인되지 않습니다.'
