@@ -79,3 +79,25 @@ try{
  assert.equal(calls,0);
  console.log('PASS work80 source-bound hour role + two-stem direction varies across actual calculated charts, premium is still unapproved, 0 API/payment');
 }finally{global.fetch=originalFetch;}
+
+// Keep the date and buyer question fixed while varying only birth time.
+for(const [birthTime,expectedHour] of [['08:20','壬辰'],['14:20','乙未'],['20:20','戊戌'],['',null]]){
+ const packet=facts.build({calendar:'solar',birthDate:'1990-02-15',birthTime,
+  unknownBirthTime:!birthTime,gender:'male',mbti:'ISFP',
+  readerDecision:'기존 일을 유지할지 새로운 기술을 배울지 고민 중입니다.'},2027);
+ assert.equal(packet.chart.hour,expectedHour);
+ const prompt={stage:'body',facts:packet,paidWholeNatalContext:true,
+  separateReaderQuestionFromCore:true,requestedSections:['saju_core'],
+  analysisGuidance:{...guide.forRequest(['saju_core'],packet.person.mbti),
+   editorialBlueprint:guide.preflight(packet)},priorSections:[]};
+ const topic=writer.compile(prompt).task.chapters.saju_core.topics.temperament;
+ const paragraph=pair.composeReaderParagraph(topic.sourceOwnedHourPairMeaning,topic.calculatedOpening);
+ if(birthTime==='08:20'){
+  assert.deepEqual(paragraph.basis.refs,['natal.hour.stem','natal.hour.hidden.癸']);
+  assert.match(paragraph.text,/글 한 편을 끝까지 써야 결과물이 남습니다/);
+  assert.doesNotMatch(paragraph.text,/작업 순서/);
+ }else{
+  assert.equal(paragraph,null);
+  if(!birthTime)assert.equal(topic.calculatedOpening,undefined);
+ }
+}
