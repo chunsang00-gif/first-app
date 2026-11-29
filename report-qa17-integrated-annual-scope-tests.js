@@ -112,3 +112,16 @@ assert.match(verifiedRepeat.paragraphs.change.text,/태어난 날의 안쪽.*202
 assert.deepEqual(require('./report-source-ledger').usedPaths({evidence:verifiedRepeat.evidence},'change'),
  ['facts.annualTenGods','natal.day.hidden.丁']);
 assert.equal(provisional.chapters.year_2027.paragraphs.change.text,'2027년의 요청을 살핍니다.');
+
+const careerPacket=facts.build({calendar:'solar',birthDate:'1990-02-15',birthTime:'08:20',
+ gender:'male',mbti:'ISFP',readerDecision:'기존 일을 유지할지 새 기술을 배울지 고민입니다.'},2027);
+const careerBlueprint=guidance.preflight(careerPacket);
+const careerPrompt={...repeatPrompt,facts:careerPacket,
+ annualWorkInYearRef:require('./report-paid-annual-reading').workComparisonInYear(careerBlueprint),
+ analysisGuidance:{...repeatPrompt.analysisGuidance,editorialBlueprint:careerBlueprint}};
+assert.equal(careerPrompt.annualWorkInYearRef,'natal.month.hidden.丙');
+const merged=writer.restoreEvidence(provisional,careerPrompt).chapters.year_2027;
+assert.match(merged.paragraphs.change.text,/전통 풀이에서.*정해진 역할.*범위 밖 요청/);
+assert.match(merged.paragraphs.change.text,/승인할 사람과 맡을 사람이.*입춘부터/);
+assert.deepEqual(require('./report-source-ledger').usedPaths({evidence:merged.evidence},'change'),
+ ['facts.annualTenGods','natal.month.hidden.丙']);
