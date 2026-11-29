@@ -197,6 +197,7 @@ function calculate(input){
  const firstChapterFeasibility=Object.freeze({
   kind:'prepurchase-first-chapter-differentiation-v1',
   status:firstChapterPrecharge.eligible?'source-candidate-not-validated':'not-qualified',
+  birthTimeKnown:Boolean(packet.chart.hour),
   message:firstChapterReasons[firstChapterPrecharge.reason],
   modelGeneratedPremiumTextVerified:false,
   customerSaleApproved:false,additionalModelCalls:0,
@@ -217,6 +218,8 @@ function calculate(input){
    return '출생시간에서 확인한 글자(새 유료 해석 근거 미확정)';
   if(reason==='year-visible-meaning-already-in-free-preview')
    return '출생 해에서 확인한 전통적 뜻(이미 무료 공개)';
+  if(!packet.chart.hour)
+   return '출생시간을 제외한 풀이 후보(추가 유료 근거 미확정)';
   return TOPIC_NAMES.saju_core.temperament;
  };
  const scopedTitle=(id,topicId)=>id==='saju_core'?
@@ -345,9 +348,9 @@ function purchasePreview(summary){
  const {readingSample,interpretivePreviews,...preview}=summary;
  const first=preview.firstChapterFeasibility;
  return {...preview,
-  firstChapterFeasibility:{...first,message:first.status==='source-candidate-not-validated'?
+  firstChapterFeasibility:{...first,message:(first.birthTimeKnown===false?'출생시간을 입력하지 않아 시간에 따른 풀이는 제외합니다. ':'')+(first.status==='source-candidate-not-validated'?
    '입력에 맞춘 보고서의 계산 근거를 확인했습니다. 원고 검증이 끝나면 구매할 수 있습니다.':
-   '현재 입력으로는 유료 첫 장의 해석 근거를 충분히 확인할 수 없습니다.'},
+   '현재 입력으로는 유료 첫 장의 해석 근거를 충분히 확인할 수 없습니다.')},
   notice:'입력에 맞춰 구성 후보를 확인했습니다. 실제 보고서의 항목은 검증 결과에 따라 달라집니다.'
  };
 }

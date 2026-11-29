@@ -317,6 +317,10 @@ const names=['NODE_ENV','RENDER','PAID_CORE_DEPTH_V2',
   const unknownTime=coverage.calculate({calendar:'solar',birthDate:'2001-11-03',
    unknownBirthTime:true,birthTime:'12:00',gender:'male',mbti:'모름'});
   assert.equal(unknownTime.status,'ready');
+  const unknownPreview=coverage.purchasePreview(unknownTime);
+  assert.match(unknownPreview.firstChapterFeasibility.message,/출생시간을 입력하지 않아 시간에 따른 풀이는 제외/);
+  const unknownCore=unknownPreview.estimate.chapters.find(row=>row.id==='saju_core');
+  assert(!unknownCore.eligibleTopics.some(topic=>topic.title.includes('출생시간에서 확인')));
   assert(!unknownTime.readingSample.cards.some(x=>x.id==='year-hour'||(
    x.id==='month-visible-link'&&x.text.includes('태어난 시간'))),
    'unknown birth time must never include an hour-derived traditional interpretation');
