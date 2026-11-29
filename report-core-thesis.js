@@ -152,7 +152,19 @@ function wholeNatalThesis(packet){
 
 function forPrompt(prompt){
  if(prompt?.stage!=='body'||!prompt.requestedSections?.includes('saju_core'))return null;
- if(prompt.paidWholeNatalContext===true)return wholeNatalThesis(prompt.facts);
+ if(prompt.paidWholeNatalContext===true){
+  const whole=wholeNatalThesis(prompt.facts);
+  const pair=contrast.build(prompt.facts)?.monthTenGodContext;
+  if(prompt.separateReaderQuestionFromCore===true&&
+     pair?.monthStem?.tenGod==='정인'&&pair?.monthMainHidden?.tenGod==='정재'&&
+     pair.elementLink?.kind==='hidden-controls-visible'){
+   return {...whole,title:'배움을 이어가는 조건',
+    keyJudgment:'태어난 달의 두 글자는 전통 풀이에서 배움을 돕는 조건과 그 배움을 제약하는 자원 관리로 읽습니다.',
+    sourceIds:[pair.monthStem.sourceId,pair.monthMainHidden.sourceId],
+    categories:[pair.monthStem.tenGod,pair.monthMainHidden.tenGod]};
+  }
+  return whole;
+ }
  const paidHour=qualifiedHourThesis(prompt);
  if(paidHour)return paidHour;
  const calculated=contrast.build(prompt.facts)?.monthTenGodContext;
