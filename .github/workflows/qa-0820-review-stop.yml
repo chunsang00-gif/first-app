@@ -19,6 +19,7 @@ jobs:
           name: saju-0820-encrypted-review
           run-id: 46437601137
           github-token: ${{ github.token }}
+      - run: npm install --ignore-scripts --no-audit --no-fund
       - name: Read only the failure category and usage
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
@@ -42,4 +43,13 @@ jobs:
           console.log('STOP_DIAGNOSIS='+JSON.stringify({http:a.httpStatus,providerStatus:a.response?.status,
            incompleteReason:a.response?.incomplete_details?.reason,reason,hasAssertion:lines[0]?.includes('strictly equal'),
            tokens:a.response?.usage,archive:true,calls:s.dispatched}));
+          const input={calendar:'solar',birthDate:'1990-02-15',birthTime:'08:20',gender:'male',mbti:'ISFP',
+            readerDecision:'기존 일을 유지할지 새로운 기술을 배울지 고민 중입니다.'};
+          (async()=>{
+            const {prompt}=await require('./report-core-paid-full-prompt-capture').capture(input);
+            const raw=a.response.output_text||a.response.output.flatMap(x=>x.content||[]).filter(x=>x.type==='output_text').map(x=>x.text).join('');
+            const result=require('./report-response-decoder').decode(JSON.parse(raw),prompt);
+            const codes=require('./report-grounding-review').inspect(result,prompt.facts).blockingErrors;
+            console.log('GROUNDING_CODES='+JSON.stringify(codes.filter(x=>/^[a-z0-9_:-]+$/.test(x))));
+          })().catch(()=>{console.log('GROUNDING_REPLAY_UNAVAILABLE');process.exitCode=1;});
           JS
