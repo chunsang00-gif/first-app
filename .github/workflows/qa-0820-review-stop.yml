@@ -46,7 +46,10 @@ jobs:
           const input={calendar:'solar',birthDate:'1990-02-15',birthTime:'08:20',gender:'male',mbti:'ISFP',
             readerDecision:'기존 일을 유지할지 새로운 기술을 배울지 고민 중입니다.'};
           (async()=>{
-            const {prompt}=await require('./report-core-paid-full-prompt-capture').capture(input);
+            let prompt;
+            const stop=Error('offline intercepted');
+            await require('./report-server-contract').generate(input,async p=>{prompt=p;throw stop;},
+              ()=>{},()=>{},[],{paidWholeNatalContext:true}).catch(e=>{if(e!==stop)throw e;});
             const raw=a.response.output_text||a.response.output.flatMap(x=>x.content||[]).filter(x=>x.type==='output_text').map(x=>x.text).join('');
             const result=require('./report-response-decoder').decode(JSON.parse(raw),prompt);
             const codes=require('./report-grounding-review').inspect(result,prompt.facts).blockingErrors;
