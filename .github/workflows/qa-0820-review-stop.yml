@@ -32,6 +32,13 @@ jobs:
           const safe=/CORE_[A-Z_]+|PAID_[A-Z_]+|quality|incomplete|schema|comparison|paragraph|structure|evidence|citation|invalid|malformed|refusal|output|heading|judgment|title|novelty|repeated|expected|actual|unexpected|anchor|timed out/gi;
           const reason=(s.error||'').match(safe)||[];
           const lines=String(s.error||'').split('\n');
+          const message=lines[0]||'';
+          for(const file of ['report-server-contract.js','report-generation-request.js','report-response-decoder.js','report-core-thesis.js','server.js']){
+            const src=fs.readFileSync(file,'utf8');
+            for(const m of src.matchAll(/(?:throw\s+)?(?:new\s+)?Error\(['"]([a-zA-Z0-9 :_-]{12,160})['"]/g)){
+              if(message.startsWith(m[1]))console.log('MATCHED_CHECK='+file+' '+m[1]);
+            }
+          }
           console.log('STOP_DIAGNOSIS='+JSON.stringify({http:a.httpStatus,providerStatus:a.response?.status,
            incompleteReason:a.response?.incomplete_details?.reason,reason,hasAssertion:lines[0]?.includes('strictly equal'),
            tokens:a.response?.usage,archive:true,calls:s.dispatched}));
