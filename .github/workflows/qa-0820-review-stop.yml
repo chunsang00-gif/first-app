@@ -16,8 +16,8 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
-          name: saju-0820-encrypted-review
-          run-id: 46437601137
+          name: saju-0820-continued-encrypted-review
+          run-id: 46438447040
           github-token: ${{ github.token }}
       - run: npm install --ignore-scripts --no-audit --no-fund
       - name: Read only the failure category and usage
@@ -29,30 +29,9 @@ jobs:
           const fs=require('node:fs');
           const read=name=>JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP+'/saju-qa/'+name));
           const s=read('private-qa-first-chapter.json');
-          const a=read('private-qa-first-chapter-provider-calls.json').calls[0];
-          const safe=/CORE_[A-Z_]+|PAID_[A-Z_]+|quality|incomplete|schema|comparison|paragraph|structure|evidence|citation|invalid|malformed|refusal|output|heading|judgment|title|novelty|repeated|expected|actual|unexpected|anchor|timed out/gi;
-          const reason=(s.error||'').match(safe)||[];
-          const lines=String(s.error||'').split('\n');
-          const message=lines[0]||'';
-          for(const file of ['report-server-contract.js','report-generation-request.js','report-response-decoder.js','report-core-thesis.js','server.js']){
-            const src=fs.readFileSync(file,'utf8');
-            for(const m of src.matchAll(/(?:throw\s+)?(?:new\s+)?Error\(['"]([a-zA-Z0-9 :_-]{12,160})['"]/g)){
-              if(message.startsWith(m[1]))console.log('MATCHED_CHECK='+file+' '+m[1]);
-            }
-          }
-          console.log('STOP_DIAGNOSIS='+JSON.stringify({http:a.httpStatus,providerStatus:a.response?.status,
-           incompleteReason:a.response?.incomplete_details?.reason,reason,hasAssertion:lines[0]?.includes('strictly equal'),
-           tokens:a.response?.usage,archive:true,calls:s.dispatched}));
-          const input={calendar:'solar',birthDate:'1990-02-15',birthTime:'08:20',gender:'male',mbti:'ISFP',
-            readerDecision:'기존 일을 유지할지 새로운 기술을 배울지 고민 중입니다.'};
-          (async()=>{
-            let prompt;
-            const stop=Error('offline intercepted');
-            await require('./report-server-contract').generate(input,async p=>{prompt=p;throw stop;},
-              ()=>{},()=>{},[],{paidWholeNatalContext:true}).catch(e=>{if(e!==stop)throw e;});
-            const raw=a.response.output_text||a.response.output.flatMap(x=>x.content||[]).filter(x=>x.type==='output_text').map(x=>x.text).join('');
-            const result=require('./report-response-decoder').decode(JSON.parse(raw),prompt);
-            const codes=require('./report-grounding-review').inspect(result,prompt.facts).blockingErrors;
-            console.log('GROUNDING_CODES='+JSON.stringify(codes.filter(x=>/^[a-z0-9_:-]+$/.test(x))));
-          })().catch(()=>{console.log('GROUNDING_REPLAY_UNAVAILABLE');process.exitCode=1;});
+          const qa=s.result?.qa;
+          const kinds=['scope','duplicate','repeated','overlap','synthesis','final','cover','readability','evidence','chapter','paragraph','choice','annual','mbti','claim','editorial','minimum','source','wording','subject'];
+          const checks=(qa?.errors||[]).map(e=>kinds.filter(k=>String(e).toLowerCase().includes(k)));
+          const issues=(qa?.issues||[]).map(x=>String(x.path||'')).filter(x=>/^[a-zA-Z0-9_.-]+$/.test(x));
+          console.log('FINAL_QA='+JSON.stringify({checks,issues,release:qa?.releaseGate?.status}));
           JS
