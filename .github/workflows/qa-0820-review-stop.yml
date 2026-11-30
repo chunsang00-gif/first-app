@@ -1,0 +1,38 @@
+name: Diagnose the 08:20 report stop offline
+on:
+  push:
+    branches: [qa-0820-full-report-20261130]
+    paths: [.github/workflows/qa-0820-review-stop.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: saju-0820-encrypted-review
+          run-id: 46437601137
+          github-token: ${{ github.token }}
+      - name: Read only the failure category and usage
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          node report-qa-secure-archive.js decrypt premium-first-chapter-qa.enc "$RUNNER_TEMP/saju-qa"
+          node <<'JS'
+          const fs=require('node:fs');
+          const read=name=>JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP+'/saju-qa/'+name));
+          const s=read('private-qa-first-chapter.json');
+          const a=read('private-qa-first-chapter-provider-calls.json').calls[0];
+          const safe=/CORE_[A-Z_]+|PAID_[A-Z_]+|quality|incomplete|schema|comparison|paragraph|structure|evidence|citation|invalid|malformed|refusal|output|heading|judgment|title|novelty|repeated|expected|actual|unexpected|anchor|timed out/gi;
+          const reason=(s.error||'').match(safe)||[];
+          const lines=String(s.error||'').split('\n');
+          console.log('STOP_DIAGNOSIS='+JSON.stringify({http:a.httpStatus,providerStatus:a.response?.status,
+           incompleteReason:a.response?.incomplete_details?.reason,reason,hasAssertion:lines[0]?.includes('strictly equal'),
+           tokens:a.response?.usage,archive:true,calls:s.dispatched}));
+          JS
