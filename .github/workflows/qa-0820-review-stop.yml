@@ -34,4 +34,25 @@ jobs:
           const checks=(qa?.errors||[]).map(e=>kinds.filter(k=>String(e).toLowerCase().includes(k)));
           const issues=(qa?.issues||[]).map(x=>String(x.path||'')).filter(x=>/^[a-zA-Z0-9_.-]+$/.test(x));
           console.log('FINAL_QA='+JSON.stringify({checks,issues,release:qa?.releaseGate?.status}));
+          (async()=>{
+            const input={calendar:'solar',birthDate:'1990-02-15',birthTime:'08:20',gender:'male',mbti:'ISFP',
+              readerDecision:'기존 일을 유지할지 새로운 기술을 배울지 고민 중입니다.'};
+            const contract=require('./report-server-contract'), {decode}=require('./report-response-decoder');
+            const calls=read('private-qa-first-chapter-provider-calls.json').calls;
+            const safe=e=>String(e).replace(/[^a-zA-Z0-9 :_.-]/g,'').slice(0,180);
+            console.log('ORIGINAL_ERRORS='+JSON.stringify((qa?.errors||[]).map(safe)));
+            async function replay(change){
+              let i=0;
+              return contract.generate(input,async prompt=>{
+                const a=calls[i++];
+                const raw=JSON.parse(a.response.output_text||a.response.output.flatMap(x=>x.content||[]).filter(x=>x.type==='output_text').map(x=>x.text).join(''));
+                if(change&&prompt.stage==='synthesis')raw.finalJudgment.closingQuestion='일의 결과를 비교할 기준과 배움을 이어갈 비용을 각각 따져야 합니다.';
+                return decode(raw,prompt);
+              },()=>{},()=>{},[],{paidWholeNatalContext:true});
+            }
+            console.error=()=>{};
+            const base=await replay(false);
+            const revised=await replay(true);
+            console.log('RECHECK='+JSON.stringify({base:base.status,errors:base.qa.errors.map(safe),updated:revised.status,remaining:revised.qa.errors.map(safe),chapters:revised.report.sections.length}));
+          })().catch(()=>{console.log('RECHECK_FAILED');process.exitCode=1;});
           JS
