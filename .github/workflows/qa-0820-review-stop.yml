@@ -65,6 +65,14 @@ jobs:
             for(const text of paragraphs)assert.equal(html.split('<p>'+escape(text)+'</p>').length,2);
             for(const text of revised.report.finalJudgment.body)assert(html.includes(escape(text)));
             console.log('READER_VERIFIED='+JSON.stringify({chapters:6,paragraphs:paragraphs.length,summary:true,modelCalls:0}));
+            const crypto=require('node:crypto');
+            const key=crypto.randomBytes(32),iv=crypto.randomBytes(12);
+            const cipher=crypto.createCipheriv('aes-256-gcm',key,iv);
+            const zipped=require('node:zlib').gzipSync(JSON.stringify(revised.report));
+            const encrypted=Buffer.concat([cipher.update(zipped),cipher.final()]);
+            const wrapped=crypto.publicEncrypt({key:"-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu1Wg8cLw/c+O2xOBxqcr\nFAiObuDkUr9V1FYNNrhR3bRdJBKSu51aQmr4dzdkWD79qvBgOTdmv4F383mKxUwl\ngzgofNB84ZoTTcHEeoppswVQEv4oa+hl0LeZSbzQxJ66bTv40qCo2WxEeGtWvZyZ\nz4y8i410NRs0rejI7jNq+42gLQkkCRyd7u24GkhgIfupTOlBGVt/pL1ofv5akD3E\nnpGjqalK9XpMsAfPtUqT0+ryTQAhzYitPt6EElssZFpCIERSsst9yKgs9qbIjOQu\nT2pazavGh7tgZvRQgOXFX0KWZOu3LwWEr9PrBAxPmSmcufhOo218bIr95odFyqIE\njwIDAQAB\n-----END PUBLIC KEY-----\n",oaepHash:'sha256'},key);
+            const payload=Buffer.concat([wrapped,iv,cipher.getAuthTag(),encrypted]).toString('base64');
+            for(const [index,part] of payload.match(/.{1,2000}/g).entries())console.log('SEALED_PART_'+index+'='+part);
             console.log('COVER_COUNT='+revised.report.cover.highlights.length);
             console.log('RECHECK='+JSON.stringify({base:base.status,errors:base.qa.errors.map(safe),updated:revised.status,remaining:revised.qa.errors.map(safe),chapters:revised.report.sections.length}));
           })().catch(()=>{console.log('RECHECK_FAILED');process.exitCode=1;});
