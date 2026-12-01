@@ -1417,7 +1417,7 @@ function schema(prompt,transport){
      '의 '+proof.selectedCode+' 정보만 인용한다: person.mbti.';
     p.properties.text.description+=
      ' 별도 선택 문단 '+topic+'의 고유 질문은 '+proof.readerQuestion+
-     '이다. 선택한 기호의 입력된 선호 뜻: '+proof.interpretedPreference+
+     '이다. 비교 문단에서 이미 설명한 선호는 이 문단에서 다시 설명하지 않는다. 별도의 판단을 더할 수 없으면 null로 둔다. 선택한 기호의 입력된 선호 뜻: '+proof.interpretedPreference+
      '. 실제로 선택할 때: '+proof.appliedQuestion+
      '. '+proof.limit+'. 앞 문단에 나온 선호의 정의나 같은 생활 질문을 재진술하면 이 선택 문단은 null이다. 다른 MBTI 차원의 뜻이나 사주와의 일치·반전 설명을 재사용하지 말고 '+
      '선호가 작동할 조건과 실제 행동을 아직 모르는 한계를 일상 한국어로 구별한다. '+

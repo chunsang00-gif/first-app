@@ -92,7 +92,7 @@ function composeWorkAndLearningSummary(report,packet,summary){
  return {...summary,
   headline:'기존 일을 이어갈 때와 새 기술을 배울 때',
   body:[current+' '+learning,'본문에서 읽은 전통적 뜻을 두 선택에 대입한 풀이이며 실제 성과는 알 수 없습니다.'],
-  closingQuestion:'두 선택을 비교할 근거가 아직 없다면 결정을 내리기에는 이릅니다.',
+  closingQuestion:'기존 일은 개선 결과를 입증할 수 있어야 하고, 새 기술은 혼자 해볼 때까지 비용을 감당할 수 있어야 합니다.',
   strengths:[],watchouts:[],routines:[]
  };
 }
