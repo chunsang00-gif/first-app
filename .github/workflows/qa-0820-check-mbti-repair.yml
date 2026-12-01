@@ -1,0 +1,55 @@
+name: Diagnose fresh report offline
+on:
+  push:
+    branches: [qa-0820-mbti-recheck]
+    paths: [.github/workflows/qa-0820-check-mbti-repair.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: saju-0820-continued-encrypted-review
+          run-id: 46753422545
+          github-token: ${{ github.token }}
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          node report-qa-secure-archive.js decrypt premium-first-chapter-qa.enc "$RUNNER_TEMP/saju"
+          node <<'JS'
+          const fs=require('node:fs'), root=process.env.RUNNER_TEMP+'/saju/';
+          const read=n=>JSON.parse(fs.readFileSync(root+'private-qa-first-chapter-'+n+'.json'));
+          const calls=read('provider-calls').calls;
+          const summary=JSON.parse(fs.readFileSync(root+'private-qa-first-chapter.json'));
+          const checkpoints=read('validated-first-chapter').batches;
+          const reason=String(summary.error||'');
+          const safe=/^(?:AI report service [a-zA-Z0-9 :_.()-]+|[A-Z_]{5,}(?::[a-zA-Z0-9_.:-]+)?)$/;
+          console.log('VERDICT='+JSON.stringify({reason:safe.test(reason)?reason:'nonstandard-check',calls:calls.map(c=>({sections:c.sections,http:c.httpStatus,status:c.response?.status})),validated:checkpoints.map(b=>b.ids)}));
+          const contract=require('./report-server-contract'),{decode}=require('./report-response-decoder');
+          const input={calendar:'solar',birthDate:'1990-02-15',birthTime:'08:20',gender:'male',mbti:'ISFP',
+            readerDecision:'기존 일을 유지할지 새로운 기술을 배울지 고민 중입니다.'};
+          global.fetch=()=>{throw Error('offline');};
+          const stop=Error('end of archive');
+          let i=0;
+          console.error=(msg,d)=>{
+            if(msg.includes('MBTI'))console.log('MBTI_CODES='+JSON.stringify(d?.codes));
+          };
+          contract.generate(input,async p=>{
+            if(i===calls.length)throw stop;
+            const x=calls[i++].response;
+            const raw=JSON.parse(x.output_text||x.output.flatMap(o=>o.content||[]).filter(o=>o.type==='output_text').map(o=>o.text).join(''));
+            if(i===2){
+              const paragraph=raw.chapters.mbti_contradiction.paragraphs.agreement;
+              const refs=paragraph.basis.refs;
+              console.log('VERIFIED_MONTH_REFS='+JSON.stringify({month:refs.includes('natal.month.stem'),cost:refs.includes('natal.month.hidden.甲'),mbti:refs.includes('person.mbti')}));
+              if(!['natal.month.stem','natal.month.hidden.甲','person.mbti'].every(ref=>refs.includes(ref)))throw Error('required named sources missing');
+              paragraph.text='새 일을 맡을지 생각해 봅시다. 입력한 ISFP의 MBTI 선호는 업무 조건과 사람에게 미칠 영향을 살피는 데 쓰입니다. 사주에서 태어난 달의 겉글자는 배움에 받을 도움을, 안쪽 글자는 계속 드는 비용을 살피는 뜻입니다. 두 해석은 같은 선택에서 서로 다른 질문을 던집니다. 업무가 마음에 들어도, 배울 지원과 감당할 비용은 따로 따져야 합니다.';
+            }
+            return decode(raw,p);
+          },()=>{},batch=>console.log('CHECKED_BATCH='+JSON.stringify(batch.ids)),[],{paidWholeNatalContext:true}).catch(e=>console.log('REPLAY_STOP='+e.message));
+          JS
