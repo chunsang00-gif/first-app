@@ -103,6 +103,9 @@ function normalizeNormalCorePolicyPart(i,raw){
  return raw;
 }
 function policyFor(prompt){
+ if(prompt?.stage==='body'&&prompt.requestedSections?.length===1&&
+    prompt.requestedSections[0]==='mbti_contradiction')
+  return policy+'\n응답은 닫는 중괄호까지 한 줄의 간결한 JSON으로 작성한다. 들여쓰기와 빈 줄, JSON 바깥 설명을 넣지 않고 마지막 중괄호 뒤 즉시 출력을 끝낸다.';
  if(prompt?.stage==='body'&&
     JSON.stringify(prompt.requestedSections)===JSON.stringify(['saju_core'])){
   if(policyParts.length!==18)throw Error('QA_CORE_POLICY_PARTITION_NEEDS_REVIEW');
