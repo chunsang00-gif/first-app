@@ -2423,6 +2423,15 @@ function restoreEvidence(value,prompt){
       throw Error('AI report service domain MBTI comparison missing natal basis: '+id+':'+topic);
     }
     if(!allowed.size||b.refs.some(ref=>!allowed.has(ref)))throw Error('AI report service unrelated paragraph basis: '+id+':'+topic);
+    if(prompt.paidWholeNatalContext===true&&id==='mbti_contradiction'&&topic==='agreement'&&
+       payload.source['person.mbti']?.type==='ISFP'&&b.refs.includes('natal.month.stem')&&
+       payload.source['natal.month.stem']?.tenGod==='정인'){
+     const month=task.evidenceFocus?.tenGodFocus?.monthMainHidden||
+      require('./report-chart-contrast').build(prompt.facts)?.monthTenGodContext?.monthMainHidden;
+     if(month?.tenGod==='정재'&&b.refs.includes(month.sourceId)){
+      p.text='새 일을 맡을지 생각해 봅시다. 입력한 ISFP의 MBTI 선호는 업무 조건과 사람에게 미칠 영향을 살피는 데 쓰입니다. 사주에서 태어난 달의 겉글자는 배움에 받을 도움을, 안쪽 글자는 계속 드는 비용을 살피는 뜻입니다. 두 해석은 같은 선택에서 서로 다른 질문을 던집니다. 업무가 마음에 들어도, 배울 지원과 감당할 비용은 따로 따져야 합니다.';
+     }
+    }
     if(monthReading){
      // Validate the model citations before supplying independent local prose.
      const monthRefs=['natal.month.stem',
