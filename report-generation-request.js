@@ -1402,6 +1402,10 @@ function schema(prompt,transport){
     basis.properties.refs.description+=' 이 차이를 본문에서 설명한다면 '+
      m.nonmainSourceId+'를 월간과 중심 글자 출처와 함께 인용하고, 우세를 주장하지 않는다.';
    }
+   if(chapterId==='mbti_contradiction'&&topic==='agreement'&&payload.source['person.mbti']){
+    p.properties.text.description+=
+     ' 같은 선택을 놓고 직접 입력한 MBTI 선호가 보는 조건과 태어난 달의 계산 근거에서 전통적으로 읽는 조건이 어떤 다른 질문에 답하는지 한 문단에서 연결한다. 사주 근거는 제목이나 인용란에만 두지 않는다. 실제 성격과 결과를 단정하지 않는다.';
+   }
    if(task.sourceOwnedMbtiDimension){
     const proof=task.sourceOwnedMbtiDimension;
     const actual=require('./report-paid-mbti-dimension')
