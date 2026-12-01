@@ -122,6 +122,6 @@ const careerPrompt={...repeatPrompt,facts:careerPacket,
 assert.equal(careerPrompt.annualWorkInYearRef,'natal.month.hidden.丙');
 const merged=writer.restoreEvidence(provisional,careerPrompt).chapters.year_2027;
 assert.match(merged.paragraphs.change.text,/전통 풀이에서.*정해진 역할.*범위 밖 요청/);
-assert.match(merged.paragraphs.change.text,/승인할 사람과 맡을 사람이.*입춘부터/);
+assert.match(merged.paragraphs.change.text,/예외를 허용하는 절차가 있는지.*입춘부터/);
 assert.deepEqual(require('./report-source-ledger').usedPaths({evidence:merged.evidence},'change'),
  ['facts.annualTenGods','natal.month.hidden.丙']);

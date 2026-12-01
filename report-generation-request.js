@@ -2551,7 +2551,7 @@ function restoreEvidence(value,prompt){
       const ref=task.annualWorkInYearRef;
       if(!allowed.has(ref)||payload.source[ref]?.tenGod!=='정관'||actual.annualGod!=='편관')
        throw Error('AI report service merged annual work source mismatch');
-      const condition='정해진 일은 기존 규칙대로 처리할 수 있습니다. 범위 밖 요청은 승인할 사람과 맡을 사람이 정해져야 처리할 수 있습니다.';
+      const condition='정해진 일은 기존 규칙으로 처리합니다. 범위 밖 요청을 받으면 기존 규칙에 예외를 허용하는 절차가 있는지부터 봅니다.';
       p.label='정해진 일과 뜻밖의 요청';
       p.text='전통 풀이에서 태어난 달의 숨은 글자는 정해진 역할을, 2027년의 위 글자는 범위 밖 요청에 대응하는 일을 뜻합니다. '+condition+' 2027년 풀이는 입춘부터입니다.';
       Object.assign(b,{refs:[actual.sourceRef,ref],
