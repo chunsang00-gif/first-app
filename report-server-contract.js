@@ -649,6 +649,15 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
  let summary=await callModel(summaryPrompt);
  const finalJudgment=wholeNatal?require('./report-paid-final-choice-application')
   .composeWorkAndLearningSummary({meta,sections},packet,summary.finalJudgment):summary.finalJudgment;
+ // Complete a short cover from delivered chapter titles and judgments.
+ const cover=summary.cover;
+ if(cover&&Array.isArray(cover.highlights)&&cover.highlights.length<3){
+  const seen=new Set(cover.highlights.map(highlight=>highlight.sectionId));
+  const additions=sections.filter(section=>!seen.has(section.id))
+   .slice(0,3-cover.highlights.length)
+   .map(section=>({sectionId:section.id,title:section.title,description:section.keyJudgment}));
+  summary={...summary,cover:{...cover,highlights:[...cover.highlights,...additions]}};
+ }
  let report={meta,sections,cover:summary.cover,finalJudgment};
  const headingRepairs=require('./report-heading-review').repair(report);
  let shape=validateShape(report),qa=shape.pass?quality.validate(report,packet):shape;
