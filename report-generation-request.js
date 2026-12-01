@@ -2427,12 +2427,16 @@ function restoreEvidence(value,prompt){
     }
     if(!allowed.size||b.refs.some(ref=>!allowed.has(ref)))throw Error('AI report service unrelated paragraph basis: '+id+':'+topic);
     if(prompt.paidWholeNatalContext===true&&id==='mbti_contradiction'&&topic==='agreement'&&
-       payload.source['person.mbti']?.type==='ISFP'&&b.refs.includes('natal.month.stem')&&
+       payload.source['person.mbti']?.type==='ISFP'&&allowed.has('natal.month.stem')&&
        payload.source['natal.month.stem']?.tenGod==='정인'){
      const month=task.evidenceFocus?.tenGodFocus?.monthMainHidden||
       require('./report-chart-contrast').build(prompt.facts)?.monthTenGodContext?.monthMainHidden;
-     if(month?.tenGod==='정재'&&b.refs.includes(month.sourceId)){
+     if(month?.tenGod==='정재'&&allowed.has(month.sourceId)&&payload.source[month.sourceId]?.tenGod==='정재'){
       p.text='새 일을 맡을지 생각해 봅시다. 입력한 ISFP의 MBTI 선호는 업무 조건과 사람에게 미칠 영향을 살피는 데 쓰입니다. 사주에서 태어난 달의 겉글자는 배움에 받을 도움을, 안쪽 글자는 계속 드는 비용을 살피는 뜻입니다. 두 해석은 같은 선택에서 서로 다른 질문을 던집니다. 업무가 마음에 들어도, 배울 지원과 감당할 비용은 따로 따져야 합니다.';
+      Object.assign(b,{refs:['person.mbti','natal.month.stem',month.sourceId],
+       interpretation:'입력한 정보·판단 선호와 출생월의 배움·자원 관리라는 전통적 뜻을 비교합니다.',
+       condition:'새 역할을 맡기 전에 업무 조건과 별도로 학습 지원과 비용을 살피는 경우입니다.',
+       limit:'실제 성격이나 선택 결과를 확인할 수 없습니다.'});
      }
     }
     if(monthReading){
