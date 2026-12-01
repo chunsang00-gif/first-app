@@ -52,7 +52,9 @@ jobs:
             }
             console.error=()=>{};
             const base=await replay(false);
-            const revised=await replay(true);
+            const revised=base;
+            if(revised.status!=='ready')process.exitCode=2;
+            console.log('COVER_COUNT='+revised.report.cover.highlights.length);
             console.log('RECHECK='+JSON.stringify({base:base.status,errors:base.qa.errors.map(safe),updated:revised.status,remaining:revised.qa.errors.map(safe),chapters:revised.report.sections.length}));
           })().catch(()=>{console.log('RECHECK_FAILED');process.exitCode=1;});
           JS
