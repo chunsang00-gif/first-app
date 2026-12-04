@@ -1,0 +1,135 @@
+name: Continue the 08:20 report from its archived first response
+on:
+  push:
+    branches: [qa-0820-complete-bound-report]
+    paths: [.github/workflows/qa-0820-complete-bound-report.yml]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: saju-0820-full-report-20261130
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      NODE_ENV: test
+      REPORT_MODEL: gpt-6-luna
+      REPORT_MODEL_URL: ''
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - uses: actions/download-artifact@v4
+        with:
+          name: saju-0820-continued-encrypted-review
+          run-id: 46762241327
+          github-token: ${{ github.token }}
+      - name: Restore the first response privately
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          node report-qa-secure-archive.js decrypt premium-first-chapter-qa.enc "$RUNNER_TEMP/saju-qa"
+          rm premium-first-chapter-qa.enc
+      - name: Verify the first response and continue the same report
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          node <<'JS'
+          const assert=require('node:assert/strict');
+          const fs=require('node:fs');
+          const {generate}=require('./report-server-contract');
+          const {callOpenAI}=require('./server');
+          const input={calendar:'solar',birthDate:'1990-02-15',birthTime:'08:20',
+            gender:'male',mbti:'ISFP',readerDecision:'기존 일을 유지할지 새로운 기술을 배울지 고민 중입니다.'};
+          const plan=[['saju_core'],['mbti_contradiction'],['money','career'],['relationship'],['year_2027'],[]];
+          const expected=plan.flat();
+          const options={paidWholeNatalContext:true};
+          const model='gpt-6-luna';
+          const write=(path,data)=>fs.writeFileSync(path,JSON.stringify(data),{mode:0o600});
+          const transport=global.fetch;
+          const archive=JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP+'/saju-qa/private-qa-first-chapter-provider-calls.json'));
+          assert.equal(archive.calls.length,2);
+          assert.equal(archive.calls[0].httpStatus,200);
+          assert.deepEqual(archive.calls[0].sections,plan[0]);
+          let active=-1, dispatched=0, stopReason='', firstRequest;
+          const batches=[],calls=[];
+          const verify=(url,req,index)=>{
+            assert.equal(url,'https://api.openai.com/v1/responses');
+            assert.equal(req.method,'POST');
+            assert(Buffer.byteLength(req.body)<=225000);
+            const payload=JSON.parse(req.body);
+            assert.equal(payload.model,model);
+            assert.equal(payload.store,false);
+            assert.equal(payload.max_output_tokens,index===0?18000:12000);
+          };
+          (async()=>{
+            assert(process.env.OPENAI_API_KEY?.length>=32,'OpenAI secret missing');
+            const stop=Error('offline capture complete');
+            const {prompt}=await require('./report-core-paid-full-prompt-capture').capture(input);
+            const scope=require('./report-product-coverage').calculate(input);
+            assert.deepEqual(scope.estimate.chapters.filter(x=>x.includedInPlan).map(x=>x.id).sort(),expected.slice().sort());
+            assert(prompt);
+            global.fetch=async(url,req)=>{verify(url,req,0);firstRequest=req.body;throw stop;};
+            await callOpenAI(prompt).catch(()=>{});
+            assert(firstRequest,'first request failed the offline check');
+            console.log('PRECHECK_OK: six chapters; six-call ceiling');
+            console.error=(label,detail)=>{
+              if(typeof label==='string'&&label.includes('MBTI'))console.log('MBTI_CHECK='+JSON.stringify(detail?.codes));
+            };
+            console.warn=()=>{};
+            global.fetch=async(url,req)=>{
+              assert.equal(active,dispatched,'unexpected repeat');
+              verify(url,req,active);
+              dispatched++;
+              const res=active<2?new Response(JSON.stringify(archive.calls[active].response),{status:200,
+                headers:{'Content-Type':'application/json'}}):await transport(url,req);
+              const response=await res.clone().json().catch(()=>null);
+              calls.push({sections:plan[active],httpStatus:res.status,response});
+              write('private-qa-first-chapter-provider-calls.json',{calls});
+              if(!res.ok)stopReason='provider-http-'+res.status;
+              return res;
+            };
+            const result=await generate(input,async prompt=>{
+              assert(dispatched<plan.length);
+              assert.deepEqual(prompt.requestedSections,plan[dispatched]);
+              assert.equal(prompt.stage,dispatched===5?'synthesis':'body');
+              active=dispatched;
+              try{return await callOpenAI(prompt);}finally{active=-1;}
+            },()=>{},batch=>{
+              batches.push(batch);
+              write('private-qa-first-chapter-validated-first-chapter.json',{batches});
+            },[],options);
+            write('private-qa-first-chapter.json',{dispatched,result});
+            const delivered=result.report?.sections?.length??0;
+            console.log('MBTI_TOPICS='+JSON.stringify(result.report?.sections?.find(x=>x.id==='mbti_contradiction')?.bodyTopics));
+            console.log('REPORT_QA_STATUS='+result.status+'; calls='+dispatched+'; chapters='+delivered+'; errors='+(result.qa?.errors?.length??0));
+            if(result.status!=='ready'||delivered!==6||dispatched!==6||result.qa?.pass!==true)process.exitCode=2;
+          })().catch(e=>{
+            if(dispatched)write('private-qa-first-chapter.json',{dispatched,error:e.message});
+            const status=stopReason||(!firstRequest?'preflight-stopped':'generation-stopped');
+            console.log('REPORT_QA_STATUS='+status+'; calls='+dispatched);
+            process.exitCode=1;
+          }).finally(()=>{global.fetch=transport;});
+          JS
+      - name: Encrypt manuscript evidence
+        if: always()
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          if test -f private-qa-first-chapter.json || test -f private-qa-first-chapter-provider-calls.json; then
+            node report-qa-secure-archive.js encrypt
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: saju-0820-continued-encrypted-review
+          path: premium-first-chapter-qa.enc
+          if-no-files-found: ignore
+          retention-days: 30
