@@ -37,7 +37,7 @@ jobs:
           const stop=Error('end of archive');
           let i=0;
           console.error=(msg,d)=>{
-            if(msg.includes('MBTI'))console.log('MBTI_CODES='+JSON.stringify(d?.codes));
+            if(msg.includes('factual mismatch'))console.log('FACT_CHECK='+JSON.stringify(d.errors.map(e=>String(e).replace(/[^a-zA-Z0-9 :_.-]/g,'').slice(0,150))));
           };
           contract.generate(input,async p=>{
             if(i===calls.length)throw stop;
