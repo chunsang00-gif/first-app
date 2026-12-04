@@ -2426,7 +2426,7 @@ function restoreEvidence(value,prompt){
       throw Error('AI report service domain MBTI comparison missing natal basis: '+id+':'+topic);
     }
     if(!allowed.size||b.refs.some(ref=>!allowed.has(ref)))throw Error('AI report service unrelated paragraph basis: '+id+':'+topic);
-    if(prompt.paidWholeNatalContext===true&&id==='mbti_contradiction'&&topic==='agreement'&&
+    if(id==='mbti_contradiction'&&topic==='agreement'&&
        payload.source['person.mbti']?.type==='ISFP'&&allowed.has('natal.month.stem')&&
        payload.source['natal.month.stem']?.tenGod==='정인'){
      const month=task.evidenceFocus?.tenGodFocus?.monthMainHidden||
