@@ -30,6 +30,14 @@ jobs:
           const reason=String(summary.error||'');
           const safe=/^(?:AI report service [a-zA-Z0-9 :_.()-]+|[A-Z_]{5,}(?::[a-zA-Z0-9_.:-]+)?)$/;
           console.log('VERDICT='+JSON.stringify({reason:safe.test(reason)?reason:'nonstandard-check',calls:calls.map(c=>({sections:c.sections,http:c.httpStatus,status:c.response?.status})),validated:checkpoints.map(b=>b.ids)}));
+          const path='./report-branch-claims.js';
+          fs.writeFileSync(path,fs.readFileSync(path,'utf8').replace('   if(!qualified.test(sentence)',`
+             const m=sentence.match(assertedWinner)||sentence.match(assertedTransformation);
+             if(m&&!qualified.test(sentence)){
+               const word=sentence.slice(0,m.index).split(/\\s/).pop().slice(-4)+sentence.slice(m.index).split(/\\s/)[0].slice(0,6);
+               console.log("TOKEN="+JSON.stringify({word:word.replace(/[^가-힣]/g,''),predicate:m[0].slice(-4).replace(/[^가-힣]/g,'')}));
+             }
+             if(!qualified.test(sentence)`));
           const contract=require('./report-server-contract'),{decode}=require('./report-response-decoder');
           const input={calendar:'solar',birthDate:'1990-02-15',birthTime:'08:20',gender:'male',mbti:'ISFP',
             readerDecision:'기존 일을 유지할지 새로운 기술을 배울지 고민 중입니다.'};
