@@ -14,7 +14,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: saju-0820-continued-encrypted-review
-          run-id: 47254269202
+          run-id: 48554641607
           github-token: ${{ github.token }}
       - run: npm install --ignore-scripts --no-audit --no-fund
       - env:
@@ -23,33 +23,16 @@ jobs:
           node report-qa-secure-archive.js decrypt premium-first-chapter-qa.enc "$RUNNER_TEMP/saju"
           node <<'JS'
           const fs=require('node:fs'), root=process.env.RUNNER_TEMP+'/saju/';
-          const read=n=>JSON.parse(fs.readFileSync(root+'private-qa-first-chapter-'+n+'.json'));
-          const calls=read('provider-calls').calls;
-          const summary=JSON.parse(fs.readFileSync(root+'private-qa-first-chapter.json'));
-          const checkpoints=read('validated-first-chapter').batches;
-          const reason=String(summary.error||'');
-          const safe=/^(?:AI report service [a-zA-Z0-9 :_.()-]+|[A-Z_]{5,}(?::[a-zA-Z0-9_.:-]+)?)$/;
-          console.log('VERDICT='+JSON.stringify({reason:safe.test(reason)?reason:'nonstandard-check',calls:calls.map(c=>({sections:c.sections,http:c.httpStatus,status:c.response?.status})),validated:checkpoints.map(b=>b.ids)}));
-          const path='./report-branch-claims.js';
-          fs.writeFileSync(path,fs.readFileSync(path,'utf8').replace('   if(!qualified.test(sentence)',`
-             const m=sentence.match(assertedWinner)||sentence.match(assertedTransformation);
-             if(m&&!qualified.test(sentence)){
-               const word=sentence.slice(0,m.index).split(/\\s/).pop().slice(-4)+sentence.slice(m.index).split(/\\s/)[0].slice(0,6);
-               console.log("TOKEN="+JSON.stringify({word:word.replace(/[^가-힣]/g,''),predicate:m[0].slice(-4).replace(/[^가-힣]/g,'')}));
-             }
-             if(!qualified.test(sentence)`));
-          const contract=require('./report-server-contract'),{decode}=require('./report-response-decoder');
-          const input={calendar:'solar',birthDate:'1990-02-15',birthTime:'08:20',gender:'male',mbti:'ISFP',
-            readerDecision:'기존 일을 유지할지 새로운 기술을 배울지 고민 중입니다.'};
-          global.fetch=()=>{throw Error('offline');};
-          const stop=Error('end of archive');
-          let i=0;
-          console.error=(msg,d)=>{
-            if(msg.includes('factual mismatch'))console.log('FACT_CHECK='+JSON.stringify(d.errors.map(e=>String(e).replace(/[^a-zA-Z0-9 :_.-]/g,'').slice(0,150))));
-          };
-          contract.generate(input,async p=>{
-            if(i===calls.length)throw stop;
-            const x=calls[i++].response;
-            return decode(JSON.parse(x.output_text||x.output.flatMap(o=>o.content||[]).filter(o=>o.type==='output_text').map(o=>o.text).join('')),p);
-          },()=>{},()=>{},[],{paidWholeNatalContext:true}).catch(e=>console.log('REPLAY_STOP='+e.message));
+          const c=require('node:crypto'),z=require('node:zlib');
+          const {result:r}=JSON.parse(fs.readFileSync(root+'private-qa-first-chapter.json'));
+          if(r.status!=='ready'||r.report.sections.length!==6)throw Error('invalid scope');
+          const {cover,sections,finalJudgment}=r.report;
+          const g=r.qa.releaseGate;
+          const view={technical:g?.technicalChecks,failed:g?.failedTechnicalChecks,warnings:r.qa.warnings,cover,
+            sections:sections.map(({id,title,keyJudgment,body,evidence})=>({id,title,keyJudgment,body,evidence})),finalJudgment};
+          const key=c.randomBytes(32),iv=c.randomBytes(12),cipher=c.createCipheriv('aes-256-gcm',key,iv);
+          const data=Buffer.concat([cipher.update(z.gzipSync(JSON.stringify(view))),cipher.final()]);
+          const sealed=c.publicEncrypt({key:Buffer.from('LS0tLS1CRUdJTiBQVUJMSUMgS0VZLS0tLS0KTUlJQm9qQU5CZ2txaGtpRzl3MEJBUUVGQUFPQ0FZOEFNSUlCaWdLQ0FZRUF1dXFBazBaM1FZWGFZcStSSGwwLwpvNW5mTkhlVXFzZEd1YU52ZWlRaWJ3WFEveit0WDloK1pLdlA5WFhtKzRRK0hkVFlySjMxc3QxMU1lZjZJLzVlCnZ6STNZUXdZZUZWS2VVenV5NTdIM2ZQNFVvWVBIdjFoMGlRejFNRkZVRGpxc0Q1bE9FU083eWhQNDZtaEFnbGUKb3F4NFBhdGJhbThpdDFpc3QrSmFzZTArZ0NlMlU1RHlxVVBya2hPSlorMEsrd0gvVmg0NGRuMm1XeFVCdDN5NAovWG9ERTFzbWZ3SzN6R1JFQVpuazFOUkplQVdGVUhDNzJlUzFiQzZnZTVScTdCV0E2MFFKSkpBN0pzd2R2d0pKCkFRSlhCWWNYVTRPTk5pQklVR0dmbDhyMTJwQVo4Mk5CRTExMzZQUUxmRmM2V3hRQWJmdWVHRmkxeldFSjlyMDUKKzIwQW1aZ2Z6cGMrbmJYeFMrNGZ2Z3AzaXlhQ3JLVjhGWXBpUkxHaWp5MWdZd084Q1RrNmx0WUFXUlFERkZnNQpMblY1UUJ4b3NXM0hKZ0ppc3lSdk5RL0hrRUdnQXNpT0c2emwva2JZd1VmSTZMNWhWcVg0OU1PSFljdU9qM1pFCmdXcnh1VHU0QlA3bGVPc3VqcEhaUXdTZjNKT1RXcXA5MjZhSXAvSkd2KzB0QWdNQkFBRT0KLS0tLS1FTkQgUFVCTElDIEtFWS0tLS0tCg==','base64'),oaepHash:'sha256'},key);
+          const chunks=Buffer.concat([sealed,iv,cipher.getAuthTag(),data]).toString('base64').match(/.{1,1500}/g);
+          chunks.forEach((x,i)=>console.log('SEALED_'+i+'='+x));
           JS
