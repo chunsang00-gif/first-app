@@ -92,7 +92,7 @@ function composeWorkAndLearningSummary(report,packet,summary){
  return {...summary,
   headline:'기존 일을 이어갈 때와 새 기술을 배울 때',
   body:[current+' '+learning,'본문에서 읽은 전통적 뜻을 두 선택에 대입한 풀이이며 실제 성과는 알 수 없습니다.'],
-  closingQuestion:'둘 중 하나를 고르기 전에, 지금 가장 적은 부담으로 직접 시험해 볼 수 있는 쪽은 어디입니까?',
+  closingQuestion:'둘 다 가능하다면, 실패해도 되돌릴 수 있는 쪽부터 시험해 보는 게 낫습니다.',
   strengths:[],watchouts:[],routines:[]
  };
 }

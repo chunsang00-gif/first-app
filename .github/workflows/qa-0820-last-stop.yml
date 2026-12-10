@@ -1,4 +1,4 @@
-name: Diagnose fresh report offline
+name: Verify all paid chapters offline
 on:
   push:
     branches: [qa-0820-complete-bound-report]
