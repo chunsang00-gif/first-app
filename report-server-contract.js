@@ -509,6 +509,10 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
   // The final full-report editorial gate still runs after synthesis.
   const preliminary=quality.verifyEvidenceAgainstFacts({sections:result.sections},packet);
   if(preliminary.errors.length){console.error('[Report batch factual mismatch]',{requestedIds:ids,errors:preliminary.errors});throw Error('AI report service returned factually inconsistent report data')}
+  if(wholeNatal){
+   const roles=new Map(require('./report-fact-bindings').build(packet).map(row=>[row.id,row.tenGod]));
+   for(const section of result.sections)require('./report-paid-concrete-readings').edit(section,roles);
+  }
   const grounded=require('./report-grounding-review').inspect(result,packet);
   if(grounded.blockingErrors.length){
    console.error('[Paid report grounding rejected]',{requestedIds:ids,codes:grounded.blockingErrors});
