@@ -87,12 +87,12 @@ function composeWorkAndLearningSummary(report,packet,summary){
  if(visible===independent||!workRoles.has('상관'))return summary;
  const current=visible?
   '기존 일을 이어간다면 바꾼 절차가 기존 지침이 막던 실수를 여전히 막는지 봅니다.':
-  '기존 일을 이어간다면 바꾼 방법으로 만든 결과를 이전 결과와 비교할 수 있는지 봅니다.';
- const learning='새 기술을 배운다면 설명을 들을 곳이 있는지, 혼자 해볼 단계까지 드는 비용을 감당할 수 있는지 봅니다.';
+  '기존 일을 이어간다면 같은 일을 두 방식으로 해보십시오. 시간이 줄어도 실수가 늘었다면 개선이라고 부르긴 이릅니다.';
+ const learning='새 기술을 배운다면 첫 달 수강료만 보지 마십시오. 도움을 받아 시작해서 혼자 해낼 때까지 드는 비용이 기준입니다.';
  return {...summary,
   headline:'기존 일을 이어갈 때와 새 기술을 배울 때',
   body:[current+' '+learning,'본문에서 읽은 전통적 뜻을 두 선택에 대입한 풀이이며 실제 성과는 알 수 없습니다.'],
-  closingQuestion:'기존 일은 개선 결과를 입증할 수 있어야 하고, 새 기술은 혼자 해볼 때까지 비용을 감당할 수 있어야 합니다.',
+  closingQuestion:'둘 중 하나를 고르기 전에, 지금 가장 적은 부담으로 직접 시험해 볼 수 있는 쪽은 어디입니까?',
   strengths:[],watchouts:[],routines:[]
  };
 }
