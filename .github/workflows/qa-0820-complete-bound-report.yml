@@ -1,4 +1,4 @@
-name: Continue the 08:20 report from its archived first response
+name: Continue the 08:20 report after three archived responses
 on:
   push:
     branches: [qa-0820-complete-bound-report]
@@ -29,7 +29,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: saju-0820-continued-encrypted-review
-          run-id: 46762241327
+          run-id: 47254269202
           github-token: ${{ github.token }}
       - name: Restore the first response privately
         env:
@@ -55,8 +55,12 @@ jobs:
           const write=(path,data)=>fs.writeFileSync(path,JSON.stringify(data),{mode:0o600});
           const transport=global.fetch;
           const archive=JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP+'/saju-qa/private-qa-first-chapter-provider-calls.json'));
-          assert.equal(archive.calls.length,2);
-          assert.equal(archive.calls[0].httpStatus,200);
+          assert.equal(archive.calls.length,3);
+          archive.calls.forEach((call,i)=>{
+            assert.equal(call.httpStatus,200);
+            assert.deepEqual(call.sections,plan[i]);
+            assert.equal(call.response.status,'completed');
+          });
           assert.deepEqual(archive.calls[0].sections,plan[0]);
           let active=-1, dispatched=0, stopReason='', firstRequest;
           const batches=[],calls=[];
@@ -81,6 +85,7 @@ jobs:
             assert(firstRequest,'first request failed the offline check');
             console.log('PRECHECK_OK: six chapters; six-call ceiling');
             console.error=(label,detail)=>{
+              if(typeof label==='string'&&label.includes('factual mismatch')) console.log('FACT_CHECK='+JSON.stringify(detail.errors.map(e=>String(e).replace(/[^a-zA-Z0-9 :_.-]/g,'').slice(0,100))));
               if(typeof label==='string'&&label.includes('MBTI'))console.log('MBTI_CHECK='+JSON.stringify(detail?.codes));
             };
             console.warn=()=>{};
@@ -88,7 +93,7 @@ jobs:
               assert.equal(active,dispatched,'unexpected repeat');
               verify(url,req,active);
               dispatched++;
-              const res=active<2?new Response(JSON.stringify(archive.calls[active].response),{status:200,
+              const res=active<archive.calls.length?new Response(JSON.stringify(archive.calls[active].response),{status:200,
                 headers:{'Content-Type':'application/json'}}):await transport(url,req);
               const response=await res.clone().json().catch(()=>null);
               calls.push({sections:plan[active],httpStatus:res.status,response});
@@ -104,16 +109,17 @@ jobs:
               try{return await callOpenAI(prompt);}finally{active=-1;}
             },()=>{},batch=>{
               batches.push(batch);
+              console.log('CHECKPOINT='+JSON.stringify(batch.ids));
               write('private-qa-first-chapter-validated-first-chapter.json',{batches});
             },[],options);
             write('private-qa-first-chapter.json',{dispatched,result});
             const delivered=result.report?.sections?.length??0;
-            console.log('MBTI_TOPICS='+JSON.stringify(result.report?.sections?.find(x=>x.id==='mbti_contradiction')?.bodyTopics));
             console.log('REPORT_QA_STATUS='+result.status+'; calls='+dispatched+'; chapters='+delivered+'; errors='+(result.qa?.errors?.length??0));
             if(result.status!=='ready'||delivered!==6||dispatched!==6||result.qa?.pass!==true)process.exitCode=2;
           })().catch(e=>{
             if(dispatched)write('private-qa-first-chapter.json',{dispatched,error:e.message});
             const status=stopReason||(!firstRequest?'preflight-stopped':'generation-stopped');
+            if(/^AI report service [a-zA-Z0-9 :_.()-]+$/.test(e.message))console.log('ERROR_CODE='+e.message);
             console.log('REPORT_QA_STATUS='+status+'; calls='+dispatched);
             process.exitCode=1;
           }).finally(()=>{global.fetch=transport;});
