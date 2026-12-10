@@ -1,4 +1,4 @@
-name: Verify all paid chapters offline
+name: Replay paid reading and verify source isolation
 on:
   push:
     branches: [qa-0820-complete-bound-report]
@@ -17,6 +17,13 @@ jobs:
           run-id: 48554641607
           github-token: ${{ github.token }}
       - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: |
+          node report-paid-final-choice-application-tests.js
+          node report-paid-concrete-readings-tests.js
+          node report-branch-claims-tests.js
+          node report-branch-context-tests.js
+          node report-branch-relations-tests.js
+          node report-branch-integration-tests.js
       - env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |

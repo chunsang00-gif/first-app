@@ -87,7 +87,7 @@ function composeWorkAndLearningSummary(report,packet,summary){
  if(visible===independent||!workRoles.has('상관'))return summary;
  const current=visible?
   '기존 일을 이어간다면 바꾼 절차가 기존 지침이 막던 실수를 여전히 막는지 봅니다.':
-  '기존 일을 이어간다면 같은 일을 두 방식으로 해보십시오. 시간이 줄어도 실수가 늘었다면 개선이라고 부르긴 이릅니다.';
+  '기존 일을 이어간다면 바꾼 방식의 결과를 이전 결과와 비교하십시오. 시간이 줄어도 실수가 늘었다면 개선이라고 부르긴 이릅니다.';
  const learning='새 기술을 배운다면 첫 달 수강료만 보지 마십시오. 도움을 받아 시작해서 혼자 해낼 때까지 드는 비용이 기준입니다.';
  return {...summary,
   headline:'기존 일을 이어갈 때와 새 기술을 배울 때',
