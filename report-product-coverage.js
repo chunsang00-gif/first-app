@@ -9,11 +9,7 @@ const selection=require('./report-chapter-selection');
 const outline=require('./report-outline');
 const quality=require('./report-quality-node');
 const freeScope=require('./report-paid-free-recap-scope');
-const groups=Object.freeze([
- ['saju_core','mbti_contradiction'],['decision','stress'],
- ['money','career'],['relationship','integrated_judgment'],
- ['year_2027','year_2027_money'],['year_2027_career','year_2027_relationship']
-].map(x=>Object.freeze(x)));
+const groups=require('./report-paid-batch-plan').chapterGroups;
 const NAMES=Object.freeze({
  saju_core:'사주 기본 풀이',mbti_contradiction:'사주와 MBTI 비교',
  decision:'선택과 결정',money:'금전',career:'직업과 일',
@@ -173,6 +169,7 @@ function calculate(input){
     firstChapterPrecharge.customerSaleApproved!==false)
   throw Error('PREVIEW_FIRST_CHAPTER_GATE_CONTRACT_DRIFT');
  const firstChapterReasons=Object.freeze({
+  'report-scope-unavailable':'계산된 근거로 구성할 수 있는 유료 보고서 분량이 부족합니다.',
   'hour-role-already-in-other-natal-pillar-unreviewed-positional-meaning':
    '출생시간에서 찾은 전통 분류와 정확히 같은 글자가 원국의 다른 위치에도 있습니다. 위치만 바뀐 설명을 새 유료 가치로 팔지 않으며, 검증된 위치별 해석법을 마련하기 전에는 유료 첫 장을 제공하지 않습니다.',
   'hour-pair-already-explained-in-free-domain-reading':

@@ -321,7 +321,7 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
  if(!interpretationIntegrity.pass)return {status:'blocked',packet,
   issues:['Interpretation input and computed facts disagree',...interpretationIntegrity.errors],
   interpretationIntegrity};
- let groups=[['saju_core','mbti_contradiction'],['decision','stress'],['money','career'],['relationship','integrated_judgment'],['year_2027','year_2027_money'],['year_2027_career','year_2027_relationship']];
+ let groups=require('./report-paid-batch-plan').chapterGroups;
  // Choose the exact chapter scope before making any paid API request.
  // Unsupported optional topics are omitted; required core and minimum depth
  // are a fail-closed *unpaid* product gate instead of a mid-generation crash.

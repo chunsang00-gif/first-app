@@ -5,6 +5,11 @@
 // not have to emit both large JSON objects inside one response.
 // For the full twelve-chapter report retain the original six body batches
 // and synthesis (seven calls total). Never silently exceed the QA cap.
+const chapterGroups=Object.freeze([
+ ['saju_core','mbti_contradiction'],['decision','stress'],
+ ['money','career'],['relationship','integrated_judgment'],
+ ['year_2027','year_2027_money'],['year_2027_career','year_2027_relationship']
+].map(x=>Object.freeze(x)));
 const MAX_PAID_CALLS=7;
 function plan(groups){
  if(!Array.isArray(groups)||groups.some(g=>!Array.isArray(g)||!g.length))
@@ -34,4 +39,4 @@ function outputLimit(model,prompt){
  if(prompt?.stage==='body')return 12000;
  return 9000;
 }
-module.exports={plan,outputLimit,MAX_PAID_CALLS};
+module.exports={chapterGroups,plan,outputLimit,MAX_PAID_CALLS};

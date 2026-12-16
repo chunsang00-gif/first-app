@@ -17,8 +17,12 @@ function inspect(input){
  // development-only V2, frozen QA call, or unrelated report chapter can
  // create eligibility for the customer-facing first chapter.
  const blueprint=guidance.preflight(packet);
- const ids=['saju_core'];
- const prompt={stage:'body',facts:packet,requestedSections:ids,
+ const batchPlan=require('./report-paid-batch-plan');
+ const coverage=require('./report-chapter-selection').select(batchPlan.chapterGroups,blueprint,{
+  mode:'adaptive-v1',readerQuestion:packet.person?.readerDecision
+ });
+ const ids=coverage.canGenerate?batchPlan.plan(coverage.groups)[0]:['saju_core'];
+ const prompt={paidWholeNatalContext:true,separateReaderQuestionFromCore:ids.length===1,stage:'body',facts:packet,requestedSections:ids,
   analysisGuidance:{...guidance.forRequest(ids,packet.person?.mbti),
    editorialBlueprint:blueprint}};
  const compiled=writer.compile(prompt);
@@ -94,9 +98,9 @@ function inspect(input){
  // as an editorial draft, but NEVER authorize a paid order solely for it.
  return Object.freeze({
   kind:'adaptive-first-chapter-precharge-unique-evidence-v1',
-  eligible:Boolean(onlyIndependentHour&&wholeNatalDistinct&&!pairAlreadyFree)&&
+  eligible:coverage.canGenerate&&Boolean(onlyIndependentHour&&wholeNatalDistinct&&!pairAlreadyFree)&&
    contextProblems.length===0&&readerProblems.length===0,
-  reason:onlyIndependentHour&&contextProblems.length?
+  reason:!coverage.canGenerate?'report-scope-unavailable':onlyIndependentHour&&contextProblems.length?
    'buyer-context-unusable-for-two-option-paid-explanation':
    onlyIndependentHour&&readerProblems.length?
    'buyer-question-cannot-pass-first-chapter-reader-gate':
