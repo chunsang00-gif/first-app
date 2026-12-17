@@ -20,6 +20,12 @@ jobs:
       REPORT_MODEL: gpt-6-luna
       NODE_ENV: test
     steps:
+      - name: Check for an existing run for the identical writer before spending
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          count=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=972c9c23077ebe419947fb4bd1388fba23f77c11" --jq '.total_count')
+          test "$count" = "0"
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
