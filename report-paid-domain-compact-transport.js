@@ -17,11 +17,17 @@ function project(prompt,payload,schema){
    if(!Array.isArray(topic.citableFacts)||
       topic.citableFacts.some(ref=>!Object.hasOwn(source,ref.id)))
     throw Error('PAID_DOMAIN_COMPACT_CITATION_NOT_FOUND');
+   const thesis=topic.sourceOwnedInterpretiveThesis;
+   if(thesis?.exactStemBridge){
+    const refs=[...new Set([...thesis.sourceRoles.map(role=>role.ref),...thesis.exactStemBridge.refs])];
+    if(refs.some(ref=>!topic.citableFacts.some(f=>f.id===ref)))throw Error('PAID_DOMAIN_BRIDGE_REF_UNAVAILABLE');
+    topic.requiredBasisRefs=refs;
+   }
    topic.citableFacts=topic.citableFacts.map(({id})=>({id}));
   }
  }
  return {...payload,source,task,
-  sourceLookup:'문단에서 사용할 수 있는 출처는 해당 문단의 citableFacts에 있는 ID로 제한한다. 글자의 위치와 뜻은 source에서 같은 ID로 한 번만 찾아 읽는다.'};
+  sourceLookup:'문단에서 사용할 수 있는 출처는 해당 문단의 citableFacts에 있는 ID로 제한한다. 글자의 위치와 뜻은 source에서 같은 ID로 한 번만 찾아 읽는다. requiredBasisRefs가 있는 문단은 해당 ID 전부를 basis.refs에 포함한다.'};
 }
 
 module.exports={project};

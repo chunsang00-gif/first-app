@@ -30,13 +30,23 @@ function inspect(paragraph,chapterId,topicId,thesis){
  const [a,b]=categories.map(k=>WORDS[k].test(text));
  if(!a||!b)return 'missing-chart-specific-role-meanings';
  const pairedOmission=/만\s*보면[^.!?。！？\n]{0,65}빠(?:지|질)[^.!?。！？\n]{0,50}만\s*보면/;
- if(!CONDITIONAL.test(text)&&!pairedOmission.test(text))
+ const distinctLimits=/만\s*살피면[^.!?]{1,65}빠질[^.!?]{1,65}만\s*검토하면[^.!?]{1,65}부족/.test(text);
+ if(!CONDITIONAL.test(text)&&!pairedOmission.test(text)&&!distinctLimits)
   return 'missing-two-sided-reading-difference';
  return null;
 }
 function composeRecurringCostReading(thesis,refs){
  const pair=thesis?.sourceRoles;
  const relation=thesis?.sourceElementRelation;
+ if(pair?.length===2&&pair[0].ref==='natal.year.stem'&&pair[0].tenGod==='상관'&&
+    pair[1].ref==='natal.month.hidden.癸'&&pair[1].tenGod==='정재'&&
+    relation?.elementalDirection==='resource'&&relation.realizedEffect===false&&
+    relation.predictedIncomeOrBehavior===false&&Array.isArray(refs)&&
+    pair.every((role,i)=>relation.refs[i]===role.ref&&refs.includes(role.ref))){
+  const interpretation='태어난 해의 겉글자에서 읽는 개선이 달의 안쪽 글자에서 읽는 비용 관리를 돕는 관계입니다.';
+  const scene='포장 방법을 바꿔 재료비를 줄였다고 해보죠. 반면 포장에 시간이 두 배로 들면 절약한 재료비를 인건비로 쓸 수도 있습니다. 팔 때마다 얼마가 남는지는 두 비용을 합쳐 봐야 압니다.';
+  return {label:'포장을 바꾼 뒤 남는 돈',text:interpretation+' '+scene,interpretation};
+ }
  if(!Array.isArray(pair)||pair.length!==2||!Array.isArray(refs)||refs.length!==2||
     pair[0].ref!=='natal.day.hidden.壬'||pair[0].tenGod!=='상관'||
     pair[1].ref!=='natal.month.hidden.甲'||pair[1].tenGod!=='정재'||
