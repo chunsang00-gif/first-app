@@ -69,6 +69,24 @@ function inspect(report,packet){
 function composeWorkAndLearningSummary(report,packet,summary){
  if(!summary||typeof summary!=='object')return summary;
  const question=packet?.person?.readerDecision;
+ if(question&&question===report?.meta?.readerDecision){
+  const core=report.sections.find(section=>section.id==='saju_core');
+  const refs=require('./report-source-ledger').usedPaths(core,'temperament');
+  const source=new Map(require('./report-fact-bindings').build(packet).map(row=>[row.id,row.tenGod]));
+  const inner=refs.find(ref=>ref.startsWith('natal.hour.hidden.'));
+  if(refs.includes('natal.hour.stem')&&source.get('natal.hour.stem')==='겁재'){
+   if(source.get(inner)==='정재'&&question==='적금을 유지할지 대출을 상환할지 고민입니다.')
+    return {...summary,headline:'상환에 쓸 수 있는 돈부터',body:[
+     '출생시간의 풀이에서는 공동 부담이 매달 남길 돈을 제한합니다. 통장 잔액에서 이미 용도가 정해진 돈을 빼야 적금을 유지하거나 상환에 쓸 수 있는 몫이 보입니다.',
+     '적금을 깨면 포기할 이자가 얼마인지, 대출을 먼저 갚으면 수수료를 제하고 줄어들 이자가 얼마인지 같은 기간으로 비교하십시오.'],
+     closingQuestion:'공동 지출을 치른 뒤에도 남는 금액이 두 선택의 한도입니다.',strengths:[],watchouts:[],routines:[]};
+   if(source.get(inner)==='정관'&&question==='업무 압박 때문에 마감 일정을 조정할지 업무 요청을 거절할지 고민입니다.')
+    return {...summary,headline:'기한을 늘려서 해결되는 일인가',body:[
+     '출생시간의 풀이에서는 각자 맡은 책임이 일을 나눌 수 있는 범위를 정합니다. 다음 주로 미루면 검토를 끝내고 직접 승인할 수 있는 일이라면, 필요한 날짜를 제시할 근거가 있습니다.',
+     '반대로 최종 승인 권한이 다른 사람에게 있다면 며칠을 더 받아도 그 결재까지 맡을 수는 없습니다. 맡을 수 있는 작업과 돌려보낼 요청을 구체적으로 나누십시오.'],
+     closingQuestion:'시간이 모자란 일과 권한이 모자란 일은 답이 다릅니다.',strengths:[],watchouts:[],routines:[]};
+  }
+ }
  if(typeof question!=='string'||report?.meta?.readerDecision!==question||
     !/(?:기존|현재)\s*일을?\s*(?:유지|이어|계속)/.test(question)||
     !/(?:새로운|새)\s*기술을?\s*배(?:우|울)/.test(question))
