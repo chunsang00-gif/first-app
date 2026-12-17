@@ -1,0 +1,73 @@
+/* Optional free workbook preview in step one. No payment/upsell styling. */
+.workbook-preview{margin:12px 0 20px;padding:18px;border:1px solid #d8e2e3;border-radius:18px;background:#f7fbfa;box-shadow:0 3px 12px #163b3509}
+.workbook-preview h3{font-size:18px;letter-spacing:-.025em;line-height:1.4;margin:0 0 8px;color:#202c39}
+.workbook-preview>p{font-size:13px;line-height:1.75;color:#586371;margin:0 0 16px}
+.workbook-badge{display:inline-block;border:1px solid #c6d8d2;padding:3px 8px;border-radius:30px;font-size:11px;font-weight:850;margin-left:6px;vertical-align:middle;color:#325d50;background:#ecf6f2}
+.workbook-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+.workbook-fields .field{margin:0}
+.workbook-fields label{min-height:38px;line-height:1.5;font-size:12.5px}
+.workbook-fields input{min-height:46px;font-size:16px;border-radius:10px;background:#fff}
+.workbook-result{margin-top:16px;border-top:1px solid #d8e3df;padding-top:15px;line-height:1.6}
+.workbook-result-heading{display:block;font-size:15px;line-height:1.65;color:#203c38;margin-bottom:8px}
+.workbook-result-note{font-size:13px;color:#596b65;line-height:1.7;margin:4px 0}
+.workbook-result-line{font-size:13.5px;line-height:1.7;margin:6px 0;color:#263a38;overflow-wrap:anywhere}
+.workbook-result-line strong{font-weight:750}
+.workbook-result-advice{font-size:13px;line-height:1.7;margin:10px 0 0;color:#354945}
+.workbook-result-disclaimer{font-size:12px;line-height:1.65;margin:14px 0 0;padding-top:12px;border-top:1px dashed #bdcbc7;color:#65716e}
+.workbook-result[data-workbook-status="invalid"]{border-color:#c1a19a}
+@media(max-width:560px){.workbook-fields{grid-template-columns:1fr}.workbook-fields label{min-height:0}.workbook-preview{padding:15px}}
+
+/* Work54 neutral comparison: cards distinguish unavailable evidence from
+   numeric learning constraints; nothing visually implies a recommendation. */
+.workbook-compare-title{font-size:15px;line-height:1.5;color:#20372f;font-weight:850;margin:18px 0 10px}
+.workbook-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.workbook-choice-card{padding:14px;background:#fff;border:1px solid #d4dedb;border-radius:12px;min-width:0}
+.workbook-choice-card strong{display:block;font-size:14px;line-height:1.6;color:#263c39}
+.workbook-choice-subject{display:block;margin:6px 0 0;font-size:12px;font-weight:700;line-height:1.6;color:#4a655c;overflow-wrap:anywhere}
+.workbook-choice-card p{font-size:12.5px;line-height:1.7;color:#51635e;margin:7px 0 0;overflow-wrap:anywhere}
+.workbook-option-list,.workbook-check-list{margin:4px 0 12px;padding-left:22px;line-height:1.75;font-size:13px;color:#344b44}
+.workbook-option-list li,.workbook-check-list li{margin:7px 0}
+@media(max-width:560px){.workbook-choice-grid{grid-template-columns:1fr}}
+
+/* Work55: short screen-reader announcement; full multi-paragraph report
+   is not a live region. Native details/summary is keyboard operable. */
+.workbook-live-summary{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.workbook-glance{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.workbook-glance-cell{min-width:0;background:#fff;padding:13px;border:1px solid #d4dedb;border-radius:12px}
+.workbook-glance-label{display:block;font-size:12px;color:#586a64;line-height:1.5;margin-bottom:6px}
+.workbook-glance-value{display:block;font-size:23px;font-weight:850;line-height:1.35;font-variant-numeric:tabular-nums;letter-spacing:-.02em;overflow-wrap:anywhere}
+.workbook-missing-note{font-size:13px;line-height:1.6;color:#54665e;margin:8px 0}
+.workbook-missing-focus{display:inline-block;max-width:100%;min-height:44px;text-align:left;padding:10px 13px;border:1px solid #aecac0;color:#244c43;background:#fff;border-radius:11px;font-weight:750;font-size:13px;line-height:1.5;cursor:pointer}
+.workbook-missing-focus:focus-visible,.workbook-more-summary:focus-visible{outline:3px solid #2c6558;outline-offset:3px}
+.workbook-more{border-top:1px solid #d8e3df;margin-top:14px;padding-top:12px}
+.workbook-more-summary{display:list-item;min-height:44px;cursor:pointer;padding:11px 8px;color:#23564c;font-size:14px;font-weight:800;line-height:1.5}
+.workbook-more[open] .workbook-more-summary{margin-bottom:10px}
+.workbook-more .workbook-compare-title:first-of-type{margin-top:12px}
+.workbook-result[data-workbook-status="invalid"] .workbook-result-heading{color:#8b2828}
+@media(max-width:480px){
+ .workbook-glance{grid-template-columns:1fr;gap:8px}
+ .workbook-glance-value{font-size:22px}
+ .workbook-compare-title{margin:15px 0 8px}
+ .workbook-preview{padding:14px}
+}
+
+/* Work56: zero forced financial guesses. The three time fields are always
+   visible; cost/budget are optional and discoverable via native summary. */
+.workbook-optional-budget{margin-top:12px;padding:6px 10px 12px;border:1px solid #d8e2e3;border-radius:12px;background:#fff}
+.workbook-optional-budget summary{cursor:pointer;min-height:44px;padding:10px 5px;font-size:13.5px;font-weight:750;line-height:1.6;color:#275d51}
+.workbook-optional-budget summary:focus-visible{outline:3px solid #2c6558;outline-offset:2px}
+.workbook-optional-budget .workbook-fields{margin-top:8px}
+.workbook-result[data-workbook-status="partial-capacity-preview"] .workbook-result-heading{color:#2c5b50}
+@media(max-width:480px){.workbook-optional-budget{padding:4px 9px 10px}}
+
+/* Work58: explicit local number-only TXT export; nothing auto-submitted. */
+.workbook-export{margin-top:18px;padding:15px;border:1px solid #d4e2dc;border-radius:13px;background:#fff}
+.workbook-export h4{font-size:15px;font-weight:850;line-height:1.55;margin:0 0 6px;color:#25463e}
+.workbook-export p{font-size:12.5px;line-height:1.75;color:#556a62;margin:5px 0 12px}
+.workbook-export-actions{display:flex;gap:8px;flex-wrap:wrap}
+.workbook-export-actions button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 12px;border:1px solid #2a6555;border-radius:10px;background:#e9f5ef;color:#245544;font-size:13px;line-height:1.5;font-weight:750;cursor:pointer}
+.workbook-export-actions button:disabled{opacity:.55;cursor:default}
+.workbook-export-actions button:focus-visible{outline:3px solid #286653;outline-offset:2px}
+#workSkillExportText{width:100%;min-height:170px;margin-top:12px;padding:12px;border:1px solid #b9ccc2;border-radius:10px;background:#fafcfb;color:#243c34;font-family:system-ui,"Malgun Gothic",sans-serif;font-size:13px;line-height:1.7;resize:vertical}
+.workbook-export-status{margin-top:10px!important;overflow-wrap:anywhere}
+@media(max-width:480px){.workbook-export{padding:13px}.workbook-export-actions{flex-direction:column}.workbook-export-actions button{width:100%}}
