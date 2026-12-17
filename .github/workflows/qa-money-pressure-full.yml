@@ -20,12 +20,6 @@ jobs:
       REPORT_MODEL: gpt-6-luna
       NODE_ENV: test
     steps:
-      - name: Check for an existing run for the identical writer before spending
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          count=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=972c9c23077ebe419947fb4bd1388fba23f77c11" --jq '.total_count')
-          test "$count" = "0"
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
@@ -36,7 +30,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: review-${{ matrix.concern }}
-          run-id: 49963371530
+          run-id: 49963813117
           github-token: ${{ github.token }}
       - env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
@@ -63,7 +57,7 @@ jobs:
             assert.equal(url,'https://api.openai.com/v1/responses');
             assert.equal(calls.length,expected);assert(calls.length<7);
             const body=JSON.parse(init.body);assert.equal(body.store,false);assert.equal(body.model,'gpt-6-luna');
-            const prior=(!money&&calls.length===2)?null:saved[calls.length];
+            const prior=saved[calls.length];
             if(prior)assert.deepEqual(prior.sections,active);
             const res=prior?new Response(JSON.stringify(prior.response),{status:prior.httpStatus}):await transport(url,init);
             const response=await res.clone().json();

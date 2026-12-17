@@ -35,7 +35,20 @@ function inspect(paragraph,chapterId,topicId,thesis){
   return 'missing-two-sided-reading-difference';
  return null;
 }
+function verifiedPair(thesis,refs,first,second,direction){
+ const roles=thesis?.sourceRoles,relation=thesis?.sourceElementRelation;
+ return roles?.length===2&&roles[0].tenGod===first&&roles[1].tenGod===second&&
+  relation?.elementalDirection===direction&&relation.realizedEffect===false&&
+  relation.predictedIncomeOrBehavior===false&&
+  roles.every((r,i)=>relation.refs[i]===r.ref&&refs.includes(r.ref));
+}
 function composeRecurringCostReading(thesis,refs){
+ if(verifiedPair(thesis,refs,'상관','편재','resource')&&
+    thesis.sourceRoles.every(r=>r.ref.startsWith('natal.year.hidden.'))){
+  const interpretation='태어난 해의 안쪽에서 기존 방식을 바꾸는 뜻이 외부 자원을 확보하는 뜻을 뒷받침합니다.';
+  const scene='예를 들어 판로를 넓히려 포장을 바꾼다면, 바꾼 포장이 새 거래처의 납품 조건에 맞아야 합니다. 반면 조건에 맞춰도 첫 납품 물량을 마련할 자금이 없으면 주문을 받아내기 어렵습니다.';
+  return {label:'새 거래처에 납품할 조건',text:interpretation+' '+scene,interpretation};
+ }
  const pair=thesis?.sourceRoles;
  const relation=thesis?.sourceElementRelation;
  if(pair?.length===2&&pair[0].ref==='natal.year.stem'&&pair[0].tenGod==='상관'&&
@@ -60,6 +73,16 @@ function composeRecurringCostReading(thesis,refs){
 }
 
 function composeWorkMethodReading(thesis,refs){
+ if(verifiedPair(thesis,refs,'정인','상관','control-on-day')){
+  const [a,b]=thesis.sourceRoles;
+  const positions={'natal.day.hidden.丁':'태어난 날의 안쪽 글자','natal.year.stem':'태어난 해의 겉글자',
+   'natal.hour.hidden.癸':'태어난 시간의 안쪽 글자','natal.year.hidden.丁':'태어난 해의 안쪽 글자'};
+  if(positions[a.ref]&&positions[b.ref]){
+   const interpretation=positions[a.ref]+'에서 읽는 지침과 배움이 '+positions[b.ref]+'에서 읽는 변경 제안을 제약합니다.';
+   const scene='기존 절차를 줄이려면 먼저 그 절차가 어떤 실수를 막는지 알아야 합니다. 반면 지침을 익힌 것만으로 새 방법의 성과까지 설명할 수는 없습니다. 같은 작업에서 무엇을 놓쳤는지 이전 결과와 비교해야 합니다.';
+   return {label:'절차를 줄여도 되는 조건',text:interpretation+' '+scene,interpretation};
+  }
+ }
  const pair=thesis?.sourceRoles, relation=thesis?.sourceElementRelation;
  if(!Array.isArray(pair)||pair.length!==2||!Array.isArray(refs)||refs.length!==2||
     pair[0].ref!=='natal.year.hidden.己'||pair[0].tenGod!=='편인'||
