@@ -247,7 +247,7 @@ function scenario({kind='success',amount='9900',confirm='ok',state='verified-pai
    if(url==='/api/checkout/config')return{
     ok:true,json:async()=>({
      enabled:true,productMode:'adaptive-v1',
-     clientKey:'test_ck_offline_checkout_123456',
+     clientKey:'test_gck_offline_checkout_123456',
      amount:9900,currency:'KRW',scopeMustMatchOrder:true,
      fixed12x35Promised:false
     })

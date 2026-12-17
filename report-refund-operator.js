@@ -41,7 +41,7 @@ async function refund({storageDir,orderId,reason,lookupSecretKey,
  if(operatorApproved!==true)
   throw Error('REFUND_OPERATOR_APPROVAL_REQUIRED');
  const lookupMode=/^(test|live)_sk_[A-Za-z0-9_-]{8,}$/.exec(lookupSecretKey||'')?.[1];
- const cancelMode=/^(test|live)_sk_[A-Za-z0-9_-]{8,}$/.exec(secretKey||'')?.[1];
+ const cancelMode=/^(test|live)_gsk_[A-Za-z0-9_-]{8,}$/.exec(secretKey||'')?.[1];
  if(!lookupMode||!cancelMode||
     typeof transport!=='function')
   throw Error('REFUND_REQUIRED_MERCHANT_KEYS_MISSING');

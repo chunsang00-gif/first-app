@@ -34,8 +34,8 @@ const paymentLedger=reportStore.enabled&&path.isAbsolute(process.env.REPORT_STOR
  secretKey:process.env.TOSS_SECRET_KEY
 }):null;
 function tossKeysMatch(env){
- const mode=/^(test|live)_ck_[A-Za-z0-9_-]{8,}$/.exec(env.TOSS_CLIENT_KEY||'')?.[1];
- const confirm=/^(test|live)_sk_[A-Za-z0-9_-]{8,}$/.exec(env.TOSS_SECRET_KEY||'')?.[1];
+ const mode=/^(test|live)_gck_[A-Za-z0-9_-]{8,}$/.exec(env.TOSS_CLIENT_KEY||'')?.[1];
+ const confirm=/^(test|live)_gsk_[A-Za-z0-9_-]{8,}$/.exec(env.TOSS_SECRET_KEY||'')?.[1];
  const lookup=/^(test|live)_sk_[A-Za-z0-9_-]{8,}$/.exec(env.TOSS_LOOKUP_SECRET_KEY||'')?.[1];
  return Boolean(mode&&mode===confirm&&mode===lookup);
 }

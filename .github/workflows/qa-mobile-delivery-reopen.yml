@@ -27,5 +27,13 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: node report-qa-secure-archive.js decrypt premium-first-chapter-qa.enc "$RUNNER_TEMP/qa"
       - run: python -m pip install playwright --quiet
-      - name: Check first delivery, interruption, and reopening from an empty session
-        run: python qa-mobile-delivery/session.py
+      - run: python qa-mobile-delivery/session.py
+
+      - name: Check widget keys, order ledger and refund handling
+        run: |
+          node report-checkout-http-tests.js
+          node report-checkout-ui-tests.js
+          node report-commercial-readiness-http-tests.js
+          node report-free-stale-checkout-tests.js
+          node report-purchase-ledger-tests.js
+          node report-refund-operator-tests.js

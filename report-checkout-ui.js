@@ -77,7 +77,7 @@ async function config(){
  const r=await fetch('/api/checkout/config',{cache:'no-store'});
  const x=await r.json().catch(()=>null);
  if(!r.ok||x?.enabled!==true||x?.productMode!=='adaptive-v1'||
-    !/^(test|live)_ck_[A-Za-z0-9_-]{8,}$/.test(x?.clientKey||'')||
+    !/^(test|live)_gck_[A-Za-z0-9_-]{8,}$/.test(x?.clientKey||'')||
     !Number.isSafeInteger(x?.amount)||x.amount<=0||
     x.currency!=='KRW'||x.scopeMustMatchOrder!==true||
     x.fixed12x35Promised!==false)return null;

@@ -35,7 +35,7 @@ const context={
 context.window.window=context.window;
 vm.createContext(context);
 vm.runInContext(js,context,{filename:'report-checkout-ui.js'});
-const cfg={enabled:true,productMode:'adaptive-v1',clientKey:'test_ck_abcdefghijk',
+const cfg={enabled:true,productMode:'adaptive-v1',clientKey:'test_gck_abcdefghijk',
  amount:1000,currency:'KRW',scopeMustMatchOrder:true,fixed12x35Promised:false};
 const realIds=['saju_core','mbti_contradiction','decision','money','career',
  'relationship','stress','integrated_judgment','year_2027'];

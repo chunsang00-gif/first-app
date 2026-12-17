@@ -8,8 +8,8 @@ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'saju-paid-order-http-'));
 const env={REPORT_STORAGE_DIR:dir,PREMIUM_REPORT_PRICE_KRW:'9900',
  PREMIUM_SALES_APPROVED:'true',PREMIUM_EDITORIAL_REVIEW_APPROVED:'true',
  PREMIUM_PRODUCT_MODE:'adaptive-v1',PREMIUM_ADAPTIVE_CONTRACT_APPROVED:'true',
- TOSS_SECRET_KEY:'test_sk_offline_confirm_123456',
- TOSS_CLIENT_KEY:'test_ck_offline_checkout_123456',
+ TOSS_SECRET_KEY:'test_gsk_offline_confirm_123456',
+ TOSS_CLIENT_KEY:'test_gck_offline_checkout_123456',
  TOSS_LOOKUP_SECRET_KEY:'test_sk_offline_lookup_123456',RENDER:'true',
  REPORT_MODEL_URL:'https://offline-model.invalid/report'};
 const prior=Object.fromEntries(Object.keys(env).map(k=>[k,process.env[k]]));
@@ -165,6 +165,18 @@ const server=http.createServer(require('./server').handler);
     assert.equal((await post('/api/checkout/start',startPayload)).code,403);
     assert.equal((await post('/api/checkout/confirm',{})).code,403);
     assert.equal(chargeAttempts,0);
+   }finally{process.env[key]=env[key];}
+  }
+  for(const [key,wrongKey] of [
+   ['TOSS_CLIENT_KEY','test_ck_offline_individual_client'],
+   ['TOSS_SECRET_KEY','test_sk_offline_individual_confirm'],
+   ['TOSS_LOOKUP_SECRET_KEY','test_gsk_offline_widget_lookup']
+  ]){
+   process.env[key]=wrongKey;
+   try{
+    const config=await nativeFetch(base+'/api/checkout/config').then(r=>r.json());
+    assert.equal(config.enabled,false);
+    assert.equal((await post('/api/checkout/start',startPayload)).code,403);
    }finally{process.env[key]=env[key];}
   }
   const liveConfig=await nativeFetch(base+'/api/checkout/config').then(r=>r.json());
