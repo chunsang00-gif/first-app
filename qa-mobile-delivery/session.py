@@ -25,6 +25,9 @@ with TemporaryDirectory() as d,sync_playwright() as w:
   assert p.locator('#reportBody section[id^=detail-]').count()>=6
   print('First delivery displayed',flush=True);ctx.close();proc.terminate();proc.wait();proc,url=start()
   ctx,p=tab();p.get_by_role('button',name='기존 유료 보고서 복구').click();p.get_by_placeholder('복구 코드 입력').fill('SMB1:'+row['orderId']+':'+row['ownerToken']);p.get_by_role('button',name='기존 주문 조회').click()
-  p.get_by_role('button',name='기존 보고서 조회').click();p.get_by_text('상환에 쓸 수 있는 돈부터',exact=True).first.wait_for(timeout=8500)
+  p.route('**/api/report-status?*',lambda route:route.abort(),times=1)
+  p.get_by_role('button',name='기존 보고서 조회').click()
+  p.get_by_role('button',name='기존 보고서 다시 조회').click(timeout=6500)
+  p.get_by_text('상환에 쓸 수 있는 돈부터',exact=True).first.wait_for(timeout=8500)
   assert (Path(d)/'counts').read_text().splitlines()==['confirm']+['replay']*6;print('Fresh browser and restarted server displayed saved report. One simulated confirmation and six archived responses.')
  finally: proc.terminate();proc.wait()
