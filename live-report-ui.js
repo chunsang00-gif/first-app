@@ -173,6 +173,11 @@ function updateGuides(){document.querySelectorAll('[data-character-guide]').forE
 async function generatePurchased(analysisInput,purchase){
  if(!purchase||!purchase.orderId||!purchase.ownerToken)
   throw Error('PAYMENT_ORDER_OWNER_DENIED');
+ // Only a job belonging to this purchase may be resumed here.
+ if(sessionStorage.getItem('reportJobAccessToken')!==purchase.ownerToken){
+  for(const key of ['reportJobId','reportJobAccessToken','reportCompleted','reportQualityDraft'])
+   sessionStorage.removeItem(key);
+ }
  freeViewEpoch++;
  openResult();
  return generate(analysisInput,purchase);

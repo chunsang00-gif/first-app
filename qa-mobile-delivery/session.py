@@ -22,7 +22,7 @@ with TemporaryDirectory() as d,sync_playwright() as w:
   p.goto(url+'/?checkout=success&orderId='+row['orderId']+'&amount=9900&paymentKey=offline-browser-test')
   p.get_by_role('button',name='내 유료 보고서 작성 시작').click(timeout=6000)
   p.get_by_text('상환에 쓸 수 있는 돈부터',exact=True).first.wait_for(timeout=8500)
-  assert p.locator('[id^=detail-]').count()>=6
+  assert p.locator('#reportBody section[id^=detail-]').count()>=6
   print('First delivery displayed',flush=True);ctx.close();proc.terminate();proc.wait();proc,url=start()
   ctx,p=tab();p.get_by_role('button',name='기존 유료 보고서 복구').click();p.get_by_placeholder('복구 코드 입력').fill('SMB1:'+row['orderId']+':'+row['ownerToken']);p.get_by_role('button',name='기존 주문 조회').click()
   p.get_by_role('button',name='기존 보고서 조회').click();p.get_by_text('상환에 쓸 수 있는 돈부터',exact=True).first.wait_for(timeout=8500)

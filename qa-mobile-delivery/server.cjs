@@ -7,7 +7,7 @@ const calls=JSON.parse(fs.readFileSync(path.join(process.env.RUNNER_TEMP,'qa','p
 let next=0;
 global.fetch=async(u,opts)=>{if(u==='https://api.openai.com/v1/responses'){
  const record=calls[next++];if(!record)throw Error('unexpected repeat');
- fs.appendFileSync(path.join(dir,'counts'),'replay\\n');return new Response(JSON.stringify(record.response),{status:record.httpStatus});
+ fs.appendFileSync(path.join(dir,'counts'),'replay\n');return new Response(JSON.stringify(record.response),{status:record.httpStatus});
 }if(u!=='https://api.tosspayments.com/v1/payments/confirm')throw Error('Unexpected transport');const p=JSON.parse(opts.body);fs.appendFileSync(path.join(dir,'counts'),'confirm\n');return {ok:true,json:async()=>({orderId:p.orderId,paymentKey:p.paymentKey,totalAmount:p.amount,balanceAmount:p.amount,currency:'KRW',status:'DONE',approvedAt:'2026-12-17T01:00:00Z',cancels:null})}};
 
 const server=http.createServer(mod('server').handler);server.listen(0,'127.0.0.1',()=>console.log(server.address().port));
