@@ -1,0 +1,30 @@
+name: Verify mobile paid delivery and reopen
+on:
+  push:
+    branches: [qa-dec17-delivery-reopen]
+    paths: [.github/workflows/qa-mobile-delivery-reopen.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - uses: actions/download-artifact@v4
+        with:
+          name: review-money
+          run-id: 49964427627
+          github-token: ${{ github.token }}
+      - env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: node report-qa-secure-archive.js decrypt premium-first-chapter-qa.enc "$RUNNER_TEMP/qa"
+      - run: python -m pip install playwright --quiet
+      - run: python qa-mobile-delivery/session.py
