@@ -30,7 +30,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: review-${{ matrix.concern }}
-          run-id: 49962848000
+          run-id: 49963042799
           github-token: ${{ github.token }}
       - env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
@@ -57,7 +57,8 @@ jobs:
             assert.equal(url,'https://api.openai.com/v1/responses');
             assert.equal(calls.length,expected);assert(calls.length<7);
             const body=JSON.parse(init.body);assert.equal(body.store,false);assert.equal(body.model,'gpt-6-luna');
-            const prior=saved[calls.length];
+            // Replace the one archived pressure batch whose required citation is absent.
+            const prior=(!money&&calls.length===2)?null:saved[calls.length];
             if(prior)assert.deepEqual(prior.sections,active);
             const res=prior?new Response(JSON.stringify(prior.response),{status:prior.httpStatus}):await transport(url,init);
             const response=await res.clone().json();

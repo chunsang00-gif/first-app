@@ -212,10 +212,10 @@ function composeReaderParagraph(task,source){
    '작업 순서를 바꾸자는 제안이 나왔다고 해보죠. 함께 쓰는 장비를 한 시간 비워 줄 사람이 있다면, 말로만 설명하던 방식을 직접 시험할 수 있습니다.']
  };
  const selected=readings[[visible?.tenGod,central?.tenGod,focus?.elementLink?.kind].join(':')];
- if(selected&&task.calculatedOpening&&source?.[visible.sourceId]?.tenGod===visible.tenGod&&source?.[central.sourceId]?.tenGod===central.tenGod){
+ if(selected&&source?.[visible.sourceId]?.tenGod===visible.tenGod&&source?.[central.sourceId]?.tenGod===central.tenGod){
   const [label,roles,condition]=selected;
-  const opening=task.calculatedOpening;
-  return {label,text:[opening.text,roles,condition].join(' '),basis:{
+  const opening=task.calculatedOpening||{text:"",refs:[]};
+  return {label,text:[opening.text,roles,condition].filter(Boolean).join(' '),basis:{
    refs:[...new Set([visible.sourceId,central.sourceId,...opening.refs])],interpretation:opening.text+' '+roles,
    condition,limit:'두 글자의 전통적 관계를 풀이한 예이며 실제 행동과 결과는 확인되지 않습니다.'}};
  }
