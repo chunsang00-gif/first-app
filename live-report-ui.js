@@ -168,11 +168,29 @@ async function run(verifiedResult,verifiedInput){
  }catch(e){
   if(!isCurrent())return;
   clearInterval(timer);showScopeError(e);
- }}async function resume(){const body=$('#reportBody');if(!body)return false;const id=sessionStorage.getItem('reportJobId');if(!id&&!sessionStorage.getItem('reportQualityDraft')&&!sessionStorage.getItem('reportCompleted'))return false;let sec=0;loading(sec,'paid');clearInterval(timer);timer=setInterval(()=>loading(++sec,'paid'),1000);const out=await REPORT_API.resume();clearInterval(timer);if(out?.status==='rejected'){showReview(out);return true}if(out?.status==='ready'){openResult();window.REPORT_RENDERER?.render?window.REPORT_RENDERER.render(out.report,body):renderFallback(out.report);return true}if(out?.status==='missing'){body.innerHTML=`<section class="section analysis-error">${window.CHARACTER_ASSETS.state('error')}<h2>이전 분석 작업이 만료됐습니다.</h2><p>입력 화면에서 정보를 확인한 뒤 다시 분석해주세요.</p><button class="btn primary" id="returnToInput" style="width:100%">입력 화면으로 돌아가기</button></section>`;$('#returnToInput').addEventListener('click',backToInput);return true}body.innerHTML=`<section class="section analysis-error">${window.CHARACTER_ASSETS.state('error')}<h2>분석을 완료하지 못했습니다.</h2><p>${esc(out?.message||'분석 결과를 만드는 중 문제가 생겼습니다. 다시 시도해 주세요.')}</p></section>`;return true}
+ }}async function resume(){const body=$('#reportBody');if(!body)return false;const id=sessionStorage.getItem('reportJobId');if(!id&&!sessionStorage.getItem('reportQualityDraft')&&!sessionStorage.getItem('reportCompleted'))return false;let sec=0;loading(sec,'paid');clearInterval(timer);timer=setInterval(()=>loading(++sec,'paid'),1000);let out;
+ try{
+  out=await REPORT_API.resume();
+ }catch{
+  body.replaceChildren();
+  const message=document.createElement('p');
+  message.textContent='보고서를 불러오지 못했습니다. 연결을 확인한 뒤 다시 조회해 주세요.';
+  const retry=document.createElement('button');
+  retry.type='button';retry.className='btn primary';retry.textContent='기존 보고서 다시 조회';
+  retry.addEventListener('click',()=>resume(),{once:true});
+  body.append(message,retry);
+  return true;
+ }finally{clearInterval(timer)}
+ if(out?.status==='rejected'){showReview(out);return true}if(out?.status==='ready'){openResult();window.REPORT_RENDERER?.render?window.REPORT_RENDERER.render(out.report,body):renderFallback(out.report);return true}if(out?.status==='missing'){body.innerHTML=`<section class="section analysis-error">${window.CHARACTER_ASSETS.state('error')}<h2>이전 분석 작업이 만료됐습니다.</h2><p>입력 화면에서 정보를 확인한 뒤 다시 분석해주세요.</p><button class="btn primary" id="returnToInput" style="width:100%">입력 화면으로 돌아가기</button></section>`;$('#returnToInput').addEventListener('click',backToInput);return true}body.innerHTML=`<section class="section analysis-error">${window.CHARACTER_ASSETS.state('error')}<h2>분석을 완료하지 못했습니다.</h2><p>${esc(out?.message||'분석 결과를 만드는 중 문제가 생겼습니다. 다시 시도해 주세요.')}</p></section>`;return true}
 function updateGuides(){document.querySelectorAll('[data-character-guide]').forEach(el=>{el.innerHTML=window.CHARACTER_ASSETS.guide(input(),el.dataset.characterGuide==='confirm')})}
 async function generatePurchased(analysisInput,purchase){
  if(!purchase||!purchase.orderId||!purchase.ownerToken)
   throw Error('PAYMENT_ORDER_OWNER_DENIED');
+ // Only a job belonging to this purchase may be resumed here.
+ if(sessionStorage.getItem('reportJobAccessToken')!==purchase.ownerToken){
+  for(const key of ['reportJobId','reportJobAccessToken','reportCompleted','reportQualityDraft'])
+   sessionStorage.removeItem(key);
+ }
  freeViewEpoch++;
  openResult();
  return generate(analysisInput,purchase);

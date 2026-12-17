@@ -7,7 +7,7 @@ const {inspect,refund}=require('./report-refund-operator');
 const root=fs.mkdtempSync(path.join(os.tmpdir(),'paid-refund-offline-'));
 const id='11111111-2222-4333-8444-555555555555';
 const jobId='aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee';
-const secret='test_sk_offline_merchant_secret',lookup='test_sk_individual_lookup_secret';
+const secret='test_gsk_offline_merchant_secret',lookup='test_sk_individual_lookup_secret';
 const pkey='opaque-valid-toss-payment-key',amount=9900;
 const digest=x=>crypto.createHash('sha256').update(x).digest('hex');
 function record(orderId,paymentMode){
