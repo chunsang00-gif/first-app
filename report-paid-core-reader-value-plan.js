@@ -201,6 +201,24 @@ function composeReaderParagraph(task,source){
  const focus=task?.evidenceFocus?.tenGodFocus;
  const visible=focus?.monthStem;
  const central=focus?.monthMainHidden;
+ const readings={
+  '비견:편재:visible-controls-hidden':[
+   '내가 맡을 몫과 쓸 수 있는 돈',
+   '태어난 달의 겉글자는 자기 몫을 직접 맡는 뜻이고, 안쪽 글자는 여러 곳에서 돈과 재료를 마련하는 뜻입니다. 이 사주에서는 맡은 일의 범위가 쓸 수 있는 자원을 제한한다고 풉니다.',
+   '공동 구매를 맡았다면 계좌에 모인 돈 전부를 내 뜻대로 쓸 수는 없습니다. 다른 사람이 용도를 정해 보낸 돈을 빼야 내가 움직일 수 있는 금액이 나옵니다.'],
+  '상관:겁재:hidden-generates-visible':[
+   '새 방식을 시험할 여지',
+   '태어난 달의 겉글자는 다른 방법을 제안하는 뜻이고, 안쪽 글자는 함께 쓰는 자원을 나누는 뜻입니다. 사주에서는 안쪽의 분담이 겉의 제안을 뒷받침한다고 풉니다.',
+   '작업 순서를 바꾸자는 제안이 나왔다고 해보죠. 함께 쓰는 장비를 한 시간 비워 줄 사람이 있다면, 말로만 설명하던 방식을 직접 시험할 수 있습니다.']
+ };
+ const selected=readings[[visible?.tenGod,central?.tenGod,focus?.elementLink?.kind].join(':')];
+ if(selected&&task.calculatedOpening&&source?.[visible.sourceId]?.tenGod===visible.tenGod&&source?.[central.sourceId]?.tenGod===central.tenGod){
+  const [label,roles,condition]=selected;
+  const opening=task.calculatedOpening;
+  return {label,text:[opening.text,roles,condition].join(' '),basis:{
+   refs:[...new Set([visible.sourceId,central.sourceId,...opening.refs])],interpretation:opening.text+' '+roles,
+   condition,limit:'두 글자의 전통적 관계를 풀이한 예이며 실제 행동과 결과는 확인되지 않습니다.'}};
+ }
  if(task?.calculatedOpening&&visible?.tenGod==='정인'&&central?.tenGod==='정재'&&
     focus.elementLink?.kind==='hidden-controls-visible'&&
     source?.[visible.sourceId]?.tenGod===visible.tenGod&&
