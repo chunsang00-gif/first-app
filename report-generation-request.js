@@ -1858,6 +1858,11 @@ function schema(prompt,transport){
         single.placementContrast.measuredPersonalityStrength!==false||
         single.placementContrast.relativePositionPriority!=='not-assessed'))
      throw Error('PAID_SINGLE_SOURCE_THESIS_MISMATCH:'+chapterId+':'+topic);
+    if(single.placementContrast&&prompt.paidCompactDomainContext===true){
+     const refs=single.sourcePlacements.map(row=>row.ref);
+     basis.properties.refs.minItems=refs.length;
+     basis.properties.refs.description='이 문단에서 비교하는 자리의 출처를 모두 한 번씩 인용한다: '+refs.join(' / ');
+    }
     // A relationship answer cannot borrow a symbol from another natal position.
     if(chapterId==='relationship'&&topic==='closeness'){
      if(single.sourcePlacements.some(row=>!/^natal\.day\.hidden\./.test(row.ref)))
@@ -2426,6 +2431,13 @@ function restoreEvidence(value,prompt){
       throw Error('AI report service domain MBTI comparison missing natal basis: '+id+':'+topic);
     }
     if(!allowed.size||b.refs.some(ref=>!allowed.has(ref)))throw Error('AI report service unrelated paragraph basis: '+id+':'+topic);
+    if(id==='mbti_contradiction'&&b.refs.includes('person.mbti')){
+     const type=payload.source['person.mbti']?.type;
+     if(/^[EI][SN][TF][JP]$/.test(type)&&typeof p.text==='string'){
+      p.text=p.text.replace(/입력한 ([SN]) 선호/g,(original,letter)=>
+       letter===type[1]?'입력한 '+type+'의 '+letter+' 선호':original);
+     }
+    }
     if(id==='mbti_contradiction'&&topic==='agreement'&&
        payload.source['person.mbti']?.type==='ISFP'&&allowed.has('natal.month.stem')&&
        payload.source['natal.month.stem']?.tenGod==='정인'){

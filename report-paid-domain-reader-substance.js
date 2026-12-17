@@ -30,7 +30,8 @@ function inspect(paragraph,chapterId,topicId,thesis){
  const [a,b]=categories.map(k=>WORDS[k].test(text));
  if(!a||!b)return 'missing-chart-specific-role-meanings';
  const pairedOmission=/만\s*보면[^.!?。！？\n]{0,65}빠(?:지|질)[^.!?。！？\n]{0,50}만\s*보면/;
- if(!CONDITIONAL.test(text)&&!pairedOmission.test(text))
+ const distinctLimits=/만\s*살피면[^.!?]{1,65}빠질[^.!?]{1,65}만\s*검토하면[^.!?]{1,65}부족/.test(text);
+ if(!CONDITIONAL.test(text)&&!pairedOmission.test(text)&&!distinctLimits)
   return 'missing-two-sided-reading-difference';
  return null;
 }
