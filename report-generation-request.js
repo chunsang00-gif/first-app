@@ -597,6 +597,18 @@ function compile(prompt){
      const ref=require('./report-paid-annual-integrated-scope').repeatedDayDemand(prompt.facts,source);
      if(ref)topic.annualRepeatedDayDemandRef=ref;
     }
+    // The annual impact topic owns ONLY secondary exact day-pair tables,
+    // never a second version of the separately written clash/harmony chapter.
+    if(chapterId==='year_2027'&&topicId==='impact'&&topic.mode!=='state-limits'){
+     const day=require('./report-paid-annual-day-context').build(prompt.facts);
+     if(day){
+      if(day.sourceRef&&(!Object.hasOwn(source,day.sourceRef)||
+         source[day.sourceRef]?.dayBranch!==day.dayBranch||
+         source[day.sourceRef]?.annualBranch!==day.yearBranch))
+       throw Error('PAID_ANNUAL_DAY_SCOPE_UNVERIFIED');
+      topic.sourceOwnedAnnualDayContext=day;
+     }
+    }
     const permitted=[...allowedRefs(payload,topic,chapterId,topicId)];
     topic.citableFacts=permitted.map(id=>{
      const fact=source[id]||{};
@@ -835,18 +847,6 @@ function compile(prompt){
          source[integrated.sourceRef].stemTenGod!==integrated.annualGod)
        throw Error('PAID_ANNUAL_INTEGRATED_SCOPE_UNVERIFIED');
       topic.sourceOwnedAnnualIntegratedScope=integrated;
-     }
-    }
-    // The annual impact topic owns ONLY secondary exact day-pair tables,
-    // never a second version of the separately written clash/harmony chapter.
-    if(chapterId==='year_2027'&&topicId==='impact'&&topic.mode!=='state-limits'){
-     const day=require('./report-paid-annual-day-context').build(prompt.facts);
-     if(day){
-      if(day.sourceRef&&(!Object.hasOwn(source,day.sourceRef)||
-         source[day.sourceRef]?.dayBranch!==day.dayBranch||
-         source[day.sourceRef]?.annualBranch!==day.yearBranch))
-       throw Error('PAID_ANNUAL_DAY_SCOPE_UNVERIFIED');
-      topic.sourceOwnedAnnualDayContext=day;
      }
     }
     // Only annual money/career CHANGE topics with an exact verified pair
@@ -2422,6 +2422,17 @@ function restoreEvidence(value,prompt){
       !(id==='mbti_contradiction'&&['information','judgment','energy','planning'].includes(topic))&&!( 
      b.refs.includes('person.mbti')&&b.refs.some(ref=>ref.startsWith('natal.'))
     ))throw Error('AI report service missing dual MBTI/Saju evidence: '+id+':'+topic);
+    if(id==='relationship'&&topic==='closeness'&&prompt.paidCompactDomainContext===true&&
+       !b.refs.includes('person.mbti')&&typeof p.text==='string'){
+     // Drop a standalone optional preference aside from a natal-only paragraph.
+     // Mixed interpretations and assertions about the reader still face the citation gate.
+     const type=payload.source['person.mbti']?.type;
+     const lines=p.text.split(/(?<=[.!?。！？])\s+/);
+     const last=lines.at(-1);
+     if(lines.length>1&&type&&last.startsWith('입력된 '+type+'의 ')&&
+        last.includes('별도의 참고일 뿐')&&last.endsWith('알려 주지는 않습니다.'))
+      p.text=lines.slice(0,-1).join(' ');
+    }
     if(linkedDomainIds.has(id)&&payload.source['person.mbti']){
      const saysMbti=new RegExp('(?:\\bMBTI\\b|\\b'+payload.source['person.mbti'].type+'\\b|성격\\s*유형)', 'i')
       .test([p.label,p.text].join(' '));
