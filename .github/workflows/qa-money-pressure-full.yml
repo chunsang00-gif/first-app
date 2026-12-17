@@ -27,6 +27,16 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --ignore-scripts --no-audit --no-fund
+      - uses: actions/download-artifact@v4
+        with:
+          name: review-${{ matrix.concern }}
+          run-id: 49962678524
+          github-token: ${{ github.token }}
+      - env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          node report-qa-secure-archive.js decrypt premium-first-chapter-qa.enc restore
+          rm premium-first-chapter-qa.enc
       - name: Generate synthetic report
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}

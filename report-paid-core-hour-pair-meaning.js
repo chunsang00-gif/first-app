@@ -85,6 +85,16 @@ function build(packet,source,proof){
 // Editorially reviewed applications indexed by the calculated role pair and
 // direction. A matching direction alone cannot select either paragraph.
 const APPLICATIONS=Object.freeze({
+ 'day-controls:겁재:정재':{
+  label:'공동 지출 뒤에 남는 돈',
+  roles:'태어난 시간의 겉글자는 함께 쓸 돈을 나누는 뜻이고, 태어난 시간의 안쪽 글자는 매달 정해진 비용을 감당하는 뜻입니다.',
+  condition:'가령 둘이 나눠 내던 비용을 이번 달에 혼자 맡는다면, 수입이 같아도 다음 달까지 묶어 둘 수 있는 돈은 줄어듭니다. 공동 부담에서 내 몫이 얼마인지 알아야 매달 남길 금액도 정할 수 있다는 풀이입니다.'
+ },
+ 'control-on-day:겁재:정관':{
+  label:'역할이 정하는 분담의 선',
+  roles:'태어난 시간의 안쪽 글자는 정해진 절차와 책임을 지키는 뜻이고, 겉글자는 여러 사람이 일의 몫을 나누는 뜻입니다.',
+  condition:'둘이 작업을 나눠도 최종 승인 권한이 한 사람에게만 있다면 검토까지 반씩 맡을 수는 없습니다. 이 풀이에서는 일을 얼마나 나눌지 정하기 전에 어느 책임을 넘길 수 있는지 살핍니다.'
+ },
  'day-controls:정인:식신':{
   label:'도움을 받아 결과를 만드는 조건',
   roles:'태어난 시간의 겉글자는 안내를 받아 배우는 뜻입니다. 태어난 시간의 안쪽 글자는 배운 것을 결과물로 만드는 뜻입니다.',
