@@ -19,7 +19,7 @@ function inspect(input){
  const blueprint=guidance.preflight(packet);
  const batchPlan=require('./report-paid-batch-plan');
  const coverage=require('./report-chapter-selection').select(batchPlan.chapterGroups,blueprint,{
-  mode:'adaptive-v1',readerQuestion:packet.person?.readerDecision
+  mode:'adaptive-v1',readerQuestion:packet.person?.readerDecision,mbti:packet.person?.mbti
  });
  const ids=coverage.canGenerate?batchPlan.plan(coverage.groups)[0]:['saju_core'];
  const prompt={paidWholeNatalContext:true,separateReaderQuestionFromCore:ids.length===1,stage:'body',facts:packet,requestedSections:ids,

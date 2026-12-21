@@ -342,7 +342,8 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
  // the normal paid end-to-end route now rejects known buyer-neutral filler.
  const coverage=require('./report-chapter-selection').select(
   groups,editorialBlueprint,{mode:'adaptive-v1',
-   readerQuestion:packet.person?.readerDecision});
+   readerQuestion:packet.person?.readerDecision,
+   ...(options.paidWholeNatalContext===true?{mbti:packet.person?.mbti}:{})});
  groups=coverage.groups;
  const plannedIds=coverage.plannedIds;
  if(!coverage.canGenerate)return {status:'blocked',packet,coverage,

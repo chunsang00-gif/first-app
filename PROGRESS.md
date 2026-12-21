@@ -46,3 +46,13 @@
 - 새 GitHub Actions 실행 기록은 확인하지 못했고, Chromium 설치는 반복하지 않았다. 유료 호출·결제·배포 없음.
 - RED: `node report-product-coverage-tests.js` 종료값 1로 기존 안내 오류를 재현했다. GREEN: 첫 장이 사용하는 동일 질문 분류와 두 선택 파서를 사용해 업무 압박 질문의 제외 이유를 분리했다. 두 선택이 입력됐다고만 명시하며 별도 장이나 최신 본문을 약속하지 않는다. 기존과 동일한 6장 후보·판매 제한, 승인 없는 모델 호출 0회. 수정 후 검증 실패 0회, 롤백 0회.
 - 수정 파일: `PLAN.md`, `PROGRESS.md`, `report-chapter-selection.js`, `report-product-coverage.js`, `report-product-coverage-tests.js`. 독립 검수와 전체 검사 후 작업 브랜치에 반영한다.
+- 종료: 독립 복사본의 `14d190a`에서 양쪽 선택 순서, 금전, 질문 없음, 지원 범위 밖 대조가 통과했다. 전체 자동·HTTP 검사도 PASS, 실제 모바일은 HOLD. 동일 Git 트리를 [GitHub `8d8f8d1`](https://github.com/chunsang00-gif/first-app/commit/8d8f8d12dd92bd7e6edce016f63565255e28c4f0)에 발행했다. 최신 원고 전문 미검증으로 판매 보류.
+- 다음 단일 검증: 출생일시와 두 선택을 고정한 채 MBTI 유형만 달리한 대조 입력으로, 같은 달력 근거를 유지하고 MBTI 부분만 바뀌는지 실제 공급자 요청에서 오프라인 확인한다. 실제 모델 호출은 하지 않는다. 대표 사례에서 확인된 6장 범위는 완료 조건인 12장·35항목 합격으로 집계하지 않는다.
+
+## 2026-12-22 00:00 KST: MBTI 개인화·미입력 비교 장 대조 (CONTENT-02A)
+
+- 정기 회차에서 직전 기록을 이어받았다. 동일 출생과 질문에서 유형만 바꾸면 계산된 위치와 정상 생성기의 첫 사주 요청은 그대로였고, MBTI 장에 별도로 전달하는 자기 입력 선호만 바뀌었다. 유형을 모를 때는 실제 MBTI 근거가 없는데도 구매 전에 비교 장과 “두 풀이가 다르게 설명할 수 있는 조건”을 표시했다.
+- 변경 범위: 적응형 구매 전 안내·결제 전 적합성 확인·현재 유료 생성기에서 미입력/‘모름’인 경우 비교 장 자체를 제외하고 이유를 안내한다. 남던 한 항목은 기본 장과 출생월 근거가 겹치며 새로운 비교를 입증하지 못했다. 유효 유형, 과거 방식, 12장·35개 정의, 기존 디자인과 캐릭터는 유지한다.
+- 다음 단일 작업: 최신 생성 원문 검수의 첫 관문에 쓸 합성 금전 사례 1건의 ‘무료 풀이 대비 첫 유료 장’ 검수 준비를 한다. 공급자 직전의 현재 입력 범위·예상 요청 수·근거 및 통과 기준을 확인하고, 실제 호출·재호출은 승인 없이는 실행하지 않는다. 모바일 및 최신 실물 원문은 별도 보류다.
+- RED: `node report-product-coverage-tests.js` 종료 1, “must not advertise MBTI comparison when no type was entered” 반례 재현. GREEN: 구매 범위·장 선택·정상 생성기 첫 요청·결제 전 적합성의 네 표적 검사 통과. 파일: `PLAN.md`, `PROGRESS.md`, `report-chapter-selection.js`, `report-launch-two-cases-preflight-tests.js`, `report-paid-core-precharge-value.js`, `report-product-coverage-tests.js`, `report-product-coverage.js`, `report-server-contract.js`.
+- 별도 QA: 동일 차트 ISFP/INTJ/모름/미입력 × 현재·기존 생성 경로 8건을 공급자 호출 직전까지 확인. 현재 미입력은 6장 중 비교 장만 빠지고, 유효 유형과 기존 경로는 6장 유지. 전체 정의는 12장·35항목 그대로이며 실물 합격이 아니다. 수정 후 표적 실패 0회·롤백 0회. 실제 API·결제·배포 없음.

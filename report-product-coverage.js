@@ -90,6 +90,7 @@ const WHY=Object.freeze({
  'no-specific-buyer-stress-question':'스트레스에 관한 별도 질문이 없거나 해당 분야의 독립된 풀이가 없어 이 장을 제외했습니다.',
  'no-explicit-buyer-choice-for-integration':'독립적으로 비교할 고객 선택이 없어 기존 풀이를 반복하는 종합 장은 제외했습니다.',
  'pressure-choice-entered-no-separate-chapter':'업무 압박의 두 선택은 입력됐지만, 같은 고민을 별도의 일반 조언으로 반복하지 않도록 이 장은 제외했습니다.',
+ 'mbti-type-not-entered':'MBTI 유형을 입력하지 않아 사주와 MBTI를 비교하는 장은 제외했습니다.',
  'buyer-choice-already-owned-by-core-and-domain':'입력한 동일한 두 선택은 기본 풀이와 해당 분야에서 다룹니다. 같은 고민을 일반적인 결정·종합 조언으로 반복하지 않도록 이 장은 제외했습니다.'
 });
 // These two brief reader paragraphs come from the SAME source-owned
@@ -147,7 +148,7 @@ function calculate(input){
  // The customer-visible pre-purchase composition MUST match the real
  // adaptive-v1 paid generator, including buyer-neutral editorial omissions.
  const choice=selection.select(groups,blueprint,{mode:'adaptive-v1',
-  readerQuestion:packet.person?.readerDecision});
+  readerQuestion:packet.person?.readerDecision,mbti:packet.person?.mbti});
  const expected=quality.IDS;
  if(JSON.stringify(groups.flat())!==JSON.stringify([
     'saju_core','mbti_contradiction','decision','stress',
@@ -232,13 +233,14 @@ function calculate(input){
     !['use-primary','use-verified-fallback','state-limits'].includes(mode)))
    throw Error('PRODUCT_COVERAGE_MISSING_TOPIC_DECISION:'+id);
   const active=selected?entries.filter(key=>modes[key]!=='state-limits'):[];
-  const excludedTopics=selected?entries.filter(key=>modes[key]==='state-limits')
+  const omitted=choice.omitted.find(x=>x.id===id);
+  const noMbti=omitted?.reason==='mbti-type-not-entered';
+  const excludedTopics=selected||noMbti?entries.filter(key=>noMbti||modes[key]==='state-limits')
    .map(key=>({id:key,title:scopedTitle(id,key),
-    reason:id==='mbti_contradiction'&&['information','judgment','energy','planning'].includes(key)?
+    reason:noMbti?WHY['mbti-type-not-entered']:id==='mbti_contradiction'&&['information','judgment','energy','planning'].includes(key)?
      '해당 MBTI 선호가 확인되지 않아 이 질문을 제외했습니다.':
      '이 질문에만 사용할 별도의 계산 근거가 확인되지 않았습니다.'
    })):[];
-  const omitted=choice.omitted.find(x=>x.id===id);
   if(selected&&(!active.length||
     !active.includes(blueprint[id].anchorTopic)))throw Error('PRODUCT_COVERAGE_INVALID_ANCHOR:'+id);
   // The displayed questions are derived from the same canonical evidence
@@ -270,7 +272,7 @@ function calculate(input){
     productProposal.freeBaselineTopicCount!==alreadyFree||
     productProposal.additionalTopicCandidateUpperBound!==additional)
   throw Error('PRODUCT_COVERAGE_FREE_VS_ADDITIONAL_SCOPE_DRIFT');
- const excludedWithinPlanned=chapters.reduce((n,x)=>n+x.excludedTopics.length,0);
+ const excludedWithinPlanned=chapters.filter(x=>x.includedInPlan).reduce((n,x)=>n+x.excludedTopics.length,0);
  const omittedWithChapter=chapters.filter(x=>!x.includedInPlan)
   .reduce((n,x)=>n+x.definedTopicSlots,0);
  const historicalDefinitionShortfall=Math.max(0,35-currentDefined);
@@ -286,7 +288,7 @@ function calculate(input){
     chapters.some(c=>c.eligibleTopics.length!==c.eligibleTopicUpperBound||
     (c.includedInPlan?
      c.eligibleTopics.length+c.excludedTopics.length!==c.definedTopicSlots:
-     c.excludedTopics.length!==0)))
+     c.excludedTopics.length!==(c.omittedReason===WHY['mbti-type-not-entered']?c.definedTopicSlots:0))))
   throw Error('PRODUCT_COVERAGE_COUNT_MISMATCH');
  return {
   status:'ready',kind:'prepurchase-report-scope-v1',
@@ -336,7 +338,7 @@ function alreadyPublicDomainReadings(packet,options){
  if(packet?.status!=='ready')throw Error('FREE_DOMAIN_CONTEXT_NEEDS_CALCULATED_PACKET');
  const blueprint=guidance.preflight(packet);
  const choice=selection.select(groups,blueprint,{mode:'adaptive-v1',
-  readerQuestion:packet.person?.readerDecision});
+  readerQuestion:packet.person?.readerDecision,mbti:packet.person?.mbti});
  return independentDomainReadings(packet,blueprint,new Set(choice.plannedIds),options);
 }
 // The unauthenticated purchase route exposes scope, while the existing

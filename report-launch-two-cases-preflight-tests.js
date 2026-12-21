@@ -21,7 +21,7 @@ async function capture(input){
  assert.equal(decision.customerSaleApproved,false);
  assert.equal(decision.modelQualityValidated,false);
  const stopped=new Error('OFFLINE_CAPTURE');
- let first;
+ let first,planned;
  await assert.rejects(contract.generate(input,async prompt=>{
   assert.deepEqual(prompt.requestedSections,['saju_core']);
   const output=writer.compile(prompt);
@@ -38,10 +38,12 @@ async function capture(input){
   first={
    domain:hour.readerDomain,refs:hour.sourceRefs,hiddenRole:hour.hourHiddenRole,
    chartHour:prompt.facts.chart.hour,opening:temperament.calculatedOpening?.text,
-   reading:temperament.sourceOwnedHourPairMeaning
+   reading:temperament.sourceOwnedHourPairMeaning,planned,
+   natal:Object.fromEntries(Object.entries(output.source).filter(([id])=>id.startsWith('natal.'))),
+   coreMbtiRef:Object.hasOwn(output.source,'person.mbti')
   };
   throw stopped;
- },()=>{},()=>{},[],{paidWholeNatalContext:true}),e=>e===stopped);
+ },p=>{planned=p.total},()=>{},[],{paidWholeNatalContext:true}),e=>e===stopped);
  return first;
 }
 (async()=>{
@@ -49,6 +51,28 @@ async function capture(input){
  const pressureProof=await capture(pressure);
  assert.equal(moneyProof.domain,'money');
  assert.equal(pressureProof.domain,'pressure');
+ const entj=await capture({...pressure,mbti:'ENTJ'});
+ const unknown=await capture({...pressure,mbti:'모름'});
+ for(const row of [pressureProof,entj,unknown])assert.equal(row.coreMbtiRef,false);
+ assert.deepEqual(entj.natal,pressureProof.natal);
+ assert.deepEqual(unknown.natal,pressureProof.natal);
+ assert.equal(entj.planned,pressureProof.planned);
+ assert.equal(unknown.planned,pressureProof.planned-1);
+ const mbtiPlan=mbti=>require('./report-analysis-guidance')
+  .preflight(require('./report-facts-node').build({...pressure,mbti})).mbti_contradiction.topicTasks;
+ for(const [type,codes] of [['ISFP',['S','F','I','P']],['ENTJ',['N','T','E','J']]]){
+  const plan=mbtiPlan(type);
+  assert.deepEqual(['information','judgment','energy','planning'].map(k=>plan[k].sourceOwnedPreference.selectedCode),codes);
+  for(const k of ['information','judgment','energy','planning'])
+   assert.deepEqual(plan[k].allowedSourceRefs,['person.mbti']);
+ }
+ assert.equal(mbtiPlan('모름').information.sourceOwnedPreference,null);
+ const purchase=require('./report-product-coverage');
+ for(const [mbti,row] of [['ISFP',pressureProof],['ENTJ',entj],['모름',unknown]]){
+  const input={...pressure,mbti},shown=purchase.calculate(input);
+  assert.equal(shown.estimate.plannedChapters,row.planned);
+  assert.equal(checkout.inspect(input).eligible,true);
+ }
  assert.notDeepEqual(moneyProof.refs,pressureProof.refs);
  assert.notEqual(moneyProof.hiddenRole,pressureProof.hiddenRole);
  const reversedProof=await capture(reversed);

@@ -15,6 +15,7 @@ const domains=new Set(['decision','money','career','relationship','stress']);
 // This is an editorial MINIMUM, not a prediction or expert certification.
 function editorialOmission(id,options){
  if(options?.mode!=='adaptive-v1')return null;
+ if(id==='mbti_contradiction'&&options.mbti!==undefined&&!/^[EI][SN][TF][JP]$/.test(options.mbti))return 'mbti-type-not-entered';
  const question=typeof options.readerQuestion==='string'?
   options.readerQuestion.trim():'';
  const valid=question.length>0&&question.length<=140&&

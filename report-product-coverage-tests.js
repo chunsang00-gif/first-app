@@ -75,6 +75,13 @@ const names=['NODE_ENV','RENDER','PAID_CORE_DEPTH_V2',
   for(const q of [undefined,'업무 압박 때문에 책임 범위가 고민입니다.',
    '마감 일정을 조정할지 업무 요청을 거절할지 고민입니다.'])
    assert(omitted(q).every(x=>!x.includedInPlan&&!x.omittedReason.includes('업무 압박의 두 선택은 입력됐지만')));
+  // Same chart and question: an absent preference cannot be sold as an MBTI comparison.
+  const mbtiRows=Object.fromEntries(['ISFP','ENTJ','모름'].map(mbti=>[mbti,
+   coverage.calculate({...pressureBase,mbti,readerDecision:'업무 압박 때문에 마감 일정을 조정할지 업무 요청을 거절할지 고민입니다.'})
+    .estimate.chapters.find(c=>c.id==='mbti_contradiction')]));
+  for(const type of ['ISFP','ENTJ'])assert.equal(mbtiRows[type].includedInPlan,true);
+  assert.equal(mbtiRows['모름'].includedInPlan,false,'must not advertise MBTI comparison when no type was entered');
+  assert.match(mbtiRows['모름'].omittedReason,/MBTI.*입력/);
   const checked=[];
   for(const [birthDate,birthTime,calendar,chapters,expectedEligible] of cases){
    const input={calendar,birthDate,birthTime,gender:'male',
