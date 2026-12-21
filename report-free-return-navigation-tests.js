@@ -166,5 +166,50 @@ const active=n=>screens[n-1].classList.contains('active');
  assert(active(1));
  assert.equal(coverage.count,beforeQueued,'abandoned result callback must be a no-op');
  assert.equal(calls.length,3,'no extra calculation during these races');
+ // Same synthetic birth time and money concern as the offline first paid
+ // wire capture. Run the actual calculation and scope handlers in-process.
+ const {handler}=require('./server'),{EventEmitter}=require('node:events'),requestPaths=[];
+ let freePacket;
+ async function dispatch(url,opts){
+  assert(['/api/calculate','/api/report-coverage'].includes(url),'never request payment or provider');
+  requestPaths.push(url);
+  const req=Object.assign(new EventEmitter(),{url,method:'POST',headers:{},socket:{remoteAddress:'127.0.0.1'}});
+  let status,packet;
+  const pending=handler(req,{writeHead(code){status=code;},end(data){packet=JSON.parse(data);}});
+  req.emit('data',opts.body);req.emit('end');await pending;
+  assert.equal(status,200);
+  if(url==='/api/calculate')freePacket=packet;
+  return {ok:true,json:async()=>packet};
+ }
+ Object.assign(els.birthYear,{value:'1994'});Object.assign(els.birthMonth,{value:'10'});
+ Object.assign(els.birthDay,{value:'15'});Object.assign(els.time,{value:'02:20'});
+ els.readerDecision.value='적금을 유지할지 대출을 상환할지 고민입니다.';
+ ctx.fetch=dispatch;
+ let view;
+ ctx.REPORT_API.coverage=async input=>{
+  const response=await dispatch('/api/report-coverage',{body:JSON.stringify(input)});
+  view=await response.json();return view;
+ };
+ await els.next.onclick();assert(active(2));
+ const confirmation=els.summary.innerHTML;
+ assert.match(confirmation,/1994-10-15/);assert.match(confirmation,/02:20/);
+ assert(!confirmation.includes('겉글자가 안쪽 글자를 제약'));
+ await els.next.onclick();assert(active(3));
+ await scheduled.shift()();
+ assert.match(els.reportMeta.textContent,/1994-10-15 · 02:20 · 서울 · ISFP/);
+ assert.deepEqual(requestPaths,['/api/calculate','/api/report-coverage']);
+ const {birthplace,...withoutCity}=freePacket.calculationInput;
+ assert.equal(birthplace,'서울','the actual wizard requires a city');
+ assert.deepEqual(freePacket.chart,require('./report-facts-node').build(withoutCity).chart,
+  'city required by wizard must not change the paired offline fixture chart');
+ const markup=els.reportBody.innerHTML;
+ assert.equal(view.firstChapterFeasibility.status,'source-candidate-not-validated');
+ assert.match(markup,/6개 장 · 작성 후보 최대 17개 항목/);
+ assert.match(markup,/현재 유료 판매 불가/);
+ assert.match(markup,/지금은 구성안만 확인할 수 있습니다/);
+ assert(!Object.hasOwn(view,'readingSample')&&!Object.hasOwn(view,'interpretivePreviews'));
+ assert(!markup.includes('태어난 시간의 겉글자가 안쪽 글자를 제약합니다.'));
+ assert(!markup.includes('풀이 본문은 결제를 확인한 뒤 제공합니다.'),
+  'scope-only HOLD must not instruct or imply that checkout delivers a report now');
  console.log('PASS actual input-confirm-result browser flow: free calculation once per stable input, no second free API on results, retry coverage separately, offline retry retains inputs and new name forces verification; 0 paid calls');
 })().catch(e=>{console.error(e);process.exitCode=1});

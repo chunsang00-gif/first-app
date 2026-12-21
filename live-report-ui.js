@@ -118,7 +118,7 @@ async function showCoverage(validatedInput,isCurrent=()=>true){
  <section class="section report-coverage">
  <h2>맞춤형 심화 풀이 구성안</h2>
  <p><strong>기본 해석 ${proposal.mainChapterCount}개 장 + 2027년 추가 분야 ${proposal.conditionalChapterCount}개 장</strong>을 계산 근거에 따라 선택했습니다.</p>
- <p><strong>${proposal.plannedChapterCount}개 장 · 작성 후보 최대 ${proposal.topicCandidateUpperBound}개 항목</strong>입니다. 풀이 본문은 결제를 확인한 뒤 제공합니다.</p>
+ <p><strong>${proposal.plannedChapterCount}개 장 · 작성 후보 최대 ${proposal.topicCandidateUpperBound}개 항목</strong>입니다. 지금은 구성안만 확인할 수 있습니다. 결제와 보고서 전달은 판매 승인 후에 시작됩니다.</p>
  <p class="meta">장마다 펼쳐 볼 수 있는 세부 질문은 실제 계산에서 작성 후보로 선택된 항목만 보여 줍니다. 이것만으로 개인별 풀이가 완성됐다는 뜻은 아닙니다.</p>
  <h3>기본 해석 구성</h3>
  <ul>${primary.map(x=>`<li><strong>${esc(x.name)} · 최대 ${x.eligibleTopicUpperBound}개 항목</strong><details><summary>작성 후보 질문 보기</summary><ul>${x.eligibleTopics.map(t=>`<li>${esc(t.title)}</li>`).join('')}</ul></details></li>`).join('')}</ul>

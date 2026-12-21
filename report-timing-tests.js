@@ -110,7 +110,7 @@ assert.equal(createTiming().snapshot().sampleCount,0);
  await pending;
  assert(body.innerHTML.includes('맞춤형 심화 풀이 구성안'));
  assert(body.innerHTML.includes('작성 후보 최대 2개 항목'));
- assert(body.innerHTML.includes('풀이 본문은 결제를 확인한 뒤 제공합니다.'));
+ assert(body.innerHTML.includes('지금은 구성안만 확인할 수 있습니다. 결제와 보고서 전달은 판매 승인 후에 시작됩니다.'));
  assert(body.innerHTML.includes('기본 해석 1개 장 + 2027년 추가 분야 0개 장'));
  assert(!body.innerHTML.includes('태어난 달에서 확인되는 두 근거'));
  assert(!body.innerHTML.includes('2027년 계산에서 추가되는 질문'));
