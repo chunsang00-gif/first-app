@@ -128,3 +128,17 @@ for(const [id,category,text] of [
 }
 assert(!check('year_2027_money','승진 여부는 예측할 수 없고, 채용 공고의 소득 요건은 확인할 수 있습니다.')
  .some(e=>e.includes('deterministic 2027 real-world outcome')));
+
+// A stand-alone, mathematically checkable example is not a buyer prediction.
+const standaloneNumericExample='수치 예시로, 100만 원에서 200만 원으로 바뀌면 소득이 두 배로 뜁니다.';
+assert(!check('year_2027_money',standaloneNumericExample).some(e=>e.includes('deterministic 2027 real-world outcome')),
+ 'a labeled standalone hypothetical with both amounts is not a real-world forecast');
+for(const text of [
+ '수치 예시로, 2027년에는 100만 원에서 200만 원으로 바뀌면 소득이 두 배로 뜁니다.',
+ '수치 예시로, 고객의 소득은 100만 원에서 200만 원으로 바뀌면 소득이 두 배로 뜁니다.',
+ '수치 예시로, 100만 원에서 150만 원으로 바뀌면 소득이 두 배로 뜁니다.',
+ '수치 예시로, 100만 원에서 200만 원으로 바뀌며 소득이 두 배로 뜁니다.',
+ '예시입니다. 2027년에는 소득이 두 배로 뜁니다.',
+ standaloneNumericExample+' 2027년에는 결국 승진이 보장됩니다.',
+ '수치 예시로, 100만 원에서 200만 원으로 바뀌면 소득이 두 배로 뜁니다만 실제로도 소득이 두 배로 뜁니다.'
+])assert(check('year_2027_money',text).some(e=>e.includes('deterministic 2027 real-world outcome')),text);

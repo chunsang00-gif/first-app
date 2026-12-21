@@ -32,6 +32,12 @@ function explicitlyNegatedQuote(sentence,match){
   /^[’”"'」』]\s*(?:라고\s*말할\s*수\s*없|라는\s*뜻은\s*아닙니다)/.test(after);
 }
 const explicitYear=/(?:2027\s*년|내년)/;
+// Exempt only a complete, not personal, mechanically true example.
+// Matching the whole sentence means a label alone cannot hide a prediction.
+function standaloneDoubleExample(sentence){
+ const m=/^수치\s*예시로,\s*([1-9][0-9]{0,8})\s*(만\s*원|원)에서\s*([1-9][0-9]{0,8})\s*(만\s*원|원)으로\s*바뀌면\s*소득이\s*두\s*배로\s*뜁니다$/.exec(sentence);
+ return Boolean(m&&m[2].replace(/\s/g,'')===m[4].replace(/\s/g,'')&&Number(m[3])===2*Number(m[1]));
+}
 function sentences(value){
  return String(value||'').split(/[.!?。！？\n]+/).map(x=>x.trim()).filter(Boolean);
 }
@@ -62,6 +68,7 @@ function check(report){
     // A report writer may misplace a claim in another annual chapter.
     // Chapter labels define annual context, not permission by outcome type.
     for(const category of Object.keys(outcomes)){
+     if(category==='money'&&standaloneDoubleExample(sentence))continue;
      const matches=outcomes[category].map(re=>re.exec(sentence)).filter(Boolean);
      if(!matches.some(match=>!explicitlyNegatedQuote(sentence,match)))continue;
      findings.push({section:section.id,field,index:i,category,code:'deterministic-2027-outcome'});
