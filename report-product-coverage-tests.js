@@ -60,6 +60,21 @@ const names=['NODE_ENV','RENDER','PAID_CORE_DEPTH_V2',
   assert(noChoiceReasons.every(x=>/고객|선택|비교/.test(x)&&
    !x.includes('근거가 부족합니다')),
    'a topic-only buyer must be told the REAL omission reason, not false missing evidence');
+  const pressureBase={calendar:'solar',birthDate:'1982-01-15',birthTime:'14:20',gender:'male',mbti:'ISFP'};
+  const pressureChoice=coverage.calculate({...pressureBase,
+   readerDecision:'업무 압박 때문에 마감 일정을 조정할지 업무 요청을 거절할지 고민입니다.'});
+  assert.equal(pressureChoice.status,'ready');
+  assert.equal(pressureChoice.purchaseEnabled,false);
+  assert.equal(pressureChoice.modelCalls,0);
+  const decisionRows=pressureChoice.estimate.chapters.filter(c=>['decision','integrated_judgment'].includes(c.id));
+  assert.equal(decisionRows.length,2);
+  assert(decisionRows.every(x=>!x.includedInPlan&&x.omittedReason.includes('업무 압박의 두 선택은 입력됐지만')),
+   'customer preview must acknowledge the verified pressure pair without promising an extra chapter');
+  const omitted=(readerDecision)=>coverage.calculate({...pressureBase,readerDecision}).estimate.chapters
+   .filter(c=>['decision','integrated_judgment'].includes(c.id));
+  for(const q of [undefined,'업무 압박 때문에 책임 범위가 고민입니다.',
+   '마감 일정을 조정할지 업무 요청을 거절할지 고민입니다.'])
+   assert(omitted(q).every(x=>!x.includedInPlan&&!x.omittedReason.includes('업무 압박의 두 선택은 입력됐지만')));
   const checked=[];
   for(const [birthDate,birthTime,calendar,chapters,expectedEligible] of cases){
    const input={calendar,birthDate,birthTime,gender:'male',

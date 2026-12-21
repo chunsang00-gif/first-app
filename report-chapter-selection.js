@@ -22,6 +22,13 @@ function editorialOmission(id,options){
  const domain=valid?require('./report-paid-reader-question-domain')
   .chosenDomain(question):null;
  const specificStress=domain==='stress';
+ // The paid core recognizes work pressure even when the general domain
+ // matcher returns null for overlapping career/stress words. A parsed
+ // pair is real input, not approval of a separate chapter or drafted text.
+ if((id==='decision'||id==='integrated_judgment')&&!domain&&valid&&
+    require('./report-paid-core-hour-extension').domainFor(question)?.[0]==='pressure'&&
+    require('./report-paid-core-choice-application').alternatives(question))
+  return 'pressure-choice-entered-no-separate-chapter';
  // Work71: a TOPIC question is not necessarily a buyer's DECISION.
  // "I feel tired" has a stress domain but supplies no choice to compare.
  // Count an extra decision/integration chapter only for an expressed choice.
