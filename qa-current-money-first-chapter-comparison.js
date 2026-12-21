@@ -45,6 +45,11 @@ async function inspect(){
   assert.equal(promptAttempts,1);
   const request=JSON.parse(transport);
   const payload=JSON.parse(request.input[1].content);
+  assert.equal(request.model,MODEL);
+  assert.equal(request.max_output_tokens,18000,
+   'current ordinary first-chapter provider output ceiling changed; refresh the cost review');
+  assert.equal(request.reasoning?.effort,'none');
+  assert(!Object.hasOwn(request,'tools')&&!Object.hasOwn(request,'tool_choice'));
   assert.equal(request.store,false);
   assert.equal(request.text.format.strict,true);
   const core=expected.task.chapters.saju_core;
@@ -97,6 +102,10 @@ async function inspect(){
      '금전 상담, 행동 지시, 재정 성과 또는 정답 단정']},
    downstreamBuyerChoiceReview:{verifiedHere:false,requiresQuestionOwnedWriting:true,
     rejectIf:['적금 유지·대출 상환에 같은 조건 반복 또는 한 선택 누락','재정 성과 또는 정답 단정']},
+   verificationPlan:{allowedRequestsBeforeApproval:0,
+    requestedLimitAfterSeparateApproval:1,autoRetryAllowed:false,subsequentBatchesAllowed:false,
+    bindApprovalToExactCandidateModelAndRequestHash:true,providerTimeoutIsNotProofOfZeroBilling:true,
+    outputCeilingIsProviderRequestFieldNotDollarCap:true,accountModelAvailabilityVerified:false},
    oneCallApprovalRequired:true,currentPriceAndModelMustBeVerifiedBeforeApproval:true,
    mayReusePreviousApproval:false,receivedFreshManuscript:false,humanEditorialPassed:false,customerSaleApproved:false};
  }finally{
