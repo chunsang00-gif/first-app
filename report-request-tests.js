@@ -82,6 +82,18 @@ const {createQueue,retryDelay,rateLimitKind}=require('./report-request-control')
   assert(require('./report-quality-node').validate(probe,{}).errors.includes('final conclusion is disclaimer instead of personal insight'),'disclaimer conclusion must fail quality gate: '+ending);
  }
  assert.deepEqual(contract.narrativeMotifLedger([{id:'money',keyJudgment:'책임을 확인하고 기준을 검토한다'},{id:'career',keyJudgment:'책임과 기준을 확인하고 설명한다'}]),[{motif:'rules-and-responsibility',chapters:['money','career']}],'later requests must identify repeated causal theses');
+ const repeatedUnderDistinctHeadlines=contract.narrativeMotifLedger([
+  {id:'money',keyJudgment:'지출이 겹치는 시점을 구별한다',
+   topicConclusions:['누가 비용을 맡는지부터 책임을 확인합니다.']},
+  {id:'career',keyJudgment:'새 업무에서 쓸 수 있는 자원을 나눈다',
+   body:['업무를 맡기 전에 책임과 기준을 확인합니다.']},
+  {id:'relationship',keyJudgment:'일정이 부딪힐 때',
+   body:['한 사람이 책임을 맡습니다. 두 일정이 겹치는지 확인합니다.']}
+ ]);
+ assert.deepEqual(repeatedUnderDistinctHeadlines,
+  [{motif:'rules-and-responsibility',chapters:['money','career']}],
+  'real earlier prose should warn about repeated advice without combining separate sentences');
+
  // 2027 money/career/relationship must not all claim the same annual ten-god.
  const annualSample=require('./report-facts-node').build({calendar:'solar',birthDate:'1990-05-15',birthTime:'10:30',gender:'male',mbti:'INTJ'},2027);
  const annualPlan=require('./report-analysis-guidance').preflight(annualSample);

@@ -77,6 +77,36 @@ assert(composedBody(compose(manuscript,built,original)).includes('이전 결과�
 assert.equal(compose({...manuscript,sections:manuscript.sections.slice(0,1)},built,original),original);
 assert.equal(compose({...manuscript,sections:[{...core,evidence:[]},manuscript.sections[1]]},built,original),original);
 function composedBody(result){return result.body.join(' ');}
+// Work85 is a stored authored reference, not a new provider response.
+const moneyQuestion='적금을 유지할지 대출을 상환할지 고민입니다.';
+const moneyPacket={person:{readerDecision:moneyQuestion}};
+const moneyCore=fs.readFileSync(path.join(__dirname,'qa',
+ 'work85-authored-first-paid-hour-money-reader-1982-0715-0220-20261124.md'),'utf8')
+ .split('### 적금을 그대로 둘까, 대출을 갚을까 — 태어난 시간에서 따로 나오는 질문')[1]
+ ?.split('## 내부 출처 확인')[0].replace(/\*/g,'').trim();
+assert(moneyCore&&moneyCore.length>800);
+const adaptiveMoney=body=>({
+ meta:{readerDecision:moneyQuestion},
+ sections:[{id:'saju_core',bodyTopics:['temperament'],body:[moneyCore]}],
+ finalJudgment:{body:[body]}
+});
+const incompleteMoney=inspect(adaptiveMoney(
+ '대출을 상환하려면 수수료를 확인하고 실제 이자가 얼마나 줄어드는지 먼저 비교합니다. 이미 정한 상환 계획이 현실적인지도 살펴봅니다.'),moneyPacket);
+assert(incompleteMoney.errors.includes('paid-final-delivered-two-choice-contrast-not-explained'));
+assert.deepEqual(inspect(adaptiveMoney(
+ '적금을 유지할 때는 공동 지출을 치른 뒤에도 매달 남길 수 있는 금액을 먼저 확인합니다. 대출을 상환할 경우에는 수수료를 제하고 같은 기간에 실제로 줄일 이자를 비교합니다.'),moneyPacket).errors,[]);
+assert.equal(inspect(adaptiveMoney(moneyQuestion),moneyPacket).applicable,true);
+// Real chart and exact money question select the deterministic summary.
+// Ensure its two conditions still pass the SAME final guard that buyers use.
+const moneyCalc=facts.build({calendar:'solar',gender:'male',mbti:'ISFP',
+ birthDate:'1994-10-15',birthTime:'02:20',readerDecision:moneyQuestion},2027);
+const reviewedMoney=adaptiveMoney(moneyQuestion);
+reviewedMoney.sections[0].evidence=[
+ 'temperament: natal.hour.stem (근거); natal.hour.hidden.己 (근거) / 해석: 공동 부담과 남길 돈'];
+reviewedMoney.finalJudgment=compose(reviewedMoney,moneyCalc,{body:['기존 총평']});
+assert.equal(reviewedMoney.finalJudgment.headline,'상환에 쓸 수 있는 돈부터');
+assert.deepEqual(inspect(reviewedMoney,moneyCalc).errors,[]);
+
 const server=fs.readFileSync(path.join(__dirname,'report-server-contract.js'),'utf8');
 assert(server.includes("require('./report-paid-final-choice-application')"));
 assert(server.includes("pass:Boolean(qa.pass)&&choiceReview.errors.length===0"));

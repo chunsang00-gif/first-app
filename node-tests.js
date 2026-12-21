@@ -328,10 +328,11 @@ run('public API input validation rejects impossible lunar leap month',()=>{
  assert.deepEqual(validate(valid),[]);
 });
 
-run('fact packet discloses absent birthplace and true-solar-time correction',()=>{
+run('fact packet distinguishes the Korean solar-term clock from uncorrected birth clock',()=>{
  const p=F.build({...sample,birthplace:'부산'});
  assert.equal(p.status,'ready');
- assert.equal(p.calculationPolicy.birthplaceUsedForCalculation,false);
+ assert.equal(p.calculationPolicy.birthplaceUsedForCalculation,true);
+ assert.equal(p.calculationPolicy.solarTermClock,'Asia/Seoul');
  assert.equal(p.calculationPolicy.trueSolarTime,false);
  assert.equal(p.calculationPolicy.timezoneConversion,false);
  assert.equal(p.calculationPolicy.lateZiDayBoundary,'civil-day-sect-2');
@@ -347,9 +348,10 @@ run('premium prompt forbids claims of unperformed solar-time conversion',()=>{
 
 run('birthplace limitation is disclosed at entry before report purchase',()=>{
  const html=require('fs').readFileSync('index.html','utf8');
- assert.ok(html.includes('출생지는 기록용이며 시차·태양시 보정에는 사용하지 않습니다.'));
+ assert.ok(html.includes('지원되는 국내 출생의 절기는 한국 표준시 기준입니다.'));
  const p=F.build({...sample,birthplace:'서울'});
- assert.equal(p.calculationPolicy.birthplaceUsedForCalculation,false);
+ assert.equal(p.calculationPolicy.birthplaceUsedForCalculation,true);
+ assert.equal(p.calculationPolicy.solarTermClock,'Asia/Seoul');
 });
 run('birth time near 2-hour pillar boundaries is not silently corrected by birthplace',()=>{
  const base={...sample,birthDate:'2000-06-15',calendar:'solar'};

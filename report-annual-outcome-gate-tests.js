@@ -89,3 +89,24 @@ for(const [id,claim] of [
 }
 
 console.log('PASS deterministic 2027 outcomes blocked in chapters and synthesis; ordinary limits allowed; no paid calls');
+
+for(const text of [
+ '2027년에는 결국 승진이 보장됩니다.',
+ '2027년에는 소득이 두 배로 뜁니다.',
+ '2027년에는 수입이 2배로 증가합니다.'
+]){
+ assert(check('year_2027',text).some(e=>e.includes('deterministic 2027 real-world outcome')),text);
+ for(const field of ['trigger','action','reason']){
+  const routine={trigger:'실적을 정리할 때',action:'검토 일정을 잡습니다.',reason:'기록을 확인합니다.',[field]:text};
+  const report={sections:[],finalJudgment:{headline:'정리',routines:[routine]}};
+  assert(gate.check(report).some(f=>f.section==='finalJudgment'&&f.field==='routines'),text+' '+field);
+  assert(quality.verifyEvidenceAgainstFacts(report,packet).errors.some(e=>e.includes('deterministic 2027 real-world outcome')),text+' '+field);
+ }
+}
+for(const text of [
+ '2027년 승진이 보장된다는 뜻은 아닙니다.',
+ '2027년에는 소득이 두 배로 뛸 경우를 가정해 비상금을 점검합니다.',
+ '2027년에 소득이 두 배로 뛰는지 확인해 보세요.',
+ '2027년에는 승진 가능성을 보장할 수 없습니다.',
+ '2027년에 ‘승진이 보장됩니다’라고 말할 수 없습니다.'
+])assert(!check('year_2027',text).some(e=>e.includes('deterministic 2027 real-world outcome')),text);

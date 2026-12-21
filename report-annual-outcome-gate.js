@@ -9,12 +9,13 @@ const scope={
 };
 const outcomes={
  money:[
+  /(?:연봉|월급|급여|수입|매출|재산|자산|소득)(?:이|가|은|는)?\s*(?:(?:결국|반드시|확실히)\s*)?(?:[1-9][0-9]*|두|세|네|몇)\s*배(?:로|가)\s*(?:뜁니다|오릅니다|늘어납니다|증가합니다|됩니다)/,
   /(?:연봉|월급|급여|수입|매출|재산|자산|금전|소득|돈)(?:이|가|은|는|을)?\s*(?:(?:반드시|확실히|크게|더|급격히)\s*)?(?:늘어(?:납니다|납니다|날\s*것입니다)|증가(?:합니다|하게\s*됩니다|할\s*것입니다)|오릅니다|올라갑니다|줄어듭니다|감소합니다|불어납니다)/,
   /(?:큰돈|돈|재산|보너스|상여금|성과급)(?:을|이|가)?\s*(?:벌게\s*됩니다|받게\s*됩니다|얻습니다|들어옵니다|생깁니다)/
  ],
  career:[
   /(?:승진|승격|취업|합격|이직|퇴사|전직|독립|창업|보직\s*변경)(?:을|에|이|가)?\s*(?:합니다|됩니다|할\s*것입니다|할\s*겁니다|하게\s*됩니다|하게\s*될\s*것입니다|에\s*성공합니다|이\s*확정됩니다)/,
-  /(?:승진|승격|취업|합격|이직|전직)(?:이|가)?\s*(?:확정됩니다|성사됩니다)/
+  /(?:승진|승격|취업|합격|이직|전직)(?:이|가|은|는)?\s*(?:(?:결국|반드시|확실히)\s*)?(?:보장됩니다|보장될\s*것입니다|확정됩니다|성사됩니다)/
  ],
  relationship:[
   /(?:결혼|약혼|연애|재회|이별|이혼)(?:을|에|이|가)?\s*(?:합니다|됩니다|하게\s*됩니다|하게\s*될\s*것입니다|성사됩니다|확정됩니다)/,
@@ -39,7 +40,7 @@ function check(report){
  const sections=[
   ...(report?.sections||[]),
   ...(report?.cover?[{id:'cover',title:report.cover.headline,body:[report.cover.description,...(report.cover.highlights||[]).flatMap(x=>[x.title,x.description])]}]:[]),
-  ...(report?.finalJudgment?[{id:'finalJudgment',title:report.finalJudgment.headline,body:[...(report.finalJudgment.body||[]),report.finalJudgment.closingQuestion,...(report.finalJudgment.strengths||[]),...(report.finalJudgment.watchouts||[])]}]:[]),
+  ...(report?.finalJudgment?[{id:'finalJudgment',title:report.finalJudgment.headline,body:[...(report.finalJudgment.body||[]),report.finalJudgment.closingQuestion,...(report.finalJudgment.strengths||[]),...(report.finalJudgment.watchouts||[])],routines:(report.finalJudgment.routines||[]).flatMap(r=>[r?.trigger,r?.action,r?.reason])}]:[]),
   // A highlight linked to an annual chapter is itself in yearly scope,
   // even when the short card says "승진합니다" without repeating "2027".
   ...(report?.cover?.highlights||[])
@@ -54,7 +55,7 @@ function check(report){
   if(!domain&&!annual&&!summary)continue;
   for(const [field,parts] of [
    ['title',[section.title]],['keyJudgment',[section.keyJudgment]],
-   ['body',section.body||[]],['evidence',section.evidence||[]]
+   ['body',section.body||[]],['evidence',section.evidence||[]],['routines',section.routines||[]]
   ]){
    for(let i=0;i<parts.length;i++)for(const sentence of sentences(parts[i])){
     if(summary&&!section.annualSource&&!annual&&!explicitYear.test(sentence))continue;

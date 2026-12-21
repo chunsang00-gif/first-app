@@ -75,3 +75,37 @@ for(const bad of [
  {...base,unknownBirthTime:'false'}
 ])assert(validate(bad).length>0,'invalid date/calendar must be rejected by calculate endpoint');
 console.log('PASS UI->free birth calendar validation->report input provenance, correct lunar date and invalid leap/date refusal; 0 paid calls');
+
+// Execute the actual Step 1 handler with the real in-process HTTP handler.
+// No browser framework, provider, payment or external I/O is needed.
+async function boundaryWiring(){
+ const vm=require('node:vm'),{EventEmitter}=require('node:events'),{handler}=require('./server');
+ const start=html.indexOf("$('#next').onclick=async()=>{");
+ const end=html.indexOf('// The result page must update',start);
+ assert(start>=0&&end>start);
+ async function calculate(path,options){
+  assert.equal(path,'/api/calculate');
+  const req=Object.assign(new EventEmitter(),{url:path,method:options.method,headers:{},socket:{remoteAddress:'127.0.0.1'}});
+  let status,packet;
+  const request=handler(req,{writeHead(code){status=code;},end(json){packet=JSON.parse(json);}});
+  req.emit('data',options.body);req.emit('end');await request;
+  assert.equal(status,422);
+  return {ok:false,json:async()=>packet};
+ }
+ for(const [birthTime,unknownBirthTime,field,message] of [
+  ['05:02',false,'time','절기 경계와 겹치는 시간이에요. 분 단위 입력만으로는 풀이 기준을 확정할 수 없어요.'],
+  ['',true,'unknownTime','이 날짜는 출생 시간에 따라 풀이 기준이 달라져요. 출생 시간을 확인해 입력해 주세요.']
+ ]){
+  const input={...base,calendar:'solar',birthDate:'2026-02-04',birthTime,unknownBirthTime};
+  const button={disabled:false,textContent:'다음'},seen=[];
+  const context={step:1,$:()=>button,val:()=>true,data:()=>input,window:{},verifiedStepOne:null,
+   clearInputError(){},inputError:(...args)=>seen.push(args),alert:msg=>seen.push(['alert',msg]),fetch:calculate};
+  vm.runInNewContext(html.slice(start,end),context);
+  await button.onclick();
+  assert.deepEqual(seen,[[field,message]]);
+  assert.equal(context.step,1);
+  assert.equal(button.disabled,false);
+ }
+}
+boundaryWiring().then(()=>console.log('PASS HTTP 422 solar-term boundary explains both birth-time states inline in Korean'))
+ .catch(e=>{console.error(e);process.exitCode=1;});

@@ -110,6 +110,21 @@ const schema=require('./report-schema.json');
     'future optional topics are not facts that someone already wrote about');
  assert.deepEqual(withReuse.task.reusedEvidence,[citationReuse],
   'actual reused calculated source path and previous conclusion must reach the model');
+ // A theme can recur even if every chapter cites a different source.
+ // Exercise the actual request and require two distinct prior chapters.
+ const repeatedMotifs=generation.compile({...prompt,priorSections:[
+  {id:'saju_core'},{id:'money'}
+ ],rules:{...prompt.rules,alreadyRepeatedNarrativeMotifs:[
+  {motif:'rules-and-responsibility',chapters:['saju_core','money','future']},
+  {motif:'proof-before-agreement',chapters:['money','money']},
+  {motif:'unknown',chapters:['saju_core','money']}
+ ]}});
+ assert.deepEqual(repeatedMotifs.task.repeatedNarrativeMotifs.repeated,[
+  {chapterIds:['saju_core','money'],repeatedConclusion:'기준과 책임을 확인해야 움직인다'}
+ ]);
+ assert.match(repeatedMotifs.task.repeatedNarrativeMotifs.avoidRepeating,/선택 문단은 생략/);
+ assert(!Object.hasOwn(payload.task,'repeatedNarrativeMotifs'),
+  'unchanged requests must not gain an empty repeat brief');
  // The upstream premium depth brief must reach the actual provider JSON.
  // Otherwise the writer sees only topic titles despite the validated rules.
  for(const [id,chapter] of Object.entries(payload.task.chapters)){

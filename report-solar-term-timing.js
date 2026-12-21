@@ -1,8 +1,8 @@
 'use strict';
 // Deterministic Jie (절입) timing, NOT a hidden-stem command or Qi-strength
 // algorithm. Uses the same pinned lunar-javascript ephemeris as four pillars.
-// Solar objects are interpreted in the library's entered local clock frame:
-// no timezone, longitude or apparent-solar-time correction is inferred.
+// A caller may supply a confirmed modern KST clock offset for Jie only.
+// Day/hour pillars, longitude and apparent solar time are not adjusted.
 const {Solar}=require('lunar-javascript');
 const BRANCH_BY_JIE={
  '立春':'寅','惊蛰':'卯','驚蟄':'卯','清明':'辰',
@@ -14,17 +14,18 @@ function millis(s){
  if(!s||typeof s.getYear!=='function')throw Error('Invalid solar object for Jie timing');
  return Date.UTC(s.getYear(),s.getMonth()-1,s.getDay(),s.getHour(),s.getMinute(),s.getSecond());
 }
-function label(obj){
+function label(obj,offset){
  if(!obj||typeof obj.getName!=='function'||!obj.getSolar())throw Error('Missing dated solar term');
- return {name:obj.getName(),localClock:obj.getSolar().toYmdHms()};
+ return {name:obj.getName(),localClock:(offset?obj.getSolar().nextHour(offset):obj.getSolar()).toYmdHms()};
 }
-function inspect(solar){
- const lunar=solar.getLunar(),prev=lunar.getPrevJie(),next=lunar.getNextJie();
+function inspect(solar,offset=0){
+ const ephemerisClock=offset?solar.nextHour(-offset):solar;
+ const lunar=ephemerisClock.getLunar(),prev=lunar.getPrevJie(),next=lunar.getNextJie();
  if(!prev||!next)throw Error('Jie calendar boundary missing');
  const begin=prev.getSolar(),end=next.getSolar();
- const date=millis(solar),from=millis(begin),to=millis(end);
+ const date=millis(ephemerisClock),from=millis(begin),to=millis(end);
  if(!(from<=date&&date<to))throw Error('Jie timing is not chronologically bounded');
- const previous=label(prev),upcoming=label(next);
+ const previous=label(prev,offset),upcoming=label(next,offset);
  const branch=BRANCH_BY_JIE[previous.name];
  if(!branch)throw Error('Unknown preceding Jie '+previous.name);
  return {
@@ -33,7 +34,7 @@ function inspect(solar){
   elapsedSecondsSinceJie:(date-from)/1000,
   remainingSecondsUntilNextJie:(to-date)/1000,
   monthBranchFromJie:branch,
-  clockFrame:'entered-clock-time-no-longitude-correction',
+  clockFrame:offset?'modern-kst-jie-no-longitude-correction':'entered-clock-time-no-longitude-correction',
   governingHiddenStem:'unresolved',
   governingDayAllocationRule:'not-selected',
   note:'절입 경과시간은 역법 라이브러리 기준의 계산 결과이며 사령 지장간·신강·용신의 확정 근거가 아님'

@@ -26,10 +26,20 @@ function inspect(report,packet){
  const normalized=question.trim();
  const misplaced=inspectWorkAndLearningCriteria(report,normalized);
  const decision=report.sections.find(s=>s?.id==='decision');
- if(!Array.isArray(decision?.body)||!decision.body.some(x=>typeof x==='string'&&x.trim()))
-  return misplaced.length?{...empty(),errors:misplaced,applicable:true}:empty();
+ const hasDecision=Array.isArray(decision?.body)&&
+  decision.body.some(x=>typeof x==='string'&&x.trim());
  const topic=domain.chosenDomain(normalized);
- if(!topic||!GROUPS[topic])return empty();
+ const matched=(GROUPS[topic]||[]).filter(x=>x.q.test(normalized));
+ const delivered=report?.meta?.readerDecision===normalized?
+  domain.locateDelivered(report):null;
+ // In adaptive reports, the real paid answer can be the additional
+ // birth-hour paragraph instead of a separate decision chapter.
+ // Only extend the strict final check when distinct alternatives actually
+ // appeared in the delivered text; do not require invented paid content.
+ const fullContrastExpected=Boolean((delivered?.related||delivered?.coreAnswer)&&matched.length>=2);
+ if(!hasDecision&&!fullContrastExpected)
+  return misplaced.length?{...empty(),errors:misplaced,applicable:true}:empty();
+ if(!matched.length)return empty();
  const body=Array.isArray(report.finalJudgment?.body)?
   report.finalJudgment.body.filter(x=>typeof x==='string').join(' '):'';
  const closing=typeof report.finalJudgment?.closingQuestion==='string'?
@@ -37,16 +47,8 @@ function inspect(report,packet){
  const finalText=[body,closing].join(' ').trim();
  if(!finalText)return empty(); // missing final body is checked by report quality
  const authored=finalText.replace(normalized,'').trim();
- const matched=GROUPS[topic].filter(x=>x.q.test(normalized));
- if(!matched.length)return empty();
  const present=matched.filter(x=>x.p.test(authored));
  const errors=[...misplaced],warnings=[];
- // If a real delivered related paragraph ALREADY contrasted both options,
- // do not silently lose half of the customer's dilemma in the synthesis.
- // This only verifies conservative written coverage, NOT semantic validity.
- const related=report?.meta?.readerDecision===normalized?
-  domain.locateDelivered(report)?.related:null;
- const fullContrastExpected=Boolean(related&&matched.length>=2);
  if(authored.length<48)
   errors.push('paid-final-buyer-question-echo-without-independent-conclusion');
  else if(present.length===0)
@@ -77,8 +79,9 @@ function composeWorkAndLearningSummary(report,packet,summary){
   if(refs.includes('natal.hour.stem')&&source.get('natal.hour.stem')==='겁재'){
    if(source.get(inner)==='정재'&&question==='적금을 유지할지 대출을 상환할지 고민입니다.')
     return {...summary,headline:'상환에 쓸 수 있는 돈부터',body:[
-     '출생시간의 풀이에서는 공동 부담이 매달 남길 돈을 제한합니다. 통장 잔액에서 이미 용도가 정해진 돈을 빼야 적금을 유지하거나 상환에 쓸 수 있는 몫이 보입니다.',
-     '적금을 깨면 포기할 이자가 얼마인지, 대출을 먼저 갚으면 수수료를 제하고 줄어들 이자가 얼마인지 같은 기간으로 비교하십시오.'],
+     '출생시간의 두 글자는 다음 달에 남길 돈을 따지기 전에 이미 함께 부담하기로 한 지출부터 보라는 쪽으로 읽습니다.',
+     '적금을 유지할 경우에는 공동 지출을 치른 뒤에도 매달 납입할 돈을 남길 수 있는지가 기준입니다.',
+     '대출을 먼저 갚는 경우에는 수수료를 빼고 같은 기간에 줄일 수 있는 이자와 상환에 쓴 뒤 남는 돈을 따로 확인합니다.'],
      closingQuestion:'공동 지출을 치른 뒤에도 남는 금액이 두 선택의 한도입니다.',strengths:[],watchouts:[],routines:[]};
    if(source.get(inner)==='정관'&&question==='업무 압박 때문에 마감 일정을 조정할지 업무 요청을 거절할지 고민입니다.')
     return {...summary,headline:'기한을 늘려서 해결되는 일인가',body:[

@@ -1,0 +1,41 @@
+name: Saju team offline quality
+
+on:
+  push:
+    branches: [tori/saju-team-quality-20261221]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: saju-team-offline-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  offline-quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Install pinned test dependencies
+        run: npm install --no-save --ignore-scripts --no-audit --no-fund --no-package-lock playwright@1.65.2
+      - name: Install Chromium
+        run: npx --no-install playwright install --with-deps chromium
+      - name: Offline suite and evidence status
+        run: |
+          node team-quality-runner.js --self-test
+          code=0
+          node team-quality-runner.js > "$RUNNER_TEMP/team-quality-result.json" || code=$?
+          cat "$RUNNER_TEMP/team-quality-result.json"
+          # Exit 2 means manual release gates are open, not ready for sale.
+          [ "$code" -eq 2 ]
+          node -e 'const fs=require("node:fs"), assert=require("node:assert/strict"); const r=JSON.parse(fs.readFileSync(process.argv[1])); const e=JSON.parse(fs.readFileSync(r.evidence)); assert.equal(e.technicalStatus,"PASS"); assert.equal(e.evidenceCommit,process.env.GITHUB_SHA);' "$RUNNER_TEMP/team-quality-result.json"
+      - name: Run actual browser viewport checks
+        run: |
+          chrome="$(node -p "require('playwright').chromium.executablePath()")"
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test CI=true CHROME_PATH="$chrome" node qa-ui-mobile-actual.js

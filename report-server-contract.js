@@ -233,7 +233,19 @@ function narrativeMotifLedger(sections){
   {id:'proof-before-agreement',first:/논리|근거|이유|설명/,second:/납득|확인|검토|질문/},
   {id:'rules-and-responsibility',first:/책임|규칙|절차|기준/,second:/확인|설명|납득|검토/}
  ];
- return patterns.map(p=>({motif:p.id,chapters:sections.filter(s=>p.first.test(String(s.keyJudgment||''))&&p.second.test(String(s.keyJudgment||''))).map(s=>s.id)})).filter(x=>x.chapters.length>=2);
+ // A chapter's headline may be distinct while its actual advice repeats.
+ // Check each reader-facing sentence separately: two unrelated sentences
+ // must not be joined into a synthetic repeated conclusion.
+ const readerSentences=actualBatchParagraphs(sections).map(s=>({
+  id:s.id,
+  sentences:[s.keyJudgment,...s.body].flatMap(block=>
+   typeof block==='string'?block.split(/[.!?。！？\n]+/):[])
+ }));
+ return patterns.map(p=>({
+  motif:p.id,
+  chapters:[...new Set(readerSentences.filter(s=>s.sentences.some(sentence=>
+   p.first.test(sentence)&&p.second.test(sentence))).map(s=>s.id))]
+ })).filter(x=>x.chapters.length>=2);
 }
 // A missing *domain-specific* annual calculation cannot be turned into a paid
 // prediction by borrowing natal traits or generic annual responsibility motifs.

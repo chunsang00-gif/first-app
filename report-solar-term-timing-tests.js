@@ -119,3 +119,29 @@ for(const birth of [
  assert.equal(modelCalls,0);
  console.log('PASS exact Jie boundary seconds, LiChun year/month flips, noon-substitution prevention and original-input provenance; no paid API');
 })().catch(error=>{console.error(error);process.exitCode=1});
+
+// Independent Korean minutes from KASI, not a boundary copied from the library.
+// https://astro.kasi.re.kr/kor/life/post/calendarData?search_year=2026
+const korean={calendar:'solar',birthDate:'2026-02-04',gender:'male',birthplace:'서울',mbti:'ISFP'};
+for(const [birthTime,wantYear,wantMonth] of [['04:30','乙巳','己丑'],['05:15','丙午','庚寅']]){
+ const entered={...korean,birthTime};
+ const packet=facts.build(entered);
+ const legacy=calendar.calculate({...entered,birthplace:'도쿄'});
+ assert.equal(packet.chart.year,wantYear);
+ assert.equal(packet.chart.month,wantMonth);
+ assert.equal(packet.chart.day,legacy.chart.day);
+ assert.equal(packet.chart.hour,legacy.chart.hour);
+ assert.equal(packet.calculationPolicy.solarTermClock,'Asia/Seoul');
+ assert.equal(integrity.verify(packet).pass,true);
+ const lunar=Solar.fromYmdHms(2026,2,4,5,0,0).getLunar();
+ const lunarDate=[lunar.getYear(),lunar.getMonth(),lunar.getDay()].map(x=>String(x).padStart(2,'0')).join('-');
+ const lunarResult=calendar.calculate({...entered,calendar:'lunar',birthDate:lunarDate});
+ assert.deepEqual(lunarResult.chart,packet.chart);
+}
+assert.equal(calendar.calculate({...korean,birthTime:'05:02'}).status,'blocked_birth_minute_solar_term_boundary');
+assert.equal(calendar.calculate({...korean,unknownBirthTime:true}).status,'blocked_birth_time_solar_term_boundary');
+assert.equal(calendar.fortune({...korean,birthTime:'04:30'}).status,'unavailable_at_corrected_kst_boundary');
+assert.equal(calendar.calculate({...korean,birthTime:'04:30',birthplace:'도쿄'}).chart.year,'丙午');
+assert.deepEqual(calendar.calculate({...korean,birthDate:'1988-02-04',birthTime:'04:30'}).chart,
+ calendar.calculate({...korean,birthDate:'1988-02-04',birthTime:'04:30',birthplace:'도쿄'}).chart);
+console.log('PASS KASI Korean Ipchun boundary: solar/lunar, missing precision, original day/hour and legacy fallback');

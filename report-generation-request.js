@@ -23,6 +23,26 @@ const policyParts=[
  '총평 단계는 completedReport의 내용만 선별한다. 새 성격을 추가하지 않으며 같은 문단을 다시 쓰지 않는다. strengths·watchouts·routines는 중복되거나 불필요하면 빈 배열이다. 표지 highlights는 실제 장을 가리킨다. 해석의 한계는 총평 본문에서 한 번 알리고 closingQuestion은 질문이나 면책 안내가 아닌 본문에 근거한 평서형 결론으로 끝낸다.'
 ];
 const policy=policyParts.join('\n');
+
+// Condense recurring conclusions identified by the server, without adding
+// the legacy full writing instructions or changing single-chapter requests.
+function repeatedNarrativeMotifsFor(prompt){
+ const labels={
+  'proof-before-agreement':'이유를 듣고 확인해야 결정한다',
+  'rules-and-responsibility':'기준과 책임을 확인해야 움직인다'
+ };
+ const priorIds=new Set((prompt.priorSections||[]).map(chapter=>chapter.id));
+ const repeated=(prompt.rules?.alreadyRepeatedNarrativeMotifs||[]).flatMap(({motif,chapters})=>{
+  if(!Object.hasOwn(labels,motif)||!Array.isArray(chapters))return [];
+  const seen=[...new Set(chapters.filter(id=>priorIds.has(id)))];
+  return seen.length>=2?[{chapterIds:seen,repeatedConclusion:labels[motif]}]:[];
+ });
+ return repeated.length?{repeatedNarrativeMotifs:{
+  avoidRepeating:'아래는 앞 장에 이미 두 번 이상 나온 결론입니다. 분야 이름만 바꾸어 다시 쓰지 않습니다. 다른 계산 근거에서 별도 판단이 나오지 않으면 선택 문단은 생략합니다.',
+  repeated
+ }}:{};
+}
+
 // Only a Saju-core-only body batch needs this limited interpretation policy.
 // All other paid batches retain the full, unchanged legacy provider policy.
 // Preserve every Saju and universal integrity rule while excluding future
@@ -497,6 +517,7 @@ function compile(prompt){
   reusedEvidence:(prompt.rules?.reusedEvidenceWithPriorConclusions||[]).map(row=>({
    path:row.path,chapter:row.chapter,topic:row.topic,previousConclusion:row.previousConclusion
   })),
+  ...repeatedNarrativeMotifsFor(prompt),
   mbti:prompt.analysisGuidance.mbtiReference||null,
   comparisonContract:prompt.analysisGuidance.comparisonContract||null
  }:{completedReport:prompt.completedReport,

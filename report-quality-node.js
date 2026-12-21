@@ -408,7 +408,7 @@ function validate(r,packet){
   }
  }
  // Claims of location/time correction are forbidden when the calculation did not do it.
- if(packet?.calculationPolicy?.birthplaceUsedForCalculation===false){
+ if(packet?.calculationPolicy?.birthplaceUsedForCalculation===false||packet?.calculationPolicy?.solarTermClock==='Asia/Seoul'){
   const passages=[...(r.sections||[]).flatMap(x=>[x.title,x.keyJudgment,...(x.body||[]),...(x.evidence||[])]),r.cover?.headline,r.cover?.description,...(r.finalJudgment?.body||[])];
   for(const passage of passages){
    const t=norm(passage);

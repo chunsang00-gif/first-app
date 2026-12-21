@@ -1,0 +1,81 @@
+'use strict';
+// Original synthetic inputs for the two completed reports in Actions 49964427627.
+// This reaches the normal generator but intercepts it before any provider call.
+// It does not replay the encrypted responses or assert reader quality or sale readiness.
+const assert=require('node:assert/strict');
+const checkout=require('./report-paid-core-precharge-value');
+const contract=require('./report-server-contract');
+const writer=require('./report-generation-request');
+const wire=require('./report-wire');
+const schema=require('./report-schema.json');
+const preflight=require('./report-provider-preflight');
+const base={calendar:'solar',gender:'male',mbti:'ISFP'};
+const money={...base,birthDate:'1994-10-15',birthTime:'02:20',
+ readerDecision:'적금을 유지할지 대출을 상환할지 고민입니다.'};
+const pressure={...base,birthDate:'1982-01-15',birthTime:'14:20',
+ readerDecision:'업무 압박 때문에 마감 일정을 조정할지 업무 요청을 거절할지 고민입니다.'};
+const reversed={...pressure,readerDecision:'업무 압박 때문에 업무 요청을 거절할지 마감 일정을 조정할지 고민입니다.'};
+async function capture(input){
+ const decision=checkout.inspect(input);
+ assert.equal(decision.eligible,true);
+ assert.equal(decision.customerSaleApproved,false);
+ assert.equal(decision.modelQualityValidated,false);
+ const stopped=new Error('OFFLINE_CAPTURE');
+ let first;
+ await assert.rejects(contract.generate(input,async prompt=>{
+  assert.deepEqual(prompt.requestedSections,['saju_core']);
+  const output=writer.compile(prompt);
+  const outputSchema=writer.schema(prompt,wire.schemaFor(prompt,schema));
+  assert.deepEqual(preflight.inspect(prompt,output,outputSchema),[]);
+  const core=output.task.chapters.saju_core;
+  const choice=core.coreReaderChoiceContext;
+  const hour=core.topics.temperament.sourceOwnedHourExtension;
+  assert.equal(choice.text,input.readerDecision);
+  assert.equal(choice.mayCiteAsCalculatedEvidence,false);
+  assert(hour.twoBuyerChoicesParsed);
+  assert(hour.sourceRefs.every(ref=>Object.hasOwn(output.source,ref)));
+  const temperament=core.topics.temperament;
+  first={
+   domain:hour.readerDomain,refs:hour.sourceRefs,hiddenRole:hour.hourHiddenRole,
+   chartHour:prompt.facts.chart.hour,opening:temperament.calculatedOpening?.text,
+   reading:temperament.sourceOwnedHourPairMeaning
+  };
+  throw stopped;
+ },()=>{},()=>{},[],{paidWholeNatalContext:true}),e=>e===stopped);
+ return first;
+}
+(async()=>{
+ const moneyProof=await capture(money);
+ const pressureProof=await capture(pressure);
+ assert.equal(moneyProof.domain,'money');
+ assert.equal(pressureProof.domain,'pressure');
+ assert.notDeepEqual(moneyProof.refs,pressureProof.refs);
+ assert.notEqual(moneyProof.hiddenRole,pressureProof.hiddenRole);
+ const reversedProof=await capture(reversed);
+ for(const key of ['chartHour','opening','refs','domain','hiddenRole'])
+  assert.deepEqual(reversedProof[key],pressureProof[key],'choice order alone must not alter calculated evidence');
+ // Same date and same question: two supported hours can cite identical ref
+ // IDs but make opposite claims. Passing ref-ID checks alone is not enough.
+ const afternoon=await capture({...money,birthTime:'14:20'});
+ assert.equal(moneyProof.chartHour,'乙丑');
+ assert.equal(afternoon.chartHour,'辛未');
+ assert.deepEqual(moneyProof.refs,afternoon.refs);
+ assert.notEqual(moneyProof.opening,afternoon.opening);
+ const verify=require('./report-paid-core-hour-pair-reader-gate').inspectParagraph;
+ const directionError='hour-pair-element-direction-conflicts-with-calculation';
+ assert.deepEqual(verify(moneyProof.opening,moneyProof.reading),[]);
+ assert.deepEqual(verify(afternoon.opening,afternoon.reading),[]);
+ assert(verify(moneyProof.opening,afternoon.reading).includes(directionError));
+ assert(verify(afternoon.opening,moneyProof.reading).includes(directionError));
+ const {birthTime,...noTime}=money;
+ for(const input of [
+  {...noTime,unknownBirthTime:true},
+  {...money,birthTime:'20:20'},
+  {...pressure,readerDecision:'마감 일정을 조정할지 업무 요청을 거절할지 고민입니다.'}
+ ]){
+   const refusal=checkout.inspect(input);
+   assert.equal(refusal.eligible,false);
+   assert.equal(refusal.additionalModelCalls,0);
+ }
+ console.log('PASS both stored synthetic reports reach distinct source-owned first requests; reversed choices preserve evidence, insufficient input is refused; no API');
+})().catch(e=>{console.error(e);process.exitCode=1});
