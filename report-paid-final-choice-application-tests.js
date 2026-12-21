@@ -113,3 +113,28 @@ assert(server.includes("pass:Boolean(qa.pass)&&choiceReview.errors.length===0"))
 assert(server.includes("blockingCodes:choiceReview.errors.slice()"));
 assert(server.includes("semanticApproval:'not-assessed'"));
 console.log('PASS existing real paid final-generation gate rejects buyer-question echo and unrelated generic response, preserves valid condition and human-review ambiguity; 0 paid calls');
+
+// A current natal-only chapter can cite both hour symbols without discussing
+// either buyer option. The [optional] money topic may be absent in that report.
+const natalOnlyMoney={meta:{readerDecision:moneyQuestion},sections:[
+ {...reviewedMoney.sections[0],body:['태어난 시간의 겉글자가 안쪽 글자를 제약합니다. 한정된 몫을 여러 사람이 나눌수록 각각 맡을 몫이 겹쳐 자원을 꾸준히 남기는 데 제약이 생기는 조건을 살핍니다.']},
+ {id:'money',bodyTopics:['earning'],body:['정해진 대가에 맞추려면 필요한 자원을 외부에서 확보할 경로를 미리 구분합니다.']}
+]};
+assert.equal(require('./report-paid-reader-question-domain').locateDelivered(natalOnlyMoney),null);
+assert.equal(compose(natalOnlyMoney,moneyCalc,original),original,
+ 'natal-only citations must not manufacture missing money choices at synthesis');
+const unresponsiveMoney={...natalOnlyMoney,sections:[
+ natalOnlyMoney.sections[0],{...natalOnlyMoney.sections[1],bodyTopics:['earning','spending'],
+ body:[...natalOnlyMoney.sections[1].body,'돈 쓸 곳을 기록해야 비교 기준이 분명해집니다.']}
+]};
+assert.equal(compose(unresponsiveMoney,moneyCalc,original),original,
+ 'a spending paragraph without delivered contrast is not evidence for synthesis');
+const realRelatedMoney={...unresponsiveMoney,sections:[
+ unresponsiveMoney.sections[0],{...unresponsiveMoney.sections[1],
+  evidence:['spending: natal.hour.hidden.己 (근거); natal.year.hidden.戊 (근거) / 해석: 남기는 자원과 활용할 자원'],
+  body:[unresponsiveMoney.sections[1].body[0],
+   '적금을 유지할 때는 공동 지출을 치른 뒤에도 매달 남길 수 있는 금액을 먼저 확인합니다. 대출을 상환할 경우에는 수수료를 제하고 같은 기간에 실제로 줄일 이자를 비교합니다.']}
+]};
+assert.equal(require('./report-paid-reader-question-domain').locateDelivered(realRelatedMoney)?.related?.topicId,'spending');
+assert.notEqual(compose(realRelatedMoney,moneyCalc,original),original,
+ 'a rendered two-option money paragraph is eligible for a matching synthesis');

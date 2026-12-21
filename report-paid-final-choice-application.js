@@ -77,7 +77,12 @@ function composeWorkAndLearningSummary(report,packet,summary){
   const source=new Map(require('./report-fact-bindings').build(packet).map(row=>[row.id,row.tenGod]));
   const inner=refs.find(ref=>ref.startsWith('natal.hour.hidden.'));
   if(refs.includes('natal.hour.stem')&&source.get('natal.hour.stem')==='겁재'){
-   if(source.get(inner)==='정재'&&question==='적금을 유지할지 대출을 상환할지 고민입니다.')
+   // The natal-only core can mention both hour symbols without answering
+   // the buyer. Synthesis may refine a delivered contrast, not invent it.
+   const deliveredMoney=source.get(inner)==='정재'&&
+    question==='적금을 유지할지 대출을 상환할지 고민입니다.'?
+    domain.locateDelivered(report):null;
+   if(deliveredMoney?.related||deliveredMoney?.coreAnswer)
     return {...summary,headline:'상환에 쓸 수 있는 돈부터',body:[
      '출생시간의 두 글자는 다음 달에 남길 돈을 따지기 전에 이미 함께 부담하기로 한 지출부터 보라는 쪽으로 읽습니다.',
      '적금을 유지할 경우에는 공동 지출을 치른 뒤에도 매달 납입할 돈을 남길 수 있는지가 기준입니다.',
