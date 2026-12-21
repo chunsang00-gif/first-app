@@ -9,13 +9,28 @@ const checks=[
 ];
 const browserId='app-chromium-emulation';
 const chromiumCandidates=['/usr/bin/chromium','/usr/bin/chromium-browser','/usr/bin/google-chrome','/usr/bin/google-chrome-stable'];
+function chooseChromium(managed,probe,system=chromiumCandidates){
+ const candidates=[...managed,...system].filter(x=>typeof x==='string'&&path.isAbsolute(x));
+ return [...new Set(candidates)].find(probe);
+}
+function managedChromiumPaths(env){
+ // Playwright resolves its revision-specific executable; do not guess the
+ // revision or inherit PLAYWRIGHT_BROWSERS_PATH/CHROME_PATH from the caller.
+ const cacheRoots=['0',path.join(os.userInfo().homedir,'.cache','ms-playwright')];
+ const query="const {chromium}=require('playwright-core'); console.log(chromium.executablePath())";
+ return cacheRoots.map(cache=>{
+  const result=spawnSync(process.execPath,['-e',query],{cwd:repo,
+   env:{...env,PLAYWRIGHT_BROWSERS_PATH:cache},encoding:'utf8',timeout:5000});
+  return result.status===0?result.stdout.trim():null;
+ });
+}
 function browserCheck(env){
  const file='qa-ui-mobile-actual.js';
  const tracked=spawnSync('git',['ls-files','--error-unmatch',file],{cwd:repo,env,stdio:'ignore'});
  if(tracked.status!==0)return {id:browserId,hold:'BROWSER_HARNESS_NOT_IN_CANDIDATE'};
- try{require.resolve('playwright-core',{paths:[repo]});}
- catch{return {id:browserId,hold:'PLAYWRIGHT_CORE_UNAVAILABLE'};}
- const chrome=chromiumCandidates.find(x=>spawnSync(x,['--version'],{env,stdio:'ignore',timeout:5000}).status===0);
+ const managed=managedChromiumPaths(env);
+ if(managed.every(x=>x===null))return {id:browserId,hold:'PLAYWRIGHT_CORE_UNAVAILABLE'};
+ const chrome=chooseChromium(managed,x=>spawnSync(x,['--version'],{env,stdio:'ignore',timeout:5000}).status===0);
  if(!chrome)return {id:browserId,hold:'CHROMIUM_UNAVAILABLE'};
  return {id:browserId,command:process.execPath,args:[file],env:{...env,CHROME_PATH:chrome}};
 }
@@ -73,6 +88,11 @@ function selfTest(){
  const env=isolatedEnv({PATH:'/bin',OPENAI_API_KEY:'x',REPORT_MODEL_URL:'x',TOSS_SECRET_KEY:'x',RENDER_API_KEY:'x',NODE_OPTIONS:'x',NPM_TOKEN:'x'},'/tmp/fake');
  for(const k of ['OPENAI_API_KEY','REPORT_MODEL_URL','TOSS_SECRET_KEY','RENDER_API_KEY','NODE_OPTIONS','NPM_TOKEN'])
   assert(!Object.hasOwn(env,k));
+ const probed=[],managed='/home/qa/cache/chrome-linux64/chrome',system='/usr/bin/chromium';
+ assert.equal(chooseChromium([null,'relative',managed],x=>(probed.push(x),true),[system]),managed);
+ assert.deepEqual(probed,[managed]);
+ assert.equal(chooseChromium([managed],x=>x===system,[system]),system);
+ assert.equal(chooseChromium([managed],()=>false,[system]),undefined);
  const clean={commit:'same',clean:true},rows=checks.map(c=>({id:c.id,status:'pass'}));
  const hold=resultFor(clean,clean,rows);
  assert.equal(hold.exitCode,2);assert.equal(hold.status,'HOLD');assert.equal(hold.technicalStatus,'PASS');

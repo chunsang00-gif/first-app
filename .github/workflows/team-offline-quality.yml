@@ -25,7 +25,7 @@ jobs:
       - name: Install pinned test dependencies
         run: npm install --no-save --ignore-scripts --no-audit --no-fund --no-package-lock playwright@1.65.2
       - name: Install Chromium
-        run: npx --no-install playwright install --with-deps chromium
+        run: PLAYWRIGHT_BROWSERS_PATH=0 npx --no-install playwright install --with-deps chromium
       - name: Offline suite and evidence status
         run: |
           node team-quality-runner.js --self-test
@@ -34,8 +34,4 @@ jobs:
           cat "$RUNNER_TEMP/team-quality-result.json"
           # Exit 2 means manual release gates are open, not ready for sale.
           [ "$code" -eq 2 ]
-          node -e 'const fs=require("node:fs"), assert=require("node:assert/strict"); const r=JSON.parse(fs.readFileSync(process.argv[1])); const e=JSON.parse(fs.readFileSync(r.evidence)); assert.equal(e.technicalStatus,"PASS"); assert.equal(e.evidenceCommit,process.env.GITHUB_SHA);' "$RUNNER_TEMP/team-quality-result.json"
-      - name: Run actual browser viewport checks
-        run: |
-          chrome="$(node -p "require('playwright').chromium.executablePath()")"
-          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test CI=true CHROME_PATH="$chrome" node qa-ui-mobile-actual.js
+          node -e 'const fs=require("node:fs"), assert=require("node:assert/strict"); const r=JSON.parse(fs.readFileSync(process.argv[1])); const e=JSON.parse(fs.readFileSync(r.evidence)); assert.equal(e.technicalStatus,"PASS"); assert.equal(e.evidenceCommit,process.env.GITHUB_SHA); assert.equal(e.chromiumEmulation,"PASS");' "$RUNNER_TEMP/team-quality-result.json"
