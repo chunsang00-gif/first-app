@@ -59,7 +59,9 @@ function check(report){
   ]){
    for(let i=0;i<parts.length;i++)for(const sentence of sentences(parts[i])){
     if(summary&&!section.annualSource&&!annual&&!explicitYear.test(sentence))continue;
-    for(const category of domain?[domain]:Object.keys(outcomes)){
+    // A report writer may misplace a claim in another annual chapter.
+    // Chapter labels define annual context, not permission by outcome type.
+    for(const category of Object.keys(outcomes)){
      const matches=outcomes[category].map(re=>re.exec(sentence)).filter(Boolean);
      if(!matches.some(match=>!explicitlyNegatedQuote(sentence,match)))continue;
      findings.push({section:section.id,field,index:i,category,code:'deterministic-2027-outcome'});

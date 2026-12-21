@@ -110,3 +110,21 @@ for(const text of [
  '2027년에는 승진 가능성을 보장할 수 없습니다.',
  '2027년에 ‘승진이 보장됩니다’라고 말할 수 없습니다.'
 ])assert(!check('year_2027',text).some(e=>e.includes('deterministic 2027 real-world outcome')),text);
+
+// The chapter label must not let a misplaced guaranteed outcome escape.
+for(const [id,category,text] of [
+ ['year_2027_money','career','2027년에는 반드시 승진이 보장됩니다.'],
+ ['year_2027_money','relationship','2027년에는 결혼합니다.'],
+ ['year_2027_relationship','money','2027년에는 소득이 두 배로 뜁니다.']
+]){
+ assert(check(id,text).some(e=>e.includes('deterministic 2027 real-world outcome')),
+  'production gate must catch cross-category annual outcome: '+id+' '+text);
+ const summary={sections:[],cover:{headline:'요약',description:'해석',
+  highlights:[{sectionId:id,title:text.replace('2027년에는 ',''),description:'연간 해석'}]}};
+ assert(gate.check(summary).some(f=>f.section==='cover'&&f.category===category),
+  'annual card must retain full outcome checks even with a different topic and no year: '+category);
+ assert(quality.verifyEvidenceAgainstFacts(summary,packet).errors.some(e=>e.includes('deterministic 2027 real-world outcome')),
+  'production gate must check a cross-category annual card: '+category);
+}
+assert(!check('year_2027_money','승진 여부는 예측할 수 없고, 채용 공고의 소득 요건은 확인할 수 있습니다.')
+ .some(e=>e.includes('deterministic 2027 real-world outcome')));
