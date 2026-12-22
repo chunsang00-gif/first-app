@@ -2989,6 +2989,8 @@ function restoreEvidence(value,prompt){
         JSON.stringify(b.refs)!=='["person.mbti"]'||
         b.condition!==proof.computedCondition)
       throw Error('AI report service entered MBTI dimension evidence missing: '+id+':'+topic);
+     const attribution=[p.label,p.text].flatMap(value=>require('./report-paid-mbti-reader-substance').explicitAttributionErrors(value,prompt.facts.person?.mbti,topic));
+     if(attribution.length)throw Error('AI report service MBTI explicit preference attribution mismatch: '+topic);
      const fixed=require('./report-paid-mbti-information-judgment-reader').build(prompt.facts,task,payload.source,topic);
      if(!require('node:util').isDeepStrictEqual(require('./report-paid-mbti-information-judgment-reader').marker(fixed),task.sourceOwnedMbtiAppliedReader??null)||
         (fixed&&(p.label!==fixed.label||p.text!==fixed.text||b.interpretation!==fixed.interpretation||b.condition!==fixed.condition||b.limit!==fixed.limit)))

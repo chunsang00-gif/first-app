@@ -35,6 +35,62 @@ assert(batchGuard([cloned],'ISFP').some(e=>
 assert.deepEqual(inspect(sec,'모름'),[]);
 const nullable={id:'mbti_contradiction',bodyTopics:['energy','planning'],body:[]};
 assert.deepEqual(inspect(nullable,'ISFP'),[]);
+// Directly attributing a contrary code is a source error even when the
+// body includes the expected meaning words. Test every entered type and
+// every dimension; comparison of two real preferences is NOT attribution.
+const {explicitAttributionErrors,unsupportedAttributedPreference}=require('./report-paid-mbti-reader-substance');
+const meanings={
+ I:'혼자 생각을 정리하는 시간이 필요하다는 편안함을 뜻합니다.',
+ E:'사람들과 대화를 주고받으며 생각을 정리하는 선호를 뜻합니다.',
+ S:'구체적인 자료와 확인된 사실을 읽는 선호를 뜻합니다.',
+ N:'자료 사이의 연결과 가능한 해석을 살피는 선호를 뜻합니다.',
+ T:'논리적 일관성과 같은 원칙을 먼저 살피는 판단을 뜻합니다.',
+ F:'중요하게 여기는 가치와 사람에게 미치는 영향을 살피는 판단을 뜻합니다.',
+ J:'일정을 미리 정하고 마감 시점을 확정하는 선호를 뜻합니다.',
+ P:'새 정보에 따라 계획을 조정할 여지를 남기는 선호를 뜻합니다.'
+};
+const pairs=['EI','SN','TF','JP'];
+for(const e of pairs[0])for(const n of pairs[1])for(const t of pairs[2])for(const p of pairs[3]){
+ const type=e+n+t+p;
+ for(const [i,topic] of topics.entries()){
+  const selected=type[i],other=pairs[i].replace(selected,'');
+  const suffix=' 실제 생활의 모습이나 능력을 확인한 결과는 아니고 두 선호의 질문을 구별할 수 있습니다.';
+  const section=text=>({id:'mbti_contradiction',bodyTopics:[topic],body:[text]});
+  for(const text of [
+   '직접 입력한 '+type+'의 '+other+' 선호는 '+meanings[selected]+suffix,
+   '사용자의 '+other+' 선호는 '+meanings[selected]+suffix,
+   '당신은 '+other+'를 선호합니다. '+meanings[selected]+suffix,
+   '입력한 '+type.slice(0,i)+other+type.slice(i+1)+'는 '+meanings[selected]+suffix
+  ]){
+   assert(inspect(section(text),type).some(x=>/explicitly attributed/.test(x)),type+'/'+topic+'/'+text);
+   assert(batchGuard([section(text)],type).some(x=>/explicitly attributed/.test(x)));
+   assert(unsupportedAttributedPreference([text],type));
+  }
+  for(const text of [
+   '입력한 '+type+'의 '+selected+' 선호는 '+meanings[selected]+suffix,
+   other+' 선호와 달리 입력한 '+type+'의 '+selected+' 선호는 '+meanings[selected]+suffix,
+   '입력한 '+type+'는 '+other+' 선호가 아니라 '+selected+' 선호입니다. '+meanings[selected]+suffix,
+   '입력한 '+type+'는 '+other+' 선호와 달리 '+meanings[selected]+suffix,
+   '입력한 '+type+'는 다른 유형인 '+type.slice(0,i)+other+type.slice(i+1)+'의 '+other+' 선호와 구별됩니다. '+meanings[selected]+suffix,
+   '사용자의 '+other+' 선호라고 단정하지 않습니다. '+meanings[selected]+suffix
+  ]){
+   assert.deepEqual(explicitAttributionErrors(text,type,topic),[],type+'/'+topic+'/'+text);
+   assert(!unsupportedAttributedPreference([text],type),type+'/'+topic+'/'+text);
+  }
+ }
+}
+assert(!unsupportedAttributedPreference(['입력한 ISFP의 E 선호는 혼자 생각을 정리하는 의미입니다.'],'모름'));
+assert(unsupportedAttributedPreference(['입력한 isfp의 e 선호는 혼자 생각을 정리하는 의미입니다.'],'ISFP'));
+assert(!unsupportedAttributedPreference(['사용자는 E를 선호하지 않습니다.'],'ISFP'));
+assert(!unsupportedAttributedPreference(['입력한 enfp가 아니라 isfp입니다.'],'ISFP'));
+assert(!unsupportedAttributedPreference(['ENTP의 E 선호는 대화를 하며 생각을 정리합니다.'],'ISFP'));
+assert(unsupportedAttributedPreference(['입력한 ISFP의 E 선호와 비교합니다.'],'ISFP'));
+for(const [pair,topic,other] of [['J/P','planning','J'],['P/J','planning','J'],['E/I','energy','E'],['I/E','energy','E'],['N/S','information','N'],['T/F','judgment','T']]){
+ assert.deepEqual(explicitAttributionErrors('사용자가 입력한 MBTI의 '+pair+' 선호는 각각 다른 질문입니다.','ISFP',topic),[]);
+ assert(unsupportedAttributedPreference(['입력한 ISFP의 '+pair+' 중 '+other+' 선호입니다.'],'ISFP'));
+ assert(!unsupportedAttributedPreference(['입력한 ISFP의 '+pair+' 중 '+other+' 선호가 아닙니다.'],'ISFP'));
+}
+assert(unsupportedAttributedPreference(['입력한 ISFP의 E 선호입니다. 실제 행동을 단정하지 않습니다.'],'ISFP'));
 // New 35-topic report contract must activate source and transport order checks.
 const fs=require('node:fs');
 const server=fs.readFileSync(require.resolve('./report-quality-node'),'utf8');
@@ -71,4 +127,7 @@ const detached=structuredClone(full);
 detached.sections[1].body[2]=genuine[1];
 assert(quality.validate(detached).errors.some(x=>x.includes('mbti_contradiction: energy selected preference meaning missing')),
  'the actual release validator must reject a swapped or generic I-E explanation');
+const attributed=structuredClone(full);
+attributed.sections[1].body[2]='입력한 ISFP의 E 선호는 혼자 생각을 정리하는 시간이 필요하다는 뜻입니다. 실제 얼마나 말하고 활동했는지는 이 정보로 확인되지 않습니다.';
+assert(quality.validate(attributed).errors.some(e=>e.includes('energy explicitly attributed opposite preference')));
 console.log('PASS 4 MBTI source-specific reader checks, near-duplicate blocking, and concise-v8 server/client parity; no paid calls');

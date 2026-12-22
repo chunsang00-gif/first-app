@@ -79,6 +79,33 @@ function clientRender(report){
  assert.equal(a.result.qa.releaseGate.technicalChecks,'passed');
  assert.deepEqual(a.result.report.finalJudgment,a.authoredSummary,
   'Actual synthesis must not overwrite authored balance and both buyer conditions');
+ const all=await rehearse('all-dimensions');
+ assert.equal(all.result.status,'ready');assert.equal(all.actualModelCalls,0);assert.equal(all.merchantCalls,0);
+ assert.equal(all.mockedProviderAttempts,6);assert.equal(all.checkpoints.length,5);
+ assert.equal(all.result.report.meta.deliveryContract.actualChapterCount,6);
+ assert.equal(all.result.report.meta.deliveryContract.actualTopicCount,14);
+ assert.deepEqual(all.result.report.finalJudgment,all.authoredSummary);
+ assert.equal(all.result.qa.buyerChoiceFinalReview.semanticApproval,'not-assessed');
+ assert.deepEqual(all.result.qa.buyerChoiceFinalReview.blockingCodes,[]);
+ const expanded=all.result.report.sections.find(s=>s.id==='mbti_contradiction');
+ assert.deepEqual(expanded.bodyTopics,['agreement','information','judgment','energy','planning']);
+ const dimensionWire=all.requests.find(x=>x.dimensionTasks);
+ for(const [topic,code] of [['information','S'],['judgment','F']]){
+  const i=expanded.bodyTopics.indexOf(topic),task=dimensionWire.dimensionTasks[topic],slot=dimensionWire.dimensionSlots[topic];
+  const leaf=slot.anyOf?.[0]||slot,basis=leaf.properties.basis.properties;
+  assert.equal(task.sourceOwnedMbtiAppliedReader,'mb-applied-v1');
+  assert.equal(task.sourceOwnedMbtiDimension.selectedCode,code);
+  assert.equal(task.sourceOwnedMbtiDimension.inputType,'ISFP');
+  assert.equal(task.sourceOwnedMbtiDimension.actualBehaviorObserved,false);
+  assert.equal(task.sourceOwnedMbtiDimension.relativeAbilityVerified,false);
+  assert.equal(task.sourceOwnedMbtiDimension.sajuAgreementVerified,false);
+  assert.deepEqual(require('./report-source-ledger').usedPaths(expanded,topic),['person.mbti']);
+  assert.deepEqual(leaf.properties.text.enum,[expanded.body[i]]);
+  assert.deepEqual(leaf.properties.label.enum,[expanded.bodyLabels[i]]);
+  assert(expanded.evidence.some(e=>['interpretation','condition','limit'].every(k=>e.includes(basis[k].enum[0]))));
+ }
+ for(const s of a.result.report.sections.filter(s=>s.id!=='mbti_contradiction'))
+  assert.deepEqual(all.result.report.sections.find(x=>x.id===s.id),s);
  for(const variant of ['one-sided','generic-both']){
   const bad=await rehearse(variant);
   assert.equal(bad.result.status,'rejected');

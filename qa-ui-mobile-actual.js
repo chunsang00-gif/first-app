@@ -56,6 +56,12 @@ async function probe(){
  assert.equal(eighth.result.status,'ready');assert.equal(eighth.actualModelCalls,0);
  assert.equal(eighth.result.report.meta.deliveryContract.actualTopicCount,14);
  const eighthReport=eighth.result.report;
+ // Same original ISFP birth fixture, optional S/F explanations now
+ // available; never count this as another independent catalog/profile.
+ const sf=await require('./qa-authored-money-full-rehearsal').rehearse('all-dimensions');
+ assert.equal(sf.result.status,'ready');assert.equal(sf.actualModelCalls,0);
+ assert.equal(sf.result.report.meta.deliveryContract.actualTopicCount,14);
+ const sfReport=sf.result.report;
  const server=http.createServer((req,res)=>{
   const origin='http://127.0.0.1:'+server.address().port;
   const decision=classify(origin,req.method,origin+req.url);
@@ -198,7 +204,10 @@ async function probe(){
       // DOM content is checked first, then actual viewport presentation.
       // An offscreen ancestor's innerText is not a reliable rendered-text test.
       stage='annual-detail-content';
-      const excerpts=expectedReport===eighthReport?[
+      const excerpts=expectedReport===sfReport?[
+       ['mbti_contradiction','휴무일처럼 빠진 항목은 방문 전에 따로 알아볼 수 있습니다.'],
+       ['mbti_contradiction','그 영향에 따라 두 전달 방법을 비교하는 질문입니다.']
+      ]:expectedReport===eighthReport?[
        ['mbti_contradiction','가능한 경로를 떠올리는 일과 그 경로가 실제로 열려 있는지를 알아보는 일은 다릅니다.'],
        ['mbti_contradiction','한 제안에만 예외를 허용하려면 그 예외를 다른 제안에도 적용할 수 있는지 따져 봅니다.'],
        ['relationship','만남의 목적만 전하면 대화 방법을 바꾸자는 요청이 빠질 수 있고']
@@ -336,6 +345,14 @@ async function probe(){
      assert.equal(await page.locator('#detail-relationship .copy-block').count(),2);
      await page.reload({waitUntil:'domcontentloaded'});
      await assertReport(eighthReport,14);
+     stage='sf-variant-cache';
+     await page.evaluate(report=>sessionStorage.setItem('reportCompleted',JSON.stringify({
+      status:'ready',report,deliveryContractRequired:true})),sfReport);
+     await page.reload({waitUntil:'domcontentloaded'});
+     await assertReport(sfReport,14);
+     assert.equal(await page.locator('#detail-mbti_contradiction .copy-block').count(),5);
+     await page.reload({waitUntil:'domcontentloaded'});
+     await assertReport(sfReport,14);
      stage='report-network-counts';
      const counts={prohibited,pageErrors,dialogs,configReads};
      console.log('UI_MOBILE_FINAL_COUNTS='+JSON.stringify(counts));

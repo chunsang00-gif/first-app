@@ -17,10 +17,31 @@ function prove(x,id,topic,key){
 }
 for(const place of [{birthCountry:'KR',birthplace:'서울'},{birthCountry:undefined,birthplace:''}])for(const birthTime of ['14:20','02:20'])prove(setup({...base,...place,birthTime},'relationship'),'relationship','expression','sourceOwnedExpressionReader');
 for(const birthDate of ['1994-11-14','1994-11-16']){const x=setup({...base,birthDate},'relationship');assert(!x.compiled.task.chapters.relationship.topics.expression.sourceOwnedExpressionReader);}
-for(const mbti of ['ENTP','ENTJ','INTP','INTJ']){const x=setup({...base,mbti},'mbti_contradiction');for(const topic of ['information','judgment'])prove(x,'mbti_contradiction',topic,'sourceOwnedMbtiAppliedReader');assert(!x.compiled.task.chapters.mbti_contradiction.topics.difference.sourceOwnedMbtiAppliedReader);}
-for(const mbti of ['ISFP','ENFP','ESTP','모름']){const x=setup({...base,mbti},'mbti_contradiction');assert(!x.compiled.task.chapters.mbti_contradiction.topics.information.sourceOwnedMbtiAppliedReader);assert(!x.compiled.task.chapters.mbti_contradiction.topics.judgment.sourceOwnedMbtiAppliedReader);}
+const allTypes=[..."EI"].flatMap(e=>[..."SN"].flatMap(s=>[..."TF"].flatMap(t=>[..."JP"].map(p=>e+s+t+p))));
+for(const mbti of allTypes){const x=setup({...base,mbti},'mbti_contradiction');for(const topic of ['information','judgment']){prove(x,'mbti_contradiction',topic,'sourceOwnedMbtiAppliedReader');const d=x.compiled.task.chapters.mbti_contradiction.topics[topic];const proof=require('./report-paid-mbti-information-judgment-reader').build(x.packet,d,x.compiled.source,topic);assert.equal(proof.selectedCode,mbti[topic==='information'?1:2]);assert.equal(proof.natalEvidenceUsed,false);assert.equal(proof.independentPaidValueApproved,false);}
+ assert(!x.compiled.task.chapters.mbti_contradiction.topics.difference.sourceOwnedMbtiAppliedReader);}
+// Energy/planning remain optional authored prose, but the actual decoder
+// must refuse a directly attributed opposite code even when keywords match.
+const checks={E:'사람들과 대화하며 생각을 정리하는 선호입니다.',I:'혼자 생각을 정리하는 시간을 살피는 선호입니다.',J:'일정을 미리 정하고 필요한 내용을 확인하는 선호입니다.',P:'정보가 달라지면 계획을 조정할 여지를 남기는 선호입니다.'};
+const opposite={E:'I',I:'E',J:'P',P:'J'};
+let lexical=0;
+for(const mbti of allTypes){
+ const x=setup({...base,mbti},'mbti_contradiction');const header=x.strict.properties.chapters.properties.mbti_contradiction.properties;
+ for(const topic of ['energy','planning']){
+  const code=mbti[topic==='energy'?0:3],wrong=opposite[code],task=x.compiled.task.chapters.mbti_contradiction.topics[topic];
+  const p={label:'입력한 '+mbti+'의 '+code+' 선호',text:'입력한 '+mbti+'의 '+code+'는 '+checks[code]+' 가령 새 계획을 생각할 때 준비하는 조건을 살피며 실제 능력을 측정한 것은 아닙니다.',basis:{refs:['person.mbti'],interpretation:'직접 입력한 선호의 뜻입니다.',condition:task.sourceOwnedMbtiDimension.computedCondition,limit:'실제 행동은 측정하지 않습니다.'}};
+  const wrap=value=>({chapters:{mbti_contradiction:{title:header.title.enum[0],keyJudgment:header.keyJudgment.enum[0],paragraphs:{[topic]:value}}}});
+  assert.doesNotThrow(()=>w.restoreEvidence(wrap(p),x.prompt));
+  const bad=structuredClone(p);bad.text=bad.text.replace(mbti+'의 '+code,mbti+'의 '+wrong);assert.throws(()=>w.restoreEvidence(wrap(bad),x.prompt),/explicit preference attribution mismatch/);lexical++;
+  const wrongLabel=structuredClone(p);wrongLabel.label=wrongLabel.label.replace(mbti+'의 '+code,mbti+'의 '+wrong);assert.throws(()=>w.restoreEvidence(wrap(wrongLabel),x.prompt),/explicit preference attribution mismatch/);lexical++;
+  const compare=structuredClone(p);compare.text+=' '+wrong+' 선호와 '+code+' 선호를 비교하는 예시이며 실제 능력을 단정하지 않습니다.';assert.doesNotThrow(()=>w.restoreEvidence(wrap(compare),x.prompt));
+  const guard=require('./report-paid-mbti-information-judgment-reader');assert(guard.unsupportedOutcome([bad.text],mbti));assert(!guard.unsupportedOutcome([compare.text],mbti));
+ }
+}
+assert.equal(lexical,64);
+for(const mbti of ['모름']){const x=setup({...base,mbti},'mbti_contradiction');assert(!x.compiled.task.chapters.mbti_contradiction.topics.information.sourceOwnedMbtiAppliedReader);assert(!x.compiled.task.chapters.mbti_contradiction.topics.judgment.sourceOwnedMbtiAppliedReader);}
 (async()=>{const run=await require('./qa-authored-money94entp-full-rehearsal').rehearse(),p=f.build(run.fixture,2027),final=require('./report-paid-final-choice-application');assert.equal(run.result.status,'ready');assert.deepEqual(final.inspect(run.result.report,p).errors,[]);
  for(const t of ['ENTP는 다른 사람보다 지능이 높습니다.','입력한 ENTP의 N은 구체적인 사실을 먼저 살피는 S 선호입니다.','ENTP는 감정을 먼저 고려하는 F 유형입니다.','사주가 입력한 MBTI를 증명합니다.','반드시 결혼에 성공합니다.','상대방이 반드시 당신을 좋아합니다.']){
   const bad=structuredClone(run.result.report);bad.finalJudgment.body.push(t);assert(final.inspect(bad,p).errors.some(e=>e.includes('unsupported-ability')||e.includes('guaranteed-relationship')));const cover=structuredClone(run.result.report);cover.cover.description=t;assert(final.inspect(cover,p).errors.length);}
- const safe=structuredClone(run.result.report);safe.finalJudgment.body.push('지능이 높다고 판단하지 않습니다.','사주가 입력한 MBTI를 증명하지 않습니다.','반드시 결혼한다고 단정할 수 없습니다.');assert.deepEqual(final.inspect(safe,p).errors,[]);
- console.log('PASS actual expression/NT readers '+negatives+' decoder mutations, ref/schema drift, final/cover guarantees, safe controls, no API');})().catch(e=>{console.error(e);process.exitCode=1});
+ const safe=structuredClone(run.result.report);safe.finalJudgment.body.push('지능이 높다고 판단하지 않습니다.','사주가 입력한 MBTI를 증명하지 않습니다.','사주가 MBTI를 증명한다는 말은 사실이 아닙니다.','반드시 결혼한다고 단정할 수 없습니다.');assert.deepEqual(final.inspect(safe,p).errors,[]);
+ console.log('PASS actual expression and all-16 MBTI readers '+negatives+' decoder mutations + '+lexical+' explicit opposite energy/planning body/label, ref/schema drift, final/cover guarantees, safe controls, no API');})().catch(e=>{console.error(e);process.exitCode=1});

@@ -50,6 +50,14 @@ function responseFor(p,s,summaryVariant){
  for(const [id,chap] of Object.entries(s.properties.chapters.properties)){
   assert(authored[id]);const h=chap.properties,par={};
   for(const [topic,slot] of Object.entries(h.paragraphs.properties)){
+   if(summaryVariant==='all-dimensions'&&id==='mbti_contradiction'&&['information','judgment'].includes(topic)){
+    const f=slot.anyOf?.[0]?.properties||slot.properties,b=f.basis.properties;
+    assert.equal(p.task.chapters[id].topics[topic].sourceOwnedMbtiAppliedReader,'mb-applied-v1');
+    for(const field of [f.text,f.label,b.interpretation,b.condition,b.limit])assert.equal(field.enum?.length,1);
+    assert.deepEqual(b.refs.items.enum,['person.mbti']);
+    par[topic]={label:f.label.enum[0],text:f.text.enum[0],basis:{refs:['person.mbti'],interpretation:b.interpretation.enum[0],condition:b.condition.enum[0],limit:b.limit.enum[0]}};
+    continue;
+   }
    const row=authored[id][topic];
    if(!row){par[topic]=null;continue;}
    const f=slot.anyOf?.[0]?.properties||slot.properties,b=f.basis.properties;
@@ -74,7 +82,8 @@ async function rehearse(summaryVariant='authored'){
    assert.equal(u,'https://api.openai.com/v1/responses');
    const q=JSON.parse(o.body),p=JSON.parse(q.input[1].content),s=q.text.format.schema;
    calls++;assert(calls<=6,'Unexpected extra provider attempt in exact fixture');
-   requests.push({stage:p.stage,chapters:Object.keys(p.task.chapters||{})});
+   requests.push({stage:p.stage,chapters:Object.keys(p.task.chapters||{}),
+    ...(summaryVariant==='all-dimensions'&&p.task.chapters?.mbti_contradiction?{dimensionTasks:Object.fromEntries(['information','judgment'].map(t=>[t,p.task.chapters.mbti_contradiction.topics[t]])),dimensionSlots:Object.fromEntries(['information','judgment'].map(t=>[t,s.properties.chapters.properties.mbti_contradiction.properties.paragraphs.properties[t]]))}:{})});
    const response=responseFor(p,s,summaryVariant);
    if(p.stage==='synthesis')authoredSummary=structuredClone(response.finalJudgment);
    return {ok:true,json:async()=>({output_text:JSON.stringify(response)})};

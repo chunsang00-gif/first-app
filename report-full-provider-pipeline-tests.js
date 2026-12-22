@@ -179,6 +179,10 @@ function bodyResponse(p,strict,kind){
    }
    // Synthetic protocol fixtures must satisfy the SAME semantic source
    // constraints as the real paid writer, not merely cite an enum.
+   if(id==='mbti_contradiction'&&paragraphs[topic]&&chapter.topics[topic]?.sourceOwnedMbtiAppliedReader){
+    const b=leaf.properties.basis.properties;
+    paragraphs[topic]={label:leaf.properties.label.enum[0],text:leaf.properties.text.enum[0],basis:{refs:['person.mbti'],interpretation:b.interpretation.enum[0],condition:b.condition.enum[0],limit:b.limit.enum[0]}};
+   }
    if(id==='saju_core'&&topic==='strength'&&paragraphs[topic]&&chapter.topics.strength?.sourceOwnedDeferredMonthReader){
     const fixed=chapter.topics.strength.sourceOwnedDeferredMonthReader;
     paragraphs[topic]={label:fixed.label,text:fixed.text,basis:fixed.basis};
