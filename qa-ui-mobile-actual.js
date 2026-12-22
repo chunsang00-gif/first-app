@@ -119,25 +119,48 @@ async function probe(){
      assert.equal(await page.locator('#reportCheckoutSection').count(),0);
      assert.match(await page.locator('#coverageSalesNotice').innerText(),/결제나 유료 AI 생성 요청은 진행하지 않습니다/);
      const assertReport=async()=>{
+      stage='report-structure';
       await page.locator('#reportBody .report-contents').waitFor();
       const ids=await page.locator('#reportBody [data-report-id]').evaluateAll(nodes=>nodes.map(n=>n.dataset.reportId));
       assert.deepEqual(ids,report.sections.map(x=>x.id));
       assert.equal(await page.locator('#reportBody .copy-block').count(),12);
       assert.equal(await page.locator('#reportBody .free-month-recap').count(),1);
+      stage='report-volume';
       const volume=await page.locator('#reportBody .report-delivered-scope').innerText();
       assert.match(volume,/6개 장 · 세부 풀이 12개 · 그중 출생월 복습 1개/);
       assert(!volume.includes('추가 세부 풀이'));
-      assert((await page.locator('#detail-year_2027').innerText()).includes('태어난 날의 아래 글자는 개, 2027년의 아래 글자는 양'));
+      // Detail sections use content-visibility:auto: exact offscreen
+      // DOM content is checked first, then actual viewport presentation.
+      // An offscreen ancestor's innerText is not a reliable rendered-text test.
+      stage='annual-detail-content';
+      const expected='태어난 날의 아래 글자는 개, 2027년의 아래 글자는 양';
+      const annual=page.locator('#detail-year_2027 .copy-block p').filter({hasText:expected});
+      assert.equal(await annual.count(),1);
+      assert((await annual.textContent()).includes(expected));
+      stage='annual-detail-visible';
+      await annual.scrollIntoViewIfNeeded();
+      await annual.waitFor({state:'visible'});
+      await page.waitForFunction(({expected})=>{
+       const e=[...document.querySelectorAll('#detail-year_2027 .copy-block p')].find(p=>p.textContent.includes(expected));
+       if(!e)return false;
+       const b=e.getBoundingClientRect();
+       return b.width>0&&b.height>0&&b.top<innerHeight&&b.bottom>0&&e.innerText.includes(expected);
+      },{expected});
+      assert((await annual.innerText()).includes(expected));
+      await layout(width+' annual detail');
 
+      stage='report-summary';
       assert((await page.locator('#reportBody .final-card').innerText()).includes(report.finalJudgment.headline));
       assert((await page.locator('#reportBody .final-strengths').innerText()).includes(report.finalJudgment.strengths[0]));
       assert((await page.locator('#reportBody .final-watchouts').innerText()).includes(report.finalJudgment.watchouts[0]));
+      stage='report-contract';
       const scope=await page.evaluate(()=>{
        const cached=JSON.parse(sessionStorage.getItem('reportCompleted'));
        const gate=window.REPORT_VALIDATOR.validate(cached.report);
        return {pass:gate.pass,scope:gate.scopeVerification,approval:gate.customerSaleApproved};
       });
       assert.deepEqual(scope,{pass:true,scope:'verified-delivery-contract',approval:false});
+      stage='report-layout';
       await layout(width+' mock report');
      };
      stage='final-check';
@@ -145,12 +168,14 @@ async function probe(){
       status:'ready',report,deliveryContractRequired:true})),report);
      await page.reload({waitUntil:'domcontentloaded'});
      await assertReport();
+     stage='money-navigation';
      const link=page.locator('.report-contents a[href="#detail-money"]');
      await link.click();await page.locator('#detail-money').waitFor({state:'visible'});
      await layout(width+' money detail');
      stage='final-check';
      await page.reload({waitUntil:'domcontentloaded'});
      await assertReport();
+     stage='report-network-counts';
      const counts={prohibited,pageErrors,dialogs,configReads};
      console.log('UI_MOBILE_FINAL_COUNTS='+JSON.stringify(counts));
      assert.deepEqual(counts,{prohibited:0,pageErrors:0,dialogs:0,configReads:1});
