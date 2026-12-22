@@ -34,7 +34,7 @@ async function audit(){
   overlap('saju_core.strength',cards.find(c=>c.id==='birth-month'),['표현 방식과 정해진 규칙','몫을 나누는 문제'],['다른 방법을 제안','자원을 나누는'],['natal.month.stem','natal.month.hidden.己']),
   overlap('money.earning',free.find(c=>c.id==='money.earning'),['기존 절차를 바꿀 때','반복해서 들어갈 비용'],['개선이','비용 관리를'],['natal.year.stem','natal.month.hidden.癸']),
   overlap('career.workstyle',free.find(c=>c.id==='career.workstyle'),['기존 지침이나 조언','제안한 방법을 어떤 기준으로 검증'],['지침과 배움','변경 제안을 제약'],['natal.day.hidden.丁','natal.year.stem']),
-  overlap('year_2027.change',cards.find(c=>c.id==='annual-2027'),['도움을 받아 익히는','입춘'],['설명이나 조언에서 배우는','입춘'],['facts.annualTenGods'])
+  overlap('year_2027.change',cards.find(c=>c.id==='annual-2027'),['도움을 받아 익히는','입춘'],['도움과 가르침을 받아 배우는','입춘'],['facts.annualTenGods'])
  ];
  const mbti=['agreement','energy','planning'].map(t=>pr.get('mbti_contradiction.'+t));
  assert(mbti.every(x=>x.refs.includes('person.mbti')));

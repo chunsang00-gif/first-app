@@ -139,15 +139,22 @@ function canonicalCareerReader(proof){
 // The chapter header must describe the mandatory anchor, not claim that
 // an optional 10-year comparison was delivered or forecast employment.
 function canonicalCareerChapterHeader(packet,chapter){
- if(packet?.fortune?.source?.selectionPolicy!=='kst-civil-sect1-full-ipchun-v1'||!chapter?.anchor)return null;
+ if(!chapter?.anchor||
+    (packet?.fortune?.source?.selectionPolicy!=='kst-civil-sect1-full-ipchun-v1'&&!chapter.topics?.teamwork?.sourceOwnedTeamworkHandover))return null;
  const condition=chapter.anchor==='workstyle'?
   chapter.topics?.workstyle?.sourceOwnedInterpretiveThesis?.careerWorkstyleCondition:null;
  const grounded=condition?.kind==='verified-work-method-vs-output-condition-v1'&&
   condition.observedWorkPerformance===false&&condition.careerOutcomePredicted===false&&
   condition.traditionalPriorityAssessed===false&&
   [condition.firstFocus,condition.secondFocus].every(x=>typeof x==='string'&&x.trim());
+ const titles=Object.freeze({
+  '정인|식신':'기존 지침과 완성된 결과물',
+  '정인|상관':'기존 지침과 새 작업 방법',
+  '편인|식신':'낯선 작업 방법과 결과물 확인',
+  '편인|상관':'낯선 방법과 변경 제안'
+ });
  return Object.freeze({
-  title:chapter.anchor==='workstyle'?'일하는 방식과 판단 기준':'직업과 역할을 살필 기준',
+  title:grounded?(titles[condition.categories?.join('|')]||'일을 배우는 과정과 결과'): '일에 관한 풀이와 한계',
   keyJudgment:grounded?
    '가령 새 작업을 검토한다면, ‘'+condition.firstFocus+'’와 ‘'+condition.secondFocus+'’는 구별해서 살펴볼 질문입니다.':
    '직업에 대해 출생 정보에서 계산된 전통적인 해석과 그 한계를 구분합니다.'

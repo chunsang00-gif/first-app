@@ -4,6 +4,7 @@ const {rehearse,INPUT,TEXT}=require('./qa-authored-pressure-full-rehearsal');
 (async()=>{
  const positive=await rehearse();
  assert.equal(positive.result.status,'ready');assert.equal(positive.result.qa.pass,true);
+ assert.deepEqual(positive.result.qa.warnings,[],'actual authored pressure must avoid the repeated career learning explanation in annual change');
  assert.equal(positive.requests.length,6);assert.equal(positive.checkpoints.length,5);
  assert.equal(positive.requests.filter(r=>r.pressurePreview).length,1);
  assert.equal(positive.normalRouteBlocked,true);assert.equal(positive.normalCallbacks,0);

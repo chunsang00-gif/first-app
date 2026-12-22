@@ -125,7 +125,26 @@ function inspect(prompt,payload,schema){
        !exact(basis.interpretation,fixed.interpretation)||!exact(basis.condition,fixed.condition)||!exact(basis.limit,fixed.limit))
      note('annual-optional-reader-source-or-enums-drift:'+topic);
    }
-   const expectedWireRefs=hour?.sourceRefs||triad?.sourceRefs||career?.sourceRefs||[...refs];
+   const handover=id==='career'&&topic==='teamwork'&&directive.sourceOwnedTeamworkHandover;
+   if(id==='career'&&topic==='teamwork'){
+    let rebuilt=null;
+    try{rebuilt=require('./report-paid-career-teamwork-reader').build(prompt.facts,directive,payload.source);}
+    catch{note('teamwork-handover-calculation-unverified');}
+    if(!require('node:util').isDeepStrictEqual(rebuilt,handover||null))
+     note('teamwork-handover-source-drift');
+    if(handover){
+     const header=require('./report-paid-career-decade-reading').canonicalCareerChapterHeader(prompt.facts,task);
+     const fields=chapters.properties[id]?.properties;
+     if(!header||JSON.stringify(fields?.title?.enum)!==JSON.stringify([header.title])||
+        JSON.stringify(fields?.keyJudgment?.enum)!==JSON.stringify([header.keyJudgment]))
+      note('teamwork-handover-header-drift');
+     const exact=(field,value)=>JSON.stringify(field?.enum)===JSON.stringify([value]);
+     if(!exact(leaf.properties?.label,handover.label)||!exact(leaf.properties?.text,handover.text)||
+        !exact(basis.interpretation,handover.interpretation)||!exact(basis.condition,handover.condition)||!exact(basis.limit,handover.limit))
+      note('teamwork-handover-writer-enums-drift');
+    }
+   }
+   const expectedWireRefs=hour?.sourceRefs||triad?.sourceRefs||career?.sourceRefs||handover?.sourceRefs||[...refs];
    if(hour&&(hour.kind!=='buyer-choice-hour-symbolic-extension-v1'||
       hour.distinctFromFreeVisibleNatal!==true||
       expectedWireRefs.length!==2||

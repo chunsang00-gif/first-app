@@ -65,6 +65,12 @@ function clientRender(report){
  assert(m.rows.every(r=>r.priorFreeSamePair.length===2&&r.publicPreviewScopeOnly));
  const a=await rehearse();
  assert.equal(a.result.status,'ready');assert(a.result.qa.pass);
+ assert.deepEqual(a.result.qa.warnings,[]);
+ const career=a.result.report.sections.find(s=>s.id==='career');
+ const teamwork=career.body[career.bodyTopics.indexOf('teamwork')];
+ assert.match(teamwork,/정해진 책임이 동료 사이의 몫을 정하는 질문을 제약/);
+ assert.match(teamwork,/인계하는 책임까지 저절로 옮겨지는 것은 아닙니다/);
+ assert.deepEqual(require('./report-source-ledger').usedPaths(career,'teamwork'),['natal.year.stem','natal.year.hidden.辛']);
  const delivered=a.result.qa.releaseGate.deliveryScope;
  assert.equal(delivered.actualDeliveredChapters,6);
  assert.equal(delivered.actualDeliveredTopics,12);

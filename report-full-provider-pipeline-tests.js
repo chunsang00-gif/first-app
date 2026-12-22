@@ -179,6 +179,10 @@ function bodyResponse(p,strict,kind){
    }
    // Synthetic protocol fixtures must satisfy the SAME semantic source
    // constraints as the real paid writer, not merely cite an enum.
+   if(id==='career'&&topic==='teamwork'&&paragraphs[topic]&&chapter.topics.teamwork?.sourceOwnedTeamworkHandover){
+    const fixed=chapter.topics.teamwork.sourceOwnedTeamworkHandover;
+    paragraphs[topic]={label:fixed.label,text:fixed.text,basis:{refs:fixed.sourceRefs,interpretation:fixed.interpretation,condition:fixed.condition,limit:fixed.limit}};
+   }
    if(id==='relationship'&&topic==='closeness'&&paragraphs[topic]&&chapter.topics.closeness?.sourceOwnedClosenessTriad){
     const x=chapter.topics.closeness.sourceOwnedClosenessTriad;
     paragraphs[topic]={label:x.label,text:x.text,basis:{refs:x.sourceRefs,interpretation:x.interpretation,condition:x.condition,limit:x.limit}};

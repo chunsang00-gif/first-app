@@ -38,6 +38,9 @@ async function audit(){
  assert.equal(x.result.qa.releaseGate.deliveryScope.actualAdditionalDeliveredTopics,11);
  assert.equal(x.result.qa.releaseGate.deliveryScope.saleApproved,false);
  assert.match(row('year_2027.impact').text,/개, 2027년의 아래 글자는 양/);
+ assert.match(row('career.teamwork').text,/인계하는 책임까지 저절로 옮겨지는 것은 아닙니다/);
+ assert.match(row('career.teamwork').text,/확인 책임을 넘기려면 그 사람과도 따로 합의했는지/);
+ assert.deepEqual(row('career.teamwork').refs,['natal.year.stem','natal.year.hidden.辛']);
  assert.deepEqual(row('relationship.closeness').refs,['natal.day.hidden.戊','natal.day.hidden.辛','natal.day.hidden.丁']);
  assert.match(row('relationship.closeness').text,/상대와 다시 합의해야/);
  return {kind:'exact-synthetic-editorial-review-only',actualDeliveredTopics:12,priorFreeMeaningOverlap:overlapped.length,selfReportedFramework:self.length,unapprovedApplicationCandidates:candidates.length,overlapped,self,candidates,priorDesignTextExposedByPurchasePreview:false,editorialApproved:false,saleApproved:false,actualModelCalls:0,merchantCalls:0};

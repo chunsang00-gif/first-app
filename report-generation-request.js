@@ -781,6 +781,10 @@ function compile(prompt){
     const thesis=bridge.build({chapterId,topicId,topic,packet:prompt.facts});
     if(thesis){
      topic.sourceOwnedInterpretiveThesis=thesis;
+     if(chapterId==='career'&&topicId==='teamwork'){
+      const handover=require('./report-paid-career-teamwork-reader').build(prompt.facts,topic,source);
+      if(handover)topic.sourceOwnedTeamworkHandover=handover;
+     }
      if(chapterId==='relationship'&&topicId==='closeness'){
       const triad=require('./report-paid-day-closeness-reader').buildTriad(prompt.facts,topic,source);
       if(triad)topic.sourceOwnedClosenessTriad=triad;
@@ -1631,6 +1635,17 @@ function schema(prompt,transport){
      basis.properties.interpretation.enum=[reader.interpretation];
      basis.properties.limit.enum=[reader.limit];
      p.properties.text.description+=' 검증된 출생과 현재 기간의 비교는 정해진 본문 그대로 사용한다. 분류의 강약이나 실제로 일어날 사건을 추정하지 않는다.';
+    }
+   }
+   if(chapterId==='career'&&topic==='teamwork'&&!limited){
+    const handover=task.sourceOwnedTeamworkHandover;
+    const rebuilt=require('./report-paid-career-teamwork-reader').build(prompt.facts,task,payload.source);
+    if(!require('node:util').isDeepStrictEqual(handover??null,rebuilt))
+     throw Error('PAID_TEAMWORK_HANDOVER_SCHEMA_DRIFT');
+    if(handover){
+     p.properties.label.enum=[handover.label];p.properties.text.enum=[handover.text];
+     basis.properties.refs.items.enum=[...handover.sourceRefs];
+     for(const k of ['interpretation','condition','limit'])basis.properties[k].enum=[handover[k]];
     }
    }
    if(task.sourceOwnedInterpretiveThesis){
@@ -2580,7 +2595,8 @@ function restoreEvidence(value,prompt){
    const header=require('./report-paid-career-decade-reading').canonicalCareerChapterHeader(
     prompt.facts,payload.task.chapters.career);
    if(header&&(chapter.title!==header.title||chapter.keyJudgment!==header.keyJudgment))
-    throw Error('AI report service KST career chapter header source mismatch');
+    throw Error(prompt.facts?.fortune?.source?.selectionPolicy==='kst-civil-sect1-full-ipchun-v1'?
+     'AI report service KST career chapter header source mismatch':'AI report service teamwork reader chapter header source mismatch');
   }
   if(id==='year_2027_money'){
    const header=require('./report-paid-annual-reading').canonicalMoneyReader(
@@ -2734,6 +2750,16 @@ function restoreEvidence(value,prompt){
      if(linked.length&&
         (linked.length!==2||linked.some(ref=>!allowed.has(ref)||!b.refs.includes(ref))))
       throw Error('AI report service exact paid domain stem exposure citations missing: '+id+':'+topic);
+    }
+    if(id==='career'&&topic==='teamwork'){
+     const handover=task.sourceOwnedTeamworkHandover;
+     const rebuilt=require('./report-paid-career-teamwork-reader').build(prompt.facts,task,payload.source);
+     if(!require('node:util').isDeepStrictEqual(handover??null,rebuilt)||
+        (handover&&(b.refs.length!==2||new Set(b.refs).size!==2||
+         !handover.sourceRefs.every(ref=>b.refs.includes(ref)&&allowed.has(ref))||
+         p.label!==handover.label||p.text!==handover.text||
+         b.interpretation!==handover.interpretation||b.condition!==handover.condition||b.limit!==handover.limit)))
+      throw Error('AI report service teamwork reader meaning mismatch');
     }
     if(owned?.earnedValueConditionalReading){
      const expected=owned.earnedValueConditionalReading;
