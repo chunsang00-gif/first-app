@@ -855,7 +855,11 @@ function compile(prompt){
      const dayClash=require('./report-paid-natal-day-clash').build({
       chapterId,topicId,topic,source,chart:prompt.facts.chart
      });
-     if(dayClash)topic.sourceOwnedNatalDayClash=dayClash;
+     if(dayClash){
+      if(!require('./report-paid-natal-day-clash').canonicalReader(prompt.facts,dayClash))
+       throw Error('PAID_NATAL_DAY_CLASH_CALCULATION_DRIFT');
+      topic.sourceOwnedNatalDayClash=dayClash;
+     }
      else if(topic.mode==='use-primary')
       throw Error('PAID_DAY_CLASH_EVIDENCE_NOT_VERIFIED');
     }
@@ -1136,6 +1140,10 @@ function schema(prompt,transport){
  const result=structuredClone(transport),ids=Object.keys(payload.source);
  if(!ids.length)throw Error('No verified sources for body writing');
  for(const [chapterId,chapter] of Object.entries(result.properties.chapters.properties)){
+  if(chapterId==='relationship'){
+   const header=require('./report-paid-natal-day-clash').canonicalHeader(payload.task.chapters[chapterId]?.topics);
+   if(header){chapter.properties.title.enum=[header.title];chapter.properties.keyJudgment.enum=[header.keyJudgment];}
+  }
   if(chapterId==='career'){
    const header=require('./report-paid-career-decade-reading').canonicalCareerChapterHeader(
     prompt.facts,payload.task.chapters.career);
@@ -1925,6 +1933,11 @@ function schema(prompt,transport){
        clash.actualRelationshipOutcomePredicted!==false||
        clash.independentQuestion!==verified.independentQuestion)
      throw Error('PAID_NATAL_DAY_CLASH_SOURCE_DRIFT');
+    const fixed=require('./report-paid-natal-day-clash').canonicalReader(prompt.facts,clash);
+    if(!fixed||JSON.stringify(permitted)!=='["facts.natalClashes"]')
+     throw Error('PAID_NATAL_DAY_CLASH_READER_DRIFT');
+    p.properties.label.enum=[fixed.label];p.properties.text.enum=[fixed.text];
+    for(const field of ['interpretation','condition','limit'])basis.properties[field].enum=[fixed[field]];
     p.properties.text.description+=
      ' 출생일과 출생 당시 다른 위치의 검증된 지지 관계에만 속하는 독립 질문: '+
      clash.independentQuestion+
@@ -2591,6 +2604,12 @@ function restoreEvidence(value,prompt){
  for(const id of prompt.requestedSections){
   const chapter=result.chapters?.[id];
   if(!chapter?.paragraphs)throw Error('AI report service missing grounded chapter');
+  if(id==='relationship'){
+   const header=require('./report-paid-natal-day-clash').canonicalHeader(payload.task.chapters[id]?.topics);
+   if(header&&(prompt.facts?.calculationInput||chapter.paragraphs.conflict!=null||Object.hasOwn(chapter,'title')||Object.hasOwn(chapter,'keyJudgment'))&&
+      (chapter.title!==header.title||chapter.keyJudgment!==header.keyJudgment))
+    throw Error('AI report service natal day clash chapter header mismatch');
+  }
   if(id==='career'){
    const header=require('./report-paid-career-decade-reading').canonicalCareerChapterHeader(
     prompt.facts,payload.task.chapters.career);
@@ -2983,6 +3002,15 @@ function restoreEvidence(value,prompt){
      if(!fixed||p.label!==fixed.label||p.text!==fixed.text||
         b.interpretation!==fixed.interpretation||b.condition!==fixed.condition||b.limit!==fixed.limit)
       throw Error('AI report service annual triad reader meaning mismatch');
+    }
+    if(task.sourceOwnedNatalDayClash){
+     const proof=task.sourceOwnedNatalDayClash;
+     const fixed=require('./report-paid-natal-day-clash').canonicalReader(prompt.facts,proof);
+     if(id!=='relationship'||topic!=='conflict'||!fixed||
+        JSON.stringify(b.refs)!=='["facts.natalClashes"]'||!allowed.has('facts.natalClashes')||
+        p.label!==fixed.label||p.text!==fixed.text||b.interpretation!==fixed.interpretation||
+        b.condition!==fixed.condition||b.limit!==fixed.limit)
+      throw Error('AI report service natal day clash reader meaning mismatch');
     }
     if(task.sourceOwnedDayHarmony){
      const proof=task.sourceOwnedDayHarmony;

@@ -183,6 +183,11 @@ function bodyResponse(p,strict,kind){
     const fixed=chapter.topics.teamwork.sourceOwnedTeamworkHandover;
     paragraphs[topic]={label:fixed.label,text:fixed.text,basis:{refs:fixed.sourceRefs,interpretation:fixed.interpretation,condition:fixed.condition,limit:fixed.limit}};
    }
+   if(id==='relationship'&&topic==='conflict'&&paragraphs[topic]&&chapter.topics.conflict?.sourceOwnedNatalDayClash){
+    const b=leaf.properties.basis.properties;
+    paragraphs[topic]={label:leaf.properties.label.enum[0],text:leaf.properties.text.enum[0],
+     basis:{refs:['facts.natalClashes'],interpretation:b.interpretation.enum[0],condition:b.condition.enum[0],limit:b.limit.enum[0]}};
+   }
    if(id==='relationship'&&topic==='closeness'&&paragraphs[topic]&&chapter.topics.closeness?.sourceOwnedClosenessTriad){
     const x=chapter.topics.closeness.sourceOwnedClosenessTriad;
     paragraphs[topic]={label:x.label,text:x.text,basis:{refs:x.sourceRefs,interpretation:x.interpretation,condition:x.condition,limit:x.limit}};

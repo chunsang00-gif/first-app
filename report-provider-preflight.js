@@ -144,6 +144,18 @@ function inspect(prompt,payload,schema){
       note('teamwork-handover-writer-enums-drift');
     }
    }
+   if(id==='relationship'&&topic==='conflict'){
+    const clash=require('./report-paid-natal-day-clash');
+    const proof=directive.sourceOwnedNatalDayClash;
+    const fixed=clash.canonicalReader(prompt.facts,proof);
+    const header=clash.canonicalHeader(task.topics),fields=chapters.properties[id]?.properties;
+    const exact=(field,value)=>JSON.stringify(field?.enum)===JSON.stringify([value]);
+    if(!proof||!fixed||!require('node:util').isDeepStrictEqual(payload.source[clash.REF],prompt.facts.facts.natalClashes)||
+       !exact(leaf.properties?.label,fixed.label)||!exact(leaf.properties?.text,fixed.text)||
+       !exact(basis.interpretation,fixed.interpretation)||!exact(basis.condition,fixed.condition)||!exact(basis.limit,fixed.limit)||
+       (header&&(!exact(fields?.title,header.title)||!exact(fields?.keyJudgment,header.keyJudgment))))
+     note('natal-day-clash-reader-source-or-enums-drift');
+   }
    const expectedWireRefs=hour?.sourceRefs||triad?.sourceRefs||career?.sourceRefs||handover?.sourceRefs||[...refs];
    if(hour&&(hour.kind!=='buyer-choice-hour-symbolic-extension-v1'||
       hour.distinctFromFreeVisibleNatal!==true||

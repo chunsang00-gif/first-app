@@ -63,7 +63,7 @@ jobs:
               if (row.id === 'app-chromium-emulation' && row.status === 'fail') {
                 const file = path.join(dir, 'app-chromium-emulation.log');
                 if (fs.existsSync(file) && fs.statSync(file).size <= 1048576) {
-                  const marks = fs.readFileSync(file, 'utf8').match(/^UI_MOBILE_FAILURE_STAGE=(startup|browser-launch|navigation|birth-input|required-country|unsupported-country|minute-boundary|unknown-boundary|multiple-choice-field|multiple-choice-coverage|confirmation|coverage|final-check|report-structure|report-volume|annual-detail-content|annual-detail-visible|report-summary|report-contract|report-layout|money-navigation|pressure-preview-cache|pressure-preview-body|third-report-cache|report-network-counts)$/gm);
+                  const marks = fs.readFileSync(file, 'utf8').match(/^UI_MOBILE_FAILURE_STAGE=(startup|browser-launch|navigation|birth-input|required-country|unsupported-country|minute-boundary|unknown-boundary|multiple-choice-field|multiple-choice-coverage|confirmation|coverage|final-check|report-structure|report-volume|annual-detail-content|annual-detail-visible|report-summary|report-contract|report-layout|money-navigation|pressure-preview-cache|pressure-preview-body|third-report-cache|fourth-report-cache|report-network-counts)$/gm);
                   check.failureStage = marks?.at(-1)?.split('=')[1] ?? null;
                   const counts = fs.readFileSync(file, 'utf8').match(/^UI_MOBILE_FINAL_COUNTS=\{"prohibited":\d+,"pageErrors":\d+,"dialogs":\d+,"configReads":\d+\}$/gm);
                   if (counts?.length) check.finalCounts = JSON.parse(counts.at(-1).split('=')[1]);

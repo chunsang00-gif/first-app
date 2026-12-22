@@ -36,6 +36,10 @@ async function probe(){
  assert.equal(third.result.status,'ready');assert.equal(third.actualModelCalls,0);
  assert.equal(third.result.report.meta.deliveryContract.actualTopicCount,12);
  const thirdReport=third.result.report;
+ const fourth=await require('./qa-authored-money90-full-rehearsal').rehearse();
+ assert.equal(fourth.result.status,'ready');assert.equal(fourth.actualModelCalls,0);
+ assert.equal(fourth.result.report.meta.deliveryContract.actualTopicCount,13);
+ const fourthReport=fourth.result.report;
  const server=http.createServer((req,res)=>{
   const origin='http://127.0.0.1:'+server.address().port;
   const decision=classify(origin,req.method,origin+req.url);
@@ -172,29 +176,34 @@ async function probe(){
       assert.equal(await page.locator('#reportBody .free-month-recap').count(),1);
       stage='report-volume';
       const volume=await page.locator('#reportBody .report-delivered-scope').innerText();
-      assert(volume.includes('6개 장 · 세부 풀이 '+topicCount+'개 · 그중 출생월 복습 1개'));
+      assert(volume.includes(expectedReport.sections.length+'개 장 · 세부 풀이 '+topicCount+'개 · 그중 출생월 복습 1개'));
       assert(!volume.includes('추가 세부 풀이'));
       // Detail sections use content-visibility:auto: exact offscreen
       // DOM content is checked first, then actual viewport presentation.
       // An offscreen ancestor's innerText is not a reliable rendered-text test.
       stage='annual-detail-content';
-      const excerpts=expectedReport===thirdReport?[
-       '태어난 날의 아래 글자는 돼지, 태어난 해의 아래 글자는 토끼를 나타냅니다',
-       '2027년의 양 글자와 태어난 달의 소 글자는 전통 관계표에서 서로 마주 보는 배치지만'
-      ]:['태어난 날의 아래 글자는 개, 2027년의 아래 글자는 양'];
-      for(const expected of excerpts){
-      const annual=page.locator('#detail-year_2027 .copy-block p').filter({hasText:expected});
+      const excerpts=expectedReport===fourthReport?[
+       ['relationship','태어난 날의 아래 글자는 말을 나타냅니다. 태어난 달의 아래 글자는 쥐를 나타냅니다'],
+       ['year_2027_career','태어난 해의 안쪽 글자는 예고되지 않은 요구에 대응하는 질문'],
+       ['year_2027_relationship','태어난 날의 아래 글자는 말, 2027년의 아래 글자는 양']
+      ]:expectedReport===thirdReport?[
+       ['year_2027','태어난 날의 아래 글자는 돼지, 태어난 해의 아래 글자는 토끼를 나타냅니다'],
+       ['year_2027','2027년의 양 글자와 태어난 달의 소 글자는 전통 관계표에서 서로 마주 보는 배치지만']
+      ]:[['year_2027','태어난 날의 아래 글자는 개, 2027년의 아래 글자는 양']];
+      for(const [sectionId,expected] of excerpts){
+      const selector='#detail-'+sectionId+' .copy-block p';
+      const annual=page.locator(selector).filter({hasText:expected});
       assert.equal(await annual.count(),1);
       assert((await annual.textContent()).includes(expected));
       stage='annual-detail-visible';
       await annual.scrollIntoViewIfNeeded();
       await annual.waitFor({state:'visible'});
-      await page.waitForFunction(({expected})=>{
-       const e=[...document.querySelectorAll('#detail-year_2027 .copy-block p')].find(p=>p.textContent.includes(expected));
+      await page.waitForFunction(({expected,selector})=>{
+       const e=[...document.querySelectorAll(selector)].find(p=>p.textContent.includes(expected));
        if(!e)return false;
        const b=e.getBoundingClientRect();
        return b.width>0&&b.height>0&&b.top<innerHeight&&b.bottom>0&&e.innerText.includes(expected);
-      },{expected});
+      },{expected,selector});
       assert((await annual.innerText()).includes(expected));
       await layout(width+' annual detail');
       }
@@ -258,6 +267,13 @@ async function probe(){
      assert.equal(await page.locator('#detail-year_2027 .copy-block').count(),3);
      await page.reload({waitUntil:'domcontentloaded'});
      await assertReport(thirdReport,12);
+     stage='fourth-report-cache';
+     await page.evaluate(report=>sessionStorage.setItem('reportCompleted',JSON.stringify({
+      status:'ready',report,deliveryContractRequired:true})),fourthReport);
+     await page.reload({waitUntil:'domcontentloaded'});
+     await assertReport(fourthReport,13);
+     await page.reload({waitUntil:'domcontentloaded'});
+     await assertReport(fourthReport,13);
      stage='report-network-counts';
      const counts={prohibited,pageErrors,dialogs,configReads};
      console.log('UI_MOBILE_FINAL_COUNTS='+JSON.stringify(counts));
