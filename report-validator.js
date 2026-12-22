@@ -1,10 +1,130 @@
-/* Paid-report quality gate v1.1 */
+/* Browser report quality and verified delivery scope; not sale approval. */
 const REPORT_VALIDATOR=(()=>{
 const IDS=['saju_core','mbti_contradiction','decision','money','career','relationship','stress','integrated_judgment','year_2027','year_2027_money','year_2027_career','year_2027_relationship'];
-const CONCISE_COUNTS_V1=[3,3,3,3,4,4,3,3,3,2,2,2];const CONCISE_COUNTS_V2=[3,2,2,3,4,3,2,2,2,2,2,2];const CONCISE_COUNTS_V3=[2,2,2,3,4,3,2,2,2,2,2,2];const CONCISE_COUNTS_V4=[2,4,2,3,4,3,2,2,2,2,2,2];
+const TOPICS={saju_core:['temperament','strength'],mbti_contradiction:['agreement','difference','information','judgment','energy','planning'],
+ decision:['approach','followthrough'],money:['earning','spending','risk'],career:['workstyle','teamwork','growth','change'],
+ relationship:['closeness','expression','conflict','coordination'],stress:['trigger','response'],integrated_judgment:['insight','tradeoff'],
+ year_2027:['change','impact','new_triad','root_contrast'],year_2027_money:['change','action'],
+ year_2027_career:['change','action'],year_2027_relationship:['change','action']};
+const FIXED={'concise-v1':[3,3,3,3,4,4,3,3,3,2,2,2],'concise-v2':[3,2,2,3,4,3,2,2,2,2,2,2],
+ 'concise-v3':[2,2,2,3,4,3,2,2,2,2,2,2],'concise-v4':[2,4,2,3,4,3,2,2,2,2,2,2]};
+const ADAPTIVE_LEGACY=['concise-v5','concise-v6','concise-v7','concise-v8'];
+const KIND='verified-adaptive-delivery-v1';
+const personal=new Set(['decision','money','career','relationship','stress']);
 const banned=['두 경우는 완전히 다릅니다','이 점이 중요합니다','기억할 필요가 있습니다','수익의 질','실제로 남는 돈','맹점'];
 const vague=['현실적인 선택','흐름이 강하다','가능성이 있습니다','구조가 좋다','결과로 만든다'];
 const generic=['신중한 편입니다','책임감이 강합니다','대화를 많이 해야','안정적으로 관리','좋은 기회가 올','타고난 운명','운이 열립니다','대박 운','귀인의 도움','기운을 받아'];
-function norm(s){return String(s||'').replace(/\s+/g,' ').trim()}
-function validate(r){const errors=[],warnings=[];if(!r||!Array.isArray(r.sections))return {pass:false,errors:['sections missing'],warnings};if(r.sections.length!==12)errors.push(`sections must be 12, got ${r.sections.length}`);r.sections.forEach((s,i)=>{if(!s||typeof s!=='object'){errors.push(`section ${i+1} invalid`);return}if(s.id!==IDS[i])errors.push(`section ${i+1} id/order mismatch`);if(['concise-v1','concise-v2','concise-v3','concise-v4'].includes(r.meta?.versions?.schema)&&(()=>{const n=r.meta.versions.schema==='concise-v4'?CONCISE_COUNTS_V4[i]:r.meta.versions.schema==='concise-v3'?CONCISE_COUNTS_V3[i]:r.meta.versions.schema==='concise-v2'?CONCISE_COUNTS_V2[i]:CONCISE_COUNTS_V1[i];return s.body?.length!==n||s.bodyLabels?.length!==n||s.bodyTopics?.length!==n||new Set(s.bodyTopics||[]).size!==n})())errors.push(`${s.id}: concise topics incomplete`);if(['concise-v5','concise-v6','concise-v7','concise-v8'].includes(r.meta?.versions?.schema)&&(!Array.isArray(s.bodyTopics)||!s.bodyTopics.length||!Array.isArray(s.body)||!Array.isArray(s.bodyLabels)||s.body.length!==s.bodyTopics.length||s.bodyLabels.length!==s.bodyTopics.length||new Set(s.bodyTopics).size!==s.bodyTopics.length))errors.push(`${s.id}: concise topics incomplete`);const body=Array.isArray(s.body)?s.body.join(' '):norm(s.body);if(body.length<120)warnings.push(`${s.id}: analysis may be too thin`);if(!body)errors.push(`${s.id}: empty body`);if(!norm(s.keyJudgment))errors.push(`${s.id}: missing key judgment`);if(!Array.isArray(s.evidence)||!s.evidence.length)errors.push(`${s.id}: missing evidence`);else if(s.evidence.some(x=>!norm(x)))errors.push(`${s.id}: empty evidence item`)});const all=norm(JSON.stringify(r));const prose=norm((r.sections||[]).map(s=>[...(s.body||[]),s.keyJudgment].join(' ')).join(' ')+' '+(r.finalJudgment?.body||[]).join(' ')+' '+(r.finalJudgment?.closingQuestion||''));if(/[\u3400-\u4dbf\u4e00-\u9fff]/.test(prose))errors.push('report prose must use plain Korean; Hanja is reserved for the Saju reference table');banned.forEach(x=>{if(all.includes(x))errors.push(`banned tail/filler: ${x}`)});vague.forEach(x=>{if(all.includes(x))warnings.push(`vague phrase review: ${x}`)});generic.forEach(x=>{if(all.includes(x))warnings.push(`generic advice review: ${x}`)});const judgments=r.sections.filter(Boolean).map(s=>norm(s.keyJudgment));for(let i=0;i<judgments.length;i++)for(let j=i+1;j<judgments.length;j++){const a=new Set(judgments[i].split(' ').filter(x=>x.length>2)),b=new Set(judgments[j].split(' ').filter(x=>x.length>2));const overlap=[...a].filter(x=>b.has(x)).length/Math.max(1,Math.min(a.size,b.size));if(overlap>.72)warnings.push(`possible repeated judgment: ${IDS[i]} / ${IDS[j]}`)}if(!r.finalJudgment?.closingQuestion)errors.push('final conclusion missing');else if(/[?？]|(?:까요|습니까|무엇인가|어떠한가)\s*[.!。]?\s*$/.test(norm(r.finalJudgment.closingQuestion)))errors.push('final conclusion must not ask a question');if((r.finalJudgment?.afterClosingText||'')!=='')errors.push('text after final conclusion is forbidden');return {pass:errors.length===0,errors,warnings}}
-return {IDS,validate};})();window.REPORT_VALIDATOR=REPORT_VALIDATOR;
+const object=x=>Boolean(x&&typeof x==='object'&&!Array.isArray(x));
+const own=(x,k)=>object(x)&&Object.hasOwn(x,k);
+const string=x=>typeof x==='string'&&x.trim().length>0;
+const strings=x=>Array.isArray(x)&&x.length>0&&x.every(string);
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const unique=x=>Array.isArray(x)&&new Set(x).size===x.length;
+const subset=(ordered,master)=>strings(ordered)&&unique(ordered)&&same(ordered,master.filter(id=>ordered.includes(id)));
+const norm=s=>typeof s==='string'?s.replace(/\s+/g,' ').trim():'';
+function validate(r){
+ const errors=[],warnings=[],structural=[];
+ const issue=x=>{errors.push(x);structural.push(x);};
+ const finish=scopeVerification=>({pass:errors.length===0,structuralPass:structural.length===0,
+  errors:[...new Set(errors)],warnings,scopeVerification,customerSaleApproved:false});
+ if(!object(r)||!Array.isArray(r.sections)||!r.sections.length){issue('sections missing');return finish('unverified');}
+ const version=r.meta?.versions?.schema,contract=r.meta?.deliveryContract;
+ const declared=own(r.meta,'deliveryContract')||own(r.meta?.versions,'deliveryContract');
+ const adaptiveLegacy=!declared&&ADAPTIVE_LEGACY.includes(version);
+ let scope=declared?'invalid-delivery-contract':adaptiveLegacy?'legacy-scope-unverified':'legacy-fixed-layout';
+ const ids=r.sections.map(s=>s?.id);
+ const checkAdaptiveIds=xs=>subset(xs,IDS)&&xs.includes('saju_core')&&xs.includes('year_2027')&&
+  xs.filter(id=>personal.has(id)).length>=2;
+ let contractRows=[];
+ if(declared){
+  if(!object(contract)||contract.kind!==KIND||contract.mode!=='adaptive-v1'||
+     version!=='concise-v8'||contract.catalogVersion!==version||
+     r.meta?.versions?.deliveryContract!==KIND||contract.saleApproved!==false||
+     !checkAdaptiveIds(contract.plannedIds)||!same(ids,contract.plannedIds)||
+     !Array.isArray(contract.chapters)||!same(contract.chapters.map(x=>x?.id),contract.plannedIds))
+   issue('verified delivery contract missing or inconsistent chapter plan');
+  else{
+   contractRows=contract.chapters;
+   let eligible=0,actual=0;
+   for(const row of contractRows){
+    const catalog=TOPICS[row.id];
+    if(!object(row)||!catalog||!subset(row.allowedTopicIds,catalog)||
+       !subset(row.deliveredTopicIds,row.allowedTopicIds)||
+       !row.allowedTopicIds.includes(row.anchorTopic)||!row.deliveredTopicIds.includes(row.anchorTopic)||
+       (row.id==='saju_core'&&row.anchorTopic!=='strength')){
+     issue('invalid allowed, delivered or required topic scope: '+String(row?.id));continue;
+    }
+    eligible+=row.allowedTopicIds.length;actual+=row.deliveredTopicIds.length;
+   }
+   if(contract.actualChapterCount!==ids.length||contract.actualTopicCount!==actual||
+      contract.evidenceEligibleTopicUpperBound!==eligible)issue('verified delivery contract count mismatch');
+  }
+ }else if(adaptiveLegacy){
+  if(!checkAdaptiveIds(ids))issue('legacy adaptive chapter id/order/minimum mismatch');
+  warnings.push('historical report: exact server delivery scope not verified');
+ }else if(!same(ids,IDS))issue('legacy fixed chapter id/order/count mismatch');
+ const prose=[],judgments=[];
+ for(const [i,s] of r.sections.entries()){
+  if(!object(s)){issue('section '+(i+1)+' invalid');continue;}
+  if(!string(s.title)||!string(s.keyJudgment))issue(String(s.id)+': missing title or key judgment');
+  if(!strings(s.body))issue(String(s.id)+': empty or malformed body');
+  if(!strings(s.evidence))issue(String(s.id)+': missing or empty evidence');
+  if(declared||adaptiveLegacy||FIXED[version]){
+   if(!strings(s.bodyTopics)||!unique(s.bodyTopics)||!strings(s.bodyLabels)||
+      !Array.isArray(s.body)||s.body.length!==s.bodyTopics.length||s.body.length!==s.bodyLabels.length)
+    issue(String(s.id)+': concise topics incomplete');
+   if(declared&&(!contractRows[i]||contractRows[i].id!==s.id||
+      !same(s.bodyTopics,contractRows[i].deliveredTopicIds)))
+    issue(String(s.id)+': actual topics do not match verified contract');
+   if(adaptiveLegacy&&version==='concise-v8'&&(!TOPICS[s.id]||!subset(s.bodyTopics,TOPICS[s.id])))
+    issue(String(s.id)+': legacy current-catalog topics invalid');
+   if(FIXED[version]&&s.body?.length!==FIXED[version][i])issue(String(s.id)+': historic fixed topic count mismatch');
+  }
+  if(Array.isArray(s.body)){
+   const body=s.body.filter(string).join(' ');
+   if(body.length<120)warnings.push(String(s.id)+': analysis may be too thin');
+   prose.push(body);
+  }
+  if(Array.isArray(s.bodyLabels))prose.push(...s.bodyLabels.filter(string));
+  if(string(s.title))prose.push(s.title);
+  if(string(s.keyJudgment)){prose.push(s.keyJudgment);judgments.push([s.id,norm(s.keyJudgment)]);}
+ }
+ const f=r.finalJudgment;
+ if(!object(f)||!strings(f.body)||!string(f.closingQuestion))issue('final conclusion/body missing or malformed');
+ else{
+  prose.push(...f.body,f.closingQuestion);
+  if(/[?？]|(?:까요|습니까|무엇인가|어떠한가)\s*[.!。]?\s*$/.test(norm(f.closingQuestion)))errors.push('final conclusion must not ask a question');
+ }
+ if(object(f)){
+  if((f.afterClosingText||'')!=='')errors.push('text after final conclusion is forbidden');
+  if(declared&&(!string(f.headline)||!Array.isArray(f.strengths)||!f.strengths.every(string)||
+     !Array.isArray(f.watchouts)||!f.watchouts.every(string)||!Array.isArray(f.routines)||
+     !f.routines.every(x=>object(x)&&string(x.trigger)&&string(x.action)&&string(x.reason))))
+   issue('final summary fields malformed');
+  for(const key of ['headline','strengths','watchouts']){
+   if(string(f[key]))prose.push(f[key]);else if(Array.isArray(f[key]))prose.push(...f[key].filter(string));
+  }
+ }
+ const c=r.cover;
+ if(declared&&(!object(c)||!string(c.headline)||!string(c.description)||!strings(c.keywords)||c.keywords.length<3||
+    !Array.isArray(c.highlights)||c.highlights.length<3||!unique(c.highlights.map(h=>h?.sectionId))||
+    !c.highlights.every(h=>object(h)&&ids.includes(h.sectionId)&&string(h.title)&&string(h.description))))
+  issue('cover fields malformed');
+ if(object(c)){
+  for(const key of ['headline','description'])if(string(c[key]))prose.push(c[key]);
+  if(Array.isArray(c.highlights))for(const h of c.highlights)if(object(h))prose.push(...[h.title,h.description].filter(string));
+ }
+ const all=norm(prose.join(' '));
+ if(/[\u3400-\u4dbf\u4e00-\u9fff]/.test(all))errors.push('report prose must use plain Korean; Hanja is reserved for the Saju reference table');
+ banned.forEach(x=>{if(all.includes(x))errors.push('banned tail/filler: '+x)});
+ vague.forEach(x=>{if(all.includes(x))warnings.push('vague phrase review: '+x)});
+ generic.forEach(x=>{if(all.includes(x))warnings.push('generic advice review: '+x)});
+ for(let i=0;i<judgments.length;i++)for(let j=i+1;j<judgments.length;j++){
+  const a=new Set(judgments[i][1].split(' ').filter(x=>x.length>2)),b=new Set(judgments[j][1].split(' ').filter(x=>x.length>2));
+  if([...a].filter(x=>b.has(x)).length/Math.max(1,Math.min(a.size,b.size))>.72)
+   warnings.push('possible repeated judgment: '+judgments[i][0]+' / '+judgments[j][0]);
+ }
+ if(declared&&!structural.length)scope='verified-delivery-contract';
+ return finish(scope);
+}
+return {IDS,TOPICS,validate};})();window.REPORT_VALIDATOR=REPORT_VALIDATOR;

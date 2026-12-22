@@ -6,12 +6,55 @@ function timingText(){if(!timing||!Number.isFinite(timing.averageSeconds)||timin
 function elapsedSeconds(fallback=0){return timing?Math.max(0,Number(timing.elapsedSeconds)||0)+Math.floor((Date.now()-timingReceivedAt)/1000):fallback;}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function errorDetail(res){try{const x=await res.json();return x?.qa?.errors?.join(' / ')||x?.errors?.join(' / ')||x?.message||x?.error||x?.status||''}catch{return ''}}
+// A completed result is never regenerated or cached as ready after a
+// failed delivery-scope check. The original owner-only response is kept
+// as a local diagnostic; storage failure keeps the original job retrievable.
+function completedResult(value,jobId=null){
+ const report=value?.report;
+ const qa=window.REPORT_VALIDATOR?.validate?window.REPORT_VALIDATOR.validate(report):
+  {pass:false,structuralPass:false,errors:['보고서 검사기를 불러오지 못했습니다.']};
+ const required=value?.deliveryContractRequired===true||
+  report?.meta?.versions?.deliveryContract!==undefined||report?.meta?.deliveryContract!==undefined;
+ const qualified=qa.scopeVerification==='verified-delivery-contract';
+ if((required&&(!qa.pass||!qualified))||qa.structuralPass===false){
+  const rejected={status:'rejected',code:'CLIENT_REPORT_SCOPE_INVALID',report,
+   qa:{...qa,pass:false,errors:qa.errors?.length?qa.errors:['검증된 보고서 제공 범위가 누락됐습니다.']},
+   message:'저장된 보고서의 제공 범위를 확인하지 못했습니다. 자동 재생성하지 않습니다.'};
+  try{
+   sessionStorage.setItem('reportQualityDraft',JSON.stringify(rejected));
+   sessionStorage.removeItem('reportCompleted');
+   if(jobId)sessionStorage.removeItem('reportJobId');
+  }catch{}
+  return rejected;
+ }
+ if(!qa.pass)console.warn('[Client report quality warning]',qa.errors);
+ const completed={status:'ready',report,...(required?{deliveryContractRequired:true}:{})};
+ try{
+  sessionStorage.setItem('reportCompleted',JSON.stringify(completed));
+  if(jobId)sessionStorage.removeItem('reportJobId');
+ }catch{}
+ return {...completed,qa};
+}
 async function poll(jobId){
  const token=sessionStorage.getItem('reportJobAccessToken');
  if(!/^[a-f0-9]{64}$/.test(token||''))
   return {status:'error',errors:['이전 보고서의 접근 확인 정보가 없어 결과를 조회할 수 없습니다.']};
- const deadline=Date.now()+1800000;while(Date.now()<deadline){await wait(2000);const s=await fetch(`/api/report-status?id=${encodeURIComponent(jobId)}`,{cache:'no-store',headers:{'x-report-access-token':token}});if(s.status===404){sessionStorage.removeItem('reportJobId');sessionStorage.removeItem('reportJobAccessToken');return {status:'missing'}}if(!s.ok){if(s.status===422){const rejected=await s.clone().json().catch(()=>null);if(rejected?.code==='REPORT_QUALITY_REJECTED'&&rejected.report){try{sessionStorage.setItem('reportQualityDraft',JSON.stringify(rejected))}catch{}sessionStorage.removeItem('reportJobId');return rejected;}}if(s.status===422)sessionStorage.removeItem('reportJobId');const detail=await errorDetail(s);return {status:'error',errors:[detail||`report status ${s.status}`]}}const x=await s.json();acceptTiming(x.timing);if(x.status==='processing'){window.REPORT_API.progress=x.progress;continue;}sessionStorage.removeItem('reportJobId');if(x.status==='ready'){try{sessionStorage.setItem('reportCompleted',JSON.stringify({status:'ready',report:x.report}))}catch{}const report=x.report,qa=window.REPORT_VALIDATOR?.validate?window.REPORT_VALIDATOR.validate(report):{pass:true,errors:[]};if(!qa.pass)console.warn('[Client report quality warning]',qa.errors);return {status:'ready',report,qa}}return {status:'error',errors:[x.message||'report generation failed']}}return {status:'error',errors:['분석이 아직 진행 중입니다. 잠시 후 이 페이지를 새로고침하면 기존 작업의 완료 여부를 확인합니다.']}}
-async function resume(){timing=null;try{const completed=sessionStorage.getItem('reportCompleted');if(completed)return JSON.parse(completed)}catch{}try{const saved=sessionStorage.getItem('reportQualityDraft');if(saved)return JSON.parse(saved)}catch{}const id=sessionStorage.getItem('reportJobId');if(!id)return null;return poll(id)}
+ const deadline=Date.now()+1800000;while(Date.now()<deadline){await wait(2000);const s=await fetch(`/api/report-status?id=${encodeURIComponent(jobId)}`,{cache:'no-store',headers:{'x-report-access-token':token}});if(s.status===404){sessionStorage.removeItem('reportJobId');sessionStorage.removeItem('reportJobAccessToken');return {status:'missing'}}if(!s.ok){if(s.status===422){const rejected=await s.clone().json().catch(()=>null);if(rejected?.code==='REPORT_QUALITY_REJECTED'&&rejected.report){try{sessionStorage.setItem('reportQualityDraft',JSON.stringify(rejected))}catch{}sessionStorage.removeItem('reportJobId');return rejected;}}if(s.status===422)sessionStorage.removeItem('reportJobId');const detail=await errorDetail(s);return {status:'error',errors:[detail||`report status ${s.status}`]}}const x=await s.json();acceptTiming(x.timing);if(x.status==='processing'){window.REPORT_API.progress=x.progress;continue;}if(x.status==='ready')return completedResult(x,jobId);sessionStorage.removeItem('reportJobId');return {status:'error',errors:[x.message||'report generation failed']}}return {status:'error',errors:['분석이 아직 진행 중입니다. 잠시 후 이 페이지를 새로고침하면 기존 작업의 완료 여부를 확인합니다.']}}
+async function resume(){
+ timing=null;
+ const raw=sessionStorage.getItem('reportCompleted'),id=sessionStorage.getItem('reportJobId');
+ if(raw){
+  let value;
+  try{value=JSON.parse(raw)}catch{}
+  if(value?.status==='ready')return completedResult(value);
+  if(id)return poll(id); // existing owner GET only; never start a replacement
+  // Keep corrupt raw cache instead of removing the owner's only local copy.
+  return {status:'rejected',code:'CLIENT_REPORT_CACHE_INVALID',report:null,rawCache:raw,
+   qa:{pass:false,errors:['저장된 보고서 형식이 올바르지 않습니다. 원본을 보관하고 다시 생성하지 않습니다.']}};
+ }
+ try{const saved=sessionStorage.getItem('reportQualityDraft');if(saved){const v=JSON.parse(saved);if(v?.status==='rejected')return v}}catch{}
+ if(!id)return null;return poll(id);
+}
 async function generate({endpoint='/api/report',analysisInput,purchase=null}){timing=null;if(!analysisInput||analysisInput.status!=='ready')return {status:'blocked',errors:['analysis input is not ready']};try{
  sessionStorage.removeItem('reportQualityDraft');sessionStorage.removeItem('reportCompleted');
  const inputKey=JSON.stringify(analysisInput.calculationInput||analysisInput);const orderId=purchase?.orderId||null;let requestId;try{const saved=JSON.parse(sessionStorage.getItem('reportPendingRequest')||'null');requestId=saved?.inputKey===inputKey&&(saved.orderId||null)===orderId?saved.requestId:null}catch{}if(!requestId){requestId=globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);try{sessionStorage.setItem('reportPendingRequest',JSON.stringify({inputKey,orderId,requestId}))}catch{}}

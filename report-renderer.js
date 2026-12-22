@@ -52,6 +52,11 @@ function radarChart(rows){
 function render(report,target){
  const gate=window.REPORT_VALIDATOR?.validate?window.REPORT_VALIDATOR.validate(report):{pass:true,errors:[]};
  if(!gate.pass)console.warn('[Client report quality warning]',gate.errors)
+ const hasContract=report?.meta?.versions?.deliveryContract!==undefined||report?.meta?.deliveryContract!==undefined;
+ if(gate.structuralPass===false||(hasContract&&(!gate.pass||gate.scopeVerification!=='verified-delivery-contract'))){
+  target.innerHTML='<section class="section analysis-error"><h2>보고서의 제공 범위를 확인하지 못했습니다.</h2><p>기존 보고서를 다시 조회해 주세요. 새 유료 분석을 시작하지 않습니다.</p></section>';
+  return gate;
+ }
  const input=window.LIVE_REPORT_UI?.input?.()||{};
  const [animal,,,animalName]=zodiacFor(report);
  const name=report?.meta?.name||input.name||'당신';

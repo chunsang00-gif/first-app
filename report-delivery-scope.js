@@ -91,4 +91,32 @@ function inspect({report,packet,coverage}={}){
   saleApproved:false,independentHumanReviewCompleted:false
  };
 }
-module.exports={inspect};
+// Scope receipt for the browser, assembled from the verified server plan
+// only after generation and technical QA. Not a model field, not a sale grant.
+function clientContract({report,packet,coverage,qa}={}){
+ if(qa?.pass!==true||qa.releaseGate?.technicalChecks!=='passed'||
+    qa.releaseGate?.releaseVerdict!=='not-approved'||!coverage?.canGenerate)
+  throw Error('DELIVERY_CONTRACT_REQUIRES_TECHNICAL_READY');
+ const checked=inspect({report,packet,coverage});
+ if(checked.status!=='verified-structural-counts'||
+    !require('node:util').isDeepStrictEqual(checked,qa.releaseGate.deliveryScope))
+  throw Error('DELIVERY_CONTRACT_SCOPE_MISMATCH');
+ const blueprint=guidance.preflight(packet),plannedIds=coverage.plannedIds.slice();
+ const chapters=plannedIds.map(id=>{
+  const plan=blueprint[id],actual=report.sections.find(s=>s.id===id);
+  const allowedTopicIds=Object.keys(outline.topics[id]).filter(key=>
+   plan?.topicTasks?.[key]&&plan.topicTasks[key].mode!=='state-limits');
+  if(!allowedTopicIds.includes(plan?.anchorTopic)||
+     !actual.bodyTopics.every(key=>allowedTopicIds.includes(key))||
+     !actual.bodyTopics.includes(plan.anchorTopic))
+   throw Error('DELIVERY_CONTRACT_CHAPTER_SCOPE_MISMATCH');
+  return {id,anchorTopic:plan.anchorTopic,allowedTopicIds,deliveredTopicIds:actual.bodyTopics.slice()};
+ });
+ if(chapters.reduce((n,ch)=>n+ch.allowedTopicIds.length,0)!==checked.evidenceEligibleTopicUpperBound)
+  throw Error('DELIVERY_CONTRACT_ELIGIBLE_SCOPE_MISMATCH');
+ return {kind:'verified-adaptive-delivery-v1',mode:'adaptive-v1',catalogVersion:outline.version,
+  plannedIds,chapters,evidenceEligibleTopicUpperBound:checked.evidenceEligibleTopicUpperBound,
+  actualChapterCount:checked.actualDeliveredChapters,actualTopicCount:checked.actualDeliveredTopics,
+  saleApproved:false};
+}
+module.exports={inspect,clientContract};

@@ -732,7 +732,11 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
  // quality validator. A passing report must satisfy BOTH; human review is
  // still required even for technical 'ready'. Never issue another paid call.
  qa=require('./report-release-gate').finalize({report,qa,packet,coverage});
- return qa.pass?{status:'ready',report,qa,headingRepairs,coverage}:{status:'rejected',report,qa,headingRepairs,coverage};
+ if(qa.pass){
+  const deliveryContract=require('./report-delivery-scope').clientContract({report,packet,coverage,qa});
+  report={...report,meta:{...report.meta,versions:{...report.meta.versions,deliveryContract:deliveryContract.kind},deliveryContract}};
+ }
+ return qa.pass?{status:'ready',report,qa,headingRepairs,coverage,deliveryContractRequired:true}:{status:'rejected',report,qa,headingRepairs,coverage};
 }
 module.exports={earlyPaidCoreChoiceProblems,earlyPaidCoreHourMeaningProblems,earlyPaidCoreMinimumValueProblems,earlyFreePreviewCopyProblems,earlyMbtiReaderProblems,findReusedEvidenceConclusions,enforceAnnualEvidenceLimits,narrativeMotifLedger,IDS,validateShape,buildPrompt,generate,findRepeatedTopicContent,findRecycledThemes,findParaphrasedTopicContent,findRepeatedAdvice,findRepeatedSubstantiveSentences,earlySubstantiveDuplicateErrors,preSynthesisDuplicateErrors};
 

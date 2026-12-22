@@ -16,6 +16,13 @@ if(Object.keys(process.env).some(k=>/^(?:OPENAI_|REPORT_|TOSS_|PREMIUM_|RENDER(?
 const {handler}=require('./server');
 const {classify,disabledCheckout}=require('./qa-ui-mobile-route-policy');
 async function probe(){
+ // Same manually authored normal pipeline output as the full regression,
+ // entirely local mock Responses transport; the browser never generates it.
+ const rehearsal=await require('./qa-authored-money-full-rehearsal').rehearse();
+ assert.equal(rehearsal.result.status,'ready');
+ assert.equal(rehearsal.actualModelCalls,0);
+ assert.equal(rehearsal.result.report.meta.deliveryContract.actualTopicCount,12);
+ const report=rehearsal.result.report;
  const server=http.createServer((req,res)=>{
   const origin='http://127.0.0.1:'+server.address().port;
   const decision=classify(origin,req.method,origin+req.url);
@@ -111,10 +118,38 @@ async function probe(){
      stage='final-check';
      assert.equal(await page.locator('#reportCheckoutSection').count(),0);
      assert.match(await page.locator('#coverageSalesNotice').innerText(),/결제나 유료 AI 생성 요청은 진행하지 않습니다/);
+     const assertReport=async()=>{
+      await page.locator('#reportBody .report-contents').waitFor();
+      const ids=await page.locator('#reportBody [data-report-id]').evaluateAll(nodes=>nodes.map(n=>n.dataset.reportId));
+      assert.deepEqual(ids,report.sections.map(x=>x.id));
+      assert.equal(await page.locator('#reportBody .copy-block').count(),12);
+      assert.equal(await page.locator('#reportBody .free-month-recap').count(),1);
+      assert((await page.locator('#reportBody .final-card').innerText()).includes(report.finalJudgment.headline));
+      assert((await page.locator('#reportBody .final-strengths').innerText()).includes(report.finalJudgment.strengths[0]));
+      assert((await page.locator('#reportBody .final-watchouts').innerText()).includes(report.finalJudgment.watchouts[0]));
+      const scope=await page.evaluate(()=>{
+       const cached=JSON.parse(sessionStorage.getItem('reportCompleted'));
+       const gate=window.REPORT_VALIDATOR.validate(cached.report);
+       return {pass:gate.pass,scope:gate.scopeVerification,approval:gate.customerSaleApproved};
+      });
+      assert.deepEqual(scope,{pass:true,scope:'verified-delivery-contract',approval:false});
+      await layout(width+' mock report');
+     };
+     stage='final-check';
+     await page.evaluate(report=>sessionStorage.setItem('reportCompleted',JSON.stringify({
+      status:'ready',report,deliveryContractRequired:true})),report);
+     await page.reload({waitUntil:'domcontentloaded'});
+     await assertReport();
+     const link=page.locator('.report-contents a[href="#detail-money"]');
+     await link.click();await page.locator('#detail-money').waitFor({state:'visible'});
+     await layout(width+' money detail');
+     stage='final-check';
+     await page.reload({waitUntil:'domcontentloaded'});
+     await assertReport();
      const counts={prohibited,pageErrors,dialogs,configReads};
      console.log('UI_MOBILE_FINAL_COUNTS='+JSON.stringify(counts));
      assert.deepEqual(counts,{prohibited:0,pageErrors:0,dialogs:0,configReads:1});
-     console.log('PASS local app input, Korean boundary errors, confirmation and free result at viewport '+width);
+     console.log('PASS local app input, Korean boundary errors, confirmation, free result, cached mock full report and reopen at viewport '+width);
     }finally{await context.close();}
    }
   }finally{await browser.close();}

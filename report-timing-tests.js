@@ -51,7 +51,7 @@ assert.equal(createTiming().snapshot().sampleCount,0);
  const storage=new Map();let requests=0;
  const clientAccess='a'.repeat(64);
  const polls=[];
- const api={window:{},sessionStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},setTimeout:fn=>fn(),Date,console,
+ const api={window:{REPORT_VALIDATOR:{validate:()=>({pass:true,structuralPass:true,errors:[]})}},sessionStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},setTimeout:fn=>fn(),Date,console,
   fetch:async(url,opts)=>{requests++;if(String(url).startsWith('/api/report-status'))polls.push(opts?.headers?.['x-report-access-token']);
    const value=requests===1?{status:'processing',jobId:'test',accessToken:clientAccess,timing:{averageSeconds:120,sampleCount:1,elapsedSeconds:0}}:requests===2?{status:'processing',timing:{averageSeconds:120,sampleCount:1,elapsedSeconds:30}}:{status:'ready',report:{}};
    return {ok:true,status:200,json:async()=>value};}};

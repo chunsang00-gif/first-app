@@ -84,8 +84,11 @@ function clientRender(report){
  assert(!view.saleApproved&&!view.providerProvenanceVerified);
  assert(html.includes(a.authoredSummary.headline));
  const report=await reopen(a.result),client=clientRender(report);
- // This is the real client validator, not the stub used by older UI tests.
- // Retain the observed warnings as an unresolved UI/contract gate.
- console.log('AUTHORED_MONEY_CLIENT_GATE='+JSON.stringify({pass:client.gate.pass,errors:client.gate.errors}));
+ // Actual client renderer must agree with the exact verified server scope.
+ assert(client.gate.pass,JSON.stringify(client.gate.errors));
+ assert.equal(client.gate.scopeVerification,'verified-delivery-contract');
+ assert.equal(report.meta.deliveryContract.actualChapterCount,6);
+ assert.equal(report.meta.deliveryContract.actualTopicCount,12);
+ assert.deepEqual(report.meta.deliveryContract.plannedIds,report.sections.map(s=>s.id));
  console.log('PASS authored normal full rehearsal: 6 chapters, 12 delivered paragraphs, positive/one-sided/generic synthesis, owner-only mock HTTP reopen 200/403, real renderer DOM VM, no paid calls or sale approval');
 })().catch(e=>{console.error(e);process.exitCode=1});
