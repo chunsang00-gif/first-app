@@ -805,6 +805,10 @@ function compile(prompt){
      const single=bridge.buildSingle({chapterId,topicId,topic});
      if(single)topic.sourceOwnedSingleReading=single;
     }
+    if(chapterId==='relationship'&&topicId==='expression'){
+     const reader=require('./report-paid-relationship-expression-reader').build(prompt.facts,topic,source);
+     if(reader)topic.sourceOwnedExpressionReader=reader;
+    }
     if(chapterId==='career'&&topicId==='growth'){
      const reader=require('./report-paid-career-growth-reader').build(prompt.facts,topic,source);
      if(reader)topic.sourceOwnedCareerGrowth=reader;
@@ -844,6 +848,8 @@ function compile(prompt){
         !Object.hasOwn(source,'person.mbti'))
       throw Error('PAID_MBTI_DIMENSION_SOURCE_NOT_GROUNDED:'+topicId);
      topic.sourceOwnedMbtiDimension=actual;
+     const reader=require('./report-paid-mbti-information-judgment-reader').build(prompt.facts,topic,source,topicId);
+     if(reader)topic.sourceOwnedMbtiAppliedReader=require('./report-paid-mbti-information-judgment-reader').marker(reader);
     }
     if(chapterId==='money'&&topicId==='risk'&&topic.mode!=='state-limits'){
      const actual=require('./report-paid-money-clash-reading').candidate(prompt.facts);
@@ -1164,6 +1170,10 @@ function schema(prompt,transport){
  const result=structuredClone(transport),ids=Object.keys(payload.source);
  if(!ids.length)throw Error('No verified sources for body writing');
  for(const [chapterId,chapter] of Object.entries(result.properties.chapters.properties)){
+  if(chapterId==='mbti_contradiction'){
+   const header=require('./report-paid-mbti-information-judgment-reader').header(payload.task.chapters[chapterId]?.topics);
+   if(header){chapter.properties.title.enum=[header.title];chapter.properties.keyJudgment.enum=[header.keyJudgment];}
+  }
   if(chapterId==='money'){
    const header=require('./report-paid-money-storage-reader').header(payload.task.chapters.money?.topics);
    if(header){chapter.properties.title.enum=[header.title];chapter.properties.keyJudgment.enum=[header.keyJudgment];}
@@ -1597,6 +1607,10 @@ function schema(prompt,transport){
        proof.actualBehaviorObserved!==false||
        proof.sajuAgreementVerified!==false)
      throw Error('PAID_MBTI_DIMENSION_WRITING_SOURCE_DRIFT:'+topic);
+    const fixed=require('./report-paid-mbti-information-judgment-reader').build(prompt.facts,task,payload.source,topic);
+    if(!require('node:util').isDeepStrictEqual(require('./report-paid-mbti-information-judgment-reader').marker(fixed),task.sourceOwnedMbtiAppliedReader??null))throw Error('PAID_MBTI_APPLIED_SCHEMA_DRIFT');
+    if(fixed){p.properties.label.enum=[fixed.label];p.properties.text.enum=[fixed.text];
+     for(const k of ['interpretation','limit'])basis.properties[k].enum=[fixed[k]];}
     basis.properties.condition.enum=[proof.computedCondition];
     basis.properties.refs.description+=' 이 항목은 직접 입력한 MBTI '+proof.inputType+
      '의 '+proof.selectedCode+' 정보만 인용한다: person.mbti.';
@@ -2445,6 +2459,12 @@ function schema(prompt,transport){
     if(fixed){p.properties.label.enum=[fixed.label];p.properties.text.enum=[fixed.text];basis.properties.refs.items.enum=[...fixed.sourceRefs];
      for(const k of ['interpretation','condition','limit'])basis.properties[k].enum=[fixed[k]];}
    }
+   if(chapterId==='relationship'&&topic==='expression'&&!limited){
+    const fixed=require('./report-paid-relationship-expression-reader').build(prompt.facts,task,payload.source);
+    if(!require('node:util').isDeepStrictEqual(fixed,task.sourceOwnedExpressionReader??null))throw Error('PAID_EXPRESSION_SCHEMA_DRIFT');
+    if(fixed){p.properties.label.enum=[fixed.label];p.properties.text.enum=[fixed.text];basis.properties.refs.items.enum=[...fixed.sourceRefs];
+     for(const k of ['interpretation','condition','limit'])basis.properties[k].enum=[fixed[k]];}
+   }
    p.properties={basis,...p.properties};p.required=['basis',...p.required];
    // QA6 is a new, separately gated FREE research contract. It must not
    // modify the frozen QA5 request hash or the normal paid optional slot.
@@ -2663,6 +2683,10 @@ function restoreEvidence(value,prompt){
  for(const id of prompt.requestedSections){
   const chapter=result.chapters?.[id];
   if(!chapter?.paragraphs)throw Error('AI report service missing grounded chapter');
+  if(id==='mbti_contradiction'){
+   const header=require('./report-paid-mbti-information-judgment-reader').header(payload.task.chapters[id]?.topics);
+   if(header&&(chapter.title!==header.title||chapter.keyJudgment!==header.keyJudgment))throw Error('AI report service MBTI applied chapter header mismatch');
+  }
   if(id==='money'){
    const header=require('./report-paid-money-storage-reader').header(payload.task.chapters.money?.topics);
    if(header&&(chapter.title!==header.title||chapter.keyJudgment!==header.keyJudgment))throw Error('AI report service money storage chapter header mismatch');
@@ -2930,6 +2954,14 @@ function restoreEvidence(value,prompt){
     // relevant paid topic was actually authored, demand its verified
     // citations and a separately written conditional explanation. If this
     // optional topic is null, do not fabricate an extra paid paragraph.
+    if(id==='relationship'&&topic==='expression'){
+     const fixed=require('./report-paid-relationship-expression-reader').build(prompt.facts,task,payload.source);
+     if(!require('node:util').isDeepStrictEqual(fixed,task.sourceOwnedExpressionReader??null)||
+        (fixed&&(b.refs.length!==fixed.sourceRefs.length||new Set(b.refs).size!==fixed.sourceRefs.length||
+          !fixed.sourceRefs.every(ref=>allowed.has(ref)&&b.refs.includes(ref))||p.label!==fixed.label||p.text!==fixed.text||
+          b.interpretation!==fixed.interpretation||b.condition!==fixed.condition||b.limit!==fixed.limit)))
+      throw Error('AI report service relationship expression reader mismatch');
+    }
     if(id==='career'&&topic==='growth'){
      const fixed=require('./report-paid-career-growth-reader').build(prompt.facts,task,payload.source);
      if(!require('node:util').isDeepStrictEqual(fixed,task.sourceOwnedCareerGrowth??null)||
@@ -2957,6 +2989,10 @@ function restoreEvidence(value,prompt){
         JSON.stringify(b.refs)!=='["person.mbti"]'||
         b.condition!==proof.computedCondition)
       throw Error('AI report service entered MBTI dimension evidence missing: '+id+':'+topic);
+     const fixed=require('./report-paid-mbti-information-judgment-reader').build(prompt.facts,task,payload.source,topic);
+     if(!require('node:util').isDeepStrictEqual(require('./report-paid-mbti-information-judgment-reader').marker(fixed),task.sourceOwnedMbtiAppliedReader??null)||
+        (fixed&&(p.label!==fixed.label||p.text!==fixed.text||b.interpretation!==fixed.interpretation||b.condition!==fixed.condition||b.limit!==fixed.limit)))
+      throw Error('AI report service MBTI applied reader mismatch');
     }
     if(task.sourceOwnedAnnualDayContext){
      const scope=task.sourceOwnedAnnualDayContext;

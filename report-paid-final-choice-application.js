@@ -160,16 +160,21 @@ function inspectChoice(report,packet){
 
 function inspect(report,packet){
  const result=inspectChoice(report,packet);
- const storage=require('./report-paid-money-storage-reader');
+ if(!packet?.calculationInput)return result;
+ const storage=require('./report-paid-money-storage-reader'),expression=require('./report-paid-relationship-expression-reader'),mbti=require('./report-paid-mbti-information-judgment-reader');
  const proof=require('./report-paid-money-clash-reading').candidate(packet);
- if(!packet?.calculationInput||!storage.matches(proof))return result;
  const final=report?.finalJudgment||{},cover=report?.cover||{};
  const fields=[final.headline,final.closingQuestion,final.afterClosingText,cover.headline,cover.description,
   ...(Array.isArray(final.body)?final.body:[]),...(Array.isArray(final.strengths)?final.strengths:[]),...(Array.isArray(final.watchouts)?final.watchouts:[]),
   ...(Array.isArray(final.routines)?final.routines.flatMap(r=>[r?.trigger,r?.action,r?.reason]):[]),
   ...(Array.isArray(cover.keywords)?cover.keywords:[]),...(Array.isArray(cover.highlights)?cover.highlights.flatMap(h=>[h?.title,h?.description]):[])];
- if(storage.guarantee(fields))return {...result,applicable:true,errors:[...result.errors,'paid-final-storage-wealth-guaranteed-outcome']};
- return result;
+ const errors=[...result.errors];
+ if(storage.matches(proof)&&storage.guarantee(fields))errors.push('paid-final-storage-wealth-guaranteed-outcome');
+ if(mbti.unsupportedOutcome(fields,packet.person?.mbti))errors.push('paid-final-mbti-unsupported-ability-or-preference-claim');
+ // Only recompile the expression source when a suspicious final claim
+ // exists. Other legitimate relationships keep their original gates.
+ if(expression.guarantee(fields)&&expression.routeFor(packet))errors.push('paid-final-expression-guaranteed-relationship-outcome');
+ return errors.length!==result.errors.length?{...result,applicable:true,errors}:result;
 }
 function composeWorkAndLearningSummary(report,packet,summary){
  // Preserve the authored final judgement, including both choices, balance

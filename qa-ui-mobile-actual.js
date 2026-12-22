@@ -52,6 +52,10 @@ async function probe(){
  assert.equal(seventh.result.status,'ready');assert.equal(seventh.actualModelCalls,0);
  assert.equal(seventh.result.report.meta.deliveryContract.actualTopicCount,13);
  const seventhReport=seventh.result.report;
+ const eighth=await require('./qa-authored-money94entp-full-rehearsal').rehearse();
+ assert.equal(eighth.result.status,'ready');assert.equal(eighth.actualModelCalls,0);
+ assert.equal(eighth.result.report.meta.deliveryContract.actualTopicCount,14);
+ const eighthReport=eighth.result.report;
  const server=http.createServer((req,res)=>{
   const origin='http://127.0.0.1:'+server.address().port;
   const decision=classify(origin,req.method,origin+req.url);
@@ -194,7 +198,11 @@ async function probe(){
       // DOM content is checked first, then actual viewport presentation.
       // An offscreen ancestor's innerText is not a reliable rendered-text test.
       stage='annual-detail-content';
-      const excerpts=expectedReport===seventhReport?[
+      const excerpts=expectedReport===eighthReport?[
+       ['mbti_contradiction','가능한 경로를 떠올리는 일과 그 경로가 실제로 열려 있는지를 알아보는 일은 다릅니다.'],
+       ['mbti_contradiction','한 제안에만 예외를 허용하려면 그 예외를 다른 제안에도 적용할 수 있는지 따져 봅니다.'],
+       ['relationship','만남의 목적만 전하면 대화 방법을 바꾸자는 요청이 빠질 수 있고']
+      ]:expectedReport===seventhReport?[
        ['money','태어난 달의 아래 글자는 용을, 시간의 아래 글자는 개를 나타내며 전통 관계표에서는 서로 맞서는 배치입니다.'],
        ['career','처음 보는 연습 예제의 원리를 스스로 풀어 말한 뒤 교육자에게 그 이해가 맞는지 확인받을 방법이 있는지를 구별합니다.']
       ]:expectedReport===sixthReport?[
@@ -319,6 +327,15 @@ async function probe(){
      assert.equal(await page.locator('#detail-career .copy-block').count(),2);
      await page.reload({waitUntil:'domcontentloaded'});
      await assertReport(seventhReport,13);
+     stage='eighth-report-cache';
+     await page.evaluate(report=>sessionStorage.setItem('reportCompleted',JSON.stringify({
+      status:'ready',report,deliveryContractRequired:true})),eighthReport);
+     await page.reload({waitUntil:'domcontentloaded'});
+     await assertReport(eighthReport,14);
+     assert.equal(await page.locator('#detail-mbti_contradiction .copy-block').count(),5);
+     assert.equal(await page.locator('#detail-relationship .copy-block').count(),2);
+     await page.reload({waitUntil:'domcontentloaded'});
+     await assertReport(eighthReport,14);
      stage='report-network-counts';
      const counts={prohibited,pageErrors,dialogs,configReads};
      console.log('UI_MOBILE_FINAL_COUNTS='+JSON.stringify(counts));
