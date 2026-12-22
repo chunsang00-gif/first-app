@@ -9,11 +9,21 @@ const guidance=require('./report-analysis-guidance');
 const writer=require('./report-generation-request');
 const wire=require('./report-wire');
 const schema=require('./report-schema.json');
+const choiceScope=require('./report-buyer-work-skill-scope');
 const PRESSURE_ROUTE_UNAVAILABLE='buyer-pressure-comparison-route-unavailable';
+function isBuyerRouteUnavailable(reason){
+ return [PRESSURE_ROUTE_UNAVAILABLE,choiceScope.EXTRA,choiceScope.TAIL].includes(reason);
+}
 function inspect(input){
  const packet=facts.build(input,2027);
  if(packet?.status!=='ready'||!integrity.verify(packet).pass)
   return Object.freeze({eligible:false,reason:'calculation-unverified',modelCalls:0});
+ const unsupported=choiceScope.unavailableReason(packet.person?.readerDecision);
+ if(unsupported)return Object.freeze({
+  kind:'adaptive-first-chapter-precharge-unique-evidence-v1',eligible:false,reason:unsupported,
+  wholeNatalHourRoleNotRepeated:false,independentPositionSpecificMeaningApproved:false,
+  existingModelCalls:0,additionalModelCalls:0,modelQualityValidated:false,customerSaleApproved:false
+ });
  // Use the EXACT ordinary paid body task and strict writer schema. No
  // development-only V2, frozen QA call, or unrelated report chapter can
  // create eligibility for the customer-facing first chapter.
@@ -130,4 +140,4 @@ function inspect(input){
   modelQualityValidated:false,customerSaleApproved:false
  });
 }
-module.exports={inspect,PRESSURE_ROUTE_UNAVAILABLE};
+module.exports={inspect,isBuyerRouteUnavailable,PRESSURE_ROUTE_UNAVAILABLE};

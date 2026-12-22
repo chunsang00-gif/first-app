@@ -560,6 +560,49 @@ const server=http.createServer(require('./server').handler);
   assert.equal(bound.data.jobId,boundId);
   assert.equal(modelAttempts,atPressureModels);
   assert.equal(chargeAttempts,atPressureCharges);
+  // Three choices must not become a two-choice sale. Test actual server
+  // routes with synthetic verified paid order in the same isolated ledger.
+  const multiplyBase={calendar:'solar',birthDate:'1994-10-15',birthTime:'02:20',gender:'male',mbti:'ISFP'};
+  const atMultiModels=modelAttempts,atMultiCharges=chargeAttempts;
+  const extraQuestions=[
+   '적금을 유지할지 대출을 상환할지 투자할지 고민입니다.',
+   '적금을 유지할지 대출을 상환할지 투자할지요?',
+   '적금을 유지할지 대출을 상환할지 아니면 투자할까요?',
+   '적금을 유지할지 대출을 상환할지 고민입니다. 투자도 생각하고 있습니다.'
+  ];
+  for(const geography of [{},{birthCountry:'KR',birthplace:'서울'}]){
+   for(const readerDecision of extraQuestions){
+    const input={...multiplyBase,...geography,readerDecision};
+    const free=await post('/api/calculate',input);
+    assert.equal(free.code,200);
+    assert.equal(free.data.person.readerDecision,readerDecision);
+    const preview=await post('/api/report-coverage',input);
+    assert.equal(preview.code,200);
+    assert.equal(preview.data.estimate.canAttemptGeneration,false);
+    assert.equal(preview.data.firstChapterFeasibility.buyerQuestionRouteAvailable,false);
+    const reject=await post('/api/checkout/start',{analysisInput:{status:'ready',calculationInput:input}});
+    assert.equal(reject.code,422);
+    assert.equal(reject.data.code,'FIRST_CHAPTER_VALUE_NOT_READY');
+    assert.match(reject.data.reason,/buyer-question-(?:more-than-two-options-unavailable|two-option-tail-unreviewed)/);
+    assert.match(reject.data.message,/주문과 결제는 진행되지 않았습니다/);
+    assert.equal(reject.data.orderId,undefined);
+   }
+  }
+  assert.equal(modelAttempts,atMultiModels);assert.equal(chargeAttempts,atMultiCharges);
+  const multiInput={...multiplyBase,readerDecision:extraQuestions[0]};
+  const oldMulti=oldLedger.reserve({offer:require('./report-checkout-offer').build(multiInput)});
+  assert.equal((await post('/api/checkout/confirm',{...oldMulti,paymentKey:'offline-old-multi-route',amount:9900})).code,200);
+  const afterOldCharges=chargeAttempts;
+  const noNew=await post('/api/report',{purchase:oldMulti,requestId:'test-old-multi-route-no-job',analysisInput:{status:'ready',calculationInput:multiInput}});
+  assert.equal(noNew.code,422);assert.equal(noNew.data.code,'BUYER_QUESTION_ROUTE_UNAVAILABLE');
+  const stillPaid=await post('/api/checkout/status',oldMulti);
+  assert.equal(stillPaid.data.state,'verified-paid');assert.equal(stillPaid.data.jobId,null);
+  const originalJob=require('crypto').randomUUID();
+  oldLedger.bindDelivery({...oldMulti,jobId:originalJob});
+  const oldBound=await post('/api/report',{purchase:oldMulti,requestId:'test-old-multi-route-bound',analysisInput:{status:'ready',calculationInput:multiInput}});
+  assert.equal(oldBound.code,409);assert.equal(oldBound.data.jobId,originalJob);
+  assert.equal(modelAttempts,atMultiModels);assert.equal(chargeAttempts,afterOldCharges);
+  console.log('PASS multi-choice actual HTTP free/preview/checkout 8 cases, old paid entitlement remains intact, no new provider or charge');
   console.log('PASS pressure precharge and actual checkout/prepaid report no-route hold; existing entitlement and free calculation preserved');
   console.log('PASS real adaptive offer checkout offline: server-calculated chapters, persisted order scope, changed birth hour rejected before paid model, one charge per order, owner-only recovery, fulfill already-paid order after closing new sales; zero external requests');
  }finally{

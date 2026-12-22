@@ -13,21 +13,19 @@ function tokens(s){
   .filter(v=>v.length>=2&&!skip.has(v)))];
 }
 function alternatives(question){
- if(typeof question!=='string'||question.length>140)return null;
- // Accept ordinary punctuation and '아니면' between -할지 alternatives.
- // Otherwise a real two-choice question is misread as a SINGLE concern,
- // risking a paid writer that does not compare what the buyer asked.
- const m=question.match(/(.{2,70}?)([가-힣]지)(?:\s*(?:[,，;；/]|\s+)(?:\s*(?:아니면|혹은|또는))?\s*)(.{2,70}?)([가-힣]지)(?=\s|[,.!?。！？]|$)/);
- if(!m)return null;
+ const parsed=require('./report-buyer-work-skill-scope').parsePair(question);
+ if(parsed.kind!=='two')return null;
  // Korean alternatives include 유지할지, 배울지, 고를지, 이직할지.
  // Reattach the end of verbs other than auxiliary '할지'.
  const restore=(stem,suffix)=>stem+(suffix==='할지'?'':suffix.slice(0,-1));
- const a=tokens(restore(m[1],m[2])),b=tokens(restore(m[3],m[4]));
+ const a=tokens(restore(parsed.firstStem,parsed.firstEnding)),b=tokens(restore(parsed.secondStem,parsed.secondEnding));
  const first=a.filter(v=>!b.includes(v)),second=b.filter(v=>!a.includes(v));
  return first.length&&second.length?{first,second}:null;
 }
 function inspect(sections,question){
  if(!question||!String(question).trim())return [];
+ const unavailable=require('./report-buyer-work-skill-scope').unavailableReason(question);
+ if(unavailable)return [unavailable];
  const options=alternatives(question);
  if(!options)return []; // Do not overclaim a mechanical review
  const core=(sections||[]).find(s=>s?.id==='saju_core');

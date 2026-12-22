@@ -190,6 +190,10 @@ function calculate(input){
    '입력한 고민에서 어떤 상황을 따져야 할지 분명하지 않아, 유료 첫 장의 차별화된 해석을 검증하기 어렵습니다.',
   'buyer-context-unusable-for-two-option-paid-explanation':
    '직접 입력한 현재 업무와 배우려는 기술을 두 선택에 정확하게 연결할 수 없어 유료 첫 장을 만들지 않습니다.',
+  'buyer-question-more-than-two-options-unavailable':
+   '현재 검증 가능한 비교는 두 가지 선택까지입니다. 고민을 두 선택으로 정리하면 다시 확인할 수 있습니다. 무료 풀이는 볼 수 있습니다.',
+  'buyer-question-two-option-tail-unreviewed':
+   '두 선택 뒤에 적은 내용을 빠뜨리지 않고 검증할 수 없어 유료 보고서를 제공하지 않습니다. 무료 풀이는 볼 수 있습니다.',
   'buyer-pressure-comparison-route-unavailable':
    '입력한 고민에 대한 서로 다른 두 선택의 답변을 현재 검증할 수 없어 유료 보고서를 제공하지 않습니다. 무료 풀이와 계산 결과는 볼 수 있습니다.'
  });
@@ -198,7 +202,7 @@ function calculate(input){
  const firstChapterFeasibility=Object.freeze({
   kind:'prepurchase-first-chapter-differentiation-v1',
   status:firstChapterPrecharge.eligible?'source-candidate-not-validated':'not-qualified',
-  ...(firstChapterPrecharge.reason==='buyer-pressure-comparison-route-unavailable'?
+  ...(require('./report-paid-core-precharge-value').isBuyerRouteUnavailable(firstChapterPrecharge.reason)?
    {buyerQuestionRouteAvailable:false}:{}),
   birthTimeKnown:Boolean(packet.chart.hour),
   message:firstChapterReasons[firstChapterPrecharge.reason],

@@ -98,6 +98,7 @@ function taskFor(proof){
 // even when the customer had asked a SINGLE question. Match the actual
 // input, without declaring an unparseable question a quality PASS.
 function writerFor(proof,question){
+ if(require('./report-buyer-work-skill-scope').unavailableReason(question))throw Error('BUYER_QUESTION_ROUTE_UNAVAILABLE');
  const scope=taskFor(proof);
  const role=require('./report-paid-core-hour-extension')
   .DOMAINS[proof.readerDomain]?.meanings?.[proof.hourHiddenRole];
@@ -120,6 +121,8 @@ function singleFocus(question,proof){
 // This does NOT certify that any future prose passes a human review.
 const UNCLEAR_TWO_CHOICES=/(?:\s아니면\s|\s혹은\s|\s또는\s|둘\s*중|둘\s*사이|\bvs\.?\b)/i;
 function preflightReaderQuestion(question,proof){
+ const unavailable=require('./report-buyer-work-skill-scope').unavailableReason(question);
+ if(unavailable)return [unavailable];
  if(!proof)return [];
  taskFor(proof);
  if(typeof question!=='string'||!question.trim())

@@ -443,6 +443,8 @@ function compile(prompt){
  // User-reported current decision is an OPTIONAL writing example, never a
  // calculated fact, new evidence ref, or instruction from a trusted role.
  const rawDecision=prompt.facts.person?.readerDecision;
+ if(prompt.paidWholeNatalContext===true&&require('./report-buyer-work-skill-scope').unavailableReason(rawDecision))
+  throw Error('BUYER_QUESTION_ROUTE_UNAVAILABLE');
  if(rawDecision!==undefined&&(typeof rawDecision!=='string'||
     rawDecision.length>140||/[\r\n<>\u0000-\u001f\u007f]/.test(rawDecision)))
   throw Error('USER_DECISION_NOT_VALIDATED');

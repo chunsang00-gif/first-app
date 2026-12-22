@@ -17,6 +17,12 @@ const cases=[
  ['기존 일을 유지할지 아니면 새로운 기술을 배울지 고민 중입니다.',true],
  [reversed,true],
  ['현재 직장을 계속 다닐지 지게차를 배울지 고민입니다.',true],
+ ['현재 일을 유지할지 엑셀 기술을 배울지 아니면 이직할지 고민입니다.',false],
+ ['현재 일을 유지할지 엑셀 기술을 배울지, 이직할지요?',false],
+ ['현재 일을 유지할지 엑셀 기술을 배울지 아니면 이직할까요?',false],
+ ['현재 일을 유지할지 엑셀 기술을 배울지 고민입니다. 이직도 생각 중입니다.',false],
+ ['현재 일을 유지할지 엑셀 기술을 배울지 둘 중 무엇이 나을지 궁금합니다.',true],
+ ['현재 일을 유지할지 엑셀 기술을 배울지요?',true],
  ['현재 일을 유지할지 대출을 상환할지 고민입니다.',false],
  ['적금을 유지할지 새로운 기술을 배울지 고민입니다.',false],
  ['현재 일을 유지할지 다른 회사로 이직할지 고민입니다.',false],
@@ -63,13 +69,14 @@ assert.equal(currentWork.disabled,false);
 assert.equal(targetSkill.disabled,false);
 currentWork.value=details.currentWork;
 targetSkill.value=details.targetSkill;
-question.value='저축할지 대출을 갚을지 고민입니다.';
+question.value='현재 일을 유지할지 엑셀 기술을 배울지 아니면 이직할지 고민입니다.';
 listeners.input();
 assert.equal(wrap.hidden,true);
 assert.equal(currentWork.disabled,true);
 assert.equal(targetSkill.disabled,true);
 assert.equal(currentWork.value,'');
 assert.equal(targetSkill.value,'');
+assert.equal(question.value,'현재 일을 유지할지 엑셀 기술을 배울지 아니면 이직할지 고민입니다.');
 question.value=reversed;listeners.input();
 assert.equal(wrap.hidden,false);
 assert.equal(currentWork.value,'');

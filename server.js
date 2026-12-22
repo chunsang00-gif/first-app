@@ -232,6 +232,9 @@ if(req.method==='POST'&&req.url==='/api/checkout/start'){
   if(reason==='buyer-pressure-comparison-route-unavailable')
    return json(res,422,{status:'blocked',code:'FIRST_CHAPTER_VALUE_NOT_READY',reason,
     message:'입력한 고민에 대한 서로 다른 두 선택의 답변을 현재 검증할 수 없어 유료 보고서를 제공하지 않습니다. 무료 풀이는 이용할 수 있습니다. 주문과 결제는 진행되지 않았습니다.'});
+  if(require('./report-paid-core-precharge-value').isBuyerRouteUnavailable(reason))
+   return json(res,422,{status:'blocked',code:'FIRST_CHAPTER_VALUE_NOT_READY',reason,
+    message:'현재는 두 가지 선택의 비교만 검증할 수 있습니다. 고민을 두 선택으로 정리해 주세요. 무료 풀이는 이용할 수 있으며 주문과 결제는 진행되지 않았습니다.'});
   const buyerQuestionUnverifiable=
    reason==='buyer-question-cannot-pass-first-chapter-reader-gate';
   return json(res,422,{
@@ -326,6 +329,9 @@ if(paid){
  if(checked.reason==='buyer-pressure-comparison-route-unavailable')
   return json(res,422,{status:'blocked',code:'BUYER_PRESSURE_ROUTE_UNAVAILABLE',
    message:'입력한 고민에 대한 서로 다른 두 선택의 답변을 현재 검증할 수 없습니다. 기존 결제는 그대로이며 새 보고서 생성은 시작하지 않았습니다.'});
+ if(require('./report-paid-core-precharge-value').isBuyerRouteUnavailable(checked.reason))
+  return json(res,422,{status:'blocked',code:'BUYER_QUESTION_ROUTE_UNAVAILABLE',
+   message:'현재 입력한 선택들을 빠뜨리지 않고 검증할 수 없습니다. 기존 결제는 그대로이며 새 보고서 생성은 시작하지 않았습니다.'});
 }
 const id=require('crypto').randomUUID(),startedAt=Date.now();
 const accessToken=paid?payload.purchase.ownerToken:jobAccess.issue();
