@@ -136,4 +136,21 @@ function canonicalCareerReader(proof){
   '이 기간의 겉글자에서는 '+question[proof.decadeSubtype]+'를 살핍니다. '+scene+' '+limit;
  return Object.freeze({label:family==='role'?'업무 기준과 예외 요청':'배움과 원리 이해',text,interpretation,limit});
 }
-module.exports={candidate,FAMILIES,canonicalReaderPeriod,readerPeriodMatches,canonicalCareerReader};
+// The chapter header must describe the mandatory anchor, not claim that
+// an optional 10-year comparison was delivered or forecast employment.
+function canonicalCareerChapterHeader(packet,chapter){
+ if(packet?.fortune?.source?.selectionPolicy!=='kst-civil-sect1-full-ipchun-v1'||!chapter?.anchor)return null;
+ const condition=chapter.anchor==='workstyle'?
+  chapter.topics?.workstyle?.sourceOwnedInterpretiveThesis?.careerWorkstyleCondition:null;
+ const grounded=condition?.kind==='verified-work-method-vs-output-condition-v1'&&
+  condition.observedWorkPerformance===false&&condition.careerOutcomePredicted===false&&
+  condition.traditionalPriorityAssessed===false&&
+  [condition.firstFocus,condition.secondFocus].every(x=>typeof x==='string'&&x.trim());
+ return Object.freeze({
+  title:chapter.anchor==='workstyle'?'일하는 방식과 판단 기준':'직업과 역할을 살필 기준',
+  keyJudgment:grounded?
+   '가령 새 작업을 검토한다면, ‘'+condition.firstFocus+'’와 ‘'+condition.secondFocus+'’는 구별해서 살펴볼 질문입니다.':
+   '직업에 대해 출생 정보에서 계산된 전통적인 해석과 그 한계를 구분합니다.'
+ });
+}
+module.exports={candidate,FAMILIES,canonicalReaderPeriod,readerPeriodMatches,canonicalCareerReader,canonicalCareerChapterHeader};

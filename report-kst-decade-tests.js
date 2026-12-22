@@ -106,14 +106,17 @@ const verifiedReader=career.canonicalCareerReader(proof);
 const readerParagraph={label:verifiedReader.label,text:verifiedReader.text,
  basis:{refs:proof.sourceRefs.slice(),condition:proof.computedCondition,
   interpretation:verifiedReader.interpretation,limit:verifiedReader.limit}};
-function restore(p,prompt=careerPrompt){
+function headerFor(prompt){
+ return career.canonicalCareerChapterHeader(prompt.facts,writer.compile(prompt).task.chapters.career);
+}
+function restore(p,prompt=careerPrompt,headers=headerFor(prompt)){
  const work=writer.compile(prompt).task.chapters.career.topics.workstyle.sourceOwnedInterpretiveThesis;
  const anchor={label:'작업 방식과 결과물의 조건',text:work.careerWorkstyleCondition.readerParagraph,
   basis:{refs:[...new Set([...work.sourceRoles.map(x=>x.ref),...(work.exactStemBridge?.refs||[])])],
    interpretation:'실제 두 전통 분류의 다른 조건',condition:work.careerWorkstyleCondition.computedCondition,
    limit:'실제 업무 성적이나 취업 결과를 예언하지 않습니다.'}};
  return require('./report-response-decoder').decode({chapters:{career:{
-  title:'직업 풀이',keyJudgment:'출생과 현재의 질문',evidence:[],mood:'reflective',
+  ...headers,evidence:[],mood:'reflective',
   paragraphs:{workstyle:anchor,teamwork:null,growth:null,change:p}}},cover:null,finalJudgment:null},prompt);
 }
 assert.doesNotThrow(()=>restore(structuredClone(readerParagraph)));
@@ -210,3 +213,64 @@ for(const [birthDate,natal,decade] of [
 assert.equal(new Set(outputs).size,4);
 assert.equal(career.canonicalCareerReader({...proof,selectionPolicy:undefined}),null);
 console.log('PASS actual decoder four KST career source directions, exact schema and omissions, no invented results or swapped meanings');
+
+// The actual chapter metadata is returned to the customer, even when the
+// optional period comparison is absent. Correct body citations cannot
+// justify a guarantee in those fields.
+for(const p of [readerParagraph,null]){
+ for(const [field,wrong] of [['title','직장이 보장됩니다.'],['keyJudgment','내년에 승진합니다.']]){
+  const headers={...headerFor(careerPrompt),[field]:wrong};
+  assert.throws(()=>restore(structuredClone(p),careerPrompt,headers),
+   /KST career chapter header source mismatch/);
+ }
+}
+
+// Schema and actual decoder use the same mandatory-anchor metadata, even
+// for a chart without a unique target-season decade. Legacy remains loose.
+function promptFor(input){
+ const packet=facts.build(input),guidance=require('./report-analysis-guidance');
+ return {...careerPrompt,facts:packet,analysisGuidance:{
+  ...guidance.forRequest(['career'],packet.person.mbti),editorialBlueprint:guidance.preflight(packet)}};
+}
+function strictChapter(prompt){
+ return writer.schema(prompt,require('./report-wire').schemaFor(prompt,require('./report-schema.json')))
+  .properties.chapters.properties.career.properties;
+}
+const headerTexts=new Set();
+for(const date of ['1962-01-21','1962-05-07','1962-05-15','1962-07-15']){
+ const prompt=promptFor({...base,birthDate:date});
+ const source=career.candidate(prompt.facts),earned=career.canonicalCareerReader(source);
+ const p={label:earned.label,text:earned.text,basis:{refs:source.sourceRefs.slice(),
+  condition:source.computedCondition,interpretation:earned.interpretation,limit:earned.limit}};
+ const header=headerFor(prompt),schema=strictChapter(prompt);
+ assert.deepEqual(schema.title.enum,[header.title]);
+ assert.deepEqual(schema.keyJudgment.enum,[header.keyJudgment]);
+ headerTexts.add(header.keyJudgment);
+ for(const optional of [p,null]){
+  const actual=restore(structuredClone(optional),prompt).sections[0];
+  assert.equal(actual.title,header.title);
+  assert.equal(actual.keyJudgment,header.keyJudgment);
+  assert.equal(actual.bodyTopics.includes('change'),optional!==null);
+  for(const [field,wrong] of [['title','직장이 보장됩니다.'],['keyJudgment','내년에 승진합니다.'],
+   ['keyJudgment','해당 10년 주기에 승진이 보장됩니다.']]){
+   const headers={...header,[field]:wrong};
+   assert.throws(()=>restore(structuredClone(optional),prompt,headers),
+    /KST career chapter header source mismatch/);
+  }
+ }
+}
+assert(headerTexts.size>=2);
+const transitionPrompt=promptFor({...base,birthDate:'1990-01-11',birthTime:'12:15',gender:'female'});
+assert.equal(career.candidate(transitionPrompt.facts),null);
+const transitionHeader=headerFor(transitionPrompt);
+assert.deepEqual(strictChapter(transitionPrompt).keyJudgment.enum,[transitionHeader.keyJudgment]);
+assert(!transitionHeader.keyJudgment.includes('10년'));
+assert.equal(restore(null,transitionPrompt).sections[0].keyJudgment,transitionHeader.keyJudgment);
+const fallback=promptFor({...base,birthDate:'1962-03-15',birthTime:'14:20'});
+assert.equal(headerFor(fallback).keyJudgment,'직업에 대해 출생 정보에서 계산된 전통적인 해석과 그 한계를 구분합니다.');
+assert.deepEqual(strictChapter(fallback).keyJudgment.enum,[headerFor(fallback).keyJudgment]);
+const legacy=promptFor({calendar:'solar',birthDate:'1962-05-15',birthTime:'01:20',gender:'male',mbti:'ISFP'});
+assert.equal(headerFor(legacy),null);
+assert.equal(strictChapter(legacy).title.enum,undefined);
+assert.equal(strictChapter(legacy).keyJudgment.enum,undefined);
+console.log('PASS actual KST career chapter headers, 4 directions, optional present/null, transition, fallback, legacy scope');

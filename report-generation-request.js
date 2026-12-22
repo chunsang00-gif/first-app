@@ -1066,6 +1066,14 @@ function schema(prompt,transport){
  const result=structuredClone(transport),ids=Object.keys(payload.source);
  if(!ids.length)throw Error('No verified sources for body writing');
  for(const [chapterId,chapter] of Object.entries(result.properties.chapters.properties)){
+  if(chapterId==='career'){
+   const header=require('./report-paid-career-decade-reading').canonicalCareerChapterHeader(
+    prompt.facts,payload.task.chapters.career);
+   if(header){
+    chapter.properties.title.enum=[header.title];
+    chapter.properties.keyJudgment.enum=[header.keyJudgment];
+   }
+  }
   delete chapter.properties.evidence;
   chapter.required=chapter.required.filter(k=>k!=='evidence');
   for(const [topic,slot] of Object.entries(chapter.properties.paragraphs.properties)){
@@ -2400,6 +2408,12 @@ function restoreEvidence(value,prompt){
  for(const id of prompt.requestedSections){
   const chapter=result.chapters?.[id];
   if(!chapter?.paragraphs)throw Error('AI report service missing grounded chapter');
+  if(id==='career'){
+   const header=require('./report-paid-career-decade-reading').canonicalCareerChapterHeader(
+    prompt.facts,payload.task.chapters.career);
+   if(header&&(chapter.title!==header.title||chapter.keyJudgment!==header.keyJudgment))
+    throw Error('AI report service KST career chapter header source mismatch');
+  }
   chapter.evidence=[];
   for(const [topic,p] of Object.entries(chapter.paragraphs)){
    // Prevent clearly invented adult history from a younger reader's draft
