@@ -76,3 +76,22 @@ console.log('PASS actual secondary annual reader strict schema/decoder: 3 exact 
 
 const misleading=reply(exact);misleading.chapters.year_2027.keyJudgment='올해는 태어난 날과 연도 글자가 서로 짝을 이룹니다.';
 assert.throws(()=>writer.restoreEvidence(misleading,prompt),/annual secondary day chapter header/);
+
+// CONTENT-07: distinguish the same original branch pair from merely another
+// relationship of the birth day. Both are real computed profiles.
+const pressure=require('./qa-authored-pressure-full-rehearsal').INPUT;
+const repeat=setup(pressure);
+const expectedRepeat='태어난 시간의 아래 글자도 양을 나타냅니다. 태어난 날과 그 시간 사이에 같은 두 가지 분류가 이미 있어 2027년에 새로 생긴 관계 종류라고 보지 않습니다.';
+const repeatRow=bridge.canonicalReader(repeat.proof);
+assert(repeatRow.text.includes(expectedRepeat),'RED: actual repeated natal day/hour pair needs explicit reader distinction');
+assert(!fixed.text.includes('새로 생긴 관계 종류'), 'different natal pair must not be called a repeat');
+assert.doesNotThrow(()=>writer.restoreEvidence(reply(good(repeatRow)),repeat.prompt));
+assert.deepEqual(repeat.slot.text.enum,[repeatRow.text]);
+const old=good({...repeatRow,text:repeatRow.text.replace(' '+expectedRepeat,'')});
+assert.throws(()=>writer.restoreEvidence(reply(old),repeat.prompt),/annual.*reader/i);
+for(const hour of ['14:20','02:20']){
+ const actual=setup({...input,birthDate:'1994-10-05',birthTime:hour});
+ const row=bridge.canonicalReader(actual.proof);
+ assert.equal(row.text.includes('같은 한 가지 분류가 이미 있어'),hour==='14:20');
+ assert.doesNotThrow(()=>writer.restoreEvidence(reply(good(row)),actual.prompt));
+}

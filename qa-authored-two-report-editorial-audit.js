@@ -51,12 +51,15 @@ async function audit(){
  assert.deepEqual(pr.get('relationship.closeness').refs,['natal.day.hidden.辛','natal.day.hidden.丁']);
  assert.deepEqual(mr.get('relationship.closeness').refs,['natal.day.hidden.戊','natal.day.hidden.辛','natal.day.hidden.丁']);
  // Not new 2027 symbols: the exact annual day pair already existed at the
- // birth hour. The current body explains coexistence, not this explicit
- // repetition; retain it as an unresolved limited interpretation.
+ // birth hour. The delivered annual body must distinguish this exact
+ // repetition from the other natal pair observations.
  const day=packet.facts.targetYearBranchContext.annualContext.day;
  assert.equal(packet.chart.day[1],'戌');assert.equal(packet.chart.hour[1],'未');
  assert.equal(packet.targetYear.pillar[1],'未');
  assert(day.otherRelationsTouchingDay.some(r=>r.origin==='natal'&&r.branches==='戌未'&&r.positions.includes('hour')));
+ assert.match(pr.get('year_2027.impact').text,/태어난 시간의 아래 글자도 양을 나타냅니다/);
+ assert.match(pr.get('year_2027.impact').text,/같은 두 가지 분류가 이미 있어 2027년에 새로 생긴 관계 종류라고 보지 않습니다/);
+ assert.doesNotMatch(mr.get('year_2027.impact').text,/새로 생긴 관계 종류/);
  return {kind:'two-exact-authored-offline-artifacts-editorial-review',
   pressure:{deliveredTopics:11,priorFreeMeaningOverlap:overlapping.length,selfReportedFramework:mbti.length,unapprovedApplicationCandidates:candidates.length,overlapping,mbti,candidates},
   money:{deliveredTopics:12,comparisonTopics:[mr.get('saju_core.temperament'),mr.get('money.spending'),mr.get('relationship.closeness')]},

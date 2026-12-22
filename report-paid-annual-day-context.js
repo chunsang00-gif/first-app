@@ -72,8 +72,24 @@ function canonicalReader(proof){
    ' 태어난 날과 태어난 '+POS[otherPositions[0]]+'의 글자 사이에도 별도의 관계가 표시됩니다.':
    otherPositions.length>1?' 태어난 날과 태어난 '+otherPositions.map(p=>POS[p]).filter(Boolean).join('·')+'의 글자 사이에도 별도의 관계가 표시됩니다.':
    proof.otherDayRelations.length?' 태어난 날과 연결된 다른 배치도 관계표에 함께 표시됩니다.':'';
+ // Match the entire exact day/annual pair at a different natal position,
+ // including orientation and all types. A shared type on another pair or
+ // a three-position group is not the same pair. build() has independently
+ // recomputed these rows from the actual chart before they reach the reader.
+ const repeatedPositions=Object.keys(POS).filter(position=>{
+  const rows=natalPairs.filter(r=>r.positions.includes(position)&&
+   typeof r.branches==='string'&&r.branches.length===2&&
+   r.branches[r.positions.indexOf('day')]===proof.dayBranch&&
+   r.branches[r.positions.indexOf(position)]===proof.yearBranch);
+  return rows.length===proof.secondary.length&&
+    proof.secondary.every(type=>rows.filter(r=>r.type===type).length===1);
+ });
+ const repeat=repeatedPositions.length?
+   ' 태어난 '+repeatedPositions.map(p=>POS[p]).join('·')+'의 아래 글자도 양을 나타냅니다. 태어난 날과 '+
+   (repeatedPositions.length===1?'그 '+POS[repeatedPositions[0]]:'각 위치')+
+   ' 사이에 같은 '+count+' 분류가 이미 있어 2027년에 새로 생긴 관계 종류라고 보지 않습니다.':'';
  const limit='어느 관계가 더 강한지, 실제 갈등이나 만남·이별이 일어날지는 이 표만으로 판단하지 않습니다.';
- return {title:'2027년 풀이의 의미와 한계',keyJudgment:'이 해의 계산으로 전통적인 해석 범위를 확인하되 실제로 일어날 일을 단정하지 않습니다.',label:'태어난 날과 2027년의 글자',text:intro+overlap+' '+limit,
+ return {title:'2027년 풀이의 의미와 한계',keyJudgment:'이 해의 계산으로 전통적인 해석 범위를 확인하되 실제로 일어날 일을 단정하지 않습니다.',label:'태어난 날과 2027년의 글자',text:intro+overlap+repeat+' '+limit,
   interpretation:'태어난 날과 2027년의 두 글자에서 계산된 '+count+' 부수 관계를 다른 관계 종류와 구별합니다.',
   condition:proof.computedCondition,limit};
 }
