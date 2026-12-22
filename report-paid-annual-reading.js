@@ -182,12 +182,22 @@ function buildRelationship({chapterId,topicId,topic,source}={}){
   type:row.type,question:RELATION_MEANING[row.type].question,
   interpretation:RELATION_MEANING[row.type].interpretation
  }));
+ // An annual pair may repeat the SAME two branches and full type set
+ // at a different birth position. Groups and same-type different pairs
+ // cannot prove this. The writer independently rebuilds the day context.
+ const natalPairs=(scope.otherRelationsTouchingDay||[]).filter(r=>r.origin==='natal'&&r.positions?.length===2&&r.positions.includes('day'));
+ const repeatPositions=['year','month','hour'].filter(position=>{
+  const rows=natalPairs.filter(r=>r.positions.includes(position)&&typeof r.branches==='string'&&r.branches.length===2&&
+   r.branches[r.positions.indexOf('day')]===scope.dayBranch&&r.branches[r.positions.indexOf(position)]===scope.annualBranch);
+  return rows.length===actual.length&&actual.every(type=>rows.filter(r=>r.type===type).length===1);
+ });
  return Object.freeze({
   kind:'source-owned-annual-day-branch-reading-v1',
   chapter:chapterId,topic:topicId,sourceRef:ref,
   birthDayBranch:scope.dayBranch,annualBranch:scope.annualBranch,
   directRelations:symbolic,otherDirectTypes:remaining,
   overlappingRelations:scope.hasCompetingClaims===true,
+  ...(repeatPositions.length?{repeatedNatalPositions:repeatPositions}:{}),
   unresolvedPriority:true,transformationAssessed:false,
   outcomePredicted:false,customerHistoryObserved:false,
   readerWritingGoal:'2027년의 지지 '+scope.annualBranch+
@@ -218,6 +228,14 @@ function canonicalRelationshipReader(reading,comparison){
  const interpretation='태어난 날의 아래 글자는 '+animals[reading.birthDayBranch]+
   ', 2027년의 아래 글자는 '+animals[reading.annualBranch]+
   '을 나타냅니다. 전통 관계표에서 두 글자는 '+(clash?'서로 마주 보는 배치입니다.':'서로 짝을 이룹니다.');
+ const positions=reading.repeatedNatalPositions;
+ const names={year:'해',month:'달',hour:'시간'};
+ if(positions!==undefined&&(!Array.isArray(positions)||!positions.length||positions.length>3||
+    new Set(positions).size!==positions.length||positions.some(p=>!names[p])||reading.overlappingRelations!==true||
+    JSON.stringify(positions)!==JSON.stringify(['year','month','hour'].filter(p=>positions.includes(p)))||comparison))return null;
+ const repeat=positions?.length?
+  ' 태어난 '+positions.map(p=>names[p]).join('·')+'의 아래 글자에도 양이 있습니다. 태어난 날과 '+(positions.length===1?'그 '+names[positions[0]]:'각 위치')+
+  ' 사이에 같은 '+(reading.otherDirectTypes.length?'두 가지':'한 가지')+' 관계 분류가 이미 있어 2027년에 새로운 종류의 관계가 생겼다고 보지 않습니다.':'';
  let timeContrast='';
  if(comparison){
   if(comparison.kind!=='verified-annual-decade-day-comparison-v1'||clash||
@@ -242,7 +260,7 @@ function canonicalRelationshipReader(reading,comparison){
   '어느 관계가 더 강한지 또는 실제 만남이나 이별이 일어날지는 이 계산으로 알 수 없습니다.';
  return Object.freeze({label,title:'2027년 관계에서 살펴볼 약속',
   keyJudgment:clash?'기존 약속과 새 요청이 겹치는 가상 상황을 읽습니다.':'두 사람이 함께 동의할 조건을 살펴보는 가상 상황을 읽습니다.',
-  text:interpretation+timeContrast+' '+condition+overlap+' '+limit,interpretation:interpretation+timeContrast,condition,limit});
+  text:interpretation+repeat+timeContrast+' '+condition+overlap+' '+limit,interpretation:interpretation+repeat+timeContrast,condition,limit});
 }
 function workComparisonInYear(blueprint){
  const scope=blueprint?.year_2027_career?.annualDomainEvidence;

@@ -144,6 +144,16 @@ function inspect(prompt,payload,schema){
       note('teamwork-handover-writer-enums-drift');
     }
    }
+   if(id==='relationship'&&topic==='coordination'){
+    const harmony=require('./report-paid-natal-day-harmony'),proof=directive.sourceOwnedDayHarmony;
+    const fixed=harmony.canonicalReader(prompt.facts,proof),header=require('./report-paid-natal-day-clash').canonicalHeader(task.topics),fields=chapters.properties[id]?.properties;
+    const exact=(field,value)=>JSON.stringify(field?.enum)===JSON.stringify([value]);
+    if(!proof||!fixed||!require('node:util').isDeepStrictEqual(payload.source[harmony.SOURCE],prompt.facts.facts.natalBranchRelations)||
+       !exact(leaf.properties?.label,fixed.label)||!exact(leaf.properties?.text,fixed.text)||
+       !exact(basis.interpretation,fixed.interpretation)||!exact(basis.condition,fixed.condition)||!exact(basis.limit,fixed.limit)||
+       (header&&(!exact(fields?.title,header.title)||!exact(fields?.keyJudgment,header.keyJudgment))))
+     note('natal-day-harmony-reader-source-or-enums-drift');
+   }
    if(id==='relationship'&&topic==='conflict'){
     const clash=require('./report-paid-natal-day-clash');
     const proof=directive.sourceOwnedNatalDayClash;
@@ -156,7 +166,42 @@ function inspect(prompt,payload,schema){
        (header&&(!exact(fields?.title,header.title)||!exact(fields?.keyJudgment,header.keyJudgment))))
      note('natal-day-clash-reader-source-or-enums-drift');
    }
-   const expectedWireRefs=hour?.sourceRefs||triad?.sourceRefs||career?.sourceRefs||handover?.sourceRefs||[...refs];
+   const recap=id==='saju_core'&&topic==='strength'&&directive.sourceOwnedDeferredMonthReader;
+   if(id==='saju_core'&&topic==='strength'&&prompt.paidWholeNatalContext===true&&prompt.facts?.calculationInput){
+    const owner=require('./report-paid-core-day-clash-ownership');
+    const original=require('./report-core-evidence-graph').firstChapterOpening(prompt.facts);
+    const expected=owner.candidate(prompt,payload.source,original);
+    if(!require('node:util').isDeepStrictEqual(expected,directive.sourceOwnedDayClashDeferral||null))
+     note('month-recap-ownership-source-drift');
+    if(expected){
+     let rebuilt=null;
+     try{rebuilt=owner.reader(require('./report-paid-core-reader-value-plan').build(prompt.facts,directive.evidenceFocus,[...refs],payload.source));}
+     catch{note('month-recap-ownership-calculation-unverified');}
+     const exact=(field,value)=>JSON.stringify(field?.enum)===JSON.stringify([value]);
+     if(!recap||!require('node:util').isDeepStrictEqual(recap,rebuilt)||directive.calculatedOpening||
+        refs.has('facts.natalBranchRelations')||!exact(leaf.properties?.label,recap.label)||!exact(leaf.properties?.text,recap.text)||
+        !exact(basis.interpretation,recap.basis.interpretation)||!exact(basis.condition,recap.basis.condition)||!exact(basis.limit,recap.basis.limit))
+      note('month-recap-ownership-writer-enums-drift');
+    }
+   }
+   if(id==='year_2027_relationship'&&topic==='change'){
+    const annual=require('./report-paid-annual-reading'),sourceRef='facts.targetYearBranchContext.annualContext.day';
+    const original=prompt.facts?.facts?.targetYearBranchContext?.annualContext?.day;
+    const rebuilt=annual.buildRelationship({chapterId:id,topicId:topic,topic:{...directive,annualScope:task.annualScope},
+      source:{[sourceRef]:original}});
+    const proof=directive.sourceOwnedAnnualRelationship;
+    if(rebuilt?.repeatedNatalPositions||proof?.repeatedNatalPositions){
+     const fixed=annual.canonicalRelationshipReader(rebuilt,directive.sourceOwnedAnnualDecadeComparison);
+     const header=chapters.properties[id]?.properties,exact=(field,value)=>JSON.stringify(field?.enum)===JSON.stringify([value]);
+     if(!fixed||!require('node:util').isDeepStrictEqual(rebuilt,proof)||
+        !require('node:util').isDeepStrictEqual(original,payload.source[sourceRef])||
+        !exact(header?.title,fixed.title)||!exact(header?.keyJudgment,fixed.keyJudgment)||
+        !exact(leaf.properties?.label,fixed.label)||!exact(leaf.properties?.text,fixed.text)||
+        !exact(basis.interpretation,fixed.interpretation)||!exact(basis.condition,fixed.condition)||!exact(basis.limit,fixed.limit))
+      note('annual-primary-repeat-source-or-enums-drift');
+    }
+   }
+   const expectedWireRefs=hour?.sourceRefs||triad?.sourceRefs||career?.sourceRefs||handover?.sourceRefs||recap?.basis?.refs||[...refs];
    if(hour&&(hour.kind!=='buyer-choice-hour-symbolic-extension-v1'||
       hour.distinctFromFreeVisibleNatal!==true||
       expectedWireRefs.length!==2||

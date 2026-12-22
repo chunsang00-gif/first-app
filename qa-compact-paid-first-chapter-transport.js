@@ -102,8 +102,12 @@ async function inspect(){
   assert(!Object.hasOwn(skillCore,'readerQuestion'));
   assert(!outbound.includes(skill.readerDecision));
   assert.deepEqual(skillCore.wholeNatalContext.positions,requested.facts.chart);
-  assert.equal(skillCore.topics.strength.calculatedOpening.text,
-   '태어난 날과 시간의 아랫글자는 서로 맞서는 관계입니다.');
+  assert.equal(skillCore.topics.strength.calculatedOpening,null);
+  const skillRecap=writer.compile(requested).task.chapters.saju_core.topics.strength;
+  assert(skillRecap.sourceOwnedDayClashDeferral);
+  const skillStrength=skillRequest.text.format.schema.properties.chapters.properties.saju_core.properties.paragraphs.properties.strength.properties;
+  assert.deepEqual(skillStrength.text.enum,[skillRecap.sourceOwnedDeferredMonthReader.text]);
+  assert.deepEqual(skillStrength.basis.properties.refs.items.enum,skillRecap.sourceOwnedDeferredMonthReader.basis.refs);
   assert.deepEqual(skillCore.monthMeaning,{
    visible:{ref:'natal.month.stem',meaning:'공동으로 쓰는 자원과 서로 맡을 몫을 어떻게 정할지'},
    central:{ref:'natal.month.hidden.戊',meaning:'새로운 일을 누구에게 배우고 어떤 도움을 받을지'}

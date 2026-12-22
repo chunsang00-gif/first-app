@@ -36,6 +36,12 @@ async function reopen(result){
  assert.equal(x.checkpoints.length,6);assert.equal(x.actualModelCalls,0);assert.equal(x.merchantCalls,0);
  assert.equal(x.providerGenerated,false);assert.equal(x.saleApproved,false);
  assert.equal(r.qa.releaseGate.releaseVerdict,'not-approved');
+ const core=r.report.sections.find(s=>s.id==='saju_core');
+ assert.doesNotMatch(core.body[core.bodyTopics.indexOf('strength')],/태어난 달과 날의 아랫글자는 서로 맞서는 관계/);
+ assert.deepEqual(usedPaths(core,'strength'),['natal.month.stem','natal.month.hidden.癸']);
+ const annualRel=r.report.sections.find(s=>s.id==='year_2027_relationship');
+ assert.match(annualRel.body[0],/태어난 시간의 아래 글자에도 양이 있습니다/);
+ assert.match(annualRel.body[0],/새로운 종류의 관계가 생겼다고 보지 않습니다/);
  const contract=r.report.meta.deliveryContract;
  assert.equal(contract.actualChapterCount,8);assert.equal(contract.actualTopicCount,13);assert.equal(contract.evidenceEligibleTopicUpperBound,20);
  assert.deepEqual(r.report.finalJudgment,x.authoredSummary);

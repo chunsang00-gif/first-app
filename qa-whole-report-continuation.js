@@ -78,6 +78,9 @@ async function inspect(){
      paragraph.basis.refs=[...new Set([...paragraph.basis.refs,...opening.refs])];
     }
    }
+   const fixed=topics.strength.sourceOwnedDeferredMonthReader;
+   assert(fixed,'this actual skills fixture has a separately owned natal day clash');
+   p.strength=structuredClone(fixed);
    return callOpenAI(prompt);
   },()=>{},async entry=>{
    assert.deepEqual(entry.ids,['saju_core']);
@@ -88,14 +91,22 @@ async function inspect(){
   assert.equal(checkpoints,1);
   assert(firstCheckpoint.sections[0].body.some(line=>line.includes('무엇을 보여줄지 기준이 비기 쉽다')));
   assert.match(raw.chapters.saju_core.paragraphs.temperament.text,/함께 살펴야 합니다/);
-  assert(firstCheckpoint.sections[0].body.some(line=>line.includes('쓰는 법을 배울 길이 있어야 나눈 몫을 쓸 수')));
-  assert(!raw.chapters.saju_core.paragraphs.strength.text.includes('쓰는 법을 배울 길이'));
   const compiled=writer.compile(firstPrompt);
   const month=compiled.task.chapters.saju_core.topics.strength;
+  assert.equal(month.calculatedOpening,null);
+  assert(month.sourceOwnedDayClashDeferral);
+  const recap=month.sourceOwnedDeferredMonthReader;
+  assert.deepEqual(raw.chapters.saju_core.paragraphs.strength,recap);
+  assert(firstCheckpoint.sections[0].body.some(line=>line.includes(recap.text)));
+  assert(!recap.basis.refs.includes('facts.natalBranchRelations'));
   const compose=require('./report-paid-core-reader-value-plan').composeReaderParagraph;
-  assert(compose(month,compiled.source));
-  assert.equal(compose({...month,calculatedOpening:null},compiled.source),null);
-  const opposite=structuredClone(month);
+  assert.equal(compose(month,compiled.source),null);
+  // Preserve the legacy helper's independent direction test, without
+  // sending the separately owned opening in the normal paid request.
+  const legacy={...structuredClone(month),calculatedOpening:require('./report-core-evidence-graph').firstChapterOpening(firstPrompt.facts)};
+  assert(legacy.calculatedOpening);
+  assert(compose(legacy,compiled.source));
+  const opposite=structuredClone(legacy);
   opposite.evidenceFocus.tenGodFocus.elementLink.kind='visible-generates-hidden';
   assert.equal(compose(opposite,compiled.source),null);
   assert.deepEqual(nextPrompt.requestedSections,groups[1]);

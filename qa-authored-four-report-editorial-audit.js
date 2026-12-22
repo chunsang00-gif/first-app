@@ -31,11 +31,11 @@ async function audit(){
  const conflict=delivered.get('relationship.conflict'),core=delivered.get('saju_core.strength'),annual=delivered.get('year_2027_relationship.change');
  assert.deepEqual(conflict.refs,['facts.natalClashes']);assert.match(conflict.text,/태어난 날의 아래 글자는 말을.*태어난 달의 아래 글자는 쥐를/);
  assert.match(conflict.text,/그대로 보관하고 싶고.*처분하고 싶다면/);
- assert.match(core.text,/태어난 달과 날의 아랫글자는 서로 맞서는 관계/);
- assert(core.refs.includes('facts.natalBranchRelations'));
+ assert.doesNotMatch(core.text,/태어난 달과 날의 아랫글자는 서로 맞서는 관계/);
+ assert(!core.refs.includes('facts.natalBranchRelations'));
  const ctx=packet.facts.targetYearBranchContext.annualContext.day;
  assert(ctx.otherRelationsTouchingDay.some(r=>r.origin==='natal'&&r.type==='육합'&&r.branches==='午未'&&r.positions.includes('hour')));
- assert.match(annual.text,/서로 짝을 이룹니다/);assert.match(annual.text,/오전에만.*저녁에만/);
+ assert.match(annual.text,/서로 짝을 이룹니다/);assert.match(annual.text,/태어난 시간의 아래 글자에도 양이 있습니다/);assert.match(annual.text,/오전에만.*저녁에만/);
  assert.deepEqual(delivered.get('year_2027_career.change').refs,['annual.stem','natal.year.hidden.丙']);
  assert.deepEqual(delivered.get('money.spending').refs,['natal.hour.hidden.乙']);
  assert.match(delivered.get('money.spending').text,/적금을 유지/);assert.match(delivered.get('money.spending').text,/대출을 상환/);
@@ -44,7 +44,7 @@ async function audit(){
  assert.deepEqual(newlyDelivered,['relationship.conflict','year_2027_career.change','year_2027_relationship.change']);
  assert.equal(union.length,18);
  return {kind:'four-exact-authored-offline-artifacts-editorial-review',priorReports:{money94:12,pressure82:11,money64:12},money90:{deliveredTopics:13,priorFreeMeaningOverlap:overlaps.length,selfReportedFramework:framework.length,unapprovedApplicationCandidates:candidates.length,overlaps,framework,candidates},newlyDelivered,syntheticDeliveredTopicUnion:union,
-  natalDayPairRecappedByCore:true,annualRelationshipPairAlreadyNatal:true,actualWarnings:result.qa.warnings,actualModelCalls:0,merchantCalls:0,editorialApproved:false,saleApproved:false};
+  natalDayPairRecappedByCore:false,annualRelationshipPairAlreadyNatal:true,annualRepeatExplicitlyDistinguished:true,actualWarnings:result.qa.warnings,actualModelCalls:0,merchantCalls:0,editorialApproved:false,saleApproved:false};
 }
 if(require.main===module)audit().then(x=>console.log(JSON.stringify(process.argv.includes('--summary')?{priorReports:x.priorReports,money90:{deliveredTopics:x.money90.deliveredTopics,priorFreeMeaningOverlap:x.money90.priorFreeMeaningOverlap,selfReportedFramework:x.money90.selfReportedFramework,unapprovedApplicationCandidates:x.money90.unapprovedApplicationCandidates},newlyDelivered:x.newlyDelivered,unionCount:x.syntheticDeliveredTopicUnion.length,natalDayPairRecappedByCore:x.natalDayPairRecappedByCore,annualRelationshipPairAlreadyNatal:x.annualRelationshipPairAlreadyNatal,actualWarnings:x.actualWarnings,editorialApproved:false,saleApproved:false,actualModelCalls:0}:x,null,2))).catch(e=>{console.error(e);process.exitCode=1});
 module.exports={audit};

@@ -1,0 +1,90 @@
+'use strict';
+// Exact local authored rehearsal; ordinary generation path and source-owned
+// annual topics, not an actual provider manuscript or sale approval.
+const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),crypto=require('node:crypto'),http=require('node:http'),{spawn}=require('node:child_process'),vm=require('node:vm');
+const {INPUT,rehearse}=require('./qa-authored-money00-full-rehearsal');
+const facts=require('./report-facts-node'),{usedPaths}=require('./report-source-ledger');
+async function reopen(result){
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'authored-money00-reopen-')),id=crypto.randomUUID(),token='c'.repeat(64);
+ const {digest}=require('./report-job-access');
+ require('./report-job-store').create(dir).save(id,{status:'ready',result,createdAt:Date.now(),startedAt:Date.now(),accessHash:digest(token)});
+ const probe=http.createServer();let child;
+ try{
+  await new Promise((resolve,reject)=>{probe.once('error',reject);probe.listen(0,'127.0.0.1',resolve)});
+  const port=probe.address().port;await new Promise(r=>probe.close(r));
+  child=spawn(process.execPath,['server.js'],{env:{PATH:process.env.PATH,HOME:os.tmpdir(),NODE_ENV:'test',
+    RENDER:'false',PORT:String(port),REPORT_STORAGE_DIR:dir,REPORT_MODEL_URL:'http://127.0.0.1:1/never-use',REPORT_MODEL:'offline-mock-reopen'},stdio:'ignore'});
+  const base='http://127.0.0.1:'+port;
+  for(let i=0;i<80;i++){try{if((await fetch(base+'/api/health')).ok)break}catch{}if(i===79)throw Error('local owner server unavailable');await new Promise(r=>setTimeout(r,30))}
+  const url=base+'/api/report-status?id='+id;
+  assert.equal((await fetch(url,{headers:{'x-report-access-token':'d'.repeat(64)}})).status,403);
+  const response=await fetch(url,{headers:{'x-report-access-token':token}});
+  assert.equal(response.status,200);const reopened=await response.json();
+  assert.deepEqual(reopened.report,result.report);assert.equal(reopened.customerSaleApproved,false);
+  assert.equal(reopened.releaseVerdict,'not-approved');assert.equal(reopened.humanReviewRequired,true);
+  return reopened.report;
+ }finally{
+  if(child){child.kill();if(child.exitCode===null&&child.signalCode===null)await new Promise(r=>child.once('exit',r));}
+  fs.rmSync(dir,{recursive:true,force:true});
+ }
+}
+(async()=>{
+ const x=await rehearse(),r=x.result,packet=facts.build(INPUT,2027);
+ assert.equal(r.status,'ready');assert.equal(r.qa.pass,true);
+ assert.equal(r.report.sections.find(s=>s.id==='career').title,'기존 지침과 완성된 결과물');
+ assert.deepEqual(r.qa.warnings,[]);assert.equal(x.mockedProviderAttempts,6);
+ assert.equal(x.checkpoints.length,5);assert.equal(x.actualModelCalls,0);assert.equal(x.merchantCalls,0);
+ assert.equal(x.providerGenerated,false);assert.equal(x.saleApproved,false);
+ assert.equal(r.qa.releaseGate.releaseVerdict,'not-approved');
+ const contract=r.report.meta.deliveryContract;
+ assert.equal(contract.actualChapterCount,7);assert.equal(contract.actualTopicCount,12);assert.equal(contract.evidenceEligibleTopicUpperBound,19);
+ assert.deepEqual(r.report.finalJudgment,x.authoredSummary);
+ assert.equal(x.requests[0].buyerQuestionInWire,false);
+ assert(x.requests.some(a=>a.chapters.includes('money')&&a.buyerQuestionInWire));
+ const money=r.report.sections.find(s=>s.id==='money');
+ assert.deepEqual(usedPaths(money,'spending'),['natal.month.hidden.丙','natal.hour.hidden.丁']);
+ const spending=money.body[money.bodyTopics.indexOf('spending')];
+ assert(spending.includes('적금을 유지하려면')&&spending.includes('긴급 지출'));
+ assert(spending.includes('대출을 상환하려면')&&spending.includes('절약 이자')&&spending.includes('상환 뒤 남는 현금'));
+ assert(r.report.finalJudgment.body[0].includes('적금을 유지하려면')&&r.report.finalJudgment.body[0].includes('대출을 상환할 경우'));
+ assert.deepEqual(r.qa.buyerChoiceFinalReview.blockingCodes,[]);
+ assert.equal(r.qa.buyerChoiceFinalReview.semanticApproval,'not-assessed');
+ assert.deepEqual(r.report.sections.map(s=>s.id),['saju_core','mbti_contradiction','money','career','relationship','year_2027','year_2027_money']);
+ const writer=require('./report-generation-request'),guidance=require('./report-analysis-guidance');
+ const ids=['relationship','year_2027_money'];
+ const prompt={stage:'body',facts:packet,requestedSections:ids,analysisGuidance:{...guidance.forRequest(ids,'ISFP'),editorialBlueprint:guidance.preflight(packet)}};
+ const chapters=writer.compile(prompt).task.chapters,read=require('./report-paid-annual-reading');
+ const harmony=require('./report-paid-natal-day-harmony'),proof=harmony.candidate(packet);
+ assert.equal(proof.dayBranch,'酉');assert.equal(proof.otherPosition,'year');assert.equal(proof.otherBranch,'辰');
+ const section=r.report.sections.find(s=>s.id==='relationship'),j=section.bodyTopics.indexOf('coordination');
+ assert(j>=0);assert.deepEqual(usedPaths(section,'coordination'),proof.sourceRefs);
+ const coordinationText=section.body[j];
+ assert.equal(coordinationText,harmony.canonicalReader(packet,proof).text);
+ assert(coordinationText.includes('닭')&&coordinationText.includes('용')&&coordinationText.includes('짝'));
+ assert(!/[\u3400-\u9fff]/.test(coordinationText));
+ const moneyProof=chapters.year_2027_money.topics.change.sourceOwnedAnnualReading;
+ const fixed=read.canonicalMoneyReader(moneyProof);
+ assert(fixed);const annual=r.report.sections.find(s=>s.id==='year_2027_money'),i=annual.bodyTopics.indexOf('change');
+ assert.equal(annual.body[i],fixed.text);assert.equal(annual.bodyLabels[i],fixed.label);
+ assert.deepEqual(usedPaths(annual,'change'),moneyProof.sourceRefs);
+ for(const variant of ['one-sided','generic-both']){
+  const bad=await rehearse(variant);
+  assert.equal(bad.result.status,'rejected');
+  assert(bad.result.qa.buyerChoiceFinalReview.blockingCodes.includes('paid-final-delivered-two-choice-contrast-not-explained'));
+  assert.deepEqual(bad.result.report.finalJudgment,bad.authoredSummary);
+ }
+ const view=require('./report-full-manuscript-human-review').inspect(r);
+ assert.equal(view.chapterCount,7);assert.equal(view.topicCount,12);assert.equal(view.saleApproved,false);
+ const report=await reopen(r);
+ const window={CHARACTER_ASSETS:{badge:()=>'',hero:()=>'',detail:()=>''},LIVE_REPORT_UI:{input:()=>({})},REPORT_SHARE:{mount(){},mountFull(){}},addEventListener(){}};
+ const document={body:{classList:{add(){}}},getElementById(){return null}};
+ const target={innerHTML:'',closest(){return null},querySelector(){return null},querySelectorAll(){return []}};
+ const c={window,document,console,requestAnimationFrame:f=>f()};
+ for(const file of ['report-validator.js','report-renderer.js','report-readable-export.js'])vm.runInNewContext(fs.readFileSync(path.join(__dirname,file),'utf8'),c);
+ const gate=window.REPORT_RENDERER.render(report,target);assert(gate.pass,JSON.stringify(gate.errors));
+ assert.equal(gate.scopeVerification,'verified-delivery-contract');
+ for(const output of [target.innerHTML,window.REPORT_READER_EXPORT.build(report)]){
+  assert(output.includes('7개 장 · 세부 풀이 12개'));assert(output.includes(coordinationText));assert(output.includes(fixed.text));
+ }
+ console.log('PASS fifth normal authored full report: 7 chapters/12 delivered of 19; isolated harmony and annual money retained, owner 200/other 403, client/UI/export render, provider 0; sale HOLD');
+})().catch(e=>{console.error(e);process.exitCode=1});

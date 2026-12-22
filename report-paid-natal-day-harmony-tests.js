@@ -44,10 +44,13 @@ assert(slot.anyOf.some(x=>x.type==='null'));
 const leaf=slot.anyOf.find(x=>x.type==='object');
 assert.deepEqual(leaf.properties.basis.properties.refs.items.enum,[harmony.SOURCE]);
 assert.deepEqual(leaf.properties.basis.properties.condition.enum,[actual.proof.computedCondition]);
-const para={label:'두 조건의 관계',text:'태어난 날과 달의 결합 관계는 서로 다른 요구를 한 상황에서 비교하는 질문이 됩니다. 실제 사람과 잘 맞거나 혼인한다는 뜻은 아닙니다.',
- basis:{refs:[harmony.SOURCE],condition:actual.proof.computedCondition,interpretation:'두 출생 위치의 육합 관계표에 기반합니다.',limit:'실제 조화와 관계 경험은 알 수 없습니다.'}};
-const response=p=>({chapters:{relationship:{paragraphs:{coordination:p}}}});
+const fixed=harmony.canonicalReader(actual.packet,actual.proof);assert(fixed);
+const para={label:fixed.label,text:fixed.text,basis:{refs:[harmony.SOURCE],condition:fixed.condition,interpretation:fixed.interpretation,limit:fixed.limit}};
+const header=schema.properties.chapters.properties.relationship.properties;
+const response=p=>({chapters:{relationship:{...(header.title.enum?{title:header.title.enum[0],keyJudgment:header.keyJudgment.enum[0]}:{}),paragraphs:{coordination:p}}}});
 assert.doesNotThrow(()=>writer.restoreEvidence(response(para),prompt));
+for(const text of ['태어난 날과 태어난 시간의 글자가 짝을 이룹니다.',fixed.text+' 결혼이 확정됩니다.',fixed.text.replace('서로 짝을 이룹니다','서로 마주 보는 배치입니다')])
+ assert.throws(()=>writer.restoreEvidence(response({...para,text}),prompt),/day harmony reader meaning mismatch/);
 const wrong=structuredClone(para);wrong.basis.condition='관계운이 좋아집니다.';
 assert.throws(()=>writer.restoreEvidence(response(wrong),prompt),/day harmony evidence missing/);
 const sourceSwap=structuredClone(para);sourceSwap.basis.refs=['natal.day.stem'];

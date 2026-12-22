@@ -58,6 +58,12 @@ for(const location of [{birthCountry:'KR',birthplace:'천안'},{}]){
   assert.equal(fixed.text.includes('서로 짝을 이룹니다'),type==='육합');
   assert.equal(fixed.text.includes('다른 관계도 함께 표시됩니다'),secondary);
   assert.equal(fixed.text.includes('겹쳐 있는 다른 배치'),overlap&&!secondary);
+  if(date==='1990-01-05'){
+   assert.deepEqual(proof.repeatedNatalPositions,['hour']);
+   assert.match(fixed.text,/태어난 시간의 아래 글자에도 양/);
+   assert.match(fixed.text,/같은 한 가지 관계 분류가 이미 있어 2027년에 새로운 종류의 관계가 생겼다고 보지 않습니다/);
+   assert.throws(()=>decoder.decode(raw({...fixed,text:fixed.text.replace(/ 태어난 시간의 아래 글자에도 양이 있습니다\..*?관계가 생겼다고 보지 않습니다\./,'')},refs),p),/annual relationship reader/);
+  }
   assert(!/[\u3400-\u9fff]|원국|육합|일지|십성|대운|세운/.test(fixed.text));
   for(const text of ['관계에서는 대화를 통해 상대를 이해하는 것이 좋습니다.',
     fixed.text.replace(type==='충'?'서로 마주 보는 배치입니다.':'서로 짝을 이룹니다.',type==='충'?'서로 짝을 이룹니다.':'서로 마주 보는 배치입니다.'),

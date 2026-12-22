@@ -78,7 +78,7 @@ function canonicalReader(packet,proof){
   text:interpretation+' '+scene+' '+limit,interpretation,condition,limit});
 }
 function canonicalHeader(topics){
- if(!topics?.conflict?.sourceOwnedNatalDayClash||topics?.closeness?.sourceOwnedClosenessTriad)return null;
+ if((!topics?.conflict?.sourceOwnedNatalDayClash&&!topics?.coordination?.sourceOwnedDayHarmony)||topics?.closeness?.sourceOwnedClosenessTriad)return null;
  return {title:'가까운 관계에서 살펴볼 조건',keyJudgment:'출생 때 계산된 관계와 가상의 대화 조건을 구별합니다.'};
 }
 module.exports={build,matching,canonicalReader,canonicalHeader,REF};

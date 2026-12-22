@@ -608,6 +608,12 @@ function compile(prompt){
       .filter(ref=>Object.hasOwn(source,ref));
      topic.calculatedOpening=require('./report-core-evidence-graph')
       .firstChapterOpening(prompt.facts);
+     const deferral=require('./report-paid-core-day-clash-ownership').candidate(prompt,source,topic.calculatedOpening);
+     if(deferral){
+      topic.sourceOwnedDayClashDeferral=deferral;
+      topic.calculatedOpening=null;
+      topic.wholeNatalSupplementRefs=[];
+     }
     }
     if(prompt.paidWholeNatalContext===true&&chapterId==='saju_core'&&
        topicId==='temperament'&&topic.sourceOwnedHourPairMeaning){
@@ -721,6 +727,11 @@ function compile(prompt){
       require('./report-paid-core-hour-extension').build(prompt.facts,source));
      topic.sourceOwnedCoreReaderValue=freeRecapOnly?
       require('./report-paid-core-free-recap-task').fromPlan(plan):plan;
+     if(topic.sourceOwnedDayClashDeferral){
+      const recap=require('./report-paid-core-day-clash-ownership').reader(plan);
+      if(!freeRecapOnly||!recap)throw Error('CORE_DAY_CLASH_RECAP_SOURCE_DRIFT');
+      topic.sourceOwnedDeferredMonthReader=recap;
+     }
      if(topic.normalPaidMonthNonmainExposure){
       const m=topic.normalPaidMonthNonmainExposure;
       if(!m.sourceRefs.every(id=>permitted.includes(id))||
@@ -1504,6 +1515,12 @@ function schema(prompt,transport){
      '계산 근거가 허용하지 않는 실제 생활사·성격·손익은 지어내지 않는다. ';
     basis.properties.refs.description+=' 이 명식의 필수 실제 두 출처: '+
      plan.refs.join(' / ')+'.';
+    if(task.sourceOwnedDeferredMonthReader){
+     const fixed=task.sourceOwnedDeferredMonthReader;
+     p.properties.label.enum=[fixed.label];p.properties.text.enum=[fixed.text];
+     basis.properties.refs.items.enum=[...fixed.basis.refs];
+     for(const field of ['interpretation','condition','limit'])basis.properties[field].enum=[fixed.basis[field]];
+    }
    }
    if(chapterId==='saju_core'&&topic==='strength'&&
       payload.task.chapters.saju_core?.coreReaderChoiceContext){
@@ -1997,7 +2014,10 @@ function schema(prompt,transport){
        !payload.source['facts.natalBranchRelations']||
        proof.guaranteedHarmony!==false||proof.transformationConfirmed!==false)
       throw Error('PAID_DAY_HARMONY_SCHEMA_SOURCE_DRIFT');
-    basis.properties.condition.enum=[proof.computedCondition];
+    const fixed=require('./report-paid-natal-day-harmony').canonicalReader(prompt.facts,proof);
+    if(!fixed)throw Error('PAID_DAY_HARMONY_READER_SOURCE_DRIFT');
+    p.properties.label.enum=[fixed.label];p.properties.text.enum=[fixed.text];
+    for(const field of ['interpretation','condition','limit'])basis.properties[field].enum=[fixed[field]];
     p.properties.text.description+=
      ' 검증된 별도 전통 관계 질문: '+proof.readerQuestion+
      ' 계산된 위치: '+proof.pair+'. 실제 애정·결혼·인간관계 결과를 확정하지 않는다. '+
@@ -2671,8 +2691,15 @@ function restoreEvidence(value,prompt){
    // month reading. Its final text and citations use the checked sources.
    const monthReading=id==='saju_core'&&topic==='strength'&&
     prompt.paidWholeNatalContext===true&&prompt.separateReaderQuestionFromCore===true&&
-    prompt.requestedSections.length===1?
+    prompt.requestedSections.length===1&&!task.sourceOwnedDeferredMonthReader?
     require('./report-paid-core-reader-value-plan').composeReaderParagraph(task,payload.source):null;
+   if(task.sourceOwnedDeferredMonthReader){
+    const fixed=task.sourceOwnedDeferredMonthReader;
+    if(id!=='saju_core'||topic!=='strength'||p.label!==fixed.label||p.text!==fixed.text||
+       b.refs.length!==2||new Set(b.refs).size!==2||!fixed.basis.refs.every(ref=>b.refs.includes(ref))||
+       b.interpretation!==fixed.basis.interpretation||b.condition!==fixed.basis.condition||b.limit!==fixed.basis.limit)
+     throw Error('AI report service month recap ownership reader mismatch');
+   }
    if(task.calculatedOpening&&
       (typeof p.text!=='string'||(!monthReading&&!p.text.trimStart().startsWith(task.calculatedOpening.text))||
        task.calculatedOpening.refs.some(ref=>!b.refs?.includes(ref))))
@@ -3020,6 +3047,9 @@ function restoreEvidence(value,prompt){
         JSON.stringify(b.refs)!=='["facts.natalBranchRelations"]'||
         b.condition!==proof.computedCondition)
       throw Error('AI report service day harmony evidence missing: '+id+':'+topic);
+     const fixed=require('./report-paid-natal-day-harmony').canonicalReader(prompt.facts,proof);
+     if(!fixed||p.label!==fixed.label||p.text!==fixed.text||b.interpretation!==fixed.interpretation||b.limit!==fixed.limit)
+      throw Error('AI report service day harmony reader meaning mismatch');
     }
     if(task.sourceOwnedWealthClash){
      const proof=task.sourceOwnedWealthClash;

@@ -40,6 +40,10 @@ async function probe(){
  assert.equal(fourth.result.status,'ready');assert.equal(fourth.actualModelCalls,0);
  assert.equal(fourth.result.report.meta.deliveryContract.actualTopicCount,13);
  const fourthReport=fourth.result.report;
+ const fifth=await require('./qa-authored-money00-full-rehearsal').rehearse();
+ assert.equal(fifth.result.status,'ready');assert.equal(fifth.actualModelCalls,0);
+ assert.equal(fifth.result.report.meta.deliveryContract.actualTopicCount,12);
+ const fifthReport=fifth.result.report;
  const server=http.createServer((req,res)=>{
   const origin='http://127.0.0.1:'+server.address().port;
   const decision=classify(origin,req.method,origin+req.url);
@@ -182,10 +186,13 @@ async function probe(){
       // DOM content is checked first, then actual viewport presentation.
       // An offscreen ancestor's innerText is not a reliable rendered-text test.
       stage='annual-detail-content';
-      const excerpts=expectedReport===fourthReport?[
+      const excerpts=expectedReport===fifthReport?[
+       ['relationship','태어난 날의 아래 글자는 닭을 나타냅니다. 태어난 해의 아래 글자는 용을 나타냅니다'],
+       ['year_2027_money','태어난 달의 안쪽 글자는 반복되는 비용을 꾸준히 관리하는 질문']
+      ]:expectedReport===fourthReport?[
        ['relationship','태어난 날의 아래 글자는 말을 나타냅니다. 태어난 달의 아래 글자는 쥐를 나타냅니다'],
        ['year_2027_career','태어난 해의 안쪽 글자는 예고되지 않은 요구에 대응하는 질문'],
-       ['year_2027_relationship','태어난 날의 아래 글자는 말, 2027년의 아래 글자는 양']
+       ['year_2027_relationship','태어난 시간의 아래 글자에도 양이 있습니다']
       ]:expectedReport===thirdReport?[
        ['year_2027','태어난 날의 아래 글자는 돼지, 태어난 해의 아래 글자는 토끼를 나타냅니다'],
        ['year_2027','2027년의 양 글자와 태어난 달의 소 글자는 전통 관계표에서 서로 마주 보는 배치지만']
@@ -274,6 +281,13 @@ async function probe(){
      await assertReport(fourthReport,13);
      await page.reload({waitUntil:'domcontentloaded'});
      await assertReport(fourthReport,13);
+     stage='fifth-report-cache';
+     await page.evaluate(report=>sessionStorage.setItem('reportCompleted',JSON.stringify({
+      status:'ready',report,deliveryContractRequired:true})),fifthReport);
+     await page.reload({waitUntil:'domcontentloaded'});
+     await assertReport(fifthReport,12);
+     await page.reload({waitUntil:'domcontentloaded'});
+     await assertReport(fifthReport,12);
      stage='report-network-counts';
      const counts={prohibited,pageErrors,dialogs,configReads};
      console.log('UI_MOBILE_FINAL_COUNTS='+JSON.stringify(counts));
