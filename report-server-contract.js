@@ -515,6 +515,8 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
   if(wholeNatal&&verified.sections.some(s=>s.id==='stress')&&require('./report-stress-rest-continue-scope').options(packet.person?.readerDecision)&&
      !require('./report-stress-rest-continue-scope').delivered(packet,verified.sections,editorialBlueprint))
    throw Error('PAID_STRESS_RESPONSE_CONTRAST_REQUIRED');
+  if(wholeNatal&&verified.sections.some(s=>s.id==='career')&&require('./report-paid-career-growth-reader').delivered(packet,verified.sections,editorialBlueprint)===false)
+   throw Error('PAID_CAREER_GROWTH_RESPONSE_REQUIRED');
   restored.push(verified);
   priorSections.push(...verified.sections.map(s=>({id:s.id,keyJudgment:s.keyJudgment,bodyLabels:s.bodyLabels,bodyTopics:s.bodyTopics,topicConclusions:s.body.slice(),evidence:s.evidence.slice()})));
  }
@@ -652,6 +654,8 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
   if(wholeNatal&&ids.includes('stress')&&require('./report-stress-rest-continue-scope').options(packet.person?.readerDecision)&&
      !require('./report-stress-rest-continue-scope').delivered(packet,result.sections,editorialBlueprint))
    throw Error('PAID_STRESS_RESPONSE_CONTRAST_REQUIRED');
+  if(wholeNatal&&ids.includes('career')&&require('./report-paid-career-growth-reader').delivered(packet,result.sections,editorialBlueprint)===false)
+   throw Error('PAID_CAREER_GROWTH_RESPONSE_REQUIRED');
   priorSections.push(...result.sections.map(s=>({id:s.id,keyJudgment:s.keyJudgment,bodyLabels:s.bodyLabels,bodyTopics:s.bodyTopics,topicConclusions:s.body.slice(),evidence:s.evidence.slice()})));
   await onValidatedBatch({ids:ids.slice(),sections:result.sections,completedSections:priorSections.length});
   onProgress({stage:'body',completed:done+=ids.length,total:plannedIds.length});return result;

@@ -167,7 +167,13 @@ async function run(){
     interpretation:'정확한 출생월의 숨은 재성 분류와 원국의 지지 충을 따로 인용합니다.',
     condition:proved.reading.computedCondition,
     limit:'실제 수입·투자 손익·용신의 성립과 작용은 판단하지 못합니다.'}};
-  const shaped=p=>({chapters:{money:{paragraphs:{risk:p}}}});
+  const fixed=actualRisk.sourceOwnedStorageWealthReader;
+  const header=require('./report-paid-money-storage-reader').header(actualPayload.task.chapters.money.topics);
+  if(fixed){
+   Object.assign(body,{label:fixed.label,text:fixed.text,basis:{refs:[...fixed.sourceRefs],interpretation:fixed.interpretation,condition:fixed.condition,limit:fixed.limit}});
+   assert.deepEqual(object.properties.text.enum,[fixed.text]);
+  }
+  const shaped=p=>({chapters:{money:{...(header||{}),paragraphs:{risk:p}}}});
   assert.doesNotThrow(()=>writer.restoreEvidence(shaped(body),eligiblePrompt));
   const uncited=structuredClone(body);
   uncited.basis.refs=uncited.basis.refs.filter(x=>x!=='facts.natalClashes');

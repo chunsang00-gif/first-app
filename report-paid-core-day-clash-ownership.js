@@ -22,13 +22,17 @@ function candidate(prompt,source,opening){
   const join=a==='달'||a==='날'?'과':'와';
   return opening.text==='태어난 '+a+join+' '+b+'의 아랫글자는 서로 맞서는 관계입니다.';
  });
- if(!hit)return null;
+ const risk=require('./report-paid-money-clash-reading').candidate(actual);
+ const riskOwns=opening.text==='태어난 달과 시간의 아랫글자는 서로 맞서는 관계입니다.'&&require('./report-paid-money-storage-reader').matches(risk);
+ if(!hit&&!riskOwns)return null;
  const plan=require('./report-analysis-guidance').preflight(actual);
  const selection=require('./report-chapter-selection').select(require('./report-paid-batch-plan').chapterGroups,plan,{
   mode:'adaptive-v1',readerQuestion:actual.person?.readerDecision,mbti:actual.person?.mbti
  });
  const conflict=plan.relationship?.topicTasks?.conflict;
- if(!selection.canGenerate||!selection.plannedIds.includes('relationship')||
+ if(riskOwns&&selection.canGenerate&&selection.plannedIds.includes('money')&&plan.money?.topicTasks?.risk?.mode==='use-primary'&&eq(plan.money.topicTasks.risk.allowedSourceRefs,risk.sourceRefs))
+  return Object.freeze({kind:'month-recap-storage-clash-ownership-v1',ownedTopic:'money.risk',coreIsFreeRecap:true,optionalLaterDeliveryPromised:false});
+ if(!hit||!selection.canGenerate||!selection.plannedIds.includes('relationship')||
     conflict?.mode!=='use-primary'||!conflict.allowedSourceRefs?.includes('facts.natalClashes'))return null;
  return Object.freeze({kind:'month-recap-day-clash-ownership-v1',ownedTopic:'relationship.conflict',
   coreIsFreeRecap:true,optionalLaterDeliveryPromised:false});

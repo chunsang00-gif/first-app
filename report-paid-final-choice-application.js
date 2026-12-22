@@ -54,7 +54,7 @@ function inspectPressureContrast(report,packet){
     !pressureChoices(text))return result;
  return {...result,delivered:true};
 }
-function inspect(report,packet){
+function inspectChoice(report,packet){
  const empty=()=>({errors:[],warnings:[],humanReviewRequired:true,
   semanticApproval:'not-assessed',applicable:false});
  const question=packet?.person?.readerDecision;
@@ -91,6 +91,21 @@ function inspect(report,packet){
    ...(Array.isArray(final.routines)?final.routines.flatMap(r=>[r?.trigger,r?.action,r?.reason]):[]),
    ...(Array.isArray(report.cover?.keywords)?report.cover.keywords:[]),...(Array.isArray(report.cover?.highlights)?report.cover.highlights.flatMap(h=>[h?.title,h?.description]):[])];
   if(stress.guarantee(fields))errors.push('paid-final-stress-guaranteed-outcome');
+  return {...empty(),errors,applicable:true};
+ }
+ const growth=require('./report-paid-career-growth-reader');
+ const growthDelivered=growth.delivered(packet,report.sections);
+ if(growthDelivered!==null){
+  const final=report.finalJudgment||{},body=(Array.isArray(final.body)?final.body:[]).filter(x=>typeof x==='string').join('\n');
+  const errors=inspectWorkAndLearningCriteria(report,normalized);
+  if(!growthDelivered)errors.push('paid-final-career-growth-delivered-contrast-missing');
+  if(!domain.addressesDeliveredQuestion(normalized,'career',body)||require('./report-paid-core-two-choice-value').inspect(body,normalized).length)
+   errors.push('paid-final-delivered-two-choice-contrast-not-explained');
+  const fields=[final.headline,body,final.closingQuestion,final.afterClosingText,report.cover?.headline,report.cover?.description,
+   ...(Array.isArray(final.strengths)?final.strengths:[]),...(Array.isArray(final.watchouts)?final.watchouts:[]),
+   ...(Array.isArray(final.routines)?final.routines.flatMap(r=>[r?.trigger,r?.action,r?.reason]):[]),
+   ...(Array.isArray(report.cover?.keywords)?report.cover.keywords:[]),...(Array.isArray(report.cover?.highlights)?report.cover.highlights.flatMap(h=>[h?.title,h?.description]):[])];
+  if(growth.guarantee(fields))errors.push('paid-final-career-growth-guaranteed-outcome');
   return {...empty(),errors,applicable:true};
  }
  const misplaced=inspectWorkAndLearningCriteria(report,normalized);
@@ -143,6 +158,19 @@ function inspect(report,packet){
   semanticApproval:'not-assessed',applicable:true};
 }
 
+function inspect(report,packet){
+ const result=inspectChoice(report,packet);
+ const storage=require('./report-paid-money-storage-reader');
+ const proof=require('./report-paid-money-clash-reading').candidate(packet);
+ if(!packet?.calculationInput||!storage.matches(proof))return result;
+ const final=report?.finalJudgment||{},cover=report?.cover||{};
+ const fields=[final.headline,final.closingQuestion,final.afterClosingText,cover.headline,cover.description,
+  ...(Array.isArray(final.body)?final.body:[]),...(Array.isArray(final.strengths)?final.strengths:[]),...(Array.isArray(final.watchouts)?final.watchouts:[]),
+  ...(Array.isArray(final.routines)?final.routines.flatMap(r=>[r?.trigger,r?.action,r?.reason]):[]),
+  ...(Array.isArray(cover.keywords)?cover.keywords:[]),...(Array.isArray(cover.highlights)?cover.highlights.flatMap(h=>[h?.title,h?.description]):[])];
+ if(storage.guarantee(fields))return {...result,applicable:true,errors:[...result.errors,'paid-final-storage-wealth-guaranteed-outcome']};
+ return result;
+}
 function composeWorkAndLearningSummary(report,packet,summary){
  // Preserve the authored final judgement, including both choices, balance
  // and routines. Even verified natal and delivered citations do not authorize

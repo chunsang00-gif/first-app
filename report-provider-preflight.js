@@ -138,6 +138,21 @@ function inspect(prompt,payload,schema){
        (header&&(!exact(fields?.title,header.title)||!exact(fields?.keyJudgment,header.keyJudgment))))note('stress-conditional-writer-enums-drift');
     }
    }
+   const storage=id==='money'&&topic==='risk'&&directive.sourceOwnedStorageWealthReader;
+   const growth=id==='career'&&topic==='growth'&&directive.sourceOwnedCareerGrowth;
+   if((id==='money'&&topic==='risk')||(id==='career'&&topic==='growth')){
+    const reader=require(id==='money'?'./report-paid-money-storage-reader':'./report-paid-career-growth-reader');let fresh=null;
+    try{fresh=reader.build(prompt.facts,directive,payload.source);}catch{note('wealth-growth-calculation-unverified');}
+    const fixed=storage||growth||null;
+    if(!require('node:util').isDeepStrictEqual(fresh,fixed))note('wealth-growth-source-drift');
+    if(fixed){
+     const exact=(field,value)=>JSON.stringify(field?.enum)===JSON.stringify([value]);
+     const header=id==='money'?reader.header(task.topics):require('./report-paid-career-decade-reading').canonicalCareerChapterHeader(prompt.facts,task);
+     const fields=chapters.properties[id]?.properties;
+     if(!exact(leaf.properties?.label,fixed.label)||!exact(leaf.properties?.text,fixed.text)||!exact(basis.interpretation,fixed.interpretation)||!exact(basis.condition,fixed.condition)||!exact(basis.limit,fixed.limit)||
+       (header&&(!exact(fields?.title,header.title)||!exact(fields?.keyJudgment,header.keyJudgment))))note('wealth-growth-writer-enums-drift');
+    }
+   }
    const handover=id==='career'&&topic==='teamwork'&&directive.sourceOwnedTeamworkHandover;
    if(id==='career'&&topic==='teamwork'){
     let rebuilt=null;
@@ -214,7 +229,7 @@ function inspect(prompt,payload,schema){
       note('annual-primary-repeat-source-or-enums-drift');
     }
    }
-   const expectedWireRefs=hour?.sourceRefs||triad?.sourceRefs||career?.sourceRefs||handover?.sourceRefs||stress?.sourceRefs||recap?.basis?.refs||[...refs];
+   const expectedWireRefs=hour?.sourceRefs||triad?.sourceRefs||career?.sourceRefs||handover?.sourceRefs||stress?.sourceRefs||storage?.sourceRefs||growth?.sourceRefs||recap?.basis?.refs||[...refs];
    if(hour&&(hour.kind!=='buyer-choice-hour-symbolic-extension-v1'||
       hour.distinctFromFreeVisibleNatal!==true||
       expectedWireRefs.length!==2||

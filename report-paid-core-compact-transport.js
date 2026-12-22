@@ -44,7 +44,7 @@ function project(prompt,payload,schema){
   instruction:[
    '한국어 유료 사주 보고서의 첫 장만 요청한 JSON 형식으로 작성한다.',
    strength.sourceOwnedDayClashDeferral?
-    '해·달·날·시간의 계산 맥락은 유지하되 strength는 이미 알려진 출생월 두 글자의 복습만 작성한다. 출생일과 다른 자리의 맞섬은 이 복습에서 되풀이하지 않는다.':
+    (strength.sourceOwnedDayClashDeferral.ownedTopic==='money.risk'?'해·달·날·시간의 계산 맥락은 유지하되 strength는 이미 알려진 출생월 두 글자의 복습만 작성한다. 출생월과 시간의 맞섬은 이 복습에서 되풀이하지 않는다.':'해·달·날·시간의 계산 맥락은 유지하되 strength는 이미 알려진 출생월 두 글자의 복습만 작성한다. 출생일과 다른 자리의 맞섬은 이 복습에서 되풀이하지 않는다.'):
    '해·달·날·시간을 함께 대조한다. strength는 태어난 달 겉글자와 중심 안쪽 글자를 모두 인용한다. 해·날·시간의 근거가 판단을 바꾸거나 제한하면 그 출처를 함께 인용하고 그 이유를 짧게 쓴다.',
    strength.sourceOwnedDayClashDeferral?
     'strength의 정해진 월 복습 문장과 두 달 출처를 그대로 유지한다. temperament는 hourRelation.sourceRefs 두 개만 인용한다. hourRelation.application에 따라 두 뜻을 연결한 조건 하나를 본문에 쓴다. 첫 장에는 독자의 직업·금전 선택 상담이나 행동 지시를 넣지 않는다.':

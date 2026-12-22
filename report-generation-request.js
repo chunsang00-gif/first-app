@@ -805,6 +805,10 @@ function compile(prompt){
      const single=bridge.buildSingle({chapterId,topicId,topic});
      if(single)topic.sourceOwnedSingleReading=single;
     }
+    if(chapterId==='career'&&topicId==='growth'){
+     const reader=require('./report-paid-career-growth-reader').build(prompt.facts,topic,source);
+     if(reader)topic.sourceOwnedCareerGrowth=reader;
+    }
     // Only verified stress-role questions can add a new applied paid reading.
     if(chapterId==='stress'){
      const stress=require('./report-paid-stress-application')
@@ -848,6 +852,8 @@ function compile(prompt){
         !actual.sourceRefs.every(id=>permitted.includes(id)&&Object.hasOwn(source,id)))
       throw Error('PAID_MONEY_STORAGE_CLASH_SOURCE_NOT_GROUNDED');
      topic.sourceOwnedWealthClash=actual;
+     const reader=require('./report-paid-money-storage-reader').build(prompt.facts,topic,source);
+     if(reader)topic.sourceOwnedStorageWealthReader=reader;
     }
     // A decade comparison must have TWO independent original sources.
     // It can never turn a period label into a guaranteed job event.
@@ -1158,6 +1164,10 @@ function schema(prompt,transport){
  const result=structuredClone(transport),ids=Object.keys(payload.source);
  if(!ids.length)throw Error('No verified sources for body writing');
  for(const [chapterId,chapter] of Object.entries(result.properties.chapters.properties)){
+  if(chapterId==='money'){
+   const header=require('./report-paid-money-storage-reader').header(payload.task.chapters.money?.topics);
+   if(header){chapter.properties.title.enum=[header.title];chapter.properties.keyJudgment.enum=[header.keyJudgment];}
+  }
   if(chapterId==='stress'){
    const header=require('./report-paid-stress-reader').header(payload.task.chapters.stress?.topics);
    if(header){chapter.properties.title.enum=[header.title];chapter.properties.keyJudgment.enum=[header.keyJudgment];}
@@ -1637,6 +1647,10 @@ function schema(prompt,transport){
     basis.properties.refs.description+=' 이 항목은 반드시 실제 월지 재성·원국 충 출처'+
      (candidate.exposedRef?'·겉글자 출처':'')+'를 모두 인용한다: '+
      candidate.sourceRefs.join(' / ')+'.';
+    const fixed=require('./report-paid-money-storage-reader').build(prompt.facts,task,payload.source);
+    if(!require('node:util').isDeepStrictEqual(fixed,task.sourceOwnedStorageWealthReader??null))throw Error('PAID_MONEY_STORAGE_READER_SCHEMA_DRIFT');
+    if(fixed){p.properties.label.enum=[fixed.label];p.properties.text.enum=[fixed.text];basis.properties.refs.items.enum=[...fixed.sourceRefs];
+     for(const k of ['interpretation','limit'])basis.properties[k].enum=[fixed[k]];}
     basis.properties.condition.enum=[candidate.computedCondition];
     p.properties.text.description+=
      ' 고전적인 묘고 충 설명을 검토하되 실제 금전 손실·재물 창고 개방이라는 단정은 금지한다. '+
@@ -2425,6 +2439,12 @@ function schema(prompt,transport){
      p.properties.text.description+=' 달의 배움과 시간의 표현이 서로 다른 분류다. 가상 상황에서는 새 내용을 이해하는 일과 그 내용을 다른 사람이 따를 수 있게 설명하거나 결과로 내놓는 일을 구별한다. 두 위치를 함께 설명했다면 각각을 인용한다.';
     }
    }
+   if(chapterId==='career'&&topic==='growth'&&!limited){
+    const fixed=require('./report-paid-career-growth-reader').build(prompt.facts,task,payload.source);
+    if(!require('node:util').isDeepStrictEqual(fixed,task.sourceOwnedCareerGrowth??null))throw Error('PAID_CAREER_GROWTH_SCHEMA_DRIFT');
+    if(fixed){p.properties.label.enum=[fixed.label];p.properties.text.enum=[fixed.text];basis.properties.refs.items.enum=[...fixed.sourceRefs];
+     for(const k of ['interpretation','condition','limit'])basis.properties[k].enum=[fixed[k]];}
+   }
    p.properties={basis,...p.properties};p.required=['basis',...p.required];
    // QA6 is a new, separately gated FREE research contract. It must not
    // modify the frozen QA5 request hash or the normal paid optional slot.
@@ -2643,6 +2663,10 @@ function restoreEvidence(value,prompt){
  for(const id of prompt.requestedSections){
   const chapter=result.chapters?.[id];
   if(!chapter?.paragraphs)throw Error('AI report service missing grounded chapter');
+  if(id==='money'){
+   const header=require('./report-paid-money-storage-reader').header(payload.task.chapters.money?.topics);
+   if(header&&(chapter.title!==header.title||chapter.keyJudgment!==header.keyJudgment))throw Error('AI report service money storage chapter header mismatch');
+  }
   if(id==='stress'){
    const header=require('./report-paid-stress-reader').header(payload.task.chapters.stress?.topics);
    if(header&&(chapter.title!==header.title||chapter.keyJudgment!==header.keyJudgment))
@@ -2906,6 +2930,14 @@ function restoreEvidence(value,prompt){
     // relevant paid topic was actually authored, demand its verified
     // citations and a separately written conditional explanation. If this
     // optional topic is null, do not fabricate an extra paid paragraph.
+    if(id==='career'&&topic==='growth'){
+     const fixed=require('./report-paid-career-growth-reader').build(prompt.facts,task,payload.source);
+     if(!require('node:util').isDeepStrictEqual(fixed,task.sourceOwnedCareerGrowth??null)||
+        (fixed&&(b.refs.length!==fixed.sourceRefs.length||new Set(b.refs).size!==fixed.sourceRefs.length||
+          !fixed.sourceRefs.every(ref=>allowed.has(ref)&&b.refs.includes(ref))||p.label!==fixed.label||p.text!==fixed.text||
+          b.interpretation!==fixed.interpretation||b.condition!==fixed.condition||b.limit!==fixed.limit)))
+      throw Error('AI report service career growth reader mismatch');
+    }
     if(task.buyerCurrentQuestion){
      const errors=require('./report-paid-reader-question-application')
       .inspect(p,task.buyerCurrentQuestion);
@@ -3090,6 +3122,12 @@ function restoreEvidence(value,prompt){
         !proof.sourceRefs.every(ref=>allowed.has(ref)&&b.refs.includes(ref))||
         b.condition!==proof.computedCondition)
       throw Error('AI report service money storage clash grounded condition missing: '+id+':'+topic);
+     const fixed=require('./report-paid-money-storage-reader').build(prompt.facts,task,payload.source);
+     if(!require('node:util').isDeepStrictEqual(fixed,task.sourceOwnedStorageWealthReader??null)||
+        (fixed&&(b.refs.length!==fixed.sourceRefs.length||new Set(b.refs).size!==fixed.sourceRefs.length||
+          !fixed.sourceRefs.every(ref=>allowed.has(ref)&&b.refs.includes(ref))||p.label!==fixed.label||p.text!==fixed.text||
+          b.interpretation!==fixed.interpretation||b.condition!==fixed.condition||b.limit!==fixed.limit)))
+      throw Error('AI report service storage wealth reader mismatch');
     }
     if(task.sourceOwnedDecadeCareer){
      const period=task.sourceOwnedDecadeCareer;

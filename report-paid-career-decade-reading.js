@@ -140,7 +140,7 @@ function canonicalCareerReader(proof){
 // an optional 10-year comparison was delivered or forecast employment.
 function canonicalCareerChapterHeader(packet,chapter){
  if(!chapter?.anchor||
-    (packet?.fortune?.source?.selectionPolicy!=='kst-civil-sect1-full-ipchun-v1'&&!chapter.topics?.teamwork?.sourceOwnedTeamworkHandover))return null;
+    (packet?.fortune?.source?.selectionPolicy!=='kst-civil-sect1-full-ipchun-v1'&&!chapter.topics?.teamwork?.sourceOwnedTeamworkHandover&&!chapter.topics?.growth?.sourceOwnedCareerGrowth))return null;
  const condition=chapter.anchor==='workstyle'?
   chapter.topics?.workstyle?.sourceOwnedInterpretiveThesis?.careerWorkstyleCondition:null;
  const grounded=condition?.kind==='verified-work-method-vs-output-condition-v1'&&
