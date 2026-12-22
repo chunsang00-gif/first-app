@@ -886,7 +886,13 @@ function compile(prompt){
      const annualRelationship=require('./report-paid-annual-reading')
       .buildRelationship({chapterId,topicId,source,
        topic:{...topic,annualScope:chapter.annualScope}});
-     if(annualRelationship)topic.sourceOwnedAnnualRelationship=annualRelationship;
+     const ref='facts.targetYearBranchContext.annualContext.day';
+     if(annualRelationship||(topic.mode==='use-primary'&&topic.citableFacts?.some(x=>x.id===ref))){
+      const actualDay=require('./report-branch-context').evaluate(prompt.facts.chart,prompt.facts.targetYear.pillar).annualContext.day;
+      if(!annualRelationship||JSON.stringify(actualDay)!==JSON.stringify(source[ref]))
+       throw Error('PAID_ANNUAL_RELATIONSHIP_SOURCE_DRIFT');
+      topic.sourceOwnedAnnualRelationship=annualRelationship;
+     }
     }
    }
   }
@@ -1084,6 +1090,14 @@ function schema(prompt,transport){
   if(chapterId==='career'){
    const header=require('./report-paid-career-decade-reading').canonicalCareerChapterHeader(
     prompt.facts,payload.task.chapters.career);
+   if(header){
+    chapter.properties.title.enum=[header.title];
+    chapter.properties.keyJudgment.enum=[header.keyJudgment];
+   }
+  }
+  if(chapterId==='year_2027_relationship'){
+   const reading=payload.task.chapters[chapterId]?.topics?.change?.sourceOwnedAnnualRelationship;
+   const header=require('./report-paid-annual-reading').canonicalRelationshipReader(reading);
    if(header){
     chapter.properties.title.enum=[header.title];
     chapter.properties.keyJudgment.enum=[header.keyJudgment];
@@ -2053,6 +2067,11 @@ function schema(prompt,transport){
         !sourceDay.primaryEvidence?.some(row=>row.type===item.type))||
        reading.overlappingRelations!==(sourceDay.hasCompetingClaims===true))
      throw Error('PAID_ANNUAL_RELATIONSHIP_SOURCE_DRIFT');
+    const fixed=require('./report-paid-annual-reading').canonicalRelationshipReader(reading);
+    if(!fixed)throw Error('PAID_ANNUAL_RELATIONSHIP_SOURCE_DRIFT');
+    p.properties.label.enum=[fixed.label];
+    p.properties.text.enum=[fixed.text];
+    for(const field of ['interpretation','condition','limit'])basis.properties[field].enum=[fixed[field]];
     p.properties.text.description+=
      ' 별도 2027년 인간관계 해석: '+reading.readerWritingGoal+
      ' 출생일의 지지와 2027년 지지를 혼동하지 말고, 충이면 맞부딪히는 배치의 질문을, 육합이면 짝을 이루는 배치의 질문을 가상의 관계 상황으로 풀어 쓴다. '+
@@ -2430,6 +2449,12 @@ function restoreEvidence(value,prompt){
    if(header&&(chapter.title!==header.title||chapter.keyJudgment!==header.keyJudgment))
     throw Error('AI report service KST career chapter header source mismatch');
   }
+  if(id==='year_2027_relationship'){
+   const reading=payload.task.chapters[id]?.topics?.change?.sourceOwnedAnnualRelationship;
+   const header=require('./report-paid-annual-reading').canonicalRelationshipReader(reading);
+   if(header&&(chapter.title!==header.title||chapter.keyJudgment!==header.keyJudgment))
+    throw Error('AI report service annual relationship chapter header source mismatch');
+  }
   chapter.evidence=[];
   for(const [topic,p] of Object.entries(chapter.paragraphs)){
    // Prevent clearly invented adult history from a younger reader's draft
@@ -2696,6 +2721,18 @@ function restoreEvidence(value,prompt){
     // A verified JSON basis is necessary but not sufficient for paid prose:
     // reject annual paragraphs which explain neither the computed role nor
     // the precise optional day-pair table they cite.
+    if(task.sourceOwnedAnnualRelationship){
+     const reading=task.sourceOwnedAnnualRelationship;
+     const fixed=require('./report-paid-annual-reading').canonicalRelationshipReader(reading);
+     if(!fixed||id!=='year_2027_relationship'||topic!=='change'||
+        b.refs.length!==1||b.refs[0]!==reading.sourceRef||!allowed.has(reading.sourceRef)||
+        p.label!==fixed.label||p.text!==fixed.text||
+        b.interpretation!==fixed.interpretation||b.condition!==fixed.condition||b.limit!==fixed.limit)
+      throw Error('AI report service annual relationship reader meaning mismatch');
+     if(require('./report-annual-outcome-gate').check({sections:[{id,title:chapter.title,
+        keyJudgment:chapter.keyJudgment,body:[p.label,p.text]}]}).length)
+      throw Error('AI report service annual relationship outcome prediction');
+    }
     const proseGap=require('./report-paid-annual-reader-substance')
      .inspect(p,id,topic,task);
     if(proseGap)

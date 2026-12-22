@@ -179,6 +179,12 @@ function bodyResponse(p,strict,kind){
    }
    // Synthetic protocol fixtures must satisfy the SAME semantic source
    // constraints as the real paid writer, not merely cite an enum.
+   if(id==='year_2027_relationship'&&topic==='change'&&paragraphs[topic]&&chapter.topics.change?.sourceOwnedAnnualRelationship){
+    const x=require('./report-paid-annual-reading').canonicalRelationshipReader(chapter.topics.change.sourceOwnedAnnualRelationship);
+    assert(x);
+    paragraphs[topic]={label:x.label,text:x.text,basis:{refs:[chapter.topics.change.sourceOwnedAnnualRelationship.sourceRef],
+     interpretation:x.interpretation,condition:x.condition,limit:x.limit}};
+   }
    if(id==='year_2027'&&topic==='change'&&paragraphs[topic]){
     const god=chapter.topics.change?.sourceOwnedAnnualIntegratedScope?.annualGod;
     const meaning={비견:'자기 몫과 맡을 역할',겁재:'경쟁과 역할 분담',

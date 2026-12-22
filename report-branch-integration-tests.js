@@ -66,11 +66,11 @@ const props=reportSchema.properties.chapters.properties.year_2027_relationship.p
 assert.deepEqual(props.change.properties.basis.properties.refs.items.enum,
  ['facts.targetYearBranchContext.annualContext.day']);
 assert.equal(props.action.type,'null');
-const paragraph=(refs)=>({label:'계산된 일지 관계',text:'2027년 지지와 일지는 충·형 후보가 함께 존재합니다.',
- basis:{refs,interpretation:'충과 형의 관계표를 함께 보여 줍니다.',
- condition:'다른 관계와 월지를 확인해야 합니다.',limit:'실제 대인 관계 변화는 확인하지 못했습니다.'}});
-const raw=refs=>({chapters:{year_2027_relationship:{title:'관계표 비교',
- keyJudgment:'서로 다른 전통 관계를 구분합니다.',mood:'reflective',
+const fixed=require('./report-paid-annual-reading').canonicalRelationshipReader(realClashReading);
+const paragraph=(refs)=>({label:fixed.label,text:fixed.text,
+ basis:{refs,interpretation:fixed.interpretation,condition:fixed.condition,limit:fixed.limit}});
+const raw=refs=>({chapters:{year_2027_relationship:{title:fixed.title,
+ keyJudgment:fixed.keyJudgment,mood:'reflective',
  paragraphs:{change:paragraph(refs),action:null}}}});
 assert.doesNotThrow(()=>generation.restoreEvidence(raw(['facts.targetYearBranchContext.annualContext.day']),prompt));
 assert.throws(()=>generation.restoreEvidence(raw(['facts.targetYearRelations']),prompt),/unrelated paragraph basis/);
