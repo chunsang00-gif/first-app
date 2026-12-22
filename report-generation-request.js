@@ -906,6 +906,13 @@ function compile(prompt){
      const annualReading=require('./report-paid-annual-reading').build({
       chapterId,topicId,source,topic:{...topic,annualScope:chapter.annualScope}
      });
+     if(chapterId==='year_2027_career'&&topic.mode!=='state-limits'&&prompt.facts.status==='ready'){
+      const annual=require('./report-paid-annual-reading');
+      const verified=annual.verifiedCareerReading(prompt.facts);
+      if(!verified||!require('node:util').isDeepStrictEqual(annualReading,verified)||
+         !annual.canonicalCareerReader(verified))
+       throw Error('PAID_ANNUAL_CAREER_SOURCE_DRIFT');
+     }
      if(annualReading){
       if(chapterId==='year_2027_money'&&
          (!require('./report-calculation-integrity').verify(prompt.facts).pass||
@@ -1135,6 +1142,14 @@ function schema(prompt,transport){
   }
   if(chapterId==='year_2027_money'){
    const header=require('./report-paid-annual-reading').canonicalMoneyReader(
+    payload.task.chapters[chapterId]?.topics?.change?.sourceOwnedAnnualReading);
+   if(header){
+    chapter.properties.title.enum=[header.title];
+    chapter.properties.keyJudgment.enum=[header.keyJudgment];
+   }
+  }
+  if(chapterId==='year_2027_career'){
+   const header=require('./report-paid-annual-reading').canonicalCareerReader(
     payload.task.chapters[chapterId]?.topics?.change?.sourceOwnedAnnualReading);
    if(header){
     chapter.properties.title.enum=[header.title];
@@ -2116,6 +2131,17 @@ function schema(prompt,transport){
      p.properties.text.enum=[fixed.text];
      for(const field of ['interpretation','condition','limit'])basis.properties[field].enum=[fixed[field]];
     }
+    if(chapterId==='year_2027_career'){
+     const annual=require('./report-paid-annual-reading');
+     const fixed=annual.canonicalCareerReader(reading);
+     const verified=annual.verifiedCareerReading(prompt.facts);
+     if(!fixed||!require('node:util').isDeepStrictEqual(verified,reading))
+      throw Error('PAID_ANNUAL_CAREER_SOURCE_DRIFT');
+     p.properties.label.enum=[fixed.label];
+     p.properties.text.enum=[fixed.text];
+     basis.properties.refs.items.enum=[...reading.sourceRefs];
+     for(const field of ['interpretation','condition','limit'])basis.properties[field].enum=[fixed[field]];
+    }
     // Put the actual subtype comparison in the STRICT provider text leaf,
     // so the model must explain why this is not a recycled general 2027 page.
     p.properties.text.description+=
@@ -2554,6 +2580,12 @@ function restoreEvidence(value,prompt){
    if(header&&(chapter.title!==header.title||chapter.keyJudgment!==header.keyJudgment))
     throw Error('AI report service annual money chapter header source mismatch');
   }
+  if(id==='year_2027_career'){
+   const header=require('./report-paid-annual-reading').canonicalCareerReader(
+    payload.task.chapters[id]?.topics?.change?.sourceOwnedAnnualReading);
+   if(header&&(chapter.title!==header.title||chapter.keyJudgment!==header.keyJudgment))
+    throw Error('AI report service annual career chapter header source mismatch');
+  }
   if(id==='year_2027_relationship'){
    const reading=payload.task.chapters[id]?.topics?.change?.sourceOwnedAnnualRelationship;
    const header=require('./report-paid-annual-reading').canonicalRelationshipReader(reading,
@@ -2853,12 +2885,17 @@ function restoreEvidence(value,prompt){
          keyJudgment:chapter.keyJudgment,body:[p.label,p.text]}]}).length)
        throw Error('AI report service annual money outcome prediction');
      }
-     const reading=prompt.paidVerifiedAnnualWorkReading===true?
-      require('./report-paid-annual-reader-substance').composeExpectedAndUnexpectedWork(proof,b.refs):null;
-     if(reading){
-      p.label=reading.label;
-      p.text=reading.text;
-      b.interpretation=reading.interpretation;
+     if(id==='year_2027_career'){
+      const annual=require('./report-paid-annual-reading');
+      const fixed=annual.canonicalCareerReader(proof);
+      if(!fixed||!require('node:util').isDeepStrictEqual(proof,annual.verifiedCareerReading(prompt.facts))||
+         b.refs.length!==2||new Set(b.refs).size!==2||
+         p.label!==fixed.label||p.text!==fixed.text||
+         b.interpretation!==fixed.interpretation||b.condition!==fixed.condition||b.limit!==fixed.limit)
+       throw Error('AI report service annual career reader meaning mismatch');
+      if(require('./report-annual-outcome-gate').check({sections:[{id,title:chapter.title,
+         keyJudgment:chapter.keyJudgment,body:[p.label,p.text]}]}).length)
+       throw Error('AI report service annual career outcome prediction');
      }
     }
     // A verified JSON basis is necessary but not sufficient for paid prose:

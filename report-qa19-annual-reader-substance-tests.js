@@ -93,38 +93,22 @@ for(const {date,time,domain} of annualExamples){
    refs,interpretation:'정확한 전통 분류 차이',condition:'연도와 출생의 실제 계산 결과가 다른 경우',
    limit:'실제 개인 생활 결과나 미래 사건이 확인되지는 않았습니다.'}}
  }}}});
- if(domain==='year_2027_money'){
-  const fixed=require('./report-paid-annual-reading').canonicalMoneyReader(proof);
-  const exact=make(fixed.text,proof.sourceRefs);
-  Object.assign(exact.chapters[domain],{title:fixed.title,keyJudgment:fixed.keyJudgment});
-  Object.assign(exact.chapters[domain].paragraphs.change,{label:fixed.label,basis:{
-   refs:proof.sourceRefs,interpretation:fixed.interpretation,condition:fixed.condition,limit:fixed.limit}});
-  assert.equal(readable.inspect({text:fixed.text},domain,'change',topic),null);
-  assert.doesNotThrow(()=>writer.restoreEvidence(exact,prompt));
-  const reversed=structuredClone(exact);
-  reversed.chapters[domain].paragraphs.change.text=valid;
-  assert.throws(()=>writer.restoreEvidence(reversed,prompt),/annual money reader meaning mismatch/);
-  const one=structuredClone(exact);
-  one.chapters[domain].paragraphs.change.basis.refs=[proof.sourceRefs[0]];
-  assert.throws(()=>writer.restoreEvidence(one,prompt),/paid annual comparison source citation missing/);
-  assert.equal(readable.inspect({text:valid},domain,'change',topic),'annual-money-source-direction-not-explained');
-  continue;
- }
- assert.equal(readable.inspect({text:valid},domain,'change',topic),null);
- assert.doesNotThrow(()=>writer.restoreEvidence(make(valid,proof.sourceRefs),prompt));
- const generic='2027년에는 '+year+'을 살펴봅니다. 출생 당시에는 다른 뜻입니다. 구체적인 선택 기준을 확인해 보세요.';
- assert.equal(readable.inspect({text:generic},domain,'change',topic),
-  'annual-vs-birth-role-meanings-missing-from-paid-reader');
- assert.throws(()=>writer.restoreEvidence(make(generic,proof.sourceRefs),prompt),
-  /paid annual reader meaning missing/);
- assert.throws(()=>writer.restoreEvidence(make(valid,[proof.sourceRefs[0]]),prompt),
-  /paid annual comparison source citation missing/);
- const separate='출생 당시에는 '+birth+'을 생각합니다. 2027년에는 '+year+
-  '을 생각합니다. 정확한 기록과 계획을 확인해야 합니다.';
- assert.equal(readable.inspect({text:separate},domain,'change',topic),
-  'annual-vs-birth-subtype-difference-not-explained');
- assert.throws(()=>writer.restoreEvidence(make(separate,proof.sourceRefs),prompt),
-  /paid annual reader meaning missing/);
+ const annual=require('./report-paid-annual-reading');
+ const fixed=(domain==='year_2027_money'?annual.canonicalMoneyReader:annual.canonicalCareerReader)(proof);
+ const exact=make(fixed.text,proof.sourceRefs);
+ Object.assign(exact.chapters[domain],{title:fixed.title,keyJudgment:fixed.keyJudgment});
+ Object.assign(exact.chapters[domain].paragraphs.change,{label:fixed.label,basis:{
+  refs:proof.sourceRefs,interpretation:fixed.interpretation,condition:fixed.condition,limit:fixed.limit}});
+ assert.equal(readable.inspect({text:fixed.text},domain,'change',topic),null);
+ assert.doesNotThrow(()=>writer.restoreEvidence(exact,prompt));
+ const reversed=structuredClone(exact);
+ reversed.chapters[domain].paragraphs.change.text=valid;
+ assert.throws(()=>writer.restoreEvidence(reversed,prompt),/annual (?:money|career) reader meaning mismatch/);
+ const one=structuredClone(exact);
+ one.chapters[domain].paragraphs.change.basis.refs=[proof.sourceRefs[0]];
+ assert.throws(()=>writer.restoreEvidence(one,prompt),/paid annual comparison source citation missing/);
+ assert.equal(readable.inspect({text:valid},domain,'change',topic),
+  domain==='year_2027_money'?'annual-money-source-direction-not-explained':'annual-career-source-direction-not-explained');
 }
 console.log('PASS 2027 annual money/career customer prose uses both actual annual and birth source roles; generic summary rejected before new paid calls');
 

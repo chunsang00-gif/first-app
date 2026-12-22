@@ -91,6 +91,47 @@ function canonicalMoneyReader(r){
   keyJudgment: '출생 때의 '+birth.label+'에 관한 질문과 2027년의 '+annual.label+'에 관한 질문을 구별합니다.',
   interpretation,condition,limit,text:interpretation+' '+condition+' '+limit});
 }
+// The career comparison is a distinct source-bound role question, NOT
+// a new job event or the longer-period career.change interpretation.
+function canonicalCareerReader(r){
+ if(r?.kind!=='source-owned-annual-domain-reading-v1'||r.chapter!=='year_2027_career'||
+    r.topic!=='change'||r.domain!=='career'||r.noEventPrediction!==true||
+    r.relativeStrengthAssessed!==false||r.impliesRealHistory!==false||
+    r.annualSource?.id!=='annual.stem'||r.sourceRefs?.length!==2||
+    r.sourceRefs[0]!==r.annualSource.id||r.sourceRefs[1]!==r.natalSource?.id)return null;
+ const m=/^natal\.(year|month|day|hour)\.(stem|hidden\.[甲乙丙丁戊己庚辛壬癸])$/.exec(r.natalSource.id);
+ if(!m)return null;
+ const pos={year:'해',month:'달',day:'날',hour:'시간'}[m[1]]+'의 '+(m[2]==='stem'?'겉글자':'안쪽 글자');
+ const roles={
+  정인:{meaning:'필요한 설명이나 도움을 받아 익히는 질문',label:'설명을 받아 배우기',condition:'새 교육 안내가 주어졌을 때 어떤 설명이나 도움을 받아 익힐지'},
+  편인:{meaning:'낯선 자료의 내용을 스스로 연결해 이해하는 질문',label:'자료를 스스로 이해하기',condition:'처음 보는 작업 문서를 읽을 때 어떤 부분의 뜻을 직접 연결해 이해할지'},
+  정관:{meaning:'정해진 역할과 규칙을 따르는 질문',label:'정해진 역할과 규칙',condition:'이미 승인된 업무에서 맡은 범위와 따를 절차가 무엇인지'},
+  편관:{meaning:'예고되지 않은 요구에 대응하는 질문',label:'예상 밖의 업무 요청',condition:'기존 범위를 벗어난 요청이 갑자기 오면 어떤 예외 승인과 담당 범위를 확인할지'}
+ };
+ const n=r.natalSource.tenGod,y=r.annualSource.tenGod;
+ if(![['정인','편인'],['정관','편관']].some(pair=>n!==y&&pair.includes(n)&&pair.includes(y)))return null;
+ const birth=roles[n],annual=roles[y];
+ const interpretation='태어난 '+pos+'는 '+birth.meaning+'에 해당하고, 2027년의 겉글자는 '+annual.meaning+
+  '에 해당합니다. 같은 전통 분류 안에서 서로 다른 질문입니다.';
+ const condition='가령 출생 때의 뜻은 '+birth.condition+' 살펴보는 경우로, 2027년의 뜻은 '+annual.condition+
+  ' 살펴보는 경우로 설명합니다. 두 경우에 확인할 내용은 다릅니다.';
+ const limit='이 계산으로 실제 업무 변화나 승진, 이직, 학습 성과를 예측하지 않습니다.';
+ return Object.freeze({label:birth.label+' · '+annual.label,title:'2027년 직업에서 살펴볼 조건',
+  keyJudgment:'출생 때의 '+birth.label+'에 관한 질문과 2027년의 '+annual.label+'에 관한 질문을 구별합니다.',
+  interpretation,condition,limit,text:interpretation+' '+condition+' '+limit});
+}
+// Reconstruct the first selected comparison from the original real chart,
+// independent of a caller's editable blueprint, source IDs or wire schema.
+function verifiedCareerReading(packet){
+ if(packet?.status!=='ready')return null; // historical source-only test oracle
+ if(packet.targetYear?.year!==2027||!require('./report-calculation-integrity').verify(packet).pass)
+  throw Error('PAID_ANNUAL_CAREER_CALCULATION_UNVERIFIED');
+ const annualScope=require('./report-interpretation-core').plan(packet,'career');
+ const rows=require('./report-fact-bindings').build(packet);
+ return build({chapterId:'year_2027_career',topicId:'change',
+  topic:{mode:'use-primary',annualScope,citableFacts:rows},
+  source:Object.fromEntries(rows.map(row=>[row.id,row]))});
+}
 // The separate annual RELATIONSHIP chapter reads an actual day/annual
 // branch pair, not a ten-god subtype or an observed interpersonal event.
 // Only the two direct traditional pair-table relations can anchor this
@@ -212,5 +253,5 @@ function workComparisonInYear(blueprint){
   comparison.natalId==='natal.month.hidden.丙'&&comparison.natalGod==='정관'&&
   comparison.contrast==='subtype-and-visibility'?comparison.natalId:null;
 }
-module.exports={build,canonicalMoneyReader,buildRelationship,canonicalRelationshipReader,workComparisonInYear};
+module.exports={build,canonicalMoneyReader,canonicalCareerReader,verifiedCareerReading,buildRelationship,canonicalRelationshipReader,workComparisonInYear};
 

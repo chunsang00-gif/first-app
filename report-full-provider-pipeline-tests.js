@@ -183,8 +183,9 @@ function bodyResponse(p,strict,kind){
     const x=chapter.topics.closeness.sourceOwnedClosenessTriad;
     paragraphs[topic]={label:x.label,text:x.text,basis:{refs:x.sourceRefs,interpretation:x.interpretation,condition:x.condition,limit:x.limit}};
    }
-   if(id==='year_2027_money'&&topic==='change'&&paragraphs[topic]&&chapter.topics.change?.sourceOwnedAnnualReading){
-    const x=require('./report-paid-annual-reading').canonicalMoneyReader(chapter.topics.change.sourceOwnedAnnualReading);
+   if(['year_2027_money','year_2027_career'].includes(id)&&topic==='change'&&paragraphs[topic]&&chapter.topics.change?.sourceOwnedAnnualReading){
+    const annual=require('./report-paid-annual-reading');
+    const x=(id==='year_2027_money'?annual.canonicalMoneyReader:annual.canonicalCareerReader)(chapter.topics.change.sourceOwnedAnnualReading);
     assert(x);
     paragraphs[topic]={label:x.label,text:x.text,basis:{refs:chapter.topics.change.sourceOwnedAnnualReading.sourceRefs,
      interpretation:x.interpretation,condition:x.condition,limit:x.limit}};

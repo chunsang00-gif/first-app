@@ -37,8 +37,6 @@ const SUBTYPES=Object.freeze({
  '정인':/(?:배우|배움|학습|조언|도움|지원|가르침)/,
  '편인':/(?:낯선\s*(?:정보|내용|자료|방법)|자기\s*방식으로\s*이해|스스로\s*이해|다른\s*관점)/
 });
-const NATAL_CONTEXT=/(?:태어난|출생|당시|기존|이전|원래)/;
-const COMPARISON=/(?:다르|차이|비교|구별|달리|반면|반대로|한편|이에\s*비해)/;
 function inspect(paragraph,chapterId,topicId,task){
  if(!paragraph||typeof paragraph.text!=='string')return null;
  if(['year_2027_money','year_2027_career'].includes(chapterId)&&
@@ -60,14 +58,9 @@ function inspect(paragraph,chapterId,topicId,task){
    if(!fixed)throw Error('PAID_ANNUAL_MONEY_SOURCE_DRIFT');
    return paragraph.text===fixed.text?null:'annual-money-source-direction-not-explained';
   }
-  const content=nonLimit(paragraph.text);
-  if(!SUBTYPES[owned.annualSource.tenGod].test(content)||
-     !SUBTYPES[owned.natalSource.tenGod].test(content))
-   return 'annual-vs-birth-role-meanings-missing-from-paid-reader';
-  if(!contextYear.test(content)||!NATAL_CONTEXT.test(content)||
-     !COMPARISON.test(content))
-   return 'annual-vs-birth-subtype-difference-not-explained';
-  return null;
+  const fixed=require('./report-paid-annual-reading').canonicalCareerReader(owned);
+  if(!fixed)throw Error('PAID_ANNUAL_CAREER_SOURCE_DRIFT');
+  return paragraph.text===fixed.text?null:'annual-career-source-direction-not-explained';
  }
  if(chapterId!=='year_2027')return null;
  const text=paragraph.text,content=nonLimit(text);
@@ -91,15 +84,4 @@ function inspect(paragraph,chapterId,topicId,task){
  }
  return null;
 }
-function composeExpectedAndUnexpectedWork(proof,refs){
- if(proof?.chapter!=='year_2027_career'||proof.topic!=='change'||
-    proof.annualSource?.id!=='annual.stem'||proof.annualSource.tenGod!=='편관'||
-    proof.natalSource?.id!=='natal.month.hidden.丙'||proof.natalSource.tenGod!=='정관'||
-    proof.noEventPrediction!==true||proof.relativeStrengthAssessed!==false||
-    refs.length!==2||!proof.sourceRefs.every(ref=>refs.includes(ref)))
-  return null;
- const interpretation='태어난 달의 안쪽 글자는 정해진 역할과 규칙을, 2027년의 겉글자는 예상 밖의 요구에 대응하는 일을 살핍니다. 둘은 책임을 보는 같은 계열이지만 묻는 것이 다릅니다.';
- return {label:'정해진 일과 뜻밖의 요청',interpretation,
-  text:interpretation+' 맡은 범위가 이미 정해진 일은 기존 규칙으로 판단할 수 있습니다. 반면 그 범위를 넘는 요청이 갑자기 오면, 누가 그 일을 승인하고 맡는지까지 정해져 있는지가 대응의 조건입니다.'};
-}
-module.exports={inspect,composeExpectedAndUnexpectedWork};
+module.exports={inspect};

@@ -93,7 +93,24 @@ function inspect(prompt,payload,schema){
       note('relationship-closeness-triad-writer-enums-drift');
     }
    }
-   const expectedWireRefs=hour?.sourceRefs||triad?.sourceRefs||[...refs];
+   const career=id==='year_2027_career'&&topic==='change'&&directive.sourceOwnedAnnualReading;
+   if(id==='year_2027_career'&&topic==='change'&&prompt.facts?.status==='ready'){
+    const annual=require('./report-paid-annual-reading');
+    let verified=null;
+    try{verified=annual.verifiedCareerReading(prompt.facts);}
+    catch{note('annual-career-calculation-unverified');}
+    if(!verified||!require('node:util').isDeepStrictEqual(verified,career)||
+       verified.sourceRefs.some(x=>!refs.has(x)))
+     note('annual-career-comparison-source-drift');
+    const fixed=annual.canonicalCareerReader(verified);
+    const header=chapters.properties[id]?.properties;
+    const exact=(field,value)=>JSON.stringify(field?.enum)===JSON.stringify([value]);
+    if(!fixed||!exact(header?.title,fixed.title)||!exact(header?.keyJudgment,fixed.keyJudgment)||
+       !exact(leaf.properties?.label,fixed.label)||!exact(leaf.properties?.text,fixed.text)||
+       !exact(basis.interpretation,fixed.interpretation)||!exact(basis.condition,fixed.condition)||!exact(basis.limit,fixed.limit))
+     note('annual-career-writer-enums-drift');
+   }
+   const expectedWireRefs=hour?.sourceRefs||triad?.sourceRefs||career?.sourceRefs||[...refs];
    if(hour&&(hour.kind!=='buyer-choice-hour-symbolic-extension-v1'||
       hour.distinctFromFreeVisibleNatal!==true||
       expectedWireRefs.length!==2||
