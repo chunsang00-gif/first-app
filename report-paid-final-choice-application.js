@@ -18,12 +18,60 @@ function inspectWorkAndLearningCriteria(report,question){
  return fields.some(s=>typeof s==='string'&&misassigned.test(s))?
   ['paid-final-existing-work-criterion-substituted-with-training-cost']:[];
 }
+// The mixed work-pressure dilemma has a verified HOUR source path, but
+// the normal single-domain router cannot claim it. Recheck the actual
+// paid paragraph; a citation or a question alone is not a delivered answer.
+const PRESSURE_QUESTION='업무 압박 때문에 마감 일정을 조정할지 업무 요청을 거절할지 고민입니다.';
+function pressureChoices(text){
+ const owned=require('./report-paid-core-two-choice-passages').owned(text,PRESSURE_QUESTION);
+ const first=(owned?.first||[]).filter(x=>/(?:마감|일정|기한|납기)/.test(x.anchor)&&
+  /(?:조정|연기|미루|늘리|변경)/.test(x.anchor));
+ const second=(owned?.second||[]).filter(x=>/(?:업무|요청)/.test(x.anchor)&&
+  /(?:거절|반려|거부|돌려보내|맡지\s*않)/.test(x.anchor));
+ return first.some(a=>second.some(b=>a.i!==b.i))&&
+  require('./report-paid-core-two-choice-value').inspect(text,PRESSURE_QUESTION).length===0;
+}
+function inspectPressureContrast(report,packet){
+ if(packet?.person?.readerDecision!==PRESSURE_QUESTION||
+    !require('./report-calculation-integrity').verify(packet).pass)return null;
+ const source=Object.fromEntries(require('./report-fact-bindings').build(packet).map(row=>[row.id,row]));
+ const proof=require('./report-paid-core-hour-extension').build(packet,source);
+ if(proof?.kind!=='buyer-choice-hour-symbolic-extension-v1'||proof.readerDomain!=='pressure'||
+    proof.twoBuyerChoicesParsed!==true||proof.wholeNatalCategoryDistinct!==true||
+    proof.hourVisibleRole!=='겁재'||proof.hourHiddenRole!=='정관'||
+    proof.sourceRefs.length!==2||!proof.sourceRefs.includes('natal.hour.stem')||
+    !proof.sourceRefs.includes('natal.hour.hidden.乙'))return null;
+ const result={applicable:true,delivered:false};
+ if(report?.meta?.readerDecision!==PRESSURE_QUESTION||!Array.isArray(report.sections)||
+    new Set(report.sections.map(s=>s?.id)).size!==report.sections.length)return result;
+ const core=report.sections.find(s=>s?.id==='saju_core');
+ if(!Array.isArray(core?.bodyTopics)||!Array.isArray(core.body)||
+    core.bodyTopics.length!==core.body.length||
+    new Set(core.bodyTopics).size!==core.bodyTopics.length)return result;
+ const refs=require('./report-source-ledger').usedPaths(core,'temperament');
+ const text=core.body[core.bodyTopics.indexOf('temperament')];
+ if(refs.length!==2||!proof.sourceRefs.every(ref=>refs.includes(ref))||
+    typeof text!=='string'||!/(?:태어난\s*시간|출생\s*시간|출생시간)/.test(text))return result;
+ const meaning=require('./report-paid-core-hour-pair-meaning').build(packet,source,proof);
+ if(!meaning||require('./report-paid-core-hour-pair-reader-gate').inspectParagraph(text,meaning).length||
+    require('./report-paid-core-hour-choice-meaning').inspectParagraph(text,PRESSURE_QUESTION,proof).length||
+    !pressureChoices(text))return result;
+ return {...result,delivered:true};
+}
 function inspect(report,packet){
  const empty=()=>({errors:[],warnings:[],humanReviewRequired:true,
   semanticApproval:'not-assessed',applicable:false});
  const question=packet?.person?.readerDecision;
  if(typeof question!=='string'||!question.trim()||!report?.sections)return empty();
  const normalized=question.trim();
+ const pressure=inspectPressureContrast(report,packet);
+ if(pressure){
+  const finalText=[...(Array.isArray(report.finalJudgment?.body)?report.finalJudgment.body:[]),
+   report.finalJudgment?.closingQuestion].filter(x=>typeof x==='string').join(' ');
+  return {...empty(),applicable:true,errors:!pressure.delivered?
+   ['paid-final-pressure-delivered-contrast-missing']:!pressureChoices(finalText)?
+   ['paid-final-pressure-summary-contrast-missing']:[]};
+ }
  const misplaced=inspectWorkAndLearningCriteria(report,normalized);
  const decision=report.sections.find(s=>s?.id==='decision');
  const hasDecision=Array.isArray(decision?.body)&&
@@ -88,38 +136,12 @@ function composeWorkAndLearningSummary(report,packet,summary){
      '적금을 유지할 경우에는 공동 지출을 치른 뒤에도 매달 납입할 돈을 남길 수 있는지가 기준입니다.',
      '대출을 먼저 갚는 경우에는 수수료를 빼고 같은 기간에 줄일 수 있는 이자와 상환에 쓴 뒤 남는 돈을 따로 확인합니다.'],
      closingQuestion:'공동 지출을 치른 뒤에도 남는 금액이 두 선택의 한도입니다.',strengths:[],watchouts:[],routines:[]};
-   if(source.get(inner)==='정관'&&question==='업무 압박 때문에 마감 일정을 조정할지 업무 요청을 거절할지 고민입니다.')
-    return {...summary,headline:'기한을 늘려서 해결되는 일인가',body:[
-     '출생시간의 풀이에서는 각자 맡은 책임이 일을 나눌 수 있는 범위를 정합니다. 다음 주로 미루면 검토를 끝내고 직접 승인할 수 있는 일이라면, 필요한 날짜를 제시할 근거가 있습니다.',
-     '반대로 최종 승인 권한이 다른 사람에게 있다면 며칠을 더 받아도 그 결재까지 맡을 수는 없습니다. 맡을 수 있는 작업과 돌려보낼 요청을 구체적으로 나누십시오.'],
-     closingQuestion:'시간이 모자란 일과 권한이 모자란 일은 답이 다릅니다.',strengths:[],watchouts:[],routines:[]};
+
   }
  }
- if(typeof question!=='string'||report?.meta?.readerDecision!==question||
-    !/(?:기존|현재)\s*일을?\s*(?:유지|이어|계속)/.test(question)||
-    !/(?:새로운|새)\s*기술을?\s*배(?:우|울)/.test(question))
-  return summary;
- const work=report.sections.find(s=>s.id==='career'&&s.bodyTopics?.includes('workstyle'));
- const core=report.sections.find(s=>s.id==='saju_core'&&s.bodyTopics?.includes('strength'));
- if(!work||!core)return summary;
- const usedPaths=require('./report-source-ledger').usedPaths;
- const source=new Map(require('./report-fact-bindings').build(packet).map(row=>[row.id,row.tenGod]));
- const study=usedPaths(core,'strength');
- if(source.get('natal.month.stem')!=='정인'||!study.includes('natal.month.stem')||
-    !study.some(ref=>ref.startsWith('natal.month.hidden.')&&source.get(ref)==='정재'))
-  return summary;
- const workRoles=new Set(usedPaths(work,'workstyle').map(ref=>source.get(ref)));
- const visible=workRoles.has('정인'), independent=workRoles.has('편인');
- if(visible===independent||!workRoles.has('상관'))return summary;
- const current=visible?
-  '기존 일을 이어간다면 바꾼 절차가 기존 지침이 막던 실수를 여전히 막는지 봅니다.':
-  '기존 일을 이어간다면 바꾼 방식의 결과를 이전 결과와 비교하십시오. 시간이 줄어도 실수가 늘었다면 개선이라고 부르긴 이릅니다.';
- const learning='새 기술을 배운다면 첫 달 수강료만 보지 마십시오. 도움을 받아 시작해서 혼자 해낼 때까지 드는 비용이 기준입니다.';
- return {...summary,
-  headline:'기존 일을 이어갈 때와 새 기술을 배울 때',
-  body:[current+' '+learning,'본문에서 읽은 전통적 뜻을 두 선택에 대입한 풀이이며 실제 성과는 알 수 없습니다.'],
-  closingQuestion:'둘 다 가능하다면, 실패해도 되돌릴 수 있는 쪽부터 시험해 보는 게 낫습니다.',
-  strengths:[],watchouts:[],routines:[]
- };
+ // Preserve the real model's summary for work/learning and mixed pressure.
+ // Their verified final-choice reviews may reject a missing response;
+ // source refs alone never justify manufacturing a different conclusion.
+ return summary;
 }
-module.exports={inspect,composeWorkAndLearningSummary};
+module.exports={inspect,composeWorkAndLearningSummary,inspectPressureContrast};

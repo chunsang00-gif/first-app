@@ -1014,6 +1014,11 @@ function schema(prompt,transport){
   // editorial document. Prevent the known 1/3/7/final repetition before
   // it is written. Existing completedReport is the sole source.
   const finalText=result.properties.finalJudgment?.properties;
+  const pressure=require('./report-paid-final-choice-application').inspectPressureContrast(
+   prompt.completedReport,prompt.facts);
+  if(pressure?.delivered&&finalText?.body)
+   finalText.body.description=(finalText.body.description||'')+
+    ' 실제 출생시간 풀이에서 고객이 적은 마감 일정 조정과 업무 요청 거절의 서로 다른 조건을 설명했습니다. 이미 완성된 그 두 조건만 총평에 각각 유지하며 새 선택, 실제 성과, 추가 근거를 만들지 않습니다.';
   if(finalText?.body){
    finalText.body.description=(finalText.body.description||'')+
     ' 완성된 이전 장의 실제 본문과 비교한다. 최종 문단을 앞 장의 문장으로 복사하거나 핵심 주장을 분야 이름만 바꾸어 재진술하지 않는다. 특히 이해한 정보와 실행 자원·예산을 구분한다는 같은 대비가 앞 장에 이미 있으면 이를 새로운 종합 결론으로 쓰지 않는다. 새로운 성격·미래 사건을 만들지 말고, 실제 인용된 서로 다른 해석 중 서로 보완하거나 한계가 달라지는 구체적인 조건만 짧게 연결한다. 고객이 적은 두 선택을 본문이 각각 뒷받침할 때는 판단 기준을 하나씩만 대비한다. 제목·본문·마지막 문장과 장점·주의점 목록에 같은 기준을 반복하지 않는다. 그런 연결 근거가 부족하면 일반적인 실행 조언으로 분량을 채우지 않는다.';

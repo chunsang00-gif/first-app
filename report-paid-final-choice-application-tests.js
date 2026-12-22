@@ -73,7 +73,14 @@ const workWith=(ref)=>({id:'career',bodyTopics:['workstyle'],evidence:[
 const built=facts.build({calendar:'solar',birthDate:'1990-02-15',birthTime:'08:20',
  gender:'male',mbti:'ISFP',readerDecision:question},2027);
 const manuscript={meta:{readerDecision:question},sections:[core,workWith('natal.year.hidden.己')]};
-assert(composedBody(compose(manuscript,built,original)).includes('이전 결과와 비교'));
+assert.equal(compose(manuscript,built,original),original,'cited sources without any actual buyer body cannot replace a summary');
+const actualStudy='기존 일을 유지할 때에는 이미 익힌 방법을 계속 활용할 수 있는 조건을 확인합니다. 새로운 기술을 배울 경우에는 익히는 시간과 준비할 도구를 따로 확보해야 하는지 설명합니다.';
+const studySummary={headline:'두 질문을 구별하는 조건',body:[actualStudy],strengths:['이미 확인된 기준'],watchouts:['실제 비용 별도 확인'],routines:[],closingQuestion:'두 가지 조건을 따로 확인합니다.'};
+const actualStudyReport={...manuscript,sections:[{...core,body:['태어난 달에서 계산된 두 뜻을 살펴봅니다.']},{...manuscript.sections[1],body:[actualStudy]}],finalJudgment:studySummary};
+assert.equal(compose(actualStudyReport,built,studySummary),studySummary);
+assert.deepEqual(inspect(actualStudyReport,built).errors,[]);
+const oneStudy={...actualStudyReport,finalJudgment:{...(studySummary),body:['새로운 기술을 배울 경우에는 시간과 도구 확보가 필요합니다. 준비할 시간을 먼저 점검해야 합니다.']}};
+assert(inspect(oneStudy,built).errors.includes('paid-final-delivered-two-choice-contrast-not-explained'));
 assert.equal(compose({...manuscript,sections:manuscript.sections.slice(0,1)},built,original),original);
 assert.equal(compose({...manuscript,sections:[{...core,evidence:[]},manuscript.sections[1]]},built,original),original);
 function composedBody(result){return result.body.join(' ');}
@@ -138,3 +145,64 @@ const realRelatedMoney={...unresponsiveMoney,sections:[
 assert.equal(require('./report-paid-reader-question-domain').locateDelivered(realRelatedMoney)?.related?.topicId,'spending');
 assert.notEqual(compose(realRelatedMoney,moneyCalc,original),original,
  'a rendered two-option money paragraph is eligible for a matching synthesis');
+
+// Actual chart pressure fixture: citations alone did not answer the buyer.
+// A later deterministic rewrite must never manufacture a final answer.
+const pressureQuestion='업무 압박 때문에 마감 일정을 조정할지 업무 요청을 거절할지 고민입니다.';
+const pressureInput={calendar:'solar',birthDate:'1982-01-15',birthTime:'14:20',
+ gender:'male',mbti:'ISFP',readerDecision:pressureQuestion};
+const genericPressure='태어난 시간의 겉글자와 안쪽 글자가 각자 맡은 책임의 조건을 살피는 전통적인 관계를 보여 줍니다. 실제 업무 경험이나 앞으로의 성과를 확인한 것이 아닙니다.';
+const bothPressure='태어난 시간의 겉글자는 일을 나눌 몫, 안쪽 글자는 정해진 책임을 묻습니다. 안쪽 글자가 겉글자를 제약하는 관계입니다. 마감 일정을 조정할 경우에는 날짜를 조정해 승인할 수 있는 작업인지 먼저 확인합니다. 업무 요청을 거절할 때에는 최종 승인 권한이 다른 사람에게 있다면 그 결재까지 맡을 수 없으므로 책임 범위를 따로 확인합니다. 실제 직업 성과는 예측할 수 없습니다.';
+const onePressure='태어난 시간의 겉글자와 안쪽 글자는 책임 범위를 살핍니다. 마감 일정을 조정할 경우에는 승인 조건과 기간을 확인합니다. 실제 직업 성과는 예측할 수 없습니다.';
+const actualSummary={headline:'완성된 풀이에서 살펴볼 기준',body:[bothPressure],
+ strengths:['검토할 조건을 분리하는 관점'],watchouts:['실제 권한과 책임은 별도 확인'],
+ routines:[{trigger:'실제 요청',action:'권한 확인',reason:'책임 범위'}],
+ closingQuestion:'두 선택의 책임 범위를 구별합니다.',afterClosingText:''};
+function pressureReport(text,refs=['natal.hour.stem','natal.hour.hidden.乙'],final=actualSummary){
+ return {meta:{readerDecision:pressureQuestion},sections:[
+  {id:'saju_core',bodyTopics:['temperament'],body:[text],evidence:[
+   'temperament: '+refs.map(r=>r+' (근거)').join('; ')+' / 해석: 별도 계산 관계']},
+  {id:'career',bodyTopics:['workstyle'],body:['업무 방식의 실제 결과는 확인하지 않았습니다.']}
+ ],finalJudgment:final};
+}
+for(const geography of [{},{birthCountry:'KR',birthplace:'천안'}]){
+ const p=facts.build({...pressureInput,...geography},2027);
+ for(const text of [genericPressure,onePressure,bothPressure]){
+  const r=pressureReport(text);
+  assert.equal(compose(r,p,actualSummary),actualSummary,
+   'pressure postprocessing must preserve the actual summary, including balanced fields');
+ }
+ assert.deepEqual(inspect(pressureReport(bothPressure),p).errors,[]);
+ assert(inspect(pressureReport(genericPressure),p).errors.includes('paid-final-pressure-delivered-contrast-missing'));
+ assert(inspect(pressureReport(onePressure),p).errors.includes('paid-final-pressure-delivered-contrast-missing'));
+ assert(inspect(pressureReport(bothPressure,['natal.hour.stem','natal.hour.hidden.丁']),p).errors
+  .includes('paid-final-pressure-delivered-contrast-missing'));
+ const missingSummary={...actualSummary,body:[onePressure]};
+ assert(inspect(pressureReport(bothPressure,undefined,missingSummary),p).errors
+  .includes('paid-final-pressure-summary-contrast-missing'));
+}
+// Actual synthesis schema sees the verified existing contrast, not merely
+// the presence of a pressure question or its exact source references.
+const kstPressure=facts.build({...pressureInput,birthCountry:'KR',birthplace:'천안'},2027);
+const headerFor=require('./report-kst-synthesis-headlines').canonicalHeadlines;
+function pressureSynthesis(text){
+ const completed=pressureReport(text);
+ completed.sections.push({id:'year_2027',bodyTopics:['change'],body:['해당 해의 상징을 설명합니다.']});
+ return {stage:'synthesis',facts:kstPressure,requestedSections:[],includeFinal:true,includeCover:true,
+  completedReport:{meta:completed.meta,sections:completed.sections}};
+}
+for(const [text,expected] of [[bothPressure,true],[genericPressure,false],[onePressure,false]]){
+ const prompt=pressureSynthesis(text);
+ const schema=require('./report-generation-request').schema(prompt,
+  require('./report-wire').schemaFor(prompt,require('./report-schema.json')));
+ assert.equal(schema.properties.finalJudgment.properties.body.description
+  .includes('마감 일정 조정과 업무 요청 거절의 서로 다른 조건'),expected);
+ assert.equal(headerFor(prompt).finalHeadline,expected?'업무에 관한 두 선택의 판단 조건':'완성된 풀이에서 살펴볼 기준');
+}
+console.log('PASS exact pressure source and delivered two-choice inspection; no pressure or work-learning summary replacement, no provider calls');
+const pressureGate=require('./report-paid-final-choice-application').inspectPressureContrast;
+assert.deepEqual(pressureGate(pressureReport(genericPressure),kstPressure),{applicable:true,delivered:false});
+assert.deepEqual(pressureGate(pressureReport(bothPressure),kstPressure),{applicable:true,delivered:true});
+assert(server.indexOf('.inspectPressureContrast({meta,sections},packet)')<
+ server.indexOf('let summary=await callModel(summaryPrompt)'),
+ 'missing paid pressure contrast must be checked before any synthesis model call');

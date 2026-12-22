@@ -654,9 +654,15 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
  // a known rejection must not trigger another billable synthesis request.
  const adviceWarnings=findRepeatedAdvice(sections);
  const repeatedErrors=preSynthesisDuplicateErrors(sections);
- if(repeatedErrors.length){
+ // Do not pay for a synthesis to invent an answer that the owned paid
+ // pressure paragraph did not actually deliver.
+ const pressureReview=require('./report-paid-final-choice-application')
+  .inspectPressureContrast({meta,sections},packet);
+ const preSynthesisErrors=[...repeatedErrors,...(pressureReview&&!pressureReview.delivered?
+  ['paid-final-pressure-delivered-contrast-missing']:[])];
+ if(preSynthesisErrors.length){
   const report={meta,sections,cover:null,finalJudgment:null};
-  const qa={pass:false,errors:repeatedErrors,warnings:adviceWarnings};
+  const qa={pass:false,errors:preSynthesisErrors,warnings:adviceWarnings};
   qa.releaseGate=require('./report-release-gate').assess({report,qa,packet,coverage});
   return {status:'rejected',report,qa,headingRepairs:[],stoppedBeforeSynthesis:true,coverage};
  }

@@ -25,6 +25,10 @@ function canonicalHeadlines(prompt){
      require('./report-paid-core-two-choice-value').inspect(text,question).length===0)
    finalHeadline=labels[id];
  }
+ // Exact mixed pressure question has a separate source-qualified
+ // delivered HOUR proof. Do not generalize the ambiguous domain router.
+ if(require('./report-paid-final-choice-application').inspectPressureContrast(report,prompt.facts)?.delivered)
+  finalHeadline='업무에 관한 두 선택의 판단 조건';
  return Object.freeze({coverHeadline:mbti?'사주와 MBTI를 함께 살펴본 풀이':'출생 정보로 살펴본 사주 풀이',finalHeadline});
 }
 module.exports={canonicalHeadlines};
