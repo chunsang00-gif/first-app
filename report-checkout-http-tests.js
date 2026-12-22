@@ -508,6 +508,59 @@ const server=http.createServer(require('./server').handler);
   assert.equal(preservedKst.data.jobId,null);
   assert.equal(modelAttempts,callsAtKst);
   assert.equal(chargeAttempts,chargesAtKst);
+  // Clear mixed pressure choices were previously accepted by checkout
+  // even though the ordinary paid writer has no route to deliver them.
+  const pressureBase={calendar:'solar',birthDate:'1982-01-15',birthTime:'14:20',gender:'male',mbti:'ISFP'};
+  const questions=['업무 압박 때문에 마감 일정을 조정할지 업무 요청을 거절할지 고민입니다.',
+   '업무 압박 때문에 업무 요청을 거절할지 마감 일정을 조정할지 고민입니다.'];
+  const beforePressureModels=modelAttempts,beforePressureCharges=chargeAttempts;
+  for(const geography of [{},{birthCountry:'KR',birthplace:'천안'}]){
+   for(const readerDecision of questions){
+    const pressure={...pressureBase,...geography,readerDecision};
+    const free=await post('/api/calculate',pressure);
+    assert.equal(free.code,200);
+    const preview=await post('/api/report-coverage',pressure);
+    assert.equal(preview.code,200);
+    assert.equal(preview.data.estimate.canAttemptGeneration,false);
+    assert.match(preview.data.firstChapterFeasibility.message,/두 선택의 답변을 현재 검증할 수 없어/);
+    const rejected=await post('/api/checkout/start',{analysisInput:{status:'ready',calculationInput:pressure}});
+    assert.equal(rejected.code,422);
+    assert.equal(rejected.data.code,'FIRST_CHAPTER_VALUE_NOT_READY');
+    assert.equal(rejected.data.reason,'buyer-pressure-comparison-route-unavailable');
+    assert.match(rejected.data.message,/주문과 결제는 진행되지 않았습니다/);
+    assert.equal(rejected.data.orderId,undefined);
+   }
+  }
+  assert.equal(modelAttempts,beforePressureModels);
+  assert.equal(chargeAttempts,beforePressureCharges);
+  // Manufacture an old verified-paid entitlement solely in the isolated
+  // mock test ledger, then exercise the actual direct report route.
+  const pressureInput={...pressureBase,birthCountry:'KR',birthplace:'천안',readerDecision:questions[0]};
+  const oldPressure=oldLedger.reserve({offer:require('./report-checkout-offer').build(pressureInput)});
+  assert.equal((await post('/api/checkout/confirm',{...oldPressure,
+   paymentKey:'offline-old-pressure-route',amount:9900})).code,200);
+  const atPressureModels=modelAttempts,atPressureCharges=chargeAttempts;
+  const refused=await post('/api/report',{purchase:oldPressure,requestId:'test-old-pressure-route-no-job',
+   analysisInput:{status:'ready',calculationInput:pressureInput}});
+  assert.equal(refused.code,422);
+  assert.equal(refused.data.code,'BUYER_PRESSURE_ROUTE_UNAVAILABLE');
+  const preserved=await post('/api/checkout/status',oldPressure);
+  assert.equal(preserved.data.state,'verified-paid');
+  assert.equal(preserved.data.jobId,null);
+  assert.equal(modelAttempts,atPressureModels);
+  assert.equal(chargeAttempts,atPressureCharges);
+  // An already bound entitlement still returns its original job id rather
+  // than being reclassified or offered a second generation.
+  const boundId=require('crypto').randomUUID();
+  oldLedger.bindDelivery({...oldPressure,jobId:boundId});
+  const bound=await post('/api/report',{purchase:oldPressure,requestId:'test-old-pressure-bound-reopen',
+   analysisInput:{status:'ready',calculationInput:pressureInput}});
+  assert.equal(bound.code,409);
+  assert.equal(bound.data.code,'PAYMENT_ALREADY_USED_FOR_ANOTHER_REPORT');
+  assert.equal(bound.data.jobId,boundId);
+  assert.equal(modelAttempts,atPressureModels);
+  assert.equal(chargeAttempts,atPressureCharges);
+  console.log('PASS pressure precharge and actual checkout/prepaid report no-route hold; existing entitlement and free calculation preserved');
   console.log('PASS real adaptive offer checkout offline: server-calculated chapters, persisted order scope, changed birth hour rejected before paid model, one charge per order, owner-only recovery, fulfill already-paid order after closing new sales; zero external requests');
  }finally{
   await new Promise(resolve=>server.close(resolve));

@@ -189,13 +189,17 @@ function calculate(input){
   'buyer-question-cannot-pass-first-chapter-reader-gate':
    '입력한 고민에서 어떤 상황을 따져야 할지 분명하지 않아, 유료 첫 장의 차별화된 해석을 검증하기 어렵습니다.',
   'buyer-context-unusable-for-two-option-paid-explanation':
-   '직접 입력한 현재 업무와 배우려는 기술을 두 선택에 정확하게 연결할 수 없어 유료 첫 장을 만들지 않습니다.'
+   '직접 입력한 현재 업무와 배우려는 기술을 두 선택에 정확하게 연결할 수 없어 유료 첫 장을 만들지 않습니다.',
+  'buyer-pressure-comparison-route-unavailable':
+   '입력한 고민에 대한 서로 다른 두 선택의 답변을 현재 검증할 수 없어 유료 보고서를 제공하지 않습니다. 무료 풀이와 계산 결과는 볼 수 있습니다.'
  });
  if(!Object.hasOwn(firstChapterReasons,firstChapterPrecharge.reason))
   throw Error('PREVIEW_FIRST_CHAPTER_UNKNOWN_PRECHARGE_REASON');
  const firstChapterFeasibility=Object.freeze({
   kind:'prepurchase-first-chapter-differentiation-v1',
   status:firstChapterPrecharge.eligible?'source-candidate-not-validated':'not-qualified',
+  ...(firstChapterPrecharge.reason==='buyer-pressure-comparison-route-unavailable'?
+   {buyerQuestionRouteAvailable:false}:{}),
   birthTimeKnown:Boolean(packet.chart.hour),
   message:firstChapterReasons[firstChapterPrecharge.reason],
   modelGeneratedPremiumTextVerified:false,
@@ -347,6 +351,11 @@ function purchasePreview(summary){
  if(summary.status!=='ready')return summary;
  const {readingSample,interpretivePreviews,...preview}=summary;
  const first=preview.firstChapterFeasibility;
+ // Preserve the internal structural offer so an already-paid customer's
+ // exact scope can be checked, but never advertise an impossible purchase.
+ if(first.buyerQuestionRouteAvailable===false)
+  return {...preview,estimate:{...preview.estimate,canAttemptGeneration:false},
+   notice:'현재 입력은 무료 계산 결과와 구성 후보만 볼 수 있습니다. 유료 보고서를 제공할 수 없는 질문입니다.'};
  return {...preview,
   firstChapterFeasibility:{...first,message:(first.birthTimeKnown===false?'출생시간을 입력하지 않아 시간에 따른 풀이는 제외합니다. ':'')+(first.status==='source-candidate-not-validated'?
    '입력에 맞춘 보고서의 계산 근거를 확인했습니다. 원고 검증이 끝나면 구매할 수 있습니다.':

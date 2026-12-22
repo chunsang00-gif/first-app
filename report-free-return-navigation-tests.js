@@ -215,5 +215,21 @@ const active=n=>screens[n-1].classList.contains('active');
  assert(!markup.includes('태어난 시간의 겉글자가 안쪽 글자를 제약합니다.'));
  assert(!markup.includes('풀이 본문은 결제를 확인한 뒤 제공합니다.'),
   'scope-only HOLD must not instruct or imply that checkout delivers a report now');
+ // Same real free wizard, but a known unanswerable mixed pressure
+ // question: keep the calculation screen and never mount checkout.
+ ctx.REPORT_STEP_NAVIGATION.returnToInput();
+ Object.assign(els.birthYear,{value:'1982'});Object.assign(els.birthMonth,{value:'1'});
+ Object.assign(els.birthDay,{value:'15'});Object.assign(els.time,{value:'14:20'});
+ els.readerDecision.value='업무 압박 때문에 마감 일정을 조정할지 업무 요청을 거절할지 고민입니다.';
+ let impossibleMounts=0;ctx.REPORT_CHECKOUT_UI={mount:async()=>{impossibleMounts++}};
+ await els.next.onclick();assert(active(2));
+ await els.next.onclick();assert(active(3));
+ await scheduled.shift()();
+ assert.equal(freePacket.status,'ready');
+ assert.equal(view.estimate.canAttemptGeneration,false);
+ assert.equal(view.firstChapterFeasibility.buyerQuestionRouteAvailable,false);
+ assert.match(els.reportBody.innerHTML,/입력한 고민의 답변 미검증/);
+ assert.match(els.reportBody.innerHTML,/무료 풀이와 계산 결과는 볼 수 있습니다/);
+ assert.equal(impossibleMounts,0,'do not mount checkout even if sales config were enabled');
  console.log('PASS actual input-confirm-result browser flow: free calculation once per stable input, no second free API on results, retry coverage separately, offline retry retains inputs and new name forces verification; 0 paid calls');
 })().catch(e=>{console.error(e);process.exitCode=1});

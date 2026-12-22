@@ -9,6 +9,7 @@ const guidance=require('./report-analysis-guidance');
 const writer=require('./report-generation-request');
 const wire=require('./report-wire');
 const schema=require('./report-schema.json');
+const PRESSURE_ROUTE_UNAVAILABLE='buyer-pressure-comparison-route-unavailable';
 function inspect(input){
  const packet=facts.build(input,2027);
  if(packet?.status!=='ready'||!integrity.verify(packet).pass)
@@ -92,6 +93,17 @@ function inspect(input){
  const readerProblems=onlyIndependentHour?
   require('./report-paid-core-hour-choice-meaning')
    .preflightReaderQuestion(packet.person?.readerDecision,hour):[];
+ // A clear mixed work/pressure choice is not the same as an unclear
+ // question. This isolated natal-only first body strips the question,
+ // and no selected choice chapter or single-domain route can answer it.
+ // Do not sell an otherwise eligible chart under an impossible route.
+ const q=packet.person?.readerDecision;
+ const pressureRouteUnavailable=coverage.canGenerate&&onlyIndependentHour&&wholeNatalDistinct&&
+  !pairAlreadyFree&&contextProblems.length===0&&readerProblems.length===0&&
+  hour.readerDomain==='pressure'&&ids.length===1&&ids[0]==='saju_core'&&
+  !coverage.plannedIds.includes('decision')&&!coverage.plannedIds.includes('integrated_judgment')&&
+  Boolean(require('./report-paid-core-choice-application').alternatives(q))&&
+  require('./report-paid-reader-question-domain').chosenDomain(q)===null;
  // The reader's FREE "year-hour" card already describes the YEAR
  // visible category. A novel source compared with the MONTH is NOT a
  // novel paid finding compared with the FULL free report. Keep this path
@@ -99,8 +111,8 @@ function inspect(input){
  return Object.freeze({
   kind:'adaptive-first-chapter-precharge-unique-evidence-v1',
   eligible:coverage.canGenerate&&Boolean(onlyIndependentHour&&wholeNatalDistinct&&!pairAlreadyFree)&&
-   contextProblems.length===0&&readerProblems.length===0,
-  reason:!coverage.canGenerate?'report-scope-unavailable':onlyIndependentHour&&contextProblems.length?
+   contextProblems.length===0&&readerProblems.length===0&&!pressureRouteUnavailable,
+  reason:pressureRouteUnavailable?PRESSURE_ROUTE_UNAVAILABLE:!coverage.canGenerate?'report-scope-unavailable':onlyIndependentHour&&contextProblems.length?
    'buyer-context-unusable-for-two-option-paid-explanation':
    onlyIndependentHour&&readerProblems.length?
    'buyer-question-cannot-pass-first-chapter-reader-gate':
@@ -118,4 +130,4 @@ function inspect(input){
   modelQualityValidated:false,customerSaleApproved:false
  });
 }
-module.exports={inspect};
+module.exports={inspect,PRESSURE_ROUTE_UNAVAILABLE};

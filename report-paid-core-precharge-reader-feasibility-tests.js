@@ -71,3 +71,32 @@ try{
  assert.equal(prohibitedCalls,0);
  console.log('PASS REAL skill/money/pressure precharge refuses buyer questions that post-model reader QA MUST reject; true natal sources, $0 provider/merchant');
 }finally{global.fetch=network;}
+
+// Regression: an actual two-choice pressure question is clear, but the
+// isolated natal-only writer cannot deliver it through the mixed-domain route.
+const pressureCase={calendar:'solar',birthDate:'1982-01-15',birthTime:'14:20',gender:'male',mbti:'ISFP'};
+const pressureQuestions=[
+ '업무 압박 때문에 마감 일정을 조정할지 업무 요청을 거절할지 고민입니다.',
+ '업무 압박 때문에 업무 요청을 거절할지 마감 일정을 조정할지 고민입니다.'
+];
+const coverage=require('./report-product-coverage');
+for(const geography of [{},{birthCountry:'KR',birthplace:'천안'}]){
+ for(const readerDecision of pressureQuestions){
+  const input={...pressureCase,...geography,readerDecision};
+  const packet=facts.build(input,2027);
+  assert.equal(packet.status,'ready');
+  const result=precharge.inspect(input);
+  assert.equal(result.eligible,false,'do not reserve a payment for a question that cannot be answered by the normal writer');
+  assert.equal(result.reason,'buyer-pressure-comparison-route-unavailable');
+  const resultPreview=coverage.calculate(input);
+  // Internal structural offer is retained for verification of an old order.
+  assert.equal(resultPreview.status,'ready');
+  assert.equal(resultPreview.estimate.canAttemptGeneration,true);
+  assert.equal(resultPreview.firstChapterFeasibility.status,'not-qualified');
+  const safePreview=coverage.purchasePreview(resultPreview);
+  assert.equal(safePreview.estimate.canAttemptGeneration,false);
+  assert.match(safePreview.firstChapterFeasibility.message,/두 선택의 답변을 현재 검증할 수 없어/);
+ }
+ const single={...pressureCase,...geography,readerDecision:'업무 압박이 심해서 책임 범위를 고민하고 있습니다.'};
+ assert.notEqual(precharge.inspect(single).reason,'buyer-pressure-comparison-route-unavailable');
+}

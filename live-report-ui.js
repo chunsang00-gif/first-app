@@ -105,7 +105,9 @@ async function showCoverage(validatedInput,isCurrent=()=>true){
  const firstChapterHtml=
   '<section class="section report-first-chapter-status">'+
   '<h2>유료 보고서 제공 여부</h2>'+
-  '<p><strong>'+esc(firstChapter.status==='source-candidate-not-validated'?
+  '<p><strong>'+esc(firstChapter.buyerQuestionRouteAvailable===false?
+   '입력한 고민의 답변 미검증 · 유료 판매 불가':
+   firstChapter.status==='source-candidate-not-validated'?
    '계산 근거 후보만 확인 · 현재 유료 판매 불가':
    '별도 해석 근거 미확인 · 유료 판매 불가')+'</strong></p>'+
   '<p>'+esc(firstChapter.message)+'</p>'+
@@ -128,6 +130,7 @@ async function showCoverage(validatedInput,isCurrent=()=>true){
  <button class="btn primary" type="button" id="coverageBackToInput">입력 화면으로 돌아가기</button>
  </section>`;
  $('#coverageBackToInput')?.addEventListener('click',backToInput);
+ if(firstChapter.buyerQuestionRouteAvailable===false)return;
  await window.REPORT_CHECKOUT_UI?.mount?.({
   container:body,analysisInput:{status:'ready',calculationInput:validatedInput},
   proposal:out.productProposal,

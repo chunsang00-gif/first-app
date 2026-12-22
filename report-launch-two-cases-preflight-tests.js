@@ -17,7 +17,11 @@ const pressure={...base,birthDate:'1982-01-15',birthTime:'14:20',
 const reversed={...pressure,readerDecision:'업무 압박 때문에 업무 요청을 거절할지 마감 일정을 조정할지 고민입니다.'};
 async function capture(input){
  const decision=checkout.inspect(input);
- assert.equal(decision.eligible,true);
+ // Keep the historical pressure request as a no-call diagnostic rather
+ // than representing it as order-eligible; paid entry is blocked below.
+ const pressureDiagnostic=input.birthDate===pressure.birthDate;
+ assert.equal(decision.eligible,!pressureDiagnostic);
+ if(pressureDiagnostic)assert.equal(decision.reason,'buyer-pressure-comparison-route-unavailable');
  assert.equal(decision.customerSaleApproved,false);
  assert.equal(decision.modelQualityValidated,false);
  const stopped=new Error('OFFLINE_CAPTURE');
@@ -71,7 +75,7 @@ async function capture(input){
  for(const [mbti,row] of [['ISFP',pressureProof],['ENTJ',entj],['모름',unknown]]){
   const input={...pressure,mbti},shown=purchase.calculate(input);
   assert.equal(shown.estimate.plannedChapters,row.planned);
-  assert.equal(checkout.inspect(input).eligible,true);
+  assert.equal(checkout.inspect(input).eligible,false);
  }
  assert.notDeepEqual(moneyProof.refs,pressureProof.refs);
  assert.notEqual(moneyProof.hiddenRole,pressureProof.hiddenRole);
@@ -101,5 +105,13 @@ async function capture(input){
    assert.equal(refusal.eligible,false);
    assert.equal(refusal.additionalModelCalls,0);
  }
- console.log('PASS both stored synthetic reports reach distinct source-owned first requests; reversed choices preserve evidence, insufficient input is refused; no API');
+ for(const input of [pressure,reversed,{...pressure,birthCountry:'KR',birthplace:'천안'}]){
+  let modelCalls=0;
+  const stopped=await contract.generate(input,()=>{modelCalls++;throw Error('UNEXPECTED_MODEL_CALL')},
+   ()=>{},()=>{},[],{paidWholeNatalContext:true,enforceBuyerRoute:true});
+  assert.equal(stopped.status,'blocked');
+  assert(stopped.issues.includes('buyer-pressure-comparison-route-unavailable'));
+  assert.equal(modelCalls,0);
+ }
+ console.log('PASS distinct historical synthetic source requests in no-call diagnostics; normal pressure paid route blocked; reversed choices preserve evidence, no API');
 })().catch(e=>{console.error(e);process.exitCode=1});

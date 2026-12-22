@@ -227,6 +227,9 @@ if(req.method==='POST'&&req.url==='/api/checkout/start'){
   // Report only a fixed server-owned reason, never the customer's raw
   // question or unreviewed chart details. Nothing is charged or reserved.
   const reason=firstChapter.reason;
+  if(reason==='buyer-pressure-comparison-route-unavailable')
+   return json(res,422,{status:'blocked',code:'FIRST_CHAPTER_VALUE_NOT_READY',reason,
+    message:'입력한 고민에 대한 서로 다른 두 선택의 답변을 현재 검증할 수 없어 유료 보고서를 제공하지 않습니다. 무료 풀이는 이용할 수 있습니다. 주문과 결제는 진행되지 않았습니다.'});
   const buyerQuestionUnverifiable=
    reason==='buyer-question-cannot-pass-first-chapter-reader-gate';
   return json(res,422,{
@@ -309,7 +312,20 @@ if(existing.status==='processing'&&!JOBS.has(previous.id)){
   validatedBatches:saved?.batches?.length||0,
   message:'중단된 작업을 새 작업으로 착각하지 않도록 차단했습니다. 검증된 장은 별도 보관되지만 유료 생성은 자동 재개하지 않습니다.'});
 }
-return json(res,202,{status:'processing',jobId:previous.id,timing:reportTiming.snapshot(existing.createdAt)})}const id=require('crypto').randomUUID(),startedAt=Date.now();
+return json(res,202,{status:'processing',jobId:previous.id,timing:reportTiming.snapshot(existing.createdAt)})}
+// Existing paid and bound recovery paths above remain unchanged. If an
+// older verified-paid but unbound order has the impossible question route,
+// retain its payment/entitlement and do not bind a new generation job.
+if(paid){
+ let checked;
+ try{checked=require('./report-paid-core-precharge-value').inspect(a.calculationInput)}
+ catch{return json(res,422,{status:'blocked',code:'PAID_REPORT_PREFLIGHT_UNVERIFIABLE',
+  message:'기존 결제는 그대로이며 보고서를 새로 만드는 작업은 시작하지 않았습니다.'});}
+ if(checked.reason==='buyer-pressure-comparison-route-unavailable')
+  return json(res,422,{status:'blocked',code:'BUYER_PRESSURE_ROUTE_UNAVAILABLE',
+   message:'입력한 고민에 대한 서로 다른 두 선택의 답변을 현재 검증할 수 없습니다. 기존 결제는 그대로이며 새 보고서 생성은 시작하지 않았습니다.'});
+}
+const id=require('crypto').randomUUID(),startedAt=Date.now();
 const accessToken=paid?payload.purchase.ownerToken:jobAccess.issue();
 const accessHash=jobAccess.digest(accessToken);
 const paidOrderId=paid?payload.purchase.orderId:null;
@@ -335,7 +351,7 @@ reportContract.generate(a.calculationInput,prompt=>enqueueModel(async()=>{
  reportStore.saveCheckpoint(id,{identity,batches:[...(existing?.batches||[]),batch]});
  const job=JOBS.get(id);
  if(job?.status==='processing')job.validatedBatches=(existing?.batches.length||0)+1;
-},[],{paidWholeNatalContext:Boolean(paid)}).then(result=>{if(result.status==='ready')reportTiming.record(startedAt);const completed={status:result.status,result,createdAt:Date.now(),startedAt,accessHash,paidOrderId};if(reportStore.enabled)reportStore.save(id,completed);JOBS.set(id,completed)}).catch(e=>{const m=String(e?.message||'');console.error('[Report job error]',{type:e?.name||'Error',message:/^AI report service/.test(m)?m:'report generation failed'});const failed={status:'failed',progress:JOBS.get(id)?.progress||null,code:diagnostics.failureCode(m),message:/^AI report service/.test(m)?m:'report generation failed',createdAt:Date.now(),accessHash,paidOrderId};JOBS.set(id,failed);if(reportStore.enabled)try{reportStore.save(id,failed)}catch(err){console.error('[Report storage error]',err?.code||'storage failure')}});return json(res,202,{status:'processing',jobId:id,accessToken,timing:reportTiming.snapshot(startedAt)})}if(req.method==='GET'&&req.url.startsWith('/api/report-status?')){
+},[],{paidWholeNatalContext:Boolean(paid),enforceBuyerRoute:Boolean(paid)}).then(result=>{if(result.status==='ready')reportTiming.record(startedAt);const completed={status:result.status,result,createdAt:Date.now(),startedAt,accessHash,paidOrderId};if(reportStore.enabled)reportStore.save(id,completed);JOBS.set(id,completed)}).catch(e=>{const m=String(e?.message||'');console.error('[Report job error]',{type:e?.name||'Error',message:/^AI report service/.test(m)?m:'report generation failed'});const failed={status:'failed',progress:JOBS.get(id)?.progress||null,code:diagnostics.failureCode(m),message:/^AI report service/.test(m)?m:'report generation failed',createdAt:Date.now(),accessHash,paidOrderId};JOBS.set(id,failed);if(reportStore.enabled)try{reportStore.save(id,failed)}catch(err){console.error('[Report storage error]',err?.code||'storage failure')}});return json(res,202,{status:'processing',jobId:id,accessToken,timing:reportTiming.snapshot(startedAt)})}if(req.method==='GET'&&req.url.startsWith('/api/report-status?')){
  const localMock=localMockEnabled(req);
  if(!localMock&&(!paymentLedger||
    !/^[a-f0-9]{64}$/.test(req.headers?.['x-report-access-token']||'')))
