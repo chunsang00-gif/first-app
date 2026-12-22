@@ -56,10 +56,13 @@ function raw(p,compiled,text=TEXT){
   assert.notEqual(base.body[base.bodyTopics.indexOf('temperament')],TEXT);
   assert.equal(decoded.body[decoded.bodyTopics.indexOf('strength')],base.body[base.bodyTopics.indexOf('strength')]);
   for(const text of [
+   TEXT+' 업무 요청을 거절하면 업무 압박이 사라집니다.',
    TEXT.split('. ').filter(x=>!x.startsWith('업무 요청')).join('. '),
    '태어난 시간의 안쪽 글자가 겉글자를 제약합니다. 겉글자는 함께 맡을 몫을 나누는 문제, 안쪽 글자는 정해진 책임과 승인 기준을 묻는 전통적인 풀이입니다.',
    TEXT.replace('안쪽 글자가 겉글자를 제약','겉글자가 안쪽 글자를 제약'),
-   TEXT.replace('자신의 책임 범위를 넘어선 작업인지와 대체 담당자가 있는지','담당자가 승인할 수 있는 납기와 뒤에 이어지는 작업 일정을')
+   TEXT.replace('자신의 책임 범위를 넘어선 작업인지와 대체 담당자가 있는지','담당자가 승인할 수 있는 납기와 뒤에 이어지는 작업 일정을'),
+   TEXT.replace('담당자가 승인할 수 있는 납기와 뒤에 이어지는 작업 일정을','자신의 책임 범위를 넘어선 작업인지와 대체 담당자가 있는지').replace('업무 요청을 거절할 때에는 자신의 책임 범위를 넘어선 작업인지와 대체 담당자가 있는지','업무 요청을 거절할 때에는 담당자가 승인할 수 있는 납기와 뒤에 이어지는 작업 일정을'),
+   TEXT.replace('담당자가 승인할 수 있는 납기와 뒤에 이어지는 작업 일정을','담당자의 승인과 납기, 기존 책임 범위와 대체 담당자를').replace('자신의 책임 범위를 넘어선 작업인지와 대체 담당자가 있는지','책임 범위와 대신 맡는 사람이 있는지, 승인받은 일정과 납기를')
   ])assert.throws(()=>decoder.decode(raw(p,after.compiled,text),p),undefined,text);
   const bad=raw(p,after.compiled);bad.chapters.saju_core.paragraphs.temperament.basis.refs=['natal.hour.stem','natal.hour.stem'];
   assert.throws(()=>decoder.decode(bad,p));

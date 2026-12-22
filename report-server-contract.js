@@ -666,7 +666,7 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
  const pressureReview=require('./report-paid-final-choice-application')
   .inspectPressureContrast({meta,sections},packet);
  const preSynthesisErrors=[...repeatedErrors,...(pressureReview&&!pressureReview.delivered?
-  ['paid-final-pressure-delivered-contrast-missing']:[])];
+  [pressureReview.outcomeRejected?'paid-final-pressure-guaranteed-outcome':'paid-final-pressure-delivered-contrast-missing']:[])];
  if(preSynthesisErrors.length){
   const report={meta,sections,cover:null,finalJudgment:null};
   const qa={pass:false,errors:preSynthesisErrors,warnings:adviceWarnings};

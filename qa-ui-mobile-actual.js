@@ -23,6 +23,15 @@ async function probe(){
  assert.equal(rehearsal.actualModelCalls,0);
  assert.equal(rehearsal.result.report.meta.deliveryContract.actualTopicCount,12);
  const report=rehearsal.result.report;
+ // This second fixture is a private QA-only buyer-route preview. The
+ // production pressure purchase remains blocked; no browser generation.
+ const pressure=await require('./qa-authored-pressure-full-rehearsal').rehearse();
+ assert.equal(pressure.result.status,'ready');
+ assert.equal(pressure.normalRouteBlocked,true);
+ assert.equal(pressure.networkAttempts,0);
+ assert.equal(pressure.actualModelCalls,0);
+ assert.equal(pressure.result.report.meta.deliveryContract.actualTopicCount,11);
+ const pressureReport=pressure.result.report;
  const server=http.createServer((req,res)=>{
   const origin='http://127.0.0.1:'+server.address().port;
   const decision=classify(origin,req.method,origin+req.url);
@@ -118,16 +127,16 @@ async function probe(){
      stage='final-check';
      assert.equal(await page.locator('#reportCheckoutSection').count(),0);
      assert.match(await page.locator('#coverageSalesNotice').innerText(),/결제나 유료 AI 생성 요청은 진행하지 않습니다/);
-     const assertReport=async()=>{
+     const assertReport=async(expectedReport,topicCount)=>{
       stage='report-structure';
       await page.locator('#reportBody .report-contents').waitFor();
       const ids=await page.locator('#reportBody [data-report-id]').evaluateAll(nodes=>nodes.map(n=>n.dataset.reportId));
-      assert.deepEqual(ids,report.sections.map(x=>x.id));
-      assert.equal(await page.locator('#reportBody .copy-block').count(),12);
+      assert.deepEqual(ids,expectedReport.sections.map(x=>x.id));
+      assert.equal(await page.locator('#reportBody .copy-block').count(),topicCount);
       assert.equal(await page.locator('#reportBody .free-month-recap').count(),1);
       stage='report-volume';
       const volume=await page.locator('#reportBody .report-delivered-scope').innerText();
-      assert.match(volume,/6개 장 · 세부 풀이 12개 · 그중 출생월 복습 1개/);
+      assert(volume.includes('6개 장 · 세부 풀이 '+topicCount+'개 · 그중 출생월 복습 1개'));
       assert(!volume.includes('추가 세부 풀이'));
       // Detail sections use content-visibility:auto: exact offscreen
       // DOM content is checked first, then actual viewport presentation.
@@ -150,9 +159,9 @@ async function probe(){
       await layout(width+' annual detail');
 
       stage='report-summary';
-      assert((await page.locator('#reportBody .final-card').innerText()).includes(report.finalJudgment.headline));
-      assert((await page.locator('#reportBody .final-strengths').innerText()).includes(report.finalJudgment.strengths[0]));
-      assert((await page.locator('#reportBody .final-watchouts').innerText()).includes(report.finalJudgment.watchouts[0]));
+      assert((await page.locator('#reportBody .final-card').innerText()).includes(expectedReport.finalJudgment.headline));
+      assert((await page.locator('#reportBody .final-strengths').innerText()).includes(expectedReport.finalJudgment.strengths[0]));
+      assert((await page.locator('#reportBody .final-watchouts').innerText()).includes(expectedReport.finalJudgment.watchouts[0]));
       stage='report-contract';
       const scope=await page.evaluate(()=>{
        const cached=JSON.parse(sessionStorage.getItem('reportCompleted'));
@@ -167,14 +176,39 @@ async function probe(){
      await page.evaluate(report=>sessionStorage.setItem('reportCompleted',JSON.stringify({
       status:'ready',report,deliveryContractRequired:true})),report);
      await page.reload({waitUntil:'domcontentloaded'});
-     await assertReport();
+     await assertReport(report,12);
      stage='money-navigation';
      const link=page.locator('.report-contents a[href="#detail-money"]');
      await link.click();await page.locator('#detail-money').waitFor({state:'visible'});
      await layout(width+' money detail');
      stage='final-check';
      await page.reload({waitUntil:'domcontentloaded'});
-     await assertReport();
+     await assertReport(report,12);
+     stage='pressure-preview-cache';
+     await page.evaluate(report=>sessionStorage.setItem('reportCompleted',JSON.stringify({
+      status:'ready',report,deliveryContractRequired:true})),pressureReport);
+     await page.reload({waitUntil:'domcontentloaded'});
+     await assertReport(pressureReport,11);
+     const checkPressure=async()=>{
+      stage='pressure-preview-body';
+      const p=page.locator('#detail-saju_core .copy-block p').filter({hasText:'마감 일정을 조정할 때'});
+      assert.equal(await p.count(),1);
+      await p.scrollIntoViewIfNeeded();await p.waitFor({state:'visible'});
+      await page.waitForFunction(()=>{
+       const e=[...document.querySelectorAll('#detail-saju_core .copy-block p')].find(x=>x.textContent.includes('마감 일정을 조정할 때'));
+       if(!e)return false;const b=e.getBoundingClientRect();
+       return b.width>0&&b.height>0&&b.top<innerHeight&&b.bottom>0&&e.innerText.includes('업무 요청을 거절할 때');
+      });
+      const text=await p.innerText();
+      assert(text.includes('담당자가 승인할 수 있는 납기'));
+      assert(text.includes('대체 담당자가 있는지'));
+      await layout(width+' pressure preview');
+     };
+     await checkPressure();
+     stage='pressure-preview-cache';
+     await page.reload({waitUntil:'domcontentloaded'});
+     await assertReport(pressureReport,11);
+     await checkPressure();
      stage='report-network-counts';
      const counts={prohibited,pageErrors,dialogs,configReads};
      console.log('UI_MOBILE_FINAL_COUNTS='+JSON.stringify(counts));

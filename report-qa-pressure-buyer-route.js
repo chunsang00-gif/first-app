@@ -37,7 +37,8 @@ function inspectConditions(text){
   .normalize('NFKC').replace(/[^가-힣a-z0-9]/gi,'');
  const first=(passages?.first||[]).map(x=>suffix(x.anchor));
  const second=(passages?.second||[]).map(x=>suffix(x.anchor));
- return first.some(a=>a.length>=18&&second.some(b=>b.length>=18&&a!==b))?
-  []:['pressure-two-choices-lack-distinct-conditions'];
+ if(!first.some(a=>a.length>=18&&second.some(b=>b.length>=18&&a!==b)))
+  return ['pressure-two-choices-lack-distinct-conditions'];
+ return require('./report-paid-pressure-choice-conditions').inspect(text);
 }
 module.exports={enabled,inspectConditions};

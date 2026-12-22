@@ -23,13 +23,7 @@ function inspectWorkAndLearningCriteria(report,question){
 // paid paragraph; a citation or a question alone is not a delivered answer.
 const PRESSURE_QUESTION='업무 압박 때문에 마감 일정을 조정할지 업무 요청을 거절할지 고민입니다.';
 function pressureChoices(text){
- const owned=require('./report-paid-core-two-choice-passages').owned(text,PRESSURE_QUESTION);
- const first=(owned?.first||[]).filter(x=>/(?:마감|일정|기한|납기)/.test(x.anchor)&&
-  /(?:조정|연기|미루|늘리|변경)/.test(x.anchor));
- const second=(owned?.second||[]).filter(x=>/(?:업무|요청)/.test(x.anchor)&&
-  /(?:거절|반려|거부|돌려보내|맡지\s*않)/.test(x.anchor));
- return first.some(a=>second.some(b=>a.i!==b.i))&&
-  require('./report-paid-core-two-choice-value').inspect(text,PRESSURE_QUESTION).length===0;
+ return require('./report-paid-pressure-choice-conditions').inspect(text).length===0;
 }
 function inspectPressureContrast(report,packet){
  if(packet?.person?.readerDecision!==PRESSURE_QUESTION||
@@ -44,6 +38,8 @@ function inspectPressureContrast(report,packet){
  const result={applicable:true,delivered:false};
  if(report?.meta?.readerDecision!==PRESSURE_QUESTION||!Array.isArray(report.sections)||
     new Set(report.sections.map(s=>s?.id)).size!==report.sections.length)return result;
+ const pressurePolicy=require('./report-paid-pressure-choice-conditions');
+ if(pressurePolicy.guaranteedOutcome(pressurePolicy.visibleBodyFields(report.sections)))return {...result,outcomeRejected:true};
  const core=report.sections.find(s=>s?.id==='saju_core');
  if(!Array.isArray(core?.bodyTopics)||!Array.isArray(core.body)||
     core.bodyTopics.length!==core.body.length||
@@ -66,11 +62,22 @@ function inspect(report,packet){
  const normalized=question.trim();
  const pressure=inspectPressureContrast(report,packet);
  if(pressure){
-  const finalText=[...(Array.isArray(report.finalJudgment?.body)?report.finalJudgment.body:[]),
-   report.finalJudgment?.closingQuestion].filter(x=>typeof x==='string').join(' ');
-  return {...empty(),applicable:true,errors:!pressure.delivered?
-   ['paid-final-pressure-delivered-contrast-missing']:!pressureChoices(finalText)?
-   ['paid-final-pressure-summary-contrast-missing']:[]};
+  const final=report.finalJudgment||{};
+  // Closing text may not repair a one-sided or boilerplate final body.
+  const body=(Array.isArray(final.body)?final.body:[]).filter(x=>typeof x==='string').join('\n');
+  const fields=[final.headline,...(Array.isArray(final.body)?final.body:[]),
+   ...(Array.isArray(final.strengths)?final.strengths:[]),...(Array.isArray(final.watchouts)?final.watchouts:[]),
+   ...(Array.isArray(final.routines)?final.routines.flatMap(r=>[r?.trigger,r?.action,r?.reason]):[]),
+   final.closingQuestion,final.afterClosingText,
+   report.cover?.headline,report.cover?.description,
+   ...(Array.isArray(report.cover?.keywords)?report.cover.keywords:[]),
+   ...(Array.isArray(report.cover?.highlights)?report.cover.highlights.flatMap(h=>[h?.title,h?.description]):[])];
+  const errors=pressure.outcomeRejected?[]:!pressure.delivered?['paid-final-pressure-delivered-contrast-missing']:
+   !pressureChoices(body)?['paid-final-pressure-summary-contrast-missing']:[];
+  const pressurePolicy=require('./report-paid-pressure-choice-conditions');
+  if(pressurePolicy.guaranteedOutcome([...fields,...pressurePolicy.visibleBodyFields(report.sections)]))
+   errors.push('paid-final-pressure-guaranteed-outcome');
+  return {...empty(),applicable:true,errors};
  }
  const misplaced=inspectWorkAndLearningCriteria(report,normalized);
  const decision=report.sections.find(s=>s?.id==='decision');
