@@ -6,7 +6,7 @@ const {Solar,Lunar}=require('lunar-javascript');
 const solarTerms=require('./report-solar-term-timing');
 // Only explicitly recognized Korean clocks in the modern no-DST range.
 // lunar-javascript's term ephemeris adds 1/3 day (UTC+8); KST is UTC+9.
-const modernKorea=/^(?:대한민국|한국|서울(?:특별시)?|부산(?:광역시)?|대구(?:광역시)?|인천(?:광역시)?|광주(?:광역시)?|대전(?:광역시)?|울산(?:광역시)?|세종(?:특별자치시)?|수원시?|안성시?|제주(?:시|특별자치도)?)$/;
+const modernKorea=/^(?:대한민국|한국|서울(?:특별시)?|부산(?:광역시)?|대구(?:광역시)?|인천(?:광역시)?|광주(?:광역시)?|대전(?:광역시)?|울산(?:광역시)?|세종(?:특별자치시)?|(?:(?:경기(?:도)?)[ \t]*)?(?:수원|안성|평택)시?|제주(?:시|특별자치도)?)$/;
 function termClockOffset(input,solar){
  return solar.getYear()>=1989&&modernKorea.test(String(input.birthplace??'').trim())?1:0;
 }

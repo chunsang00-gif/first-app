@@ -83,20 +83,35 @@ async function boundaryWiring(){
  const start=html.indexOf("$('#next').onclick=async()=>{");
  const end=html.indexOf('// The result page must update',start);
  assert(start>=0&&end>start);
- async function calculate(path,options){
+ async function invoke(path,options){
   assert.equal(path,'/api/calculate');
   const req=Object.assign(new EventEmitter(),{url:path,method:options.method,headers:{},socket:{remoteAddress:'127.0.0.1'}});
   let status,packet;
   const request=handler(req,{writeHead(code){status=code;},end(json){packet=JSON.parse(json);}});
   req.emit('data',options.body);req.emit('end');await request;
+  return {status,packet};
+ }
+ async function calculate(path,options){
+  const {status,packet}=await invoke(path,options);
   assert.equal(status,422);
   return {ok:false,json:async()=>packet};
  }
+ for(const birthplace of ['서울','평택','경기도 안성','경기도평택시']){
+  for(const [birthTime,year,month] of [['04:30','乙巳','己丑'],['05:15','丙午','庚寅']]){
+   const input={...base,calendar:'solar',birthDate:'2026-02-04',birthTime,birthplace,unknownBirthTime:false};
+   const {status,packet}=await invoke('/api/calculate',{method:'POST',body:JSON.stringify(input)});
+   assert.equal(status,200);
+   assert.equal(packet.chart.year,year);
+   assert.equal(packet.chart.month,month);
+   assert.equal(packet.calculationPolicy.solarTermClock,'Asia/Seoul');
+  }
+ }
+ for(const birthplace of ['서울','평택','경기도 안성','경기도평택시'])
  for(const [birthTime,unknownBirthTime,field,message] of [
   ['05:02',false,'time','절기 경계와 겹치는 시간이에요. 분 단위 입력만으로는 풀이 기준을 확정할 수 없어요.'],
   ['',true,'unknownTime','이 날짜는 출생 시간에 따라 풀이 기준이 달라져요. 출생 시간을 확인해 입력해 주세요.']
  ]){
-  const input={...base,calendar:'solar',birthDate:'2026-02-04',birthTime,unknownBirthTime};
+  const input={...base,calendar:'solar',birthDate:'2026-02-04',birthTime,unknownBirthTime,birthplace};
   const button={disabled:false,textContent:'다음'},seen=[];
   const context={step:1,$:()=>button,val:()=>true,data:()=>input,window:{},verifiedStepOne:null,
    clearInputError(){},inputError:(...args)=>seen.push(args),alert:msg=>seen.push(['alert',msg]),fetch:calculate};

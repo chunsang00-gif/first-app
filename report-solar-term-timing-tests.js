@@ -145,3 +145,50 @@ assert.equal(calendar.calculate({...korean,birthTime:'04:30',birthplace:'도쿄'
 assert.deepEqual(calendar.calculate({...korean,birthDate:'1988-02-04',birthTime:'04:30'}).chart,
  calendar.calculate({...korean,birthDate:'1988-02-04',birthTime:'04:30',birthplace:'도쿄'}).chart);
 console.log('PASS KASI Korean Ipchun boundary: solar/lunar, missing precision, original day/hour and legacy fallback');
+
+// Recognized Gyeonggi city aliases must select the same actual production
+// clock as Seoul. Unsupported or ambiguous text must not infer a timezone.
+const production=require('./production-pipeline-node');
+const koreanCities=['서울','안성','안성시','평택','평택시','경기도 안성','경기도 안성시','경기도 평택','경기도 평택시','경기 평택시','경기도 수원','수원시','경기도평택시','경기도  안성시'];
+const fallbackCities=['도쿄','미국 평택','평택 미국','충청남도 평택','경기도 서울','평택역','경기도','테스트도시','',undefined];
+for(const [solarDate,lunarDate,cases] of [
+ ['2026-02-04','2025-12-17',[['04:30','乙巳','己丑'],['05:02'],['05:15','丙午','庚寅']]],
+ // KASI provisional calendar table: https://astro.kasi.re.kr/kor/life/post/calendarData?search_year=2027
+ ['2027-02-04','2026-12-28',[['10:45','丙午','辛丑'],['10:46'],['10:47','丁未','壬寅']]]
+]){
+ const sample={calendar:'solar',birthDate:solarDate,gender:'male',mbti:'ISFP'};
+ for(const birthplace of koreanCities){
+  for(const [birthTime,wantYear,wantMonth] of cases){
+   const birth={...sample,birthTime,birthplace};
+   const actual=production.calculate(birth);
+   const lunar=production.calculate({...birth,calendar:'lunar',birthDate:lunarDate});
+   const packet=facts.build(birth);
+   if(!wantYear){
+    assert.equal(actual.status,'blocked_birth_minute_solar_term_boundary',birthplace+' '+solarDate+' '+birthTime);
+    assert.equal(lunar.status,actual.status);
+    assert.equal(packet.status,'blocked');
+   }else{
+    assert.equal(actual.status,'complete',birthplace+' '+solarDate+' '+birthTime);
+    assert.equal(actual.chart.year,wantYear,birthplace+' '+solarDate+' '+birthTime);
+    assert.equal(actual.chart.month,wantMonth);
+    assert.equal(actual.provenance.year.solarTermClock,'Asia/Seoul');
+    assert.deepEqual(lunar.chart,actual.chart);
+    assert.deepEqual(packet.chart,actual.chart);
+    const legacy=production.calculate({...birth,birthplace:'도쿄'});
+    assert.equal(actual.chart.day,legacy.chart.day);
+    assert.equal(actual.chart.hour,legacy.chart.hour);
+   }
+  }
+  assert.equal(production.calculate({...sample,birthplace,unknownBirthTime:true}).status,'blocked_birth_time_solar_term_boundary');
+ }
+ const legacy=production.calculate({...sample,birthTime:cases[0][0],birthplace:'도쿄'});
+ for(const birthplace of fallbackCities){
+  const actual=production.calculate({...sample,birthTime:cases[0][0],birthplace});
+  assert.equal(actual.status,legacy.status);
+  assert.deepEqual(actual.chart,legacy.chart);
+  assert.equal(actual.provenance.year.solarTermClock,undefined);
+ }
+}
+const before1989={calendar:'solar',birthDate:'1988-02-04',birthTime:'04:30',gender:'male',mbti:'ISFP'};
+assert.deepEqual(calendar.calculate({...before1989,birthplace:'경기도 평택'}).chart,calendar.calculate({...before1989,birthplace:'도쿄'}).chart);
+console.log('PASS Korean city aliases and exact solar boundaries for production + facts, solar/lunar; no model calls');
