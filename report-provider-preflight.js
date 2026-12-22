@@ -125,6 +125,19 @@ function inspect(prompt,payload,schema){
        !exact(basis.interpretation,fixed.interpretation)||!exact(basis.condition,fixed.condition)||!exact(basis.limit,fixed.limit))
      note('annual-optional-reader-source-or-enums-drift:'+topic);
    }
+   const stress=id==='stress'&&directive.sourceOwnedStressConditionalReader;
+   if(id==='stress'){
+    const reader=require('./report-paid-stress-reader');let fresh=null;
+    try{fresh=reader.build(prompt,topic,directive,payload.source);}catch{note('stress-conditional-calculation-unverified');}
+    if(!require('node:util').isDeepStrictEqual(fresh,stress||null))note('stress-conditional-source-drift');
+    if(stress){
+     const exact=(field,value)=>JSON.stringify(field?.enum)===JSON.stringify([value]);
+     const header=reader.header(task.topics),fields=chapters.properties[id]?.properties;
+     if(!exact(leaf.properties?.label,stress.label)||!exact(leaf.properties?.text,stress.text)||
+       !exact(basis.interpretation,stress.interpretation)||!exact(basis.condition,stress.condition)||!exact(basis.limit,stress.limit)||
+       (header&&(!exact(fields?.title,header.title)||!exact(fields?.keyJudgment,header.keyJudgment))))note('stress-conditional-writer-enums-drift');
+    }
+   }
    const handover=id==='career'&&topic==='teamwork'&&directive.sourceOwnedTeamworkHandover;
    if(id==='career'&&topic==='teamwork'){
     let rebuilt=null;
@@ -201,7 +214,7 @@ function inspect(prompt,payload,schema){
       note('annual-primary-repeat-source-or-enums-drift');
     }
    }
-   const expectedWireRefs=hour?.sourceRefs||triad?.sourceRefs||career?.sourceRefs||handover?.sourceRefs||recap?.basis?.refs||[...refs];
+   const expectedWireRefs=hour?.sourceRefs||triad?.sourceRefs||career?.sourceRefs||handover?.sourceRefs||stress?.sourceRefs||recap?.basis?.refs||[...refs];
    if(hour&&(hour.kind!=='buyer-choice-hour-symbolic-extension-v1'||
       hour.distinctFromFreeVisibleNatal!==true||
       expectedWireRefs.length!==2||

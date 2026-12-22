@@ -1031,6 +1031,13 @@ function compile(prompt){
     selected.buyerCurrentQuestion=scoped;
    }
   }
+  if(task.chapters.stress){
+   const stressReader=require('./report-paid-stress-reader');
+   for(const [id,topic] of Object.entries(task.chapters.stress.topics)){
+    const fixed=stressReader.build(prompt,id,topic,source);
+    if(fixed)topic.sourceOwnedStressConditionalReader=fixed;
+   }
+  }
   // The only purpose of this batch is Saju core: do not show the writer
   // unrelated roots, clashes, annual events, MBTI or other natal positions
   // that its output schema forbids citing. Keep full calculated facts in the
@@ -1151,6 +1158,10 @@ function schema(prompt,transport){
  const result=structuredClone(transport),ids=Object.keys(payload.source);
  if(!ids.length)throw Error('No verified sources for body writing');
  for(const [chapterId,chapter] of Object.entries(result.properties.chapters.properties)){
+  if(chapterId==='stress'){
+   const header=require('./report-paid-stress-reader').header(payload.task.chapters.stress?.topics);
+   if(header){chapter.properties.title.enum=[header.title];chapter.properties.keyJudgment.enum=[header.keyJudgment];}
+  }
   if(chapterId==='relationship'){
    const header=require('./report-paid-natal-day-clash').canonicalHeader(payload.task.chapters[chapterId]?.topics);
    if(header){chapter.properties.title.enum=[header.title];chapter.properties.keyJudgment.enum=[header.keyJudgment];}
@@ -2104,6 +2115,14 @@ function schema(prompt,transport){
        s.observedStress!==false||s.diagnosedHealth!==false||
        s.predictedRecovery!==false)
      throw Error('PAID_STRESS_READING_SOURCE_DRIFT');
+    const fixed=require('./report-paid-stress-reader').build(prompt,topic,task,payload.source);
+    if(!require('node:util').isDeepStrictEqual(fixed,task.sourceOwnedStressConditionalReader??null))
+     throw Error('PAID_STRESS_CONDITIONAL_SCHEMA_DRIFT');
+    if(fixed){
+     p.properties.label.enum=[fixed.label];p.properties.text.enum=[fixed.text];
+     basis.properties.refs.items.enum=[...fixed.sourceRefs];
+     for(const k of ['interpretation','limit'])basis.properties[k].enum=[fixed[k]];
+    }
     basis.properties.condition.enum=[s.computedCondition];
     basis.properties.condition.description=
      '출생의 실제 십성 위치에 묶인 질문과 계산 관계를 정확히 기록한다. '+
@@ -2624,6 +2643,11 @@ function restoreEvidence(value,prompt){
  for(const id of prompt.requestedSections){
   const chapter=result.chapters?.[id];
   if(!chapter?.paragraphs)throw Error('AI report service missing grounded chapter');
+  if(id==='stress'){
+   const header=require('./report-paid-stress-reader').header(payload.task.chapters.stress?.topics);
+   if(header&&(chapter.title!==header.title||chapter.keyJudgment!==header.keyJudgment))
+    throw Error('AI report service stress chapter header mismatch');
+  }
   if(id==='relationship'){
    const header=require('./report-paid-natal-day-clash').canonicalHeader(payload.task.chapters[id]?.topics);
    if(header&&(prompt.facts?.calculationInput||chapter.paragraphs.conflict!=null||Object.hasOwn(chapter,'title')||Object.hasOwn(chapter,'keyJudgment'))&&
@@ -2863,6 +2887,12 @@ function restoreEvidence(value,prompt){
         s.sourceRefs.some(ref=>!allowed.has(ref)||!b.refs.includes(ref))||
         b.condition!==s.computedCondition)
       throw Error('AI report service stress applied condition missing: '+id+':'+topic);
+     const fixed=require('./report-paid-stress-reader').build(prompt,topic,task,payload.source);
+     if(!require('node:util').isDeepStrictEqual(fixed,task.sourceOwnedStressConditionalReader??null)||
+        (fixed&&(b.refs.length!==fixed.sourceRefs.length||new Set(b.refs).size!==fixed.sourceRefs.length||
+          !fixed.sourceRefs.every(ref=>allowed.has(ref)&&b.refs.includes(ref))||p.label!==fixed.label||p.text!==fixed.text||
+          b.interpretation!==fixed.interpretation||b.condition!==fixed.condition||b.limit!==fixed.limit)))
+      throw Error('AI report service stress conditional reader mismatch: '+topic);
     }
     if(task.sourceOwnedIntegratedInsight){
      const proof=task.sourceOwnedIntegratedInsight;
