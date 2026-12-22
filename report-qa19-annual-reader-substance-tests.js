@@ -52,11 +52,13 @@ for(const month of [2,5,8,11])for(const day of [7,21]){
 }
 assert.equal(tested,32);
 assert(kinds.size>=4,'real charts must exercise several different traditional roles');
-const secondaryTask={sourceOwnedAnnualDayContext:{mode:'secondary-table-only'}};
+const bridge=require('./report-paid-annual-day-context');
+const secondaryProof=bridge.build(facts.build(require('./qa-authored-money-full-rehearsal').INPUT,2027));
+const secondaryTask={sourceOwnedAnnualDayContext:secondaryProof};
 const base={text:'2027년의 연간 계산을 확인하고 조건을 비교하는 것이 좋습니다.'};
 assert.equal(readable.inspect(base,'year_2027','impact',secondaryTask),
  'secondary-day-relation-not-explained-in-reader-prose');
-assert.equal(readable.inspect({text:'2027년 지지와 태어난 날의 지지 사이에 부수적인 관계표 쌍이 계산됩니다. 이는 실제 만남이나 이별을 예측한 것이 아닙니다.'},'year_2027','impact',secondaryTask),null);
+assert.equal(readable.inspect({text:bridge.canonicalReader(secondaryProof).text},'year_2027','impact',secondaryTask),null);
 assert.equal(readable.inspect(base,'year_2027','impact',
  {sourceOwnedAnnualDayContext:{mode:'separate-chapter'}}),null);
 console.log('PASS QA19 annual paid prose meaning gate for 32 real charts and secondary day pair; zero paid API calls');

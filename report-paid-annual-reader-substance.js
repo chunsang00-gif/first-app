@@ -85,8 +85,8 @@ function inspect(paragraph,chapterId,topicId,task){
  }
  const day=task?.sourceOwnedAnnualDayContext;
  if(topicId==='impact'&&day?.mode==='secondary-table-only'){
-  if(!contextYear.test(content)||!contextDay.test(content)||
-     !relationMeaning.test(content))
+  const fixed=require('./report-paid-annual-day-context').canonicalReader(day);
+  if(!fixed||text!==fixed.text)
    return 'secondary-day-relation-not-explained-in-reader-prose';
  }
  return null;

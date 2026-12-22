@@ -59,13 +59,9 @@ for(const hour of ['08:20','20:20']){
 assert.equal(checked,128);
 assert(Object.values(groups).every(n=>n>0),'all three calculated day-pair states must be exercised');
 const {prompt,proof}=verifiedSecondary;
-const good={label:'2027년의 출생일 관계표',text:
- '2027년 지지와 태어난 날의 지지에서 부수적인 관계표 한 쌍이 계산됩니다. 이는 실제 인간관계의 갈등이나 결혼의 변화를 예측하는 결과가 아닙니다.',
- basis:{refs:['facts.targetYearBranchContext.annualContext.day'],
-  interpretation:'같은 출생일과 2027년 지지 사이에 부수 관계가 존재합니다.',
-  condition:proof.computedCondition,
-  limit:'충·육합이나 실제 인물 사이 사건을 측정하지 않았습니다.'}};
-const reply=x=>({chapters:{year_2027:{paragraphs:{impact:x}}}});
+const fixed=bridge.canonicalReader(proof);
+const good={label:fixed.label,text:fixed.text,basis:{refs:[proof.sourceRef],interpretation:fixed.interpretation,condition:fixed.condition,limit:fixed.limit}};
+const reply=x=>({chapters:{year_2027:{title:fixed.title,keyJudgment:fixed.keyJudgment,paragraphs:{impact:x}}}});
 const restored=writer.restoreEvidence(reply(good),prompt);
 assert.deepEqual(require('./report-source-ledger').usedPaths({
  evidence:restored.chapters.year_2027.evidence},'impact'),

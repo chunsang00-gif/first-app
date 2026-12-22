@@ -144,16 +144,17 @@ console.log('PASS self-reported choice appears only once in decision chapter, re
 // chapter navigation and the actual first-chapter HTML (including sharing).
 const recap=run('ISFP',null,false,false,true);
 assert(recap.html.includes('<details class="copy-block free-month-recap" id="topic-saju_core-1">'));
-assert(recap.html.includes('무료에서 이미 다룬 출생월 설명 · 유료 추가 풀이 아님'));
+assert(recap.html.includes('기존 무료 설계의 출생월 설명 · 별도 유료 가치로 보지 않음'));
 assert(recap.html.includes('새 출생시간의 독립적인 의미'));
 assert(recap.html.includes('무료 공개된 출생월의 전통적인 기질 풀이'));
-assert(recap.html.includes('실제로 작성된 분석: 6개 장 · 추가 세부 풀이 6개 · 무료 출생월 복습 1개(추가 유료 내용 아님)'));
-assert(recap.html.includes('추가 1개 · 무료 복습 1개'));
-assert(!recap.html.includes('7개 세부 풀이'));
+assert(recap.html.includes('실제로 작성된 분석: 6개 장 · 세부 풀이 7개 · 그중 출생월 복습 1개'));
+assert(recap.html.includes('작성 2개 · 출생월 복습 1개'));
+assert(recap.html.includes('작성 수는 기존 무료 설계와 비교한 새 유료 가치의 검증 결과가 아닙니다.'));
+assert(!recap.html.includes('추가 세부 풀이'));
 assert(!recap.html.includes('href="#topic-saju_core-1"'),
  'already FREE month text cannot be added to the premium-only topic navigation');
 const ordinary=run('ISFP');
-assert(!ordinary.html.includes('무료에서 이미 다룬 출생월 설명 · 유료 추가 풀이 아님'),
+assert(!ordinary.html.includes('기존 무료 설계의 출생월 설명 · 별도 유료 가치로 보지 않음'),
  'do not relabel a report slot as free unless its actual source topic is strength');
 // Work95: the ONLY buyer-specific answer may be the actual hour addition
 // in saju_core; no optional decision or money chapter needs to exist.
@@ -184,4 +185,4 @@ assert(!genericCore.html.includes('reader-decision-note'),
  'do not show a fabricated question-owner badge without responsive prose');
 console.log('PASS work95 live reader routes the full archived money buyer answer in first chapter and labels FREE month separately; no live provider');
 
-console.log('PASS work89 first paid core: month-only strength stays in source report but appears as clearly labeled collapsed FREE recap; customer counts exclude it');
+console.log('PASS work89 first paid core: month-only strength stays in source report but appears as clearly labeled collapsed FREE recap; customer counts clearly label it');

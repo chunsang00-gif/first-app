@@ -1142,6 +1142,14 @@ function schema(prompt,transport){
     chapter.properties.keyJudgment.enum=[header.keyJudgment];
    }
   }
+  if(chapterId==='year_2027'){
+   const header=require('./report-paid-annual-day-context').canonicalReader(
+    payload.task.chapters[chapterId]?.topics?.impact?.sourceOwnedAnnualDayContext);
+   if(header){
+    chapter.properties.title.enum=[header.title];
+    chapter.properties.keyJudgment.enum=[header.keyJudgment];
+   }
+  }
   delete chapter.properties.evidence;
   chapter.required=chapter.required.filter(k=>k!=='evidence');
   for(const [topic,slot] of Object.entries(chapter.properties.paragraphs.properties)){
@@ -2033,7 +2041,13 @@ function schema(prompt,transport){
      basis.properties.refs.description+=
       ' 이 문단에서 실제 '+day.secondary.join('·')+
       ' 관계를 설명한다면 '+day.sourceRef+'를 반드시 근거로 인용한다.';
-     basis.properties.condition.enum=[day.computedCondition];
+     const fixed=require('./report-paid-annual-day-context').canonicalReader(day);
+     if(!fixed)throw Error('PAID_ANNUAL_DAY_READER_SOURCE_DRIFT');
+     p.properties.label.enum=[fixed.label];
+     p.properties.text.enum=[fixed.text];
+     basis.properties.interpretation.enum=[fixed.interpretation];
+     basis.properties.condition.enum=[fixed.condition];
+     basis.properties.limit.enum=[fixed.limit];
     }
    }
    if(task.sourceOwnedAnnualIntegratedScope){
@@ -2525,6 +2539,15 @@ function restoreEvidence(value,prompt){
    if(header&&(chapter.title!==header.title||chapter.keyJudgment!==header.keyJudgment))
     throw Error('AI report service annual relationship chapter header source mismatch');
   }
+  if(id==='year_2027'){
+   const header=require('./report-paid-annual-day-context').canonicalReader(
+    payload.task.chapters[id]?.topics?.impact?.sourceOwnedAnnualDayContext);
+   // Partial change-only QA probes omit chapter headers. The normal strict
+   // provider response always has both; any impact paragraph also requires them.
+   if(header&&(chapter.paragraphs.impact!=null||Object.hasOwn(chapter,'title')||Object.hasOwn(chapter,'keyJudgment'))&&
+      (chapter.title!==header.title||chapter.keyJudgment!==header.keyJudgment))
+    throw Error('AI report service annual secondary day chapter header source mismatch');
+  }
   chapter.evidence=[];
   for(const [topic,p] of Object.entries(chapter.paragraphs)){
    // Prevent clearly invented adult history from a younger reader's draft
@@ -2734,9 +2757,15 @@ function restoreEvidence(value,prompt){
      if(id!=='year_2027'||topic!=='impact'||!computed||
         JSON.stringify(scope)!==JSON.stringify(computed)||
         (scope.mode==='secondary-table-only'&&
-         (!b.refs.includes(scope.sourceRef)||
+         (JSON.stringify(b.refs)!==JSON.stringify([scope.sourceRef])||
           b.condition!==scope.computedCondition)))
       throw Error('AI report service 2027 general day relation lacks verified scope: '+id+':'+topic);
+     if(scope.mode==='secondary-table-only'){
+      const fixed=require('./report-paid-annual-day-context').canonicalReader(computed);
+      if(!fixed||p.label!==fixed.label||p.text!==fixed.text||
+         b.interpretation!==fixed.interpretation||b.limit!==fixed.limit)
+       throw Error('AI report service annual secondary day reader meaning mismatch: '+id+':'+topic);
+     }
     }
     if(task.sourceOwnedAnnualIntegratedScope){
      const actual=require('./report-paid-annual-integrated-scope')

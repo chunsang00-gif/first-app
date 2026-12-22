@@ -57,7 +57,6 @@ function build(report){
   new Set(s.bodyTopics).size===s.bodyTopics.length);
  const actualTopics=accurate?sections.reduce((n,s)=>n+s.body.length,0):null;
  const freeTopicCount=accurate?sections.reduce((n,s)=>n+s.bodyTopics.filter((_,i)=>freeMonthRecap(s,i)).length,0):null;
- const additionalTopicCount=actualTopics===null?null:actualTopics-freeTopicCount;
  const buyerChoice=root.REPORT_BUYER_QUESTION_LINKS?.locateDelivered(report)||null;
  const choiceShortcuts=buyerChoice?
   '<aside class="choice-shortcut" aria-label="고민과 관련된 실제 풀이"><strong>내가 적은 고민, 관련 풀이 바로가기</strong><p>실제로 제공된 장과 문단만 안내합니다.</p><div class="choice-shortcut-links">'+
@@ -79,8 +78,8 @@ function build(report){
  const keys=array(cover.keywords).filter(v=>typeof v==='string'&&v.trim()).slice(0,8);
  const nameText=name?esc(name):'독자';
  const summary=esc(sections.length+'개 장'+(actualTopics===null?'':
-  ' · 추가 세부 풀이 '+additionalTopicCount+'개'+
-  (freeTopicCount?' · 무료 출생월 복습 '+freeTopicCount+'개(추가 유료 내용 아님)':'')));
+  ' · 세부 풀이 '+actualTopics+'개'+
+  (freeTopicCount?' · 그중 출생월 복습 '+freeTopicCount+'개':'')));
  const chart=report?.meta?.chart||{};
  const chartRows=[['연주',chart.year],['월주',chart.month],['일주',chart.day],['시주',chart.hour]]
   .filter(row=>typeof row[1]==='string'&&row[1].trim());
@@ -106,7 +105,7 @@ function build(report){
   const paragraphs=s.body.map((text,i)=>{
    const recap=freeMonthRecap(s,i);
    return '<section class="topic'+(recap?' free-month-recap':'')+'" id="part-'+s.position+'-topic-'+(i+1)+'">'+
-    (recap?'<div class="recap-notice">무료에서 이미 다룬 출생월 설명 · 유료 추가 풀이 아님</div>':'')+
+    (recap?'<div class="recap-notice">기존 무료 설계의 출생월 설명 · 별도 유료 가치로 보지 않음</div>':'')+
     '<p>'+esc(text)+'</p></section>';
   }).join('');
   return '<article id="part-'+s.position+'"><h2>'+esc(chapterLabel(s.id))+'</h2>'+
@@ -139,12 +138,13 @@ function build(report){
   (cover.headline?'<h2>'+esc(cover.headline)+'</h2>':'')+
   (cover.description?'<p>'+esc(cover.description)+'</p>':'')+
   '<div class="scope">실제로 작성된 내용: '+summary+'</div>'+
+  (actualTopics===null?'':'<p class="subtle">작성 수는 기존 무료 설계와 비교한 새 유료 가치의 검증 결과가 아닙니다.</p>')+
   (keys.length?'<div class="keywords">'+keys.map(k=>'<span>#'+esc(k.replace(/^#+/,''))+'</span>').join('')+'</div>':'')+
   table+'</header>'+choiceShortcuts+
   '<nav aria-label="실제 작성된 장 목록"><strong>내 보고서 목차</strong><ol>'+
   sections.map(s=>'<li><a href="#part-'+s.position+'">'+esc(chapterLabel(s.id))+'</a> <small>('+
-   s.body.filter((_,i)=>!freeMonthRecap(s,i)).length+'개 추가 풀이'+
-   (s.body.some((_,i)=>freeMonthRecap(s,i))?' · 무료 복습 1개':'')+')</small></li>').join('')+
+   s.body.length+'개 작성'+
+   (s.body.some((_,i)=>freeMonthRecap(s,i))?' · 출생월 복습 1개':'')+')</small></li>').join('')+
   (finalContent?'<li><a href="#final">총평</a></li>':'')+
   '</ol></nav>'+body+finalContent+
   '<footer>이 파일에는 개인의 이름, 사주 해석 및 직접 입력한 고민이 포함될 수 있습니다. 외부에 공유하기 전에 내용을 확인하세요. '+

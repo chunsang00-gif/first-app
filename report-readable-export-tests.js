@@ -74,7 +74,7 @@ assert(html.includes('<html lang="ko">')&&html.includes('<style>'));
 assert(html.includes('Content-Security-Policy'));
 assert(!html.includes('<script'));
 assert(!html.includes('src="https://')&&!html.includes('href="https://'));
-assert(html.includes('실제로 작성된 내용: 9개 장 · 추가 세부 풀이 18개'));
+assert(html.includes('실제로 작성된 내용: 9개 장 · 세부 풀이 18개'));
 assert.equal((html.match(/<article id="part-/g)||[]).length,9);
 assert.equal((html.match(/<section class="topic" id="part-\d+-topic-\d+">/g)||[]).length,18);
 assert(!html.includes('2027년 직업')&&!html.includes('제외되어야 할 연도 장'));
@@ -101,15 +101,17 @@ const coreRecap=structuredClone(report);
 coreRecap.sections[0].bodyTopics=['temperament','strength'];
 coreRecap.sections[0].bodyLabels=['추가 출생시간 풀이','출생월 기본 복습'];
 const recapHtml=exp.build(coreRecap);
-assert(recapHtml.includes('실제로 작성된 내용: 9개 장 · 추가 세부 풀이 17개 · 무료 출생월 복습 1개(추가 유료 내용 아님)'));
+assert(recapHtml.includes('실제로 작성된 내용: 9개 장 · 세부 풀이 18개 · 그중 출생월 복습 1개'));
+assert(recapHtml.includes('작성 수는 기존 무료 설계와 비교한 새 유료 가치의 검증 결과가 아닙니다.'));
+assert(!recapHtml.includes('추가 세부 풀이'));
 assert(recapHtml.includes('class="topic free-month-recap" id="part-1-topic-2"'));
-assert(recapHtml.includes('무료에서 이미 다룬 출생월 설명 · 유료 추가 풀이 아님'));
+assert(recapHtml.includes('기존 무료 설계의 출생월 설명 · 별도 유료 가치로 보지 않음'));
 assert(recapHtml.includes('작성된 두 번째 풀이 1'),
  'the original month paragraph remains available in the offline evidence record');
-assert(recapHtml.includes('1개 추가 풀이 · 무료 복습 1개'));
+assert(recapHtml.includes('2개 작성 · 출생월 복습 1개'));
 assert.equal((recapHtml.match(/<section class="topic(?: free-month-recap)?" id="part-\d+-topic-\d+">/g)||[]).length,18,
  'labeling the free source must not silently delete evidence or change delivered section shape');
-assert(!html.includes('무료에서 이미 다룬 출생월 설명 · 유료 추가 풀이 아님'),
+assert(!html.includes('기존 무료 설계의 출생월 설명 · 별도 유료 가치로 보지 않음'),
  'do not mislabel missing or unknown topic IDs as a verified free month slot');
 
 const withoutMbti=structuredClone(report);withoutMbti.meta.mbti='모름';
@@ -135,14 +137,14 @@ assert(!html.includes('시간 모름 — 출생시간을 입력하지 않아 계
  'the known-time sample must not be misrepresented as unknown');
 const narrow=structuredClone(report);narrow.sections=narrow.sections.slice(0,3);
 const narrowHtml=exp.build(narrow);
-assert(narrowHtml.includes('실제로 작성된 내용: 3개 장 · 추가 세부 풀이 6개'));
+assert(narrowHtml.includes('실제로 작성된 내용: 3개 장 · 세부 풀이 6개'));
 assert.equal((narrowHtml.match(/<article id="part-/g)||[]).length,3);
 assert.equal((narrowHtml.match(/<section class="topic" id="part-\d+-topic-\d+">/g)||[]).length,6);
 assert(!narrowHtml.includes('직업 본문에 있는 내용'),'omitted chapter highlights cannot leak into export');
 const legacy=structuredClone(narrow);for(const item of legacy.sections)delete item.bodyTopics;
 const legacyHtml=exp.build(legacy);
 assert(legacyHtml.includes('실제로 작성된 내용: 3개 장'));
-assert(!legacyHtml.includes('추가 세부 풀이 6개'),
+assert(!legacyHtml.includes('세부 풀이 6개'),
  'legacy data without source-owned topic IDs must not claim exact volume');
 const malicious=structuredClone(narrow);malicious.meta.name='<img src=x onerror=alert(9)>';
 malicious.sections[0].body[0]='</article><script>alert(9)</script>';
@@ -175,8 +177,8 @@ assert(firstOnlyHtml.includes('href="#part-1-topic-1"'));
 assert(firstOnlyHtml.includes('>출생시간에서 추가된 선택 풀이</a>'));
 assert(firstOnlyHtml.includes('id="part-1-topic-1"'));
 assert(!firstOnlyHtml.includes('href="#part-1-topic-2"'));
-assert(firstOnlyHtml.includes('무료에서 이미 다룬 출생월 설명 · 유료 추가 풀이 아님'));
-assert(firstOnlyHtml.includes('추가 세부 풀이 1개 · 무료 출생월 복습 1개'));
+assert(firstOnlyHtml.includes('기존 무료 설계의 출생월 설명 · 별도 유료 가치로 보지 않음'));
+assert(firstOnlyHtml.includes('세부 풀이 2개 · 그중 출생월 복습 1개'));
 assert(firstOnlyHtml.includes('<strong>내가 직접 적은 고민</strong>'));
 assert.equal(firstOnlyHtml.split(moneyQuestion).length-1,1);
 assert(!firstOnlyHtml.includes('>선택·결정 풀이</a>'),

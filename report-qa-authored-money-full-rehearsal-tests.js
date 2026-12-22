@@ -90,5 +90,16 @@ function clientRender(report){
  assert.equal(report.meta.deliveryContract.actualChapterCount,6);
  assert.equal(report.meta.deliveryContract.actualTopicCount,12);
  assert.deepEqual(report.meta.deliveryContract.plannedIds,report.sections.map(s=>s.id));
+ const exportContext={window:{},console};
+ for(const file of ['report-paid-reader-question-domain.js','report-readable-export.js'])
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname,file),'utf8'),exportContext,{filename:file});
+ const exported=exportContext.window.REPORT_READER_EXPORT.build(report);
+ for(const output of [client.html,exported]){
+  assert(output.includes('6개 장 · 세부 풀이 12개 · 그중 출생월 복습 1개'));
+  assert(!output.includes('추가 세부 풀이'));
+  assert(output.includes('새 유료 가치의 검증 결과가 아닙니다.'));
+  assert(output.includes('태어난 날의 아래 글자는 개, 2027년의 아래 글자는 양'));
+ }
+
  console.log('PASS authored normal full rehearsal: 6 chapters, 12 delivered paragraphs, positive/one-sided/generic synthesis, owner-only mock HTTP reopen 200/403, real renderer DOM VM, no paid calls or sale approval');
 })().catch(e=>{console.error(e);process.exitCode=1});

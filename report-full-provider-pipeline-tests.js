@@ -203,11 +203,12 @@ function bodyResponse(p,strict,kind){
       '이라는 전통적 뜻을 설명합니다. '+paragraphs[topic].text;
    }
    if(id==='year_2027'&&topic==='impact'&&paragraphs[topic]&&
-      chapter.topics.impact?.sourceOwnedAnnualDayContext?.mode==='secondary-table-only')
-    paragraphs[topic].text=
-     '2027년의 지지와 태어난 날의 지지가 맞물리는 부수적인 관계표가 계산됐습니다. '+
-     '그 관계만으로 실제 인간관계에서 다툼이나 결혼이 생긴다고 판단할 수 없습니다. '+
-     paragraphs[topic].text;
+      chapter.topics.impact?.sourceOwnedAnnualDayContext?.mode==='secondary-table-only'){
+    const proof=chapter.topics.impact.sourceOwnedAnnualDayContext;
+    const fixed=require('./report-paid-annual-day-context').canonicalReader(proof);
+    assert(fixed);
+    paragraphs[topic]={label:fixed.label,text:fixed.text,basis:{refs:[proof.sourceRef],interpretation:fixed.interpretation,condition:fixed.condition,limit:fixed.limit}};
+   }
   }
   const chapterSchema=strict.properties.chapters.properties[id].properties;
   chapters[id]={title:chapterSchema.title.enum?.[0]||nouns[id]+' 검토',

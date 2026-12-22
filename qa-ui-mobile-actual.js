@@ -124,6 +124,11 @@ async function probe(){
       assert.deepEqual(ids,report.sections.map(x=>x.id));
       assert.equal(await page.locator('#reportBody .copy-block').count(),12);
       assert.equal(await page.locator('#reportBody .free-month-recap').count(),1);
+      const volume=await page.locator('#reportBody .report-delivered-scope').innerText();
+      assert.match(volume,/6개 장 · 세부 풀이 12개 · 그중 출생월 복습 1개/);
+      assert(!volume.includes('추가 세부 풀이'));
+      assert((await page.locator('#detail-year_2027').innerText()).includes('태어난 날의 아래 글자는 개, 2027년의 아래 글자는 양'));
+
       assert((await page.locator('#reportBody .final-card').innerText()).includes(report.finalJudgment.headline));
       assert((await page.locator('#reportBody .final-strengths').innerText()).includes(report.finalJudgment.strengths[0]));
       assert((await page.locator('#reportBody .final-watchouts').innerText()).includes(report.finalJudgment.watchouts[0]));

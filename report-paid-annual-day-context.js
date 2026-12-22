@@ -3,6 +3,8 @@
 // year_2027.impact paragraph. Never invent a paid relationship chapter.
 const relations=require('./report-branch-relations');
 const BRANCHES='子丑寅卯辰巳午未申酉戌亥';
+const ANIMALS=Object.freeze(Object.fromEntries([...BRANCHES].map((b,i)=>[b,['쥐','소','호랑이','토끼','용','뱀','말','양','원숭이','닭','개','돼지'][i]])));
+const POS=Object.freeze({year:'해',month:'달',hour:'시간'});
 const MAIN=new Set(['충','육합']),MINOR=new Set(['형','파','해']);
 function build(packet){
  const chart=packet?.chart,annual=packet?.targetYear?.pillar;
@@ -25,7 +27,7 @@ function build(packet){
  const sourceRef='facts.targetYearBranchContext.annualContext.day';
  const exactCondition='2027년 '+year+'와 출생일 '+day+
   '의 직접 관계표에서 '+(secondary.length?secondary.join('·'):'부수 관계가 없음')+
-  '이 확인되었습니다. 충·육합의 독립적 관계를 뜻하지 않으며 실제 사람 사이의 사건은 계산하지 않습니다.';
+  ' 관계가 확인되었습니다. 충·육합의 독립적 관계를 뜻하지 않으며 실제 사람 사이의 사건은 계산하지 않습니다.';
  const question=mode==='separate-chapter'?
   '2027년과 출생일의 충·육합 관계는 별도의 관계 장에서만 상세히 다룬다. 기본 2027년 장에서 같은 근거를 다시 풀거나 실제 만남·이별을 예측하지 않는다.':
   mode==='secondary-table-only'?
@@ -38,6 +40,9 @@ function build(packet){
   mode,sourceRef:mode==='secondary-table-only'?sourceRef:null,
   yearBranch:year,dayBranch:day,
   primary:Object.freeze(primary),secondary:Object.freeze(secondary),
+  ...(mode==='secondary-table-only'?{
+   otherDayRelations:original.otherRelationsTouchingDay.map(r=>({origin:r.origin,type:r.type,branches:r.branches,positions:[...r.positions]}))
+  }:{}),
   computedCondition:mode==='secondary-table-only'?exactCondition:null,
   readerBoundary:question,
   relationStrengthAssessed:false,transformationAssessed:false,
@@ -46,4 +51,30 @@ function build(packet){
   additionalPaidTopic:false
  });
 }
-module.exports={build};
+// Exact rendered observation, not a forecast or an independent paid topic.
+function canonicalReader(proof){
+ if(proof?.kind!=='verified-general-annual-day-context-scope-v1'||
+    proof.chapter!=='year_2027'||proof.topic!=='impact'||proof.mode!=='secondary-table-only'||
+    proof.sourceRef!=='facts.targetYearBranchContext.annualContext.day'||
+    proof.yearBranch!=='未'||!ANIMALS[proof.dayBranch]||
+    proof.relationStrengthAssessed!==false||proof.transformationAssessed!==false||
+    proof.personalRelationshipOutcomeObserved!==false||proof.additionalPaidTopic!==false||
+    proof.independentPaidRelationshipChapter!==false||
+    !Array.isArray(proof.otherDayRelations)||
+    JSON.stringify(relations.pairRelations(proof.dayBranch,proof.yearBranch))!==JSON.stringify(proof.secondary)||
+    ![1,2].includes(proof.secondary?.length)||proof.primary?.length!==0)return null;
+ const name=ANIMALS[proof.dayBranch];
+ const count=proof.secondary.length===2?'두 가지':'한 가지';
+ const intro='태어난 날의 아래 글자는 '+name+', 2027년의 아래 글자는 양을 나타냅니다. 전통 관계표에서 두 글자는 '+count+' 부수 관계에 해당하지만, 직접 마주 보는 배치나 짝을 이루는 배치는 확인되지 않습니다.';
+ const natalPairs=proof.otherDayRelations.filter(r=>r.origin==='natal'&&r.positions?.length===2&&r.positions.includes('day'));
+ const otherPositions=[...new Set(natalPairs.flatMap(r=>r.positions.filter(p=>p!=='day')))];
+ const overlap=otherPositions.length===1&&POS[otherPositions[0]]?
+   ' 태어난 날과 태어난 '+POS[otherPositions[0]]+'의 글자 사이에도 별도의 관계가 표시됩니다.':
+   otherPositions.length>1?' 태어난 날과 태어난 '+otherPositions.map(p=>POS[p]).filter(Boolean).join('·')+'의 글자 사이에도 별도의 관계가 표시됩니다.':
+   proof.otherDayRelations.length?' 태어난 날과 연결된 다른 배치도 관계표에 함께 표시됩니다.':'';
+ const limit='어느 관계가 더 강한지, 실제 갈등이나 만남·이별이 일어날지는 이 표만으로 판단하지 않습니다.';
+ return {title:'2027년 풀이의 의미와 한계',keyJudgment:'이 해의 계산으로 전통적인 해석 범위를 확인하되 실제로 일어날 일을 단정하지 않습니다.',label:'태어난 날과 2027년의 글자',text:intro+overlap+' '+limit,
+  interpretation:'태어난 날과 2027년의 두 글자에서 계산된 '+count+' 부수 관계를 다른 관계 종류와 구별합니다.',
+  condition:proof.computedCondition,limit};
+}
+module.exports={build,canonicalReader};
