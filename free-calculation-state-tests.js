@@ -37,7 +37,7 @@ assert.equal(state.key({...base,name:' 테스트 ',birthplace:' 서울 '}),
 for(const changed of [
  {birthDate:'1982-11-25'},{calendar:'solar'},{leapMonth:true},
  {unknownBirthTime:true},{birthTime:'14:21'},{gender:'female'},
- {mbti:'INTJ'},{name:'다른 사람'},{birthplace:'부산'},
+ {birthCountry:'KR'},{birthCountry:'OTHER'},{mbti:'INTJ'},{name:'다른 사람'},{birthplace:'부산'},
  {readerDecision:'다른 질문'}
 ]){
  assert.notEqual(state.key({...base,...changed}),state.key(base),

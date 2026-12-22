@@ -192,3 +192,14 @@ for(const [solarDate,lunarDate,cases] of [
 const before1989={calendar:'solar',birthDate:'1988-02-04',birthTime:'04:30',gender:'male',mbti:'ISFP'};
 assert.deepEqual(calendar.calculate({...before1989,birthplace:'경기도 평택'}).chart,calendar.calculate({...before1989,birthplace:'도쿄'}).chart);
 console.log('PASS Korean city aliases and exact solar boundaries for production + facts, solar/lunar; no model calls');
+
+// Explicit modern Korea supports arbitrary domestic city spelling without
+// changing the existing city-only API or claiming historical/overseas accuracy.
+const explicitCountry={calendar:'solar',birthDate:'2026-02-04',birthTime:'04:30',
+ birthplace:'청주',birthCountry:'KR',gender:'male',mbti:'ISFP'};
+assert.equal(calendar.calculate(explicitCountry).chart.year,'乙巳');
+assert.equal(calendar.calculate({...explicitCountry,birthTime:'05:02'}).status,'blocked_birth_minute_solar_term_boundary');
+assert.equal(calendar.calculate({...explicitCountry,birthCountry:'OTHER'}).status,'blocked_birth_country_clock_unverified');
+assert.equal(calendar.calculate({...explicitCountry,birthDate:'1988-02-04'}).status,'blocked_birth_country_clock_unverified');
+assert.equal(calendar.calculate({...explicitCountry,birthCountry:'bogus'}).status,'blocked_birth_country_clock_unverified');
+assert.equal(calendar.calculate({...explicitCountry,birthCountry:undefined}).chart.year,'丙午');

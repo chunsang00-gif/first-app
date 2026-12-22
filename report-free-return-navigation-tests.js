@@ -23,7 +23,7 @@ function el(id,value=''){
   scrollIntoView(){this.scrolled=true},
   querySelector(){return null},querySelectorAll(){return []}};
 }
-const ids=['inputError','birthYear','birthMonth','birthDay','time','city','name',
+const ids=['inputError','birthYear','birthMonth','birthDay','time','city','birthCountry','name',
  'mbti','unknownTime','leapMonth','readerDecision','bar','prev','next',
  'actions','reportTitle','reportMeta','reportBody','summary',
  'returnFromCoverageError','coverageBackToInput','returnToInput'];
@@ -183,6 +183,7 @@ const active=n=>screens[n-1].classList.contains('active');
  }
  Object.assign(els.birthYear,{value:'1994'});Object.assign(els.birthMonth,{value:'10'});
  Object.assign(els.birthDay,{value:'15'});Object.assign(els.time,{value:'02:20'});
+ els.birthCountry.value='KR';
  els.readerDecision.value='적금을 유지할지 대출을 상환할지 고민입니다.';
  ctx.fetch=dispatch;
  let view;
@@ -198,7 +199,9 @@ const active=n=>screens[n-1].classList.contains('active');
  await scheduled.shift()();
  assert.match(els.reportMeta.textContent,/1994-10-15 · 02:20 · 서울 · ISFP/);
  assert.deepEqual(requestPaths,['/api/calculate','/api/report-coverage']);
- const {birthplace,...withoutCity}=freePacket.calculationInput;
+ const {birthplace,birthCountry,...withoutCity}=freePacket.calculationInput;
+ assert.equal(birthCountry,'KR','actual wizard must carry explicit country to both server stages');
+ assert.match(confirmation,/대한민국/);
  assert.equal(birthplace,'서울','the actual wizard requires a city');
  assert.deepEqual(freePacket.chart,require('./report-facts-node').build(withoutCity).chart,
   'city required by wizard must not change the paired offline fixture chart');

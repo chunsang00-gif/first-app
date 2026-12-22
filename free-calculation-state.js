@@ -7,7 +7,7 @@
  ]);
  function key(input){
   if(!input||typeof input!=='object')return null;
-  return JSON.stringify(FIELDS.map(field=>{
+  const legacy=FIELDS.map(field=>{
    const v=input[field];
    if(field==='leapMonth'||field==='unknownBirthTime')return v===true;
    if(field==='birthplace'||field==='name'||field==='readerDecision')
@@ -26,7 +26,8 @@
     ];
    }
    return typeof v==='string'?v:'';
-  }));
+  });
+  return JSON.stringify(input.birthCountry===undefined?legacy:[...legacy,['birthCountry',input.birthCountry]]);
  }
  function matchesReady(result,input){
   if(result?.status!=='ready'||!result.calculationInput||!input)return false;

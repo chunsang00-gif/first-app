@@ -36,6 +36,9 @@ assert(!ui.includes('12개 장을 작성한 뒤'),'free scope loading must not p
 assert(ui.includes('showScopeError(e)')&&ui.includes('returnFromCoverageError'),'scope query failures must offer recovery');
 assert(ui.includes("leapMonth:Boolean($('#leapMonth')?.checked)"),
  'premium request input must preserve the checked leap-month field');
+assert(html.includes('id="birthCountry"')&&html.includes('for="birthCountry"'));
+assert(html.includes("birthCountry:val('birthCountry')"));
+assert(ui.includes("birthCountry:value('birthCountry')"));
 // A real lunar 2/30 must be selectable even when civil February has only
 // 28 or 29 days. The exact 29/30-day length is checked on the free server.
 assert.equal(birthDays.maxDays('lunar',1982,2),30);
@@ -84,7 +87,7 @@ async function boundaryWiring(){
  const end=html.indexOf('// The result page must update',start);
  assert(start>=0&&end>start);
  async function invoke(path,options){
-  assert.equal(path,'/api/calculate');
+  assert(['/api/calculate','/api/report-coverage'].includes(path));
   const req=Object.assign(new EventEmitter(),{url:path,method:options.method,headers:{},socket:{remoteAddress:'127.0.0.1'}});
   let status,packet;
   const request=handler(req,{writeHead(code){status=code;},end(json){packet=JSON.parse(json);}});
@@ -95,6 +98,26 @@ async function boundaryWiring(){
   const {status,packet}=await invoke(path,options);
   assert.equal(status,422);
   return {ok:false,json:async()=>packet};
+ }
+ // Explicit country is an input fact, not a guessed city alias.
+ const countryInput={...base,calendar:'solar',birthDate:'2026-02-04',
+  birthTime:'04:30',birthplace:'천안',birthCountry:'KR',unknownBirthTime:false};
+ const explicit=await invoke('/api/calculate',{method:'POST',body:JSON.stringify(countryInput)});
+ assert.equal(explicit.status,200);
+ assert.equal(explicit.packet.chart.year,'乙巳');
+ assert.equal(explicit.packet.calculationInput.birthCountry,'KR');
+ assert.equal(explicit.packet.calculationPolicy.solarTermClock,'Asia/Seoul');
+ const countryOffer=require('./report-checkout-offer').build(countryInput);
+ assert.equal(countryOffer.candidateTopicUpperBound,18);
+ assert.deepEqual(countryOffer,require('./report-checkout-offer').build({...countryInput,birthplace:'서울'}));
+ const coverage=await invoke('/api/report-coverage',{method:'POST',body:JSON.stringify(countryInput)});
+ assert.equal(coverage.status,200);
+ for(const input of [{...countryInput,birthTime:'05:02'},
+  {...countryInput,birthCountry:'OTHER',birthplace:'서울'},
+  {...countryInput,birthDate:'1988-02-04'}, {...countryInput,birthCountry:'invalid'}]){
+  assert.equal((await invoke('/api/calculate',{method:'POST',body:JSON.stringify(input)})).status,422);
+  assert.equal((await invoke('/api/report-coverage',{method:'POST',body:JSON.stringify(input)})).status,422);
+  assert.throws(()=>require('./report-checkout-offer').build(input));
  }
  for(const birthplace of ['서울','평택','경기도 안성','경기도평택시']){
   for(const [birthTime,year,month] of [['04:30','乙巳','己丑'],['05:15','丙午','庚寅']]){
