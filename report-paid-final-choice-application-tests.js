@@ -103,15 +103,22 @@ assert(incompleteMoney.errors.includes('paid-final-delivered-two-choice-contrast
 assert.deepEqual(inspect(adaptiveMoney(
  '적금을 유지할 때는 공동 지출을 치른 뒤에도 매달 남길 수 있는 금액을 먼저 확인합니다. 대출을 상환할 경우에는 수수료를 제하고 같은 기간에 실제로 줄일 이자를 비교합니다.'),moneyPacket).errors,[]);
 assert.equal(inspect(adaptiveMoney(moneyQuestion),moneyPacket).applicable,true);
-// Real chart and exact money question select the deterministic summary.
+// Real chart and exact money question must not select a deterministic summary.
 // Ensure its two conditions still pass the SAME final guard that buyers use.
 const moneyCalc=facts.build({calendar:'solar',gender:'male',mbti:'ISFP',
  birthDate:'1994-10-15',birthTime:'02:20',readerDecision:moneyQuestion},2027);
 const reviewedMoney=adaptiveMoney(moneyQuestion);
 reviewedMoney.sections[0].evidence=[
  'temperament: natal.hour.stem (근거); natal.hour.hidden.己 (근거) / 해석: 공동 부담과 남길 돈'];
-reviewedMoney.finalJudgment=compose(reviewedMoney,moneyCalc,{body:['기존 총평']});
-assert.equal(reviewedMoney.finalJudgment.headline,'상환에 쓸 수 있는 돈부터');
+const authoredMoney={headline:'두 선택의 서로 다른 기준',
+ body:['적금을 유지하려면 월 납입 뒤 생활비와 긴급 지출에 쓸 금액이 있는지 확인합니다. 대출을 상환할 경우에는 상환 비용을 제외하고 같은 기간에 줄어드는 이자와 상환 후 남는 현금을 비교합니다.'],
+ strengths:['같이 쓰는 돈에서 맡을 몫과 정기 비용을 구별하는 관점'],
+ watchouts:['실제 소득, 금리, 잔액은 알 수 없음'],
+ routines:[{trigger:'납입일이 정해질 때',action:'예정 지출 점검',reason:'남은 금액 확인'}],
+ closingQuestion:'현재 금융 자료가 없어 두 선택 중 하나를 결정하지 않습니다.'};
+reviewedMoney.finalJudgment=compose(reviewedMoney,moneyCalc,authoredMoney);
+assert.equal(reviewedMoney.finalJudgment,authoredMoney,
+ 'the actual authored two-choice summary and balanced details must not be replaced');
 assert.deepEqual(inspect(reviewedMoney,moneyCalc).errors,[]);
 
 const server=fs.readFileSync(path.join(__dirname,'report-server-contract.js'),'utf8');
@@ -143,8 +150,15 @@ const realRelatedMoney={...unresponsiveMoney,sections:[
    '적금을 유지할 때는 공동 지출을 치른 뒤에도 매달 남길 수 있는 금액을 먼저 확인합니다. 대출을 상환할 경우에는 수수료를 제하고 같은 기간에 실제로 줄일 이자를 비교합니다.']}
 ]};
 assert.equal(require('./report-paid-reader-question-domain').locateDelivered(realRelatedMoney)?.related?.topicId,'spending');
-assert.notEqual(compose(realRelatedMoney,moneyCalc,original),original,
- 'a rendered two-option money paragraph is eligible for a matching synthesis');
+assert.equal(compose(realRelatedMoney,moneyCalc,authoredMoney),authoredMoney,
+ 'a rendered two-option money paragraph must retain authored synthesis');
+const missingMoney={...realRelatedMoney,finalJudgment:compose(realRelatedMoney,moneyCalc,original)};
+assert.equal(missingMoney.finalJudgment,original);
+assert(inspect(missingMoney,moneyCalc).errors.length,'must reject absent authored answer, not invent one');
+const oneMoney={...authoredMoney,body:['대출을 상환할 경우 줄어드는 이자와 상환 후 남는 현금을 비교합니다. 먼저 실제 계약 금리를 살펴야 합니다.']};
+const oneMoneyReport={...realRelatedMoney,finalJudgment:compose(realRelatedMoney,moneyCalc,oneMoney)};
+assert.equal(oneMoneyReport.finalJudgment,oneMoney);
+assert(inspect(oneMoneyReport,moneyCalc).errors.includes('paid-final-delivered-two-choice-contrast-not-explained'));
 
 // Actual chart pressure fixture: citations alone did not answer the buyer.
 // A later deterministic rewrite must never manufacture a final answer.

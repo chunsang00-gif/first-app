@@ -1,0 +1,91 @@
+'use strict';
+// Actual normal whole-report path with manually authored synthetic Responses
+// replies, independent buyer-summary gate, mock saved result and client renderer.
+const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),
+ crypto=require('node:crypto'),vm=require('node:vm'),http=require('node:http'),{spawn}=require('node:child_process');
+const {rehearse}=require('./qa-authored-money-full-rehearsal');
+const scope=require('./qa-current-report-scope-rehearsal');
+const workbench=require('./report-full-manuscript-human-review');
+const id=crypto.randomUUID(),token='c'.repeat(64);
+async function reopen(result){
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'authored-money-reopen-'));
+ const {digest}=require('./report-job-access');
+ const store=require('./report-job-store').create(dir);
+ store.save(id,{status:'ready',result,createdAt:Date.now(),startedAt:Date.now(),accessHash:digest(token)});
+ const portServer=http.createServer();
+ let child;
+ try{
+  await new Promise((resolve,reject)=>{portServer.once('error',reject);portServer.listen(0,'127.0.0.1',resolve);});
+  const port=portServer.address().port;
+  await new Promise(resolve=>portServer.close(resolve));
+  child=spawn(process.execPath,['server.js'],{env:{PATH:process.env.PATH,HOME:os.tmpdir(),NODE_ENV:'test',
+   RENDER:'false',PORT:String(port),REPORT_STORAGE_DIR:dir,REPORT_MODEL_URL:'http://127.0.0.1:1/never-use',REPORT_MODEL:'local-mock-reopen'},stdio:['ignore','pipe','pipe']});
+  const base='http://127.0.0.1:'+port;
+  for(let i=0;i<80;i++){
+   try{if((await fetch(base+'/api/health')).ok)break;}catch{}
+   if(i===79)throw Error('mock reopen process did not start');
+   await new Promise(r=>setTimeout(r,30));
+  }
+  const url=base+'/api/report-status?id='+id;
+  const denied=await fetch(url,{headers:{'x-report-access-token':'d'.repeat(64)}});
+  assert.equal(denied.status,403);
+  const ok=await fetch(url,{headers:{'x-report-access-token':token}});
+  assert.equal(ok.status,200);const reopened=await ok.json();
+  assert.deepEqual(reopened.report,result.report);
+  assert.equal(reopened.customerSaleApproved,false);
+  assert.equal(reopened.releaseVerdict,'not-approved');
+  assert.equal(reopened.humanReviewRequired,true);
+  return reopened.report;
+ }finally{
+  if(child){child.kill();if(child.exitCode===null&&child.signalCode===null)await new Promise(r=>child.once('exit',r));}
+  fs.rmSync(dir,{recursive:true,force:true});
+ }
+}
+function clientRender(report){
+ const window={CHARACTER_ASSETS:{badge:()=>'<span></span>',hero:()=>'<span></span>',detail:()=>'<span></span>'},
+  LIVE_REPORT_UI:{input:()=>({mbti:'ISFP'})},REPORT_SHARE:{mount(){},mountFull(){}},addEventListener(){}};
+ const document={body:{classList:{add(){}}},getElementById(){return null}};
+ const target={innerHTML:'',closest(){return null},querySelector(){return null},querySelectorAll(){return []}};
+ const warnings=[];
+ const sandbox={window,document,console:{warn:(...x)=>warnings.push(x)},requestAnimationFrame:fn=>fn()};
+ for(const filename of ['report-paid-reader-question-domain.js','report-validator.js','report-renderer.js'])
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname,filename),'utf8'),sandbox,{filename});
+ const gate=window.REPORT_RENDERER.render(report,target);
+ for(const s of report.sections)assert(target.innerHTML.includes('id="detail-'+s.id+'"'));
+ assert(target.innerHTML.includes(report.finalJudgment.headline));
+ assert(target.innerHTML.includes(report.finalJudgment.strengths[0]));
+ assert(target.innerHTML.includes(report.finalJudgment.watchouts[0]));
+ return {gate,warnings,html:target.innerHTML};
+}
+(async()=>{
+ const m=scope.examine();
+ assert.equal(m.definedTopicCount,35);assert.equal(m.selectedUnionCount,28);
+ assert.equal(m.firstGateEligibleUnionCount,17);
+ assert.equal(m.rows.filter(r=>r.firstChapterEligible).length,1);
+ assert(m.rows.every(r=>r.priorFreeSamePair.length===2&&r.publicPreviewScopeOnly));
+ const a=await rehearse();
+ assert.equal(a.result.status,'ready');assert(a.result.qa.pass);
+ const delivered=a.result.qa.releaseGate.deliveryScope;
+ assert.equal(delivered.actualDeliveredChapters,6);
+ assert.equal(delivered.actualDeliveredTopics,12);
+ assert.equal(delivered.omittedEligibleTopicCount,5);
+ assert.equal(a.result.qa.releaseGate.releaseVerdict,'not-approved');
+ assert.equal(a.result.qa.releaseGate.technicalChecks,'passed');
+ assert.deepEqual(a.result.report.finalJudgment,a.authoredSummary,
+  'Actual synthesis must not overwrite authored balance and both buyer conditions');
+ for(const variant of ['one-sided','generic-both']){
+  const bad=await rehearse(variant);
+  assert.equal(bad.result.status,'rejected');
+  assert(bad.result.qa.buyerChoiceFinalReview.blockingCodes.includes('paid-final-delivered-two-choice-contrast-not-explained'));
+  assert.deepEqual(bad.result.report.finalJudgment,bad.authoredSummary,'reject instead of inventing a new final response');
+ }
+ const view=workbench.inspect(a.result),html=workbench.render(view);
+ assert.equal(view.chapterCount,6);assert.equal(view.topicCount,12);
+ assert(!view.saleApproved&&!view.providerProvenanceVerified);
+ assert(html.includes(a.authoredSummary.headline));
+ const report=await reopen(a.result),client=clientRender(report);
+ // This is the real client validator, not the stub used by older UI tests.
+ // Retain the observed warnings as an unresolved UI/contract gate.
+ console.log('AUTHORED_MONEY_CLIENT_GATE='+JSON.stringify({pass:client.gate.pass,errors:client.gate.errors}));
+ console.log('PASS authored normal full rehearsal: 6 chapters, 12 delivered paragraphs, positive/one-sided/generic synthesis, owner-only mock HTTP reopen 200/403, real renderer DOM VM, no paid calls or sale approval');
+})().catch(e=>{console.error(e);process.exitCode=1});

@@ -102,8 +102,14 @@ function inspect(report,packet){
  else if(present.length===0)
   errors.push('paid-final-buyer-question-not-applied-to-delivered-summary');
  else {
+  const exactSavingsLoan=topic==='money'&&[
+   '적금을 유지할지 대출을 상환할지 고민입니다.',
+   '대출을 상환할지 적금을 유지할지 고민입니다.'
+  ].includes(normalized);
   if(fullContrastExpected&&
-     !domain.addressesDeliveredQuestion(normalized,topic,authored))
+     (!domain.addressesDeliveredQuestion(normalized,topic,authored)||
+      (exactSavingsLoan&&require('./report-paid-core-two-choice-value')
+       .inspect(body.replace(normalized,'').trim(),normalized).length)))
    errors.push('paid-final-delivered-two-choice-contrast-not-explained');
   else if(matched.length>=2&&present.length<2)
    warnings.push('paid-final-buyer-choice-both-aspects-need-human-review');
@@ -117,31 +123,10 @@ function inspect(report,packet){
 }
 
 function composeWorkAndLearningSummary(report,packet,summary){
- if(!summary||typeof summary!=='object')return summary;
- const question=packet?.person?.readerDecision;
- if(question&&question===report?.meta?.readerDecision){
-  const core=report.sections.find(section=>section.id==='saju_core');
-  const refs=require('./report-source-ledger').usedPaths(core,'temperament');
-  const source=new Map(require('./report-fact-bindings').build(packet).map(row=>[row.id,row.tenGod]));
-  const inner=refs.find(ref=>ref.startsWith('natal.hour.hidden.'));
-  if(refs.includes('natal.hour.stem')&&source.get('natal.hour.stem')==='겁재'){
-   // The natal-only core can mention both hour symbols without answering
-   // the buyer. Synthesis may refine a delivered contrast, not invent it.
-   const deliveredMoney=source.get(inner)==='정재'&&
-    question==='적금을 유지할지 대출을 상환할지 고민입니다.'?
-    domain.locateDelivered(report):null;
-   if(deliveredMoney?.related||deliveredMoney?.coreAnswer)
-    return {...summary,headline:'상환에 쓸 수 있는 돈부터',body:[
-     '출생시간의 두 글자는 다음 달에 남길 돈을 따지기 전에 이미 함께 부담하기로 한 지출부터 보라는 쪽으로 읽습니다.',
-     '적금을 유지할 경우에는 공동 지출을 치른 뒤에도 매달 납입할 돈을 남길 수 있는지가 기준입니다.',
-     '대출을 먼저 갚는 경우에는 수수료를 빼고 같은 기간에 줄일 수 있는 이자와 상환에 쓴 뒤 남는 돈을 따로 확인합니다.'],
-     closingQuestion:'공동 지출을 치른 뒤에도 남는 금액이 두 선택의 한도입니다.',strengths:[],watchouts:[],routines:[]};
-
-  }
- }
- // Preserve the real model's summary for work/learning and mixed pressure.
- // Their verified final-choice reviews may reject a missing response;
- // source refs alone never justify manufacturing a different conclusion.
+ // Preserve the authored final judgement, including both choices, balance
+ // and routines. Even verified natal and delivered citations do not authorize
+ // inventing a different conclusion. The existing inspect gate rejects missing,
+ // generic or one-sided answers instead of silently repairing them.
  return summary;
 }
 module.exports={inspect,composeWorkAndLearningSummary,inspectPressureContrast};
