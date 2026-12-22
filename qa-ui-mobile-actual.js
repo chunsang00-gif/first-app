@@ -64,6 +64,14 @@ async function probe(){
      await open();
      stage='birth-input';
      await layout(width+' input');
+     stage='required-country';
+     await page.locator('#birthCountry').selectOption('');
+     await page.locator('#time').fill('04:30');
+     await page.locator('#next').click();
+     await page.locator('#birthCountry[aria-invalid="true"]').waitFor();
+     assert.match(await page.locator('#inputError').innerText(),/출생 국가를 선택/);
+     await layout(width+' missing country');
+     await open();
      stage='unsupported-country';
      await page.locator('#birthCountry').selectOption('OTHER');
      await page.locator('#time').fill('04:30');

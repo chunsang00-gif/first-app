@@ -203,3 +203,51 @@ assert.equal(calendar.calculate({...explicitCountry,birthCountry:'OTHER'}).statu
 assert.equal(calendar.calculate({...explicitCountry,birthDate:'1988-02-04'}).status,'blocked_birth_country_clock_unverified');
 assert.equal(calendar.calculate({...explicitCountry,birthCountry:'bogus'}).status,'blocked_birth_country_clock_unverified');
 assert.equal(calendar.calculate({...explicitCountry,birthCountry:undefined}).chart.year,'丙午');
+
+// Explicit Korea only: stable UTC+9 years after the 1961 transition and
+// before 1987/88 DST, as established by historical law and IANA Asia/Seoul.
+const historical={...explicitCountry,birthDate:'1982-02-04',birthTime:'12:44'};
+const histBefore=calendar.calculate(historical);
+assert.equal(histBefore.status,'complete');
+assert.equal(histBefore.chart.year,'辛酉');
+assert.equal(histBefore.chart.month,'辛丑');
+assert.equal(histBefore.source.solarTermClock,'Asia/Seoul');
+const histOld=calendar.calculate({...historical,birthCountry:undefined});
+assert.equal(histOld.chart.year,'壬戌');
+assert.equal(histBefore.chart.day,histOld.chart.day);
+assert.equal(histBefore.chart.hour,histOld.chart.hour);
+assert.equal(calendar.calculate({...historical,birthTime:'12:45'}).status,'blocked_birth_minute_solar_term_boundary');
+assert.equal(calendar.calculate({...historical,birthTime:'12:46'}).chart.year,'壬戌');
+assert.equal(calendar.calculate({...historical,unknownBirthTime:true}).status,'blocked_birth_time_solar_term_boundary');
+for(const year of [1962,1970,1986,1989]){
+ const d={...historical,birthDate:year+'-06-15'};
+ assert.equal(calendar.calculate(d).source.solarTermClock,'Asia/Seoul');
+}
+for(const year of [1960,1961,1987,1988]){
+ const d={...historical,birthDate:year+'-06-15'};
+ assert.equal(calendar.calculate(d).status,'blocked_birth_country_clock_unverified');
+ assert.equal(calendar.fortune(d).status,'unavailable_birth_country_clock_unverified');
+}
+// New historic KST support must not assert a decade start derived using
+// the previous clock. The exact existing library can shift its start year.
+const historicalFortune={...historical,birthDate:'1962-01-15',birthTime:'01:20'};
+assert.equal(calendar.fortune(historicalFortune).status,'unavailable_historical_kst_fortune_unverified');
+assert.equal(calendar.calculate(historicalFortune).status,'complete');
+assert.equal(calendar.fortune({...historicalFortune,birthCountry:undefined}).status,'complete');
+const hLunar=require('lunar-javascript').Solar.fromYmd(1982,2,4).getLunar();
+const lunarHistorical={...historical,calendar:'lunar',
+ birthDate:[hLunar.getYear(),String(Math.abs(hLunar.getMonth())).padStart(2,'0'),String(hLunar.getDay()).padStart(2,'0')].join('-')};
+assert.deepEqual(calendar.calculate(lunarHistorical).chart,histBefore.chart);
+const lunarCrossYear={...historical,calendar:'lunar',birthDate:'1961-12-15'};
+assert.equal(calendar.calculate(lunarCrossYear).source.solarTermClock,'Asia/Seoul',
+ 'the actual solar year, not the input lunar year, determines support');
+const offer=require('./report-checkout-offer'),coverage=require('./report-product-coverage');
+const oldOffer=offer.build({...historical,birthCountry:undefined});
+assert.equal(oldOffer.inputFingerprint,'a6c5197802978380002d3aa465fc928f3085805eec30f04f2bc4bd982b0ea052');
+assert.equal(oldOffer.digest,'d078355930712f5cfed6f898578cb79e4ce89591a544264752eddc0cac3f09f4');
+const corrected=offer.build(historical),estimate=coverage.calculate(historical).estimate;
+assert.notEqual(corrected.inputFingerprint,oldOffer.inputFingerprint);
+assert.equal(corrected.candidateTopicUpperBound,estimate.evidenceEligibleTopicUpperBound);
+assert.deepEqual(corrected.plannedChapterIds,estimate.chapters.filter(c=>c.includedInPlan).map(c=>c.id));
+assert.deepEqual(corrected,offer.build({...historical,birthplace:'서울'}));
+console.log('PASS stable historical KST years and exact historical offer scope; legacy checkout fingerprint retained');

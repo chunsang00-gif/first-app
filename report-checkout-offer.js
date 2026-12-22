@@ -35,8 +35,13 @@ function normalized(input){
  });
  if(calculated.status!=='complete')
   throw Error('ADAPTIVE_OFFER_PREVIEW_NOT_VERIFIED');
- if(calculated.source.solarTermClock==='Asia/Seoul')
+ if(calculated.source.solarTermClock==='Asia/Seoul'){
   canonical.birthplace='대한민국';
+  // Old KST city-only canonical fingerprints exist only from 1989.
+  // Historical corrected calculations must also carry explicit KR or
+  // their canonical coverage would silently revert to the old clock.
+  if(Number(calculated.solarDate.slice(0,4))<1989)canonical.birthCountry='KR';
+ }
  return canonical;
 }
 function build(input){

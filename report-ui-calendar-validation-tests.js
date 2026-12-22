@@ -119,6 +119,15 @@ async function boundaryWiring(){
   assert.equal((await invoke('/api/report-coverage',{method:'POST',body:JSON.stringify(input)})).status,422);
   assert.throws(()=>require('./report-checkout-offer').build(input));
  }
+ const historical={...countryInput,birthDate:'1982-02-04',birthTime:'12:44'};
+ const h=await invoke('/api/calculate',{method:'POST',body:JSON.stringify(historical)});
+ assert.equal(h.status,200);
+ assert.equal(h.packet.chart.year,'辛酉');
+ assert.equal(h.packet.fortune.status,'unavailable_historical_kst_fortune_unverified');
+ assert.deepEqual(h.packet.fortune.decades,[]);
+ assert.equal(h.packet.fortune.activeDecade,null);
+ assert.equal((await invoke('/api/report-coverage',{method:'POST',body:JSON.stringify(historical)})).status,200);
+ assert.equal((await invoke('/api/calculate',{method:'POST',body:JSON.stringify({...historical,birthTime:'12:45'})})).status,422);
  for(const birthplace of ['서울','평택','경기도 안성','경기도평택시']){
   for(const [birthTime,year,month] of [['04:30','乙巳','己丑'],['05:15','丙午','庚寅']]){
    const input={...base,calendar:'solar',birthDate:'2026-02-04',birthTime,birthplace,unknownBirthTime:false};

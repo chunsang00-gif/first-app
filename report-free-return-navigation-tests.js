@@ -33,6 +33,7 @@ Object.assign(els.birthMonth,{value:'11'});
 Object.assign(els.birthDay,{value:'24'});
 Object.assign(els.time,{value:'14:20'});
 Object.assign(els.city,{value:'서울'});
+Object.assign(els.birthCountry,{value:'KR'});
 Object.assign(els.name,{value:'검증용'});
 Object.assign(els.mbti,{value:'ISFP'});
 const screens=[1,2,3].map(i=>{const x=el('screen'+i);x.dataset.step=String(i);return x});
@@ -75,7 +76,7 @@ const active=n=>screens[n-1].classList.contains('active');
   'picker must support the server-wide birth year 1900 lower bound');
  for(const [id,msg] of [
   ['birthYear','출생연도를'],['birthMonth','출생월을'],
-  ['birthDay','출생일을'],['city','출생도시를'],
+  ['birthDay','출생일을'],['city','출생도시를'],['birthCountry','출생 국가를'],
   ['time','출생시간을'],['name','이름을']
  ]){
   const old=els[id].value;

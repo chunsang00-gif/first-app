@@ -4,12 +4,16 @@
  */
 const {Solar,Lunar}=require('lunar-javascript');
 const solarTerms=require('./report-solar-term-timing');
-// Only explicitly recognized Korean clocks in the modern no-DST range.
+// Legacy recognized city clocks remain unchanged; explicit KR also supports
+// stable historical UTC+9 years (1962–1986). 1961 transition and 1987/88
+// summer-clock years are deliberately not inferred.
 // lunar-javascript's term ephemeris adds 1/3 day (UTC+8); KST is UTC+9.
 const modernKorea=/^(?:대한민국|한국|서울(?:특별시)?|부산(?:광역시)?|대구(?:광역시)?|인천(?:광역시)?|광주(?:광역시)?|대전(?:광역시)?|울산(?:광역시)?|세종(?:특별자치시)?|(?:(?:경기(?:도)?)[ \t]*)?(?:수원|안성|평택)시?|제주(?:시|특별자치도)?)$/;
+function stableKoreanClockYear(year){return year>=1989||(year>=1962&&year<=1986);}
 function termClockOffset(input,solar){
- return solar.getYear()>=1989&&(input.birthCountry==='KR'||
-  (input.birthCountry===undefined&&modernKorea.test(String(input.birthplace??'').trim())))?1:0;
+ const year=solar.getYear();
+ return (input.birthCountry==='KR'&&stableKoreanClockYear(year))||
+  (input.birthCountry===undefined&&year>=1989&&modernKorea.test(String(input.birthplace??'').trim()))?1:0;
 }
 const eight=solar=>{const ec=solar.getLunar().getEightChar();ec.setSect(2);return ec;};
 function termChart(solar,offset){return eight(offset?solar.nextHour(-offset):solar);}
@@ -34,12 +38,12 @@ function makeSolar(input){
  if(p.d>maxDay)throw Error('invalid solar date');
  return Solar.fromYmdHms(p.y,p.m,p.d,p.h,p.mi,0);
 }
-function unsupportedCountry(input,solar){return input.birthCountry!==undefined&&(input.birthCountry!=='KR'||solar.getYear()<1989);}
+function unsupportedCountry(input,solar){return input.birthCountry!==undefined&&(input.birthCountry!=='KR'||!stableKoreanClockYear(solar.getYear()));}
 function calculate(input){
  const solar=makeSolar(input),lunar=solar.getLunar(),local=eight(solar);
  if(unsupportedCountry(input,solar))
   return {status:'blocked_birth_country_clock_unverified',
-   reason:'해외 출생 또는 1989년 이전 국내 출생의 절기 시각은 아직 검증되지 않았어요.',
+   reason:'해외 출생 또는 1961년까지·1987~1988년 국내 출생의 절기 시각은 아직 검증되지 않았어요.',
    solarDate:solar.toYmd(),lunarDate:lunar.toString()};
  const offset=termClockOffset(input,solar),ec=termChart(solar,offset);
  const chart={year:ec.getYear(),month:ec.getMonth(),day:local.getDay(),
@@ -83,5 +87,5 @@ function calculate(input){
    ...(offset?{solarTermClock:'Asia/Seoul',dayAndHourClock:'entered-civil-time'}:{})},
   solarDate:solar.toYmd(),lunarDate:lunar.toString(),chart,solarTermTiming:timing};
 }
-function fortune(input){if(input.unknownBirthTime)return {status:'unavailable_without_birth_time'};const solar=makeSolar(input);if(unsupportedCountry(input,solar))return {status:'unavailable_birth_country_clock_unverified'};const ec=eight(solar),offset=termClockOffset(input,solar);if(offset){const seasonal=termChart(solar,offset);if(ec.getYear()!==seasonal.getYear()||ec.getMonth()!==seasonal.getMonth())return {status:'unavailable_at_corrected_kst_boundary'};}const yun=ec.getYun(input.gender==='male'?1:0,1);return {status:'complete',forward:yun.isForward(),decades:yun.getDaYun(12).map(d=>({index:d.getIndex(),pillar:d.getGanZhi(),startAge:d.getStartAge(),endAge:d.getEndAge(),startYear:d.getStartYear(),endYear:d.getEndYear()})).filter(d=>d.index>0&&d.pillar),start:{year:yun.getStartYear(),month:yun.getStartMonth(),day:yun.getStartDay(),hour:yun.getStartHour()},source:{method:'lunar-javascript EightChar.getYun',sect:1,rule:'3 days = 1 year convention'}}}
+function fortune(input){if(input.unknownBirthTime)return {status:'unavailable_without_birth_time'};const solar=makeSolar(input);if(unsupportedCountry(input,solar))return {status:'unavailable_birth_country_clock_unverified'};if(input.birthCountry==='KR'&&solar.getYear()<1989)return {status:'unavailable_historical_kst_fortune_unverified'};const ec=eight(solar),offset=termClockOffset(input,solar);if(offset){const seasonal=termChart(solar,offset);if(ec.getYear()!==seasonal.getYear()||ec.getMonth()!==seasonal.getMonth())return {status:'unavailable_at_corrected_kst_boundary'};}const yun=ec.getYun(input.gender==='male'?1:0,1);return {status:'complete',forward:yun.isForward(),decades:yun.getDaYun(12).map(d=>({index:d.getIndex(),pillar:d.getGanZhi(),startAge:d.getStartAge(),endAge:d.getEndAge(),startYear:d.getStartYear(),endYear:d.getEndYear()})).filter(d=>d.index>0&&d.pillar),start:{year:yun.getStartYear(),month:yun.getStartMonth(),day:yun.getStartDay(),hour:yun.getStartHour()},source:{method:'lunar-javascript EightChar.getYun',sect:1,rule:'3 days = 1 year convention'}}}
 module.exports={calculate,fortune};
