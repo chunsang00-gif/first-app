@@ -119,7 +119,7 @@ async function inspect(options={}){
  const selected=selection.select(GROUPS,plan,{mode:'adaptive-v1',
   readerQuestion:first.facts.person?.readerDecision,mbti:first.facts.person?.mbti});
  if(!selected.canGenerate)throw Error('ADAPTIVE_OFFLINE_COST_REPORT_SCOPE_BLOCKED');
- const groups=batches.plan(selected.groups);
+ const groups=batches.plan(selected.groups,first.paidWholeNatalContext===true?first.facts.person?.readerDecision:undefined);
  if(JSON.stringify(groups[0])!==JSON.stringify(first.requestedSections))
   throw Error('ADAPTIVE_OFFLINE_COST_FIRST_BATCH_SCOPE_MISMATCH');
  const bodies=groups.map((ids,index)=>{

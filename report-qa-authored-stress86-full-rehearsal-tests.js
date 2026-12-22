@@ -2,7 +2,7 @@
 // Exact local authored rehearsal; ordinary generation path and source-owned
 // annual topics, not an actual provider manuscript or sale approval.
 const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),crypto=require('node:crypto'),http=require('node:http'),{spawn}=require('node:child_process'),vm=require('node:vm');
-const {INPUT,rehearse}=require('./qa-authored-stress86-full-rehearsal');
+const {INPUT,REVERSE_INPUT,rehearse}=require('./qa-authored-stress86-full-rehearsal');
 const facts=require('./report-facts-node'),{usedPaths}=require('./report-source-ledger');
 async function reopen(result){
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'authored-stress86-reopen-')),id=crypto.randomUUID(),token='c'.repeat(64);
@@ -39,11 +39,19 @@ async function reopen(result){
  const contract=r.report.meta.deliveryContract;
  assert.equal(contract.actualChapterCount,8);assert.equal(contract.actualTopicCount,13);assert.equal(contract.evidenceEligibleTopicUpperBound,20);
  assert.deepEqual(r.report.finalJudgment,x.authoredSummary);
- assert.equal(x.requests[0].buyerQuestionInWire,true);
+ assert.deepEqual(require('./report-paid-core-choice-application').alternatives(INPUT.readerDecision),{first:['휴식'],second:['계속']});
+ assert.deepEqual(x.requests[0].chapters,['saju_core']);
+ assert.equal(x.requests[0].buyerQuestionInWire,false);assert.deepEqual(x.requests[0].buyerQuestionChapters,[]);
+ assert.deepEqual(x.requests[1].chapters,['mbti_contradiction','stress']);
+ assert.deepEqual(x.requests[1].buyerQuestionChapters,['stress']);
+ assert(x.requests.slice(2,-1).every(a=>!a.buyerQuestionInWire));
  assert(x.requests.some(a=>a.chapters.includes('stress')&&a.buyerQuestionInWire));
  assert.deepEqual(r.qa.buyerChoiceFinalReview.blockingCodes,[]);
  assert.equal(r.qa.buyerChoiceFinalReview.semanticApproval,'not-assessed');
  assert.deepEqual(r.report.sections.map(s=>s.id),['saju_core','mbti_contradiction','money','career','relationship','stress','year_2027','year_2027_career']);
+ const core=r.report.sections.find(s=>s.id==='saju_core'),hour=core.body[core.bodyTopics.indexOf('temperament')];
+ assert.deepEqual(usedPaths(core,'temperament'),['natal.hour.stem','natal.hour.hidden.丁']);
+ assert(!/휴식|계속할지|스트레스/.test(hour));assert(hour.includes('운반에 필요한 도구'));
  const stress=r.report.sections.find(s=>s.id==='stress');
  assert.deepEqual(stress.bodyTopics,['trigger','response']);
  assert.deepEqual(usedPaths(stress,'trigger'),['natal.year.stem','natal.hour.hidden.丁']);
@@ -61,12 +69,28 @@ async function reopen(result){
  assert(responseText.includes('적어 두고')&&responseText.includes('물어본 뒤'));
  assert(responseText.includes('잠시 휴식을 취할')&&responseText.includes('계속할'));
  assert(r.report.finalJudgment.body[0].includes('잠시 휴식을 취할')&&r.report.finalJudgment.body[0].includes('계속할'));
- for(const variant of ['one-sided','generic-both']){
+ for(const variant of ['one-sided','generic-both','closing-repair']){
   const bad=await rehearse(variant);
   assert.equal(bad.result.status,'rejected');
   assert(bad.result.qa.buyerChoiceFinalReview.blockingCodes.includes('paid-final-delivered-two-choice-contrast-not-explained'));
   assert.deepEqual(bad.result.report.finalJudgment,bad.authoredSummary);
  }
+ const guaranteed=await rehearse('guaranteed-summary');
+ assert.equal(guaranteed.result.status,'rejected');
+ assert(guaranteed.result.qa.buyerChoiceFinalReview.blockingCodes.includes('paid-final-stress-guaranteed-outcome'));
+ assert.deepEqual(guaranteed.result.report.finalJudgment,guaranteed.authoredSummary);
+ const omitted=await rehearse('omit-response');
+ assert.match(omitted.error,/PAID_STRESS_RESPONSE_CONTRAST_REQUIRED/);
+ assert.equal(omitted.mockedProviderAttempts,2);assert.equal(omitted.checkpoints.length,1);
+ assert(omitted.requests.every(r=>r.stage==='body'));assert.equal(omitted.actualModelCalls,0);assert.equal(omitted.merchantCalls,0);
+ const reverse=await rehearse('authored',true);
+ assert.deepEqual(require('./report-paid-core-choice-application').alternatives(REVERSE_INPUT.readerDecision),{first:['계속'],second:['휴식']});
+ assert.equal(reverse.result.status,'ready');assert.deepEqual(reverse.result.report.finalJudgment,reverse.authoredSummary);
+ assert.deepEqual(reverse.requests[0].chapters,['saju_core']);assert.equal(reverse.requests[0].buyerQuestionInWire,false);
+ assert.deepEqual(reverse.requests[1].buyerQuestionChapters,['stress']);assert.equal(reverse.mockedProviderAttempts,7);
+ assert.deepEqual(reverse.result.report.sections.find(s=>s.id==='stress'),stress);
+ assert.deepEqual(reverse.requests[1].stressLocks,wire.stressLocks);
+ assert.equal(reverse.actualModelCalls,0);assert.equal(reverse.merchantCalls,0);await reopen(reverse.result);
  const view=require('./report-full-manuscript-human-review').inspect(r);
  assert.equal(view.chapterCount,8);assert.equal(view.topicCount,13);assert.equal(view.saleApproved,false);
  const report=await reopen(r);

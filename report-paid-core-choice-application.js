@@ -15,6 +15,8 @@ function tokens(s){
 function alternatives(question){
  const parsed=require('./report-buyer-work-skill-scope').parsePair(question);
  if(parsed.kind!=='two')return null;
+ const stress=require('./report-stress-rest-continue-scope').options(question,parsed);
+ if(stress)return stress;
  // Korean alternatives include 유지할지, 배울지, 고를지, 이직할지.
  // Reattach the end of verbs other than auxiliary '할지'.
  const restore=(stem,suffix)=>stem+(suffix==='할지'?'':suffix.slice(0,-1));

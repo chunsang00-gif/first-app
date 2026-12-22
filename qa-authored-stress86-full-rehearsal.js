@@ -9,7 +9,7 @@ const INPUT=Object.freeze({calendar:'solar',birthDate:'1986-08-15',birthTime:'14
  readerDecision:'스트레스가 쌓여 잠시 휴식을 취할지 계속할지 고민입니다.'});
 const authored={
  saju_core:{
-  temperament:['외부 자원과 갑자기 생긴 부탁','태어난 시간의 겉글자가 안쪽 글자를 뒷받침합니다. 태어난 시간의 겉글자는 밖에서 필요한 자원을 확보하는 뜻이고 태어난 시간의 안쪽 글자는 갑작스러운 요구에 대응하는 질문입니다. 가령 갑작스러운 요구로 오늘 안에 물품을 전달하는 부탁이 추가되었을 때 운반에 필요한 도구를 빌릴 길이 있는지에 따라 무엇을 맡을 수 있을지 묻는 상황입니다. 스트레스가 쌓였다고 느낄 때는 갑작스러운 요구를 맡는 데 필요한 자원과 기존 책임 범위를 따로 살펴볼 수 있습니다. 실제로 부탁을 받았다는 뜻은 아닙니다.',['natal.hour.stem','natal.hour.hidden.丁']],
+  temperament:['외부 자원과 갑자기 생긴 부탁','태어난 시간의 겉글자가 안쪽 글자를 뒷받침합니다. 태어난 시간의 겉글자는 밖에서 필요한 자원을 확보하는 뜻이고 태어난 시간의 안쪽 글자는 갑작스러운 요구에 대응하는 질문입니다. 가령 갑작스러운 요구로 오늘 안에 물품을 전달하는 부탁이 추가되었을 때 운반에 필요한 도구를 빌릴 길이 있는지에 따라 무엇을 맡을 수 있을지 묻는 상황입니다. 실제로 부탁을 받았다는 뜻은 아닙니다.',['natal.hour.stem','natal.hour.hidden.丁']],
   strength:['맡은 일과 나눠 쓸 몫','태어난 해와 달의 아랫글자는 서로 맞서는 관계입니다. 태어난 달의 겉글자는 정해진 역할과 규칙을 맡는 뜻이고 안쪽 글자는 공동 자원을 배분하는 뜻입니다. 같은 자원을 쓰더라도 맡기로 한 일과 함께 사용할 몫은 서로 구별해 읽습니다.',['natal.month.stem','natal.month.hidden.庚','facts.natalBranchRelations']]},
  mbti_contradiction:{
   agreement:['안내를 읽고 참여할 때','직접 입력한 ISFP는 구체적인 사실과 중요하게 여기는 가치 및 사람에게 미칠 영향을 살피는 선호입니다. 가령 모임의 실제 진행 장소와 참가 목적을 먼저 알아보는 경우입니다. 태어난 달의 안쪽 글자는 별도로 함께 쓸 물건의 각자 몫을 묻습니다. 두 관점은 서로 다른 질문이며 실제 행동을 증명하거나 서로 일치한다고 결론 내리지 않습니다.',['person.mbti','natal.month.hidden.庚']],
@@ -46,6 +46,13 @@ function responseFor(p,s,summaryVariant){
    routines:[],closingQuestion:'아직 답하지 못한 부분을 따로 남길 수 있는지와 지금 도움을 받아 내용을 더 이해할 수 있는지는 서로 다른 조건입니다.',afterClosingText:''};
   if(summaryVariant==='one-sided')response.finalJudgment.body=['잠시 휴식을 취할 때 다시 시작할 안내나 도움을 받을 수 있는지 살핍니다.'];
   if(summaryVariant==='generic-both')response.finalJudgment.body=['잠시 휴식을 취할 때는 조건을 확인합니다. 계속할 때도 필요한 조건을 확인합니다.'];
+  if(summaryVariant==='closing-repair'){
+   response.finalJudgment.body=['잠시 휴식을 취할 때는 아직 이해되지 않은 내용을 적어 둘 수 있는지를 살핍니다.'];
+   response.finalJudgment.closingQuestion='계속할 경우에는 안내를 준 사람에게 모르는 내용을 물어보고 답을 비교해 이해할 수 있는지를 살펴볼 수 있습니다.';
+  }
+  if(summaryVariant==='guaranteed-summary'){
+   response.finalJudgment.body[0]+=' 잠시 휴식을 취하면 스트레스가 반드시 사라집니다.';
+  }
   return response;
  }
  assert.equal(p.stage,'body');
@@ -53,6 +60,7 @@ function responseFor(p,s,summaryVariant){
   assert(authored[id]);const h=chap.properties,par={};
   for(const [topic,slot] of Object.entries(h.paragraphs.properties)){
    const row=authored[id][topic];
+   if(summaryVariant==='omit-response'&&id==='stress'&&topic==='response'){par[topic]=null;continue;}
    if(!row){par[topic]=null;continue;}
    const f=slot.anyOf?.[0]?.properties||slot.properties,b=f.basis.properties;
    par[topic]={label:f.label.enum?.[0]||row[0],text:f.text.enum?.[0]||row[1],basis:{
@@ -63,7 +71,9 @@ function responseFor(p,s,summaryVariant){
  }
  return response;
 }
-async function rehearse(summaryVariant='authored'){
+const REVERSE_INPUT=Object.freeze({...INPUT,readerDecision:'스트레스가 쌓여 계속할지 잠시 휴식을 취할지 고민입니다.'});
+async function rehearse(summaryVariant='authored',reverse=false){
+ const input=reverse?REVERSE_INPUT:INPUT;
  assert.equal(process.env.NODE_ENV,'test');
  assert.notEqual(process.env.RENDER,'true');
  for(const key of ['OPENAI_API_KEY','REPORT_MODEL','REPORT_MODEL_KEY','REPORT_MODEL_URL'])
@@ -76,16 +86,22 @@ async function rehearse(summaryVariant='authored'){
    assert.equal(u,'https://api.openai.com/v1/responses');
    const q=JSON.parse(o.body),p=JSON.parse(q.input[1].content),s=q.text.format.schema;
    calls++;assert(calls<=8,'Unexpected extra provider attempt in exact fixture');
-   requests.push({stage:p.stage,chapters:Object.keys(p.task.chapters||{}),buyerQuestionInWire:o.body.includes(INPUT.readerDecision),...(p.task.chapters?.stress?{stressLocks:Object.fromEntries(Object.entries(p.task.chapters.stress.topics).map(([k,t])=>[k,t.sourceOwnedStressConditionalReader??null]))}:{})});
+   requests.push({stage:p.stage,chapters:Object.keys(p.task.chapters||{}),buyerQuestionInWire:o.body.includes(input.readerDecision),buyerQuestionChapters:Object.entries(p.task.chapters||{}).filter(([,c])=>JSON.stringify(c).includes(input.readerDecision)).map(([id])=>id),...(p.task.chapters?.stress?{stressLocks:Object.fromEntries(Object.entries(p.task.chapters.stress.topics).map(([k,t])=>[k,t.sourceOwnedStressConditionalReader??null]))}:{})});
    const response=responseFor(p,s,summaryVariant);
    if(p.stage==='synthesis')authoredSummary=structuredClone(response.finalJudgment);
    return {ok:true,json:async()=>({output_text:JSON.stringify(response)})};
   };
-  const result=await generate(INPUT,callOpenAI,()=>{},b=>checkpoints.push(structuredClone(b)),[],{
-   paidWholeNatalContext:true,enforceBuyerRoute:true});
+  let result;
+  try{result=await generate(input,callOpenAI,()=>{},b=>checkpoints.push(structuredClone(b)),[],{
+   paidWholeNatalContext:true,enforceBuyerRoute:true});}
+  catch(err){
+   if(summaryVariant!=='omit-response')throw err;
+   return {kind:'hand-authored-offline-normal-pipeline-omitted-response-diagnostic',mockedProviderAttempts:calls,
+    actualModelCalls:0,merchantCalls:0,requests,checkpoints,error:String(err.message||err),providerGenerated:false,saleApproved:false};
+  }
   assert.equal(calls,7);assert.equal(checkpoints.length,6);
   assert(authoredSummary);
-  return {kind:'hand-authored-offline-normal-pipeline-rehearsal',fixture:INPUT,summaryVariant,
+  return {kind:'hand-authored-offline-normal-pipeline-rehearsal',fixture:input,summaryVariant,
    mockedProviderAttempts:calls,actualModelCalls:0,merchantCalls:0,requests,checkpoints,authoredSummary,result,
    providerGenerated:false,saleApproved:false};
  }finally{
@@ -93,4 +109,4 @@ async function rehearse(summaryVariant='authored'){
  }
 }
 if(require.main===module)rehearse(process.argv[2]||'authored').then(x=>console.log(JSON.stringify(x,null,2))).catch(e=>{console.error(e);process.exitCode=1;});
-module.exports={rehearse,INPUT};
+module.exports={rehearse,INPUT,REVERSE_INPUT};

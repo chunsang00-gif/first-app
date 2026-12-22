@@ -32,7 +32,7 @@ function scope(packet,liveFirstPrompt){
  const actual=selection.select(GROUPS,plan,{mode:'adaptive-v1',
   readerQuestion:packet.person?.readerDecision,mbti:packet.person?.mbti});
  const requested=liveFirstPrompt.requestedSections;
- const firstPlanned=batch.plan(actual.groups)[0];
+ const firstPlanned=batch.plan(actual.groups,liveFirstPrompt.paidWholeNatalContext===true?packet.person?.readerDecision:undefined)[0];
  if(JSON.stringify(firstPlanned)!==JSON.stringify(requested))
   throw Error('QA11_FIRST_LIVE_BATCH_SCOPE_DRIFT');
  const wire=canonical.schemaFor(liveFirstPrompt,schema);
@@ -81,8 +81,8 @@ function scope(packet,liveFirstPrompt){
   firstBatchRequestedSections:requested.slice(),
   firstProviderSchemaTopicKeys:Object.fromEntries(requested.map(
    id=>[id,Object.keys(chapterSpecs[id].properties.paragraphs.properties)])),
-  bodyCallsPlanned:batch.plan(actual.groups).length,
-  paidCallsPlanned:batch.plan(actual.groups).length+1,
+  bodyCallsPlanned:batch.plan(actual.groups,liveFirstPrompt.paidWholeNatalContext===true?packet.person?.readerDecision:undefined).length,
+  paidCallsPlanned:batch.plan(actual.groups,liveFirstPrompt.paidWholeNatalContext===true?packet.person?.readerDecision:undefined).length+1,
   gapCodes:[
    ...(total<TARGET.topics?['PRODUCT_35_TOPICS_NOT_DEFINED']:[]),
    ...(!full?['PRODUCT_12_CHAPTERS_NOT_SELECTED_FOR_THIS_CHART']:[]),

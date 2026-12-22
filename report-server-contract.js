@@ -359,7 +359,7 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
  // Budget the actual validated report scope before any paid call. For a
  // ten-chapter sample the dense Saju and MBTI chapters can be isolated without
  // exceeding six body calls plus one final synthesis.
- groups=require('./report-paid-batch-plan').plan(groups);
+ groups=require('./report-paid-batch-plan').plan(groups,options.paidWholeNatalContext===true?packet.person?.readerDecision:undefined);
 
  const noMbti=packet.person?.mbti==='모름';
  const unknownMbtiGoals={
@@ -512,6 +512,9 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
     evidenceOwners.set(key,section.id);
    }
   }
+  if(wholeNatal&&verified.sections.some(s=>s.id==='stress')&&require('./report-stress-rest-continue-scope').options(packet.person?.readerDecision)&&
+     !require('./report-stress-rest-continue-scope').delivered(packet,verified.sections,editorialBlueprint))
+   throw Error('PAID_STRESS_RESPONSE_CONTRAST_REQUIRED');
   restored.push(verified);
   priorSections.push(...verified.sections.map(s=>({id:s.id,keyJudgment:s.keyJudgment,bodyLabels:s.bodyLabels,bodyTopics:s.bodyTopics,topicConclusions:s.body.slice(),evidence:s.evidence.slice()})));
  }
@@ -646,6 +649,9 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
    });
    throw Error('AI report service returned contradictory calculated claims');
   }
+  if(wholeNatal&&ids.includes('stress')&&require('./report-stress-rest-continue-scope').options(packet.person?.readerDecision)&&
+     !require('./report-stress-rest-continue-scope').delivered(packet,result.sections,editorialBlueprint))
+   throw Error('PAID_STRESS_RESPONSE_CONTRAST_REQUIRED');
   priorSections.push(...result.sections.map(s=>({id:s.id,keyJudgment:s.keyJudgment,bodyLabels:s.bodyLabels,bodyTopics:s.bodyTopics,topicConclusions:s.body.slice(),evidence:s.evidence.slice()})));
   await onValidatedBatch({ids:ids.slice(),sections:result.sections,completedSections:priorSections.length});
   onProgress({stage:'body',completed:done+=ids.length,total:plannedIds.length});return result;

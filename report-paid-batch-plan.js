@@ -11,10 +11,19 @@ const chapterGroups=Object.freeze([
  ['year_2027','year_2027_money'],['year_2027_career','year_2027_relationship']
 ].map(x=>Object.freeze(x)));
 const MAX_PAID_CALLS=7;
-function plan(groups){
+function plan(groups,readerQuestion){
  if(!Array.isArray(groups)||groups.some(g=>!Array.isArray(g)||!g.length))
   throw Error('Invalid paid report generation batches');
  const copy=groups.map(g=>g.slice());
+ // When the verified rest/continue question has a dedicated stress batch,
+ // avoid forcing the same consultation into the first natal chapter merely
+ // because the original six-batch budget is full. Preserve count/order.
+ if(copy.length+1===MAX_PAID_CALLS&&
+    require('./report-stress-rest-continue-scope').options(readerQuestion)&&
+    JSON.stringify(copy[0])==='["saju_core","mbti_contradiction"]'&&
+    JSON.stringify(copy[1])==='["stress"]'){
+  copy.splice(0,2,['saju_core'],['mbti_contradiction','stress']);
+ }
  if(copy.length+2<=MAX_PAID_CALLS&&
     copy[0]?.length===2&&copy[0][0]==='saju_core'&&
     copy[0][1]==='mbti_contradiction'){

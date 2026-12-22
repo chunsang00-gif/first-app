@@ -11,8 +11,9 @@ const wire=require('./report-wire');
 const schema=require('./report-schema.json');
 const choiceScope=require('./report-buyer-work-skill-scope');
 const PRESSURE_ROUTE_UNAVAILABLE='buyer-pressure-comparison-route-unavailable';
+const STRESS_ROUTE_UNAVAILABLE='buyer-stress-comparison-route-unavailable';
 function isBuyerRouteUnavailable(reason){
- return [PRESSURE_ROUTE_UNAVAILABLE,choiceScope.EXTRA,choiceScope.TAIL].includes(reason);
+ return [PRESSURE_ROUTE_UNAVAILABLE,STRESS_ROUTE_UNAVAILABLE,choiceScope.EXTRA,choiceScope.TAIL].includes(reason);
 }
 function inspect(input){
  const packet=facts.build(input,2027);
@@ -32,7 +33,7 @@ function inspect(input){
  const coverage=require('./report-chapter-selection').select(batchPlan.chapterGroups,blueprint,{
   mode:'adaptive-v1',readerQuestion:packet.person?.readerDecision,mbti:packet.person?.mbti
  });
- const ids=coverage.canGenerate?batchPlan.plan(coverage.groups)[0]:['saju_core'];
+ const ids=coverage.canGenerate?batchPlan.plan(coverage.groups,packet.person?.readerDecision)[0]:['saju_core'];
  const prompt={paidWholeNatalContext:true,separateReaderQuestionFromCore:ids.length===1,stage:'body',facts:packet,requestedSections:ids,
   analysisGuidance:{...guidance.forRequest(ids,packet.person?.mbti),
    editorialBlueprint:blueprint}};
@@ -108,6 +109,12 @@ function inspect(input){
  // and no selected choice chapter or single-domain route can answer it.
  // Do not sell an otherwise eligible chart under an impossible route.
  const q=packet.person?.readerDecision;
+ const stress=require('./report-stress-rest-continue-scope');
+ let stressRouteUnavailable=false;
+ if(stress.options(q)){
+  try{stressRouteUnavailable=!coverage.plannedIds.includes('stress')||ids.length!==1||ids[0]!=='saju_core'||!stress.routeFor(packet,blueprint);}
+  catch{stressRouteUnavailable=true;}
+ }
  const pressureRouteUnavailable=coverage.canGenerate&&onlyIndependentHour&&wholeNatalDistinct&&
   !pairAlreadyFree&&contextProblems.length===0&&readerProblems.length===0&&
   hour.readerDomain==='pressure'&&ids.length===1&&ids[0]==='saju_core'&&
@@ -121,8 +128,8 @@ function inspect(input){
  return Object.freeze({
   kind:'adaptive-first-chapter-precharge-unique-evidence-v1',
   eligible:coverage.canGenerate&&Boolean(onlyIndependentHour&&wholeNatalDistinct&&!pairAlreadyFree)&&
-   contextProblems.length===0&&readerProblems.length===0&&!pressureRouteUnavailable,
-  reason:pressureRouteUnavailable?PRESSURE_ROUTE_UNAVAILABLE:!coverage.canGenerate?'report-scope-unavailable':onlyIndependentHour&&contextProblems.length?
+   contextProblems.length===0&&readerProblems.length===0&&!pressureRouteUnavailable&&!stressRouteUnavailable,
+  reason:stressRouteUnavailable?STRESS_ROUTE_UNAVAILABLE:pressureRouteUnavailable?PRESSURE_ROUTE_UNAVAILABLE:!coverage.canGenerate?'report-scope-unavailable':onlyIndependentHour&&contextProblems.length?
    'buyer-context-unusable-for-two-option-paid-explanation':
    onlyIndependentHour&&readerProblems.length?
    'buyer-question-cannot-pass-first-chapter-reader-gate':

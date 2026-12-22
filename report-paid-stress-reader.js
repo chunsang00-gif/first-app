@@ -17,14 +17,14 @@ const SPECS=Object.freeze({
 });
 function qualified(prompt){return prompt?.stage==='body'&&prompt.requestedSections?.includes('stress')&&
  !prompt.paidCoreDepthV2&&!prompt.qaNatalDepthPreview&&!prompt.qaAdditiveDepthPreview&&!prompt.qaOfflineEditorialResearchPreview&&!prompt.qaPressureBuyerRoutePreview&&
- prompt.facts?.person?.readerDecision?.trim()===QUESTION&&Boolean(prompt.facts.calculationInput);}
+ Boolean(require('./report-stress-rest-continue-scope').options(prompt.facts?.person?.readerDecision))&&Boolean(prompt.facts.calculationInput);}
 function matches(thesis,spec){return thesis?.kind==='paid-source-owned-interpretive-thesis-v1'&&eq(thesis.sourceRoles?.map(r=>r.ref),spec.refs)&&
  eq(thesis.sourceRoles?.map(r=>[r.stem,r.tenGod,r.position,r.layer]),spec.roles)&&
  thesis.sourceElementRelation?.elementalDirection==='same-element'&&thesis.claimedRealWorldOutcome===false&&thesis.traditionalPriorityAssessed===false;}
 function build(prompt,topicId,topic,source){
  const spec=SPECS[topicId];if(!qualified(prompt)||!spec)return null;
  const packet=prompt.facts,actual=require('./report-facts-node').build(packet.calculationInput,packet.targetYear?.year);
- if(actual.status!=='ready'||!eq(actual.chart,packet.chart)||!eq(actual.facts.tenGods,packet.facts.tenGods)||actual.person?.readerDecision?.trim()!==QUESTION)throw Error('STRESS_READER_CALCULATION_DRIFT');
+ if(actual.status!=='ready'||!eq(actual.chart,packet.chart)||!eq(actual.facts.tenGods,packet.facts.tenGods)||actual.person?.readerDecision?.trim()!==packet.person?.readerDecision?.trim())throw Error('STRESS_READER_CALCULATION_DRIFT');
  const plan=require('./report-analysis-guidance').preflight(actual).stress.topicTasks[topicId];
  const rows=require('./report-fact-bindings').build(actual).filter(r=>plan.allowedSourceRefs.includes(r.id));
  const bridge=require('./report-paid-interpretive-bridge');
@@ -36,7 +36,7 @@ function build(prompt,topicId,topic,source){
  }))throw Error('STRESS_READER_SOURCE_DRIFT');
  const verified=require('./report-paid-stress-application').build('stress',topicId,topic);
  if(!verified||!eq(verified,topic.sourceOwnedStressReading)||!eq(verified.sourceRefs,spec.refs)||verified.mode!=='paired')throw Error('STRESS_READER_PROOF_DRIFT');
- if(topicId==='response'&&(!topic.buyerCurrentQuestion||topic.buyerCurrentQuestion.question!==QUESTION||!eq(topic.buyerCurrentQuestion.sourceRefs,spec.refs)))throw Error('STRESS_READER_QUESTION_ROUTE_DRIFT');
+ if(topicId==='response'&&(!topic.buyerCurrentQuestion||topic.buyerCurrentQuestion.question!==packet.person.readerDecision.trim()||!eq(topic.buyerCurrentQuestion.sourceRefs,spec.refs)))throw Error('STRESS_READER_QUESTION_ROUTE_DRIFT');
  return Object.freeze({kind:'verified-stress-conditional-reader-v1',sourceRefs:spec.refs,label:spec.label,
   text:spec.interpretation+' '+spec.application+' '+spec.limit,interpretation:spec.interpretation,condition:verified.computedCondition,limit:spec.limit,
   observedStress:false,diagnosedHealth:false,predictedRecovery:false,additionalPaidTopic:false,independentPaidValueApproved:false});

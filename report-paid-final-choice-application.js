@@ -79,6 +79,20 @@ function inspect(report,packet){
    errors.push('paid-final-pressure-guaranteed-outcome');
   return {...empty(),applicable:true,errors};
  }
+ const stress=require('./report-stress-rest-continue-scope');
+ if(stress.options(normalized)){
+  const final=report.finalJudgment||{};
+  const body=(Array.isArray(final.body)?final.body:[]).filter(x=>typeof x==='string').join('\n');
+  const errors=[];
+  if(!stress.delivered(packet,report.sections))errors.push('paid-final-stress-delivered-contrast-missing');
+  if(!stress.distinct(body,normalized))errors.push('paid-final-delivered-two-choice-contrast-not-explained');
+  const fields=[final.headline,body,final.closingQuestion,final.afterClosingText,report.cover?.headline,report.cover?.description,
+   ...(Array.isArray(final.strengths)?final.strengths:[]),...(Array.isArray(final.watchouts)?final.watchouts:[]),
+   ...(Array.isArray(final.routines)?final.routines.flatMap(r=>[r?.trigger,r?.action,r?.reason]):[]),
+   ...(Array.isArray(report.cover?.keywords)?report.cover.keywords:[]),...(Array.isArray(report.cover?.highlights)?report.cover.highlights.flatMap(h=>[h?.title,h?.description]):[])];
+  if(stress.guarantee(fields))errors.push('paid-final-stress-guaranteed-outcome');
+  return {...empty(),errors,applicable:true};
+ }
  const misplaced=inspectWorkAndLearningCriteria(report,normalized);
  const decision=report.sections.find(s=>s?.id==='decision');
  const hasDecision=Array.isArray(decision?.body)&&

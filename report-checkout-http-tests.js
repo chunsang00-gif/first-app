@@ -602,6 +602,31 @@ const server=http.createServer(require('./server').handler);
   const oldBound=await post('/api/report',{purchase:oldMulti,requestId:'test-old-multi-route-bound',analysisInput:{status:'ready',calculationInput:multiInput}});
   assert.equal(oldBound.code,409);assert.equal(oldBound.data.jobId,originalJob);
   assert.equal(modelAttempts,atMultiModels);assert.equal(chargeAttempts,afterOldCharges);
+  // The new stress route HOLD must not turn free preview into 500 or
+  // spend/reserve a payment. Both question orders use the same reason.
+  const stressBase={calendar:'solar',birthDate:'1982-01-05',birthTime:'02:20',gender:'male',mbti:'ISFP',birthCountry:'KR',birthplace:'서울'};
+  const atStressModels=modelAttempts,atStressCharges=chargeAttempts;
+  const stressQuestions=['스트레스가 쌓여 잠시 휴식을 취할지 계속할지 고민입니다.','스트레스가 쌓여 계속할지 잠시 휴식을 취할지 고민입니다.'];
+  for(const readerDecision of stressQuestions){
+   const input={...stressBase,readerDecision};
+   assert.equal((await post('/api/calculate',input)).code,200);
+   const preview=await post('/api/report-coverage',input);assert.equal(preview.code,200);
+   assert.equal(preview.data.firstChapterFeasibility.buyerQuestionRouteAvailable,false);
+   assert.equal(preview.data.estimate.canAttemptGeneration,false);
+   assert.match(preview.data.firstChapterFeasibility.message,/무료 풀이/);
+   const rejected=await post('/api/checkout/start',{analysisInput:{status:'ready',calculationInput:input}});
+   assert.equal(rejected.code,422);assert.equal(rejected.data.reason,'buyer-stress-comparison-route-unavailable');assert.equal(rejected.data.orderId,undefined);
+  }
+  assert.equal(modelAttempts,atStressModels);assert.equal(chargeAttempts,atStressCharges);
+  const stressInput={...stressBase,readerDecision:stressQuestions[0]};
+  const oldStress=oldLedger.reserve({offer:require('./report-checkout-offer').build(stressInput)});
+  assert.equal((await post('/api/checkout/confirm',{...oldStress,paymentKey:'offline-old-stress-route',amount:9900})).code,200);
+  const afterStressCharge=chargeAttempts;
+  const refusedStress=await post('/api/report',{purchase:oldStress,requestId:'test-old-stress-route-no-job',analysisInput:{status:'ready',calculationInput:stressInput}});
+  assert.equal(refusedStress.code,422);assert.equal(refusedStress.data.code,'BUYER_STRESS_ROUTE_UNAVAILABLE');
+  const stillStress=await post('/api/checkout/status',oldStress);assert.equal(stillStress.data.state,'verified-paid');assert.equal(stillStress.data.jobId,null);
+  assert.equal(modelAttempts,atStressModels);assert.equal(chargeAttempts,afterStressCharge);
+  console.log('PASS rest/continue actual HTTP free/preview/checkout and old paid entitlement, no new model or merchant charge');
   console.log('PASS multi-choice actual HTTP free/preview/checkout 8 cases, old paid entitlement remains intact, no new provider or charge');
   console.log('PASS pressure precharge and actual checkout/prepaid report no-route hold; existing entitlement and free calculation preserved');
   console.log('PASS real adaptive offer checkout offline: server-calculated chapters, persisted order scope, changed birth hour rejected before paid model, one charge per order, owner-only recovery, fulfill already-paid order after closing new sales; zero external requests');
