@@ -123,7 +123,7 @@ async function boundaryWiring(){
  const h=await invoke('/api/calculate',{method:'POST',body:JSON.stringify(historical)});
  assert.equal(h.status,200);
  assert.equal(h.packet.chart.year,'辛酉');
- assert.equal(h.packet.fortune.status,'unavailable_historical_kst_fortune_unverified');
+ assert.equal(h.packet.fortune.status,'unavailable_at_corrected_kst_boundary');
  assert.deepEqual(h.packet.fortune.decades,[]);
  assert.equal(h.packet.fortune.activeDecade,null);
  assert.equal((await invoke('/api/report-coverage',{method:'POST',body:JSON.stringify(historical)})).status,200);

@@ -29,6 +29,14 @@ function candidate(packet){
  if(!all.some(row=>row.pillar===d.pillar&&row.startYear===d.startYear&&
     row.endYear===d.endYear&&row.stemTenGod===d.stemTenGod))
   throw Error('PAID_CAREER_DECADE_ORIGINAL_ROW_MISMATCH');
+ const exactKst=packet.fortune.source?.selectionPolicy==='kst-civil-sect1-full-ipchun-v1';
+ if(exactKst&&(packet.fortune.activeDecadeStatus!=='full-season-contained'||
+    !all.some(row=>JSON.stringify(row)===JSON.stringify(d))||
+    !d.startLocal||!d.endLocalExclusive||
+    d.startLocal>packet.fortune.source.targetSeasonStartLocal||
+    d.endLocalExclusive<packet.fortune.source.targetSeasonEndLocalExclusive))
+  throw Error('PAID_CAREER_KST_DECADE_FULL_SEASON_MISMATCH');
+ const periodText=exactKst?d.startLocal.slice(0,16)+'부터 '+d.endLocalExclusive.slice(0,16)+' 직전까지의 대운 (해당 연도 입춘부터 다음 입춘 직전까지 포함)':String(d.startYear)+'~'+String(d.endYear)+'년 대운';
  const candidates=[];
  for(const position of POS){
   const row=packet.facts.tenGods[position];
@@ -54,13 +62,14 @@ function candidate(packet){
   sourceRefs:Object.freeze(['fortune.activeDecade',source.id]),
   targetYear:year,
   decadePillar:d.pillar,decadeStartYear:d.startYear,decadeEndYear:d.endYear,
+  ...(exactKst?{decadeStartLocal:d.startLocal,decadeEndLocalExclusive:d.endLocalExclusive,selectionPolicy:packet.fortune.source.selectionPolicy}:{}),
   decadeSubtype:d.stemTenGod,decadeStem:d.pillar[0],
   natalSubtype:source.tenGod,natalStem:source.stem,
   natalPosition:source.position,natalLayer:source.layer,
   family:FAMILIES[d.stemTenGod],
   computedCondition:'출생 당시 '+source.position+'의 '+source.layer+' '+source.tenGod+
    '은 '+MEANINGS[source.tenGod]+'을 묻는 전통적 분류다. '+
-   String(d.startYear)+'~'+String(d.endYear)+'년 대운의 겉글자 '+d.stemTenGod+
+   periodText+'의 겉글자 '+d.stemTenGod+
    '은 '+MEANINGS[d.stemTenGod]+'을 묻는다. '+
    '동일한 직업 관련 분류군 안에서 종류가 달라지지만 '+
    '직업을 바꾸거나 승진한다는 사건은 이 계산만으로 알 수 없다.',

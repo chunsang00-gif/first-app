@@ -231,7 +231,10 @@ for(const year of [1960,1961,1987,1988]){
 // New historic KST support must not assert a decade start derived using
 // the previous clock. The exact existing library can shift its start year.
 const historicalFortune={...historical,birthDate:'1962-01-15',birthTime:'01:20'};
-assert.equal(calendar.fortune(historicalFortune).status,'unavailable_historical_kst_fortune_unverified');
+const historicResult=calendar.fortune(historicalFortune);
+assert.equal(historicResult.status,'complete');
+assert.equal(historicResult.startLocal,'1965-01-04 01:20:00');
+assert.equal(historicResult.decades[0].pillar,'甲午');
 assert.equal(calendar.calculate(historicalFortune).status,'complete');
 assert.equal(calendar.fortune({...historicalFortune,birthCountry:undefined}).status,'complete');
 const hLunar=require('lunar-javascript').Solar.fromYmd(1982,2,4).getLunar();
@@ -265,7 +268,7 @@ for(const [birthDate,birthTime,gender,legacyPillar] of [
   const actual=facts.build({...d,...extra});
   assert.equal(actual.status,'ready');
   assert.equal(actual.calculationPolicy.solarTermClock,'Asia/Seoul');
-  assert.equal(actual.fortune.status,'unavailable_kst_fortune_unverified');
+  assert.equal(actual.fortune.status,'unavailable_kst_season_transition_or_no_single_period');
   assert.equal(actual.fortune.activeDecade,null);
   assert.deepEqual(actual.fortune.decades,[]);
  }

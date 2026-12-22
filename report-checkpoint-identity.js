@@ -24,7 +24,7 @@ function signature(input,env=process.env){
   ...input,birthTime:input.unknownBirthTime?'12:00':input.birthTime
  });
  if(computed.status==='complete'&&computed.source.solarTermClock==='Asia/Seoul')
-  for(const f of ['calendar-provider-node.js','report-solar-term-timing.js','production-pipeline-node.js'])
+  for(const f of ['calendar-provider-node.js','report-solar-term-timing.js','production-pipeline-node.js','report-kst-decade.js','report-calculation-integrity.js'])
    material.push([f,sha(fs.readFileSync(path.join(__dirname,f)))]);
  const model=String(env.REPORT_MODEL_URL||'').trim()?
   'external:'+String(env.REPORT_MODEL_URL).trim():'openai:'+String(env.REPORT_MODEL||'');

@@ -144,6 +144,14 @@ function verify(packet){
    // Independently check day cycle (external 1983-01-07 anchor), month
    // 五虎遁 and hour 五鼠遁. Primary provider internals are not trusted.
    if(actual.status==='complete'){
+    if(actual.source.solarTermClock==='Asia/Seoul'){
+     const expected=calendar.fortune(original,year);
+     const rows=(expected.decades||[]).map(d=>({...d,stemTenGod:tenGod(day,d.pillar[0])}));
+     const active=expected.source?.selectionPolicy==='kst-civil-sect1-full-ipchun-v1'&&
+      expected.activeDecadeStatus==='full-season-contained'?rows[0]||null:null;
+     if(!same(decade,{...expected,decades:rows,activeDecade:active}))
+      errors.push('incorrect-kst-decade-calculation');
+    }
     const oracle=require('./report-calendar-independent').verify({
      solarDate:actual.solarDate,chart,
      solarTermTiming:actual.solarTermTiming,birthTime:original.birthTime,
