@@ -4,8 +4,10 @@ const assert=require('node:assert/strict');
 const {spawnSync}=require('node:child_process');
 const http=require('node:http');
 const {once}=require('node:events');
+let stage='startup';
 const chrome=process.env.CHROME_PATH||'/usr/bin/chromium';
 const executable=spawnSync(chrome,['--version'],{encoding:'utf8'});
+if(executable.error||executable.status!==0)console.error('UI_MOBILE_FAILURE_STAGE=startup');
 if(executable.error||executable.status!==0)throw Error('UI_MOBILE_CHROMIUM_UNAVAILABLE: '+(executable.error?.message||executable.stderr));
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 const {handler}=require('./server');
@@ -19,6 +21,7 @@ async function probe(){
  try{
   await once(server,'listening');
   const addr='http://127.0.0.1:'+server.address().port;
+  stage='browser-launch';
   const browser=await chromium.launch({executablePath:chrome,headless:true,
    args:['--no-sandbox','--disable-dev-shm-usage','--disable-background-networking']});
   try{
@@ -42,7 +45,9 @@ async function probe(){
       assert(dims[1]<=dims[0]+2,label+': horizontal overflow '+dims);
      };
      const open=async()=>{
+      stage='navigation';
       await page.goto(addr,{waitUntil:'domcontentloaded'});
+      stage='birth-input';
       await page.locator('#birthYear').selectOption('2026');
       await page.locator('#birthMonth').selectOption('2');
       await page.locator('#birthDay').selectOption('4');
@@ -50,27 +55,33 @@ async function probe(){
       await page.locator('#name').fill('모바일 점검');
      };
      await open();
+     stage='birth-input';
      await layout(width+' input');
+     stage='minute-boundary';
      await page.locator('#time').fill('05:02');
      await page.locator('#next').click();
      await page.locator('#time[aria-invalid="true"]').waitFor();
      assert.match(await page.locator('#inputError').innerText(),/절기 경계/);
      await layout(width+' numerical-boundary error');
      await open();
+     stage='unknown-boundary';
      await page.locator('#unknownTime').check();
      await page.locator('#next').click();
      await page.locator('#unknownTime[aria-invalid="true"]').waitFor();
      assert.match(await page.locator('#inputError').innerText(),/출생 시간에 따라/);
      await open();
+     stage='confirmation';
      await page.locator('#time').fill('04:30');
      await page.locator('#next').click();
      await page.locator('.screen.active[data-step="2"]').waitFor();
      await layout(width+' confirmation');
      await page.locator('#next').click();
+     stage='coverage';
      await page.locator('.screen.active[data-step="3"]').waitFor();
      await page.locator('#reportBody .report-coverage').waitFor();
      assert.match(await page.locator('#reportTitle').innerText(),/모바일 점검/);
      await layout(width+' result');
+     stage='final-check';
      assert.deepEqual({prohibited,pageErrors,dialogs},{prohibited:[],pageErrors:[],dialogs:[]});
      console.log('PASS local app input, Korean boundary errors, confirmation and free result at viewport '+width);
     }finally{await context.close();}
@@ -78,4 +89,4 @@ async function probe(){
   }finally{await browser.close();}
  }finally{server.close();}
 }
-probe().catch(err=>{console.error(err);process.exitCode=1;});
+probe().catch(err=>{console.error('UI_MOBILE_FAILURE_STAGE='+stage);console.error(err);process.exitCode=1;});

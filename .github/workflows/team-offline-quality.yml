@@ -31,7 +31,50 @@ jobs:
           node team-quality-runner.js --self-test
           code=0
           node team-quality-runner.js > "$RUNNER_TEMP/team-quality-result.json" || code=$?
-          cat "$RUNNER_TEMP/team-quality-result.json"
-          # Exit 2 means manual release gates are open, not ready for sale.
-          [ "$code" -eq 2 ]
-          node -e 'const fs=require("node:fs"), assert=require("node:assert/strict"); const r=JSON.parse(fs.readFileSync(process.argv[1])); const e=JSON.parse(fs.readFileSync(r.evidence)); assert.equal(e.technicalStatus,"PASS"); assert.equal(e.evidenceCommit,process.env.GITHUB_SHA); assert.equal(e.chromiumEmulation,"PASS");' "$RUNNER_TEMP/team-quality-result.json"
+          node - "$RUNNER_TEMP/team-quality-result.json" "$code" <<'NODE'
+          const fs = require('node:fs');
+          const os = require('node:os');
+          const path = require('node:path');
+          const assert = require('node:assert/strict');
+          const code = Number(process.argv[3]);
+          console.log(JSON.stringify({runnerExitCode: code}));
+          let e;
+          try {
+            const r = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+            const dir = path.dirname(r.evidence);
+            if (path.dirname(dir) !== os.tmpdir() ||
+                !/^saju-team-quality-[A-Za-z0-9]+$/.test(path.basename(dir)) ||
+                path.basename(r.evidence) !== 'evidence.json') throw Error();
+            e = JSON.parse(fs.readFileSync(r.evidence, 'utf8'));
+            const known = (value, allowed) => allowed.includes(value) ? value : null;
+            const ids = ['offline-suite','app-http-smoke','app-chromium-emulation'];
+            for (const row of e.checks.filter(row => ids.includes(row.id))) {
+              const check = {
+                id: row.id,
+                status: known(row.status, ['pass','fail','hold','not_run_dirty_candidate']),
+                exitCode: Number.isInteger(row.exitCode) ? row.exitCode : null,
+                signal: known(row.signal, ['SIGTERM','SIGKILL','SIGABRT']),
+                executionError: known(row.executionError, ['ETIMEDOUT','ENOENT','EACCES']),
+                reason: known(row.reason, ['BROWSER_HARNESS_NOT_IN_CANDIDATE','PLAYWRIGHT_CORE_UNAVAILABLE','CHROMIUM_UNAVAILABLE'])
+              };
+              // The browser harness emits only one of these static failure stage labels.
+              // Do not print raw child-process errors, traces, fixtures or private logs.
+              if (row.id === 'app-chromium-emulation' && row.status === 'fail') {
+                const file = path.join(dir, 'app-chromium-emulation.log');
+                if (fs.existsSync(file) && fs.statSync(file).size <= 1048576) {
+                  const marks = fs.readFileSync(file, 'utf8').match(/^UI_MOBILE_FAILURE_STAGE=(startup|browser-launch|navigation|birth-input|minute-boundary|unknown-boundary|confirmation|coverage|final-check)$/gm);
+                  check.failureStage = marks?.at(-1)?.split('=')[1] ?? null;
+                }
+              }
+              console.log(JSON.stringify(check));
+            }
+          } catch {
+            console.error('Structured offline runner evidence unavailable.');
+            process.exit(1);
+          }
+          // Exit 2 means manual release gates are open, not ready for sale.
+          assert.equal(code, 2, 'offline technical checks did not complete');
+          assert.ok(e.technicalStatus === 'PASS', 'technical status is not PASS');
+          assert.ok(e.evidenceCommit === process.env.GITHUB_SHA, 'evidence commit mismatch');
+          assert.ok(e.chromiumEmulation === 'PASS', 'Chromium emulation did not pass');
+          NODE
