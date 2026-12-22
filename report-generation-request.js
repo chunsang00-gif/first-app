@@ -412,6 +412,8 @@ function editorialGoalFor(prompt){
  return original;
 }
 function compile(prompt){
+ if(prompt?.qaPressureBuyerRoutePreview===true)
+  require('./report-qa-pressure-buyer-route').enabled(prompt);
  if(prompt?.paidCoreDepthV2===true&&
     !require('./report-paid-core-v2-scope').valid(prompt))
   throw Error('PAID_CORE_DEPTH_V2_INVALID_FIRST_BATCH_SCOPE');
@@ -2416,6 +2418,7 @@ function completeRootSummaryCitation(payload,refs){
 }
 function restoreEvidence(value,prompt){
  const payload=compile(prompt);
+ const pressurePreview=require('./report-qa-pressure-buyer-route').enabled(prompt);
  if(!payload||prompt.stage!=='body')return value;
  const result=structuredClone(value);
  for(const id of prompt.requestedSections){
@@ -2781,7 +2784,13 @@ function restoreEvidence(value,prompt){
     }
     if(id==='saju_core'&&topic==='temperament'&&
        task.sourceOwnedHourExtension){
-     const natalOnly=prompt.separateReaderQuestionFromCore===true&&Boolean(task.calculatedOpening);
+     const natalOnly=prompt.separateReaderQuestionFromCore===true&&Boolean(task.calculatedOpening)&&!pressurePreview;
+     if(pressurePreview){
+      const errors=[...require('./report-paid-core-hour-pair-reader-gate').inspectParagraph(p.text,task.sourceOwnedHourPairMeaning),
+       ...require('./report-paid-core-hour-choice-meaning').inspectParagraph(p.text,prompt.facts.person.readerDecision,task.sourceOwnedHourExtension),
+       ...require('./report-qa-pressure-buyer-route').inspectConditions(p.text)];
+      if(errors.length)throw Error('QA_PRESSURE_READER_CHOICE_UNVERIFIED:'+errors.join('|'));
+     }
      if(natalOnly&&prompt.paidWholeNatalContext===true&&prompt.requestedSections.length===1&&b.refs.length===2){
       const pair=task.sourceOwnedHourPairMeaning;
       const planned=require('./report-paid-core-hour-pair-meaning')
@@ -2821,7 +2830,7 @@ function restoreEvidence(value,prompt){
     // Even two source-correct extra explanations do not serve a buyer if
     // they merely repeat one canned phrase with option names swapped.
     if(id==='saju_core'&&topic==='temperament'&&
-       !(prompt.separateReaderQuestionFromCore===true&&task.calculatedOpening)&&
+       (!(prompt.separateReaderQuestionFromCore===true&&task.calculatedOpening)||pressurePreview)&&
        (task.sourceOwnedYearVisibleExtension||task.sourceOwnedHourExtension)){
      const errors=require('./report-paid-core-two-choice-value')
       .inspect(p.text,prompt.facts?.person?.readerDecision);
