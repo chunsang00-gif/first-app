@@ -143,3 +143,11 @@
 - 수정: calendar-provider-node.js, report-solar-term-timing-tests.js, report-ui-calendar-validation-tests.js, PROGRESS.md. 롤백 0회. 실제 모바일은 새 커밋 GitHub CI 확인 전 보류; 디자인/캐릭터 변경 없음.
 - 다음 우선: 독립 설계가 실제 report-checkout-offer.js normalized()의 출생지 누락을 재현했다. 2026-02-04 04:30 서울/평택의 실제 7장·18항목 vs 잘못된 결제 제안 7장·17항목, 05:02 차단된 명식에서 잘못된 결제 제안 생성. 기존 no-city와 Tokyo digest 유지, 실제 검증된 시간대만 canonical marker에 연결, 경계 차단, alias 동등성, 기존 전달 완료 주문 재열람 및 잘못 결제된 기존 범위 재생성 방지 검증. 실제 결제 없이 확인. 이후 국내 일반 도시/국가 선택의 명시적인 시간대 경로와 역사/해외 미지원 한계 개선.
 - 첫 장 1회 승인 그대로 유지. 15:17 GitHub 웹 계정 비밀번호 로그인이 미지원이라고 표시되어 사용자에게 별도 올바른 로그인 방식의 보안 연결 화면을 전달했다. 추가 API 승인 요청이 아니며 미응답에서 동일 카드/인증 재요청 금지. 실제 요청 0회, 운영 배포 0, 실물 12×35 미검증 HOLD.
+
+## 2026-12-22 17:00 KST: 결제 전 제공 범위의 국내 절기 일치 (CHECKOUT-KR-CLOCK-01)
+
+- 정기 회차 시작 17:01, 이전 작업 GitHub 원격 f7182eebf2d8186ddb40713c627d6d79cd39f637 CI run 50991636205/job 157423348775 SUCCESS(Chromium 설치 및 offline-quality 단계 포함). 별도 1회 유료 원고 실행 브랜치 ce3206047와 동일, 승인 마커 미등록/실제 호출 0; 동일 카드 재발송 안 함.
+- RED: report-product-coverage-tests.js(17≠18)와 report-checkout-http-tests.js(17≠19) 실제 실패. 원인은 출생지를 제거한 checkout canonical 입력이 다른 절기 기준을 사용한 것. GREEN: 검증된 Asia/Seoul 계산에 한해서만 canonical에 '대한민국' 시간대 표식 추가(원본 도시 저장 금지); 불확실 경계는 거절. 2026 평택/서울 7장18항목과 모의 HTTP 1989 성인 합성 사례 19항목 일치, 이전 17항목 오판 방지. 해외/시간대 미확인 legacy 전체 digest 및 1994 승인 실제 첫 요청 SHA 445e2c83… 보존.
+- 표적 제품 범위·실제 HTTP 모의 결제·소유자 테스트 PASS. 옛 17항목 주문을 새 19항목 계산으로 재생성 시 409, 기존 paid 상태/범위 보존, 모델·결제 확인 추가 0(모의). 독립 read-only QA 108 사례 PASS(양/음력·별칭·해외·1988 이전·경계/미상); 기존 원고·운영 데이터 열람 없이 검증. 수정 파일 report-checkout-offer.js, report-product-coverage-tests.js, report-checkout-http-tests.js, PROGRESS.md. 롤백 0. 실제 유료 호출/실제 결제/운영 배포 0. 최신 첫 원고·전체 판매는 HOLD.
+- 다음: 먼저 현재 단일 생성 승인 마커와 CI 상태 및 원격 개발 브랜치 확인. 다른 국내 도시에서 명시적인 국가/시간대 선택으로 정확한 계산·무료/유료 범위 바인딩 유지, 기존 디자인 보존. 알려지지 않은 해외/역사 시간대는 근거 없이 확정하지 않는다. 동일 원고 승인 카드 반복 발송 금지.
+- 회차 종료 검증: 전체 npm test 및 npm run smoke 종료 0, 실제 HTTP 68개 계산/모의 보고서 흐름 포함. 로컬 이전 후보 86d22391460c0f1a79ce33b202d4ddafd68b25fc와 원격 이전 f7182ee 동일 트리에서 위 변경 4개 파일만 다음 후보로 커밋. 원격 발행 후 정밀 SHA 및 CI는 다음 인수 시 대조.

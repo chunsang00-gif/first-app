@@ -184,6 +184,25 @@ const server=http.createServer(require('./server').handler);
   assert.equal(liveConfig.clientKey,env.TOSS_CLIENT_KEY);
   assert.equal(liveConfig.amount,9900);
   assert(!JSON.stringify(liveConfig).includes(env.TOSS_SECRET_KEY));
+  // Actual reserve endpoint uses a supported Korean birth city close to
+  // a solar-term boundary; this older synthetic adult is precharge eligible.
+  const koreanBoundary={calendar:'solar',birthDate:'1989-02-04',birthTime:'04:57',
+   gender:'male',mbti:'ISFP',birthplace:'평택',
+   readerDecision:'기존 일을 유지할지 새로운 기술을 배울지 고민 중입니다.'};
+  const koreanScope=require('./report-product-coverage').calculate(koreanBoundary).estimate;
+  assert.equal(koreanScope.evidenceEligibleTopicUpperBound,19);
+  const koreanOrder=await post('/api/checkout/start',
+   {analysisInput:{status:'ready',calculationInput:koreanBoundary}});
+  assert.equal(koreanOrder.code,201);
+  assert.equal(koreanOrder.data.scope.candidateTopicUpperBound,koreanScope.evidenceEligibleTopicUpperBound);
+  assert.deepEqual(koreanOrder.data.scope.plannedChapterIds,
+   koreanScope.chapters.filter(c=>c.includedInPlan).map(c=>c.id));
+  const blockedKorean=await post('/api/checkout/start',
+   {analysisInput:{status:'ready',calculationInput:{...koreanBoundary,birthTime:'05:27'}}});
+  assert.equal(blockedKorean.code,422);
+  assert.equal(blockedKorean.data.orderId,undefined);
+  assert.equal(chargeAttempts,0);
+  assert.equal(modelAttempts,0);
   const request=await post('/api/checkout/start',startPayload);
   assert.equal(request.code,201);
   const {orderId,ownerToken,amount}=request.data;
@@ -434,6 +453,33 @@ const server=http.createServer(require('./server').handler);
    const strengthSlot=strength.anyOf?.find(item=>item.type==='object')||strength;
    assert.deepEqual(strengthSlot.properties.basis.properties.refs.items.enum,citationIds);
   }
+  // A historical wrong-clock offer is indistinguishable from the same
+  // old no-city offer. Simulate that stored scope; never silently migrate
+  // or regenerate a paid order with the corrected, different input clock.
+  const oldOffer=require('./report-checkout-offer').build({...koreanBoundary,birthplace:undefined});
+  assert.equal(oldOffer.candidateTopicUpperBound,17);
+  const oldLedger=require('./report-purchase-ledger').create({
+   dir:path.join(dir,'purchases'),priceKRW:9900,salesApproved:true,
+   secretKey:env.TOSS_SECRET_KEY});
+  const oldOrder=oldLedger.reserve({offer:oldOffer});
+  process.env.PREMIUM_SALES_APPROVED='true';
+  const oldPaid=await post('/api/checkout/confirm',{
+   ...oldOrder,paymentKey:'offline-legacy-clock-test',amount:9900});
+  assert.equal(oldPaid.code,200);
+  const beforeModels=modelAttempts,beforeCharges=chargeAttempts;
+  const wrongClock=await post('/api/report',{
+   purchase:{orderId:oldOrder.orderId,ownerToken:oldOrder.ownerToken},
+   requestId:'test-legacy-clock-mismatch-01',
+   analysisInput:{status:'ready',calculationInput:koreanBoundary}});
+  assert.equal(wrongClock.code,409);
+  assert.equal(wrongClock.data.code,'PAYMENT_ORDER_REPORT_SCOPE_MISMATCH');
+  const oldStatus=await post('/api/checkout/status',oldOrder);
+  assert.equal(oldStatus.code,200);
+  assert.equal(oldStatus.data.state,'verified-paid');
+  assert.equal(oldStatus.data.scope.candidateTopicUpperBound,17);
+  assert.equal(oldStatus.data.jobId,null);
+  assert.equal(modelAttempts,beforeModels);
+  assert.equal(chargeAttempts,beforeCharges);
   console.log('PASS real adaptive offer checkout offline: server-calculated chapters, persisted order scope, changed birth hour rejected before paid model, one charge per order, owner-only recovery, fulfill already-paid order after closing new sales; zero external requests');
  }finally{
   await new Promise(resolve=>server.close(resolve));

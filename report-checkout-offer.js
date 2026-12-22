@@ -13,7 +13,7 @@ function normalized(input){
  if(errors.length)throw Error('ADAPTIVE_OFFER_INVALID_CALCULATION_INPUT');
  // Only fields that determine the actual report plan are committed to an
  // order. Do NOT store personally identifying raw date/name in the ledger.
- return {
+ const canonical={
   calendar:input.calendar,birthDate:input.birthDate,
   birthTime:input.unknownBirthTime===true?'12:00':input.birthTime,
   unknownBirthTime:input.unknownBirthTime===true,
@@ -28,6 +28,16 @@ function normalized(input){
    decisionContext:require('./report-buyer-decision-context').checked(input.decisionContext)
   }:{})
  };
+ // The verified clock, not the raw city, determines the chart and the
+ // offered report. Keep legacy fingerprints for the unverified clock.
+ const calculated=require('./calendar-provider-node').calculate({
+  ...input,birthTime:canonical.birthTime
+ });
+ if(calculated.status!=='complete')
+  throw Error('ADAPTIVE_OFFER_PREVIEW_NOT_VERIFIED');
+ if(calculated.source.solarTermClock==='Asia/Seoul')
+  canonical.birthplace='대한민국';
+ return canonical;
 }
 function build(input){
  const canonical=normalized(input);

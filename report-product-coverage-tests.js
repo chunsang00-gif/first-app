@@ -17,6 +17,30 @@ const names=['NODE_ENV','RENDER','PAID_CORE_DEPTH_V2',
  try{
   process.env.NODE_ENV='test';delete process.env.RENDER;
   for(const k of names.slice(2))delete process.env[k];
+  // Checkout must bind the same solar-term clock as the real report.
+  const offer=require('./report-checkout-offer');
+  const boundary={calendar:'solar',birthDate:'2026-02-04',birthTime:'04:30',
+   gender:'male',mbti:'ISFP'};
+  const legacy=offer.build(boundary);
+  assert.equal(legacy.inputFingerprint,'68a6e4eb80c17767d85fda3fbdd13fa38ec2c6eaa7a462badc90f2da4e748baf');
+  assert.equal(legacy.digest,'384a10f319f947162eb2b636b4280862efd0f65ddb36654a362278fb56637a27');
+  assert.deepEqual(offer.build({...boundary,birthplace:'도쿄'}),legacy);
+  let koreanOffer;
+  for(const birthplace of ['서울','평택','경기도 안성','대한민국']){
+   const d={...boundary,birthplace},estimate=coverage.calculate(d).estimate;
+   const actual=offer.build(d);
+   assert.equal(actual.candidateTopicUpperBound,estimate.evidenceEligibleTopicUpperBound,
+    'checkout must reflect the verified Korean solar-term clock');
+   assert.equal(actual.candidateTopicUpperBound,18);
+   assert.notEqual(actual.inputFingerprint,legacy.inputFingerprint);
+   assert.deepEqual(actual.plannedChapterIds,estimate.chapters.filter(c=>c.includedInPlan).map(c=>c.id));
+   if(koreanOffer)assert.deepEqual(actual,koreanOffer);else koreanOffer=actual;
+   assert.throws(()=>offer.build({...d,birthTime:'05:02'}),/ADAPTIVE_OFFER_PREVIEW_NOT_VERIFIED/);
+   assert.throws(()=>offer.build({...d,unknownBirthTime:true}),/ADAPTIVE_OFFER_PREVIEW_NOT_VERIFIED/);
+  }
+  const after={...boundary,birthTime:'05:15'};
+  assert.notEqual(offer.build({...after,birthplace:'서울'}).inputFingerprint,
+   offer.build(after).inputFingerprint,'clock policy is bound even for equal plan counts');
   // Work71: exercise the ACTUAL customer preview + its actual chapter scope,
   // not only a fake blueprint in report-chapter-selection-tests.js.
   // A topical sentence must not be sold as a personal decision plus synthesis.
