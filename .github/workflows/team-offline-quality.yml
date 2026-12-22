@@ -28,6 +28,7 @@ jobs:
         run: PLAYWRIGHT_BROWSERS_PATH=0 npx --no-install playwright install --with-deps chromium
       - name: Offline suite and evidence status
         run: |
+          node qa-ui-mobile-route-policy-tests.js
           node team-quality-runner.js --self-test
           code=0
           node team-quality-runner.js > "$RUNNER_TEMP/team-quality-result.json" || code=$?
@@ -64,6 +65,8 @@ jobs:
                 if (fs.existsSync(file) && fs.statSync(file).size <= 1048576) {
                   const marks = fs.readFileSync(file, 'utf8').match(/^UI_MOBILE_FAILURE_STAGE=(startup|browser-launch|navigation|birth-input|minute-boundary|unknown-boundary|confirmation|coverage|final-check)$/gm);
                   check.failureStage = marks?.at(-1)?.split('=')[1] ?? null;
+                  const counts = fs.readFileSync(file, 'utf8').match(/^UI_MOBILE_FINAL_COUNTS=\{"prohibited":\d+,"pageErrors":\d+,"dialogs":\d+,"configReads":\d+\}$/gm);
+                  if (counts?.length) check.finalCounts = JSON.parse(counts.at(-1).split('=')[1]);
                 }
               }
               console.log(JSON.stringify(check));

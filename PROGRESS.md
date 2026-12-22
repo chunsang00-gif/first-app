@@ -120,3 +120,10 @@
 - 직전 GitHub 시스템 승인 응답 및 원격 d6ed238 이후 변경 없음. 유료 1회 승인 자체는 확인했고 아직 소비하지 않았다.
 - RED: 1회 검수 워크플로에서 사전 확인과 영속 소비 기록, 모델 요청 작업이 구분되지 않는 회귀 검사가 실패했다. GREEN: 별도 로컬 작업 트리의 `318e2c28dc6d0e68438b4e7fbc50cb3fb243d27b`에서 세 역할·최소 권한·같은 실행 결과 묶음·원격 소비 참조 대조·재실행 금지 및 새 합성 출력 RSA/AES 암호화 모의 검증을 독립 통과했다. 수정: `qa-first-natal-approved-actions.js`, `qa-first-natal-approved-once-guard.js`, `qa-first-natal-approved-once-guard-tests.js`, `.github/workflows/saju-first-natal-approved-once.yml`, `QA_FIRST_NATAL_ONCE_PROPOSAL.md` (별도 로컬 커밋, 원격 반영 아님). 실패 후 롤백 0회.
 - 실제 운영 조건: GitHub 별도 시스템 승인, 검토된 설치 SHA 설정·영속 소비 참조의 삭제 방지·격리 키/모델 접근 확인 전에는 작업을 시작하지 않는다. 새 마커/키/태그 없음, 실제 모델 호출·결제·배포 0회, 실물/모바일 출시 HOLD. 30분 예약은 승인·환경 변화만 확인하고 같은 차단이면 준비 검사 반복하지 않는다.
+
+## 2026-12-22 14:30 KST: 실제 Chromium 검수 실패 원인 분리
+
+- 14:26 GitHub 반영 성공: 원격 43c097937bf87b5bedad442b86a6aebfcc268680, 기존 로컬 8589caf와 같은 트리. run 50981029097, job 157388915330 실제 실행 완료. offline-suite / app-http-smoke PASS, app-chromium-emulation FAIL(final-check); 브라우저 설치와 실행, 앞선 화면·입력·경계 안내·확인·무료 결과 검사를 통과했지만 최종 검사는 실패했다.
+- UI-MOBILE-CONFIG-01 RED: 기존 라우팅 판정을 동일하게 분리한 시험에서 실제 앱의 정상적인 GET /api/checkout/config 요청이 blocked로 판정됨을 재현했다. GREEN: 정확한 localhost GET 경로만 실제 키 없는 서버의 읽기 전용 config에 허용; 외부 API, 잘못된 method/query/path, 결제·보고서 생성은 차단. 18개 경계 대조 통과. 로컬 real HTTP /api/checkout/config 200 {enabled:false,productMode:'adaptive-v1'} 확인, outbound fetch 금지 상태. 실제 모바일 harness는 config 응답 명시 대기·1회 read·결제 화면 없음·안내 문구·실패 분류의 숫자만 출력하도록 강화했다.
+- 수정: qa-ui-mobile-route-policy.js, qa-ui-mobile-route-policy-tests.js, qa-ui-mobile-actual.js, .github/workflows/team-offline-quality.yml 및 PROGRESS.md. 실제 Chromium 바이너리가 이 로컬 환경에 없어 새 소스의 화면 시험은 아직 실행하지 못했으며 원격 CI 재검증 필요. 실패 후 롤백 0회. 이 회차 유료 API 0, 결제 0, 운영 배포 0.
+- 다음: 이 회차 수정의 GitHub 반영 및 실제 CI 재검증. 별도 콘텐츠 검수에서 확인한 QA11/QA12의 MBTI 미포함과 입력별 audit 판정 불일치(정상 금전 사례 실제 5/11, 감사 6/12)를 다음 변경 단위의 RED/GREEN으로 분리. 최신 유료 1회 실물 원고 실행은 별도의 안전 요건 충족 후만 진행, 전체 출시 HOLD.
