@@ -898,7 +898,13 @@ function compile(prompt){
      const annualReading=require('./report-paid-annual-reading').build({
       chapterId,topicId,source,topic:{...topic,annualScope:chapter.annualScope}
      });
-     if(annualReading)topic.sourceOwnedAnnualReading=annualReading;
+     if(annualReading){
+      if(chapterId==='year_2027_money'&&
+         (!require('./report-calculation-integrity').verify(prompt.facts).pass||
+          !require('./report-paid-annual-reading').canonicalMoneyReader(annualReading)))
+       throw Error('PAID_ANNUAL_MONEY_SOURCE_DRIFT');
+      topic.sourceOwnedAnnualReading=annualReading;
+     }
     }
     // Use the calculated day/annual-branch relation as its own distinct
     // annual relationship reading, not a generic yearly warning.
@@ -1114,6 +1120,14 @@ function schema(prompt,transport){
   if(chapterId==='career'){
    const header=require('./report-paid-career-decade-reading').canonicalCareerChapterHeader(
     prompt.facts,payload.task.chapters.career);
+   if(header){
+    chapter.properties.title.enum=[header.title];
+    chapter.properties.keyJudgment.enum=[header.keyJudgment];
+   }
+  }
+  if(chapterId==='year_2027_money'){
+   const header=require('./report-paid-annual-reading').canonicalMoneyReader(
+    payload.task.chapters[chapterId]?.topics?.change?.sourceOwnedAnnualReading);
    if(header){
     chapter.properties.title.enum=[header.title];
     chapter.properties.keyJudgment.enum=[header.keyJudgment];
@@ -2059,6 +2073,13 @@ function schema(prompt,transport){
         payload.source[row.id]?.position===row.position&&
         payload.source[row.id]?.traditionalMeaning===row.traditionalMeaning))
      throw Error('PAID_ANNUAL_READING_SOURCE_DRIFT:'+chapterId+':'+topic);
+    if(chapterId==='year_2027_money'){
+     const fixed=require('./report-paid-annual-reading').canonicalMoneyReader(reading);
+     if(!fixed)throw Error('PAID_ANNUAL_MONEY_SOURCE_DRIFT');
+     p.properties.label.enum=[fixed.label];
+     p.properties.text.enum=[fixed.text];
+     for(const field of ['interpretation','condition','limit'])basis.properties[field].enum=[fixed[field]];
+    }
     // Put the actual subtype comparison in the STRICT provider text leaf,
     // so the model must explain why this is not a recycled general 2027 page.
     p.properties.text.description+=
@@ -2491,6 +2512,12 @@ function restoreEvidence(value,prompt){
    if(header&&(chapter.title!==header.title||chapter.keyJudgment!==header.keyJudgment))
     throw Error('AI report service KST career chapter header source mismatch');
   }
+  if(id==='year_2027_money'){
+   const header=require('./report-paid-annual-reading').canonicalMoneyReader(
+    payload.task.chapters[id]?.topics?.change?.sourceOwnedAnnualReading);
+   if(header&&(chapter.title!==header.title||chapter.keyJudgment!==header.keyJudgment))
+    throw Error('AI report service annual money chapter header source mismatch');
+  }
   if(id==='year_2027_relationship'){
    const reading=payload.task.chapters[id]?.topics?.change?.sourceOwnedAnnualRelationship;
    const header=require('./report-paid-annual-reading').canonicalRelationshipReader(reading,
@@ -2753,6 +2780,16 @@ function restoreEvidence(value,prompt){
         proof.sourceRefs.length!==2||
         !proof.sourceRefs.every(ref=>allowed.has(ref)&&b.refs.includes(ref)))
       throw Error('AI report service paid annual comparison source citation missing: '+id+':'+topic);
+     if(id==='year_2027_money'){
+      const fixed=require('./report-paid-annual-reading').canonicalMoneyReader(proof);
+      if(!fixed||b.refs.length!==2||new Set(b.refs).size!==2||
+         p.label!==fixed.label||p.text!==fixed.text||
+         b.interpretation!==fixed.interpretation||b.condition!==fixed.condition||b.limit!==fixed.limit)
+       throw Error('AI report service annual money reader meaning mismatch');
+      if(require('./report-annual-outcome-gate').check({sections:[{id,title:chapter.title,
+         keyJudgment:chapter.keyJudgment,body:[p.label,p.text]}]}).length)
+       throw Error('AI report service annual money outcome prediction');
+     }
      const reading=prompt.paidVerifiedAnnualWorkReading===true?
       require('./report-paid-annual-reader-substance').composeExpectedAndUnexpectedWork(proof,b.refs):null;
      if(reading){

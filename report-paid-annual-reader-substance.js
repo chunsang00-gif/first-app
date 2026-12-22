@@ -52,6 +52,14 @@ function inspect(paragraph,chapterId,topicId,task){
      !SUBTYPES[owned.annualSource?.tenGod]||
      !SUBTYPES[owned.natalSource?.tenGod])
    throw Error('PAID_ANNUAL_SUBTYPE_SOURCE_UNVERIFIED');
+  // For the money path the decoder validates every reader field and exact
+  // reference pair. Check the same directional text here instead of a
+  // weaker bag of words that accepted the two roles in reverse.
+  if(chapterId==='year_2027_money'){
+   const fixed=require('./report-paid-annual-reading').canonicalMoneyReader(owned);
+   if(!fixed)throw Error('PAID_ANNUAL_MONEY_SOURCE_DRIFT');
+   return paragraph.text===fixed.text?null:'annual-money-source-direction-not-explained';
+  }
   const content=nonLimit(paragraph.text);
   if(!SUBTYPES[owned.annualSource.tenGod].test(content)||
      !SUBTYPES[owned.natalSource.tenGod].test(content))

@@ -63,6 +63,34 @@ function build({chapterId,topicId,topic,source}={}){
   impliesRealHistory:false,modelCalls:0
  });
 }
+// Source-owned directional Korean reading for the four money-family pairs.
+// No additional topic, prediction or reader-history inference.
+function canonicalMoneyReader(r){
+ if(r?.kind!=='source-owned-annual-domain-reading-v1'||r.chapter!=='year_2027_money'||
+    r.topic!=='change'||r.domain!=='money'||r.noEventPrediction!==true||
+    r.relativeStrengthAssessed!==false||r.impliesRealHistory!==false||
+    r.annualSource?.id!=='annual.stem'||r.sourceRefs?.length!==2||
+    r.sourceRefs[0]!==r.annualSource.id||r.sourceRefs[1]!==r.natalSource?.id)return null;
+ const m=/^natal\.(year|month|day|hour)\.(stem|hidden\.[甲乙丙丁戊己庚辛壬癸])$/.exec(r.natalSource.id);
+ if(!m)return null;
+ const pos={year:'해',month:'달',day:'날',hour:'시간'}[m[1]]+'의 '+(m[2]==='stem'?'겉글자':'안쪽 글자');
+ const roles={
+  정재:{meaning:'반복되는 비용을 꾸준히 관리하는 질문',label:'반복 비용 관리',condition:'매달 드는 자재비를 유지하는 데 얼마를 남겨 둘지'},
+  편재:{meaning:'외부 자원을 확보해 활용하는 질문',label:'외부 자원 활용',condition:'필요한 재료를 외부에서 확보할 때 어떤 공급 경로와 거래 조건을 확인할지'},
+  식신:{meaning:'정해진 방법으로 결과물을 완성하는 질문',label:'결과물 완성',condition:'주문받은 물품을 어느 상태까지 완성해야 넘길 수 있는지'},
+  상관:{meaning:'기존 방법을 바꾸어 제안하는 질문',label:'방법 변경 제안',condition:'기존 작업 순서를 바꿀 이유와 변경 가능 범위가 무엇인지'}
+ };
+ const n=r.natalSource.tenGod,y=r.annualSource.tenGod;
+ if(![['정재','편재'],['식신','상관']].some(pair=>n!==y&&pair.includes(n)&&pair.includes(y)))return null;
+ const birth=roles[n],annual=roles[y];
+ const interpretation='태어난 '+pos+'는 '+birth.meaning+'에 해당하고, 2027년의 겉글자는 '+
+  annual.meaning+'에 해당합니다. 같은 전통 분류군이지만 서로 다른 질문입니다.';
+ const condition='가령 첫째, '+birth.condition+' 살펴봅니다. 둘째, '+annual.condition+' 살펴봅니다. 두 상황의 검토 조건은 다릅니다.';
+ const limit='이 계산은 실제 소득이나 수익, 손실 또는 거래 성사를 예측하지 않습니다.';
+ return Object.freeze({label:birth.label+' · '+annual.label,title:'2027년 금전에서 살펴볼 조건',
+  keyJudgment: '출생 때의 '+birth.label+'에 관한 질문과 2027년의 '+annual.label+'에 관한 질문을 구별합니다.',
+  interpretation,condition,limit,text:interpretation+' '+condition+' '+limit});
+}
 // The separate annual RELATIONSHIP chapter reads an actual day/annual
 // branch pair, not a ten-god subtype or an observed interpersonal event.
 // Only the two direct traditional pair-table relations can anchor this
@@ -184,5 +212,5 @@ function workComparisonInYear(blueprint){
   comparison.natalId==='natal.month.hidden.丙'&&comparison.natalGod==='정관'&&
   comparison.contrast==='subtype-and-visibility'?comparison.natalId:null;
 }
-module.exports={build,buildRelationship,canonicalRelationshipReader,workComparisonInYear};
+module.exports={build,canonicalMoneyReader,buildRelationship,canonicalRelationshipReader,workComparisonInYear};
 
