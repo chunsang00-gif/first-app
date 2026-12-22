@@ -110,6 +110,21 @@ function inspect(prompt,payload,schema){
        !exact(basis.interpretation,fixed.interpretation)||!exact(basis.condition,fixed.condition)||!exact(basis.limit,fixed.limit))
      note('annual-career-writer-enums-drift');
    }
+   if(id==='year_2027'&&['new_triad','root_contrast'].includes(topic)){
+    const header=require('./report-paid-annual-day-context').canonicalHeader(task.topics);
+    const fields=chapters.properties[id]?.properties;
+    if(!header||JSON.stringify(fields?.title?.enum)!==JSON.stringify([header.title])||
+       JSON.stringify(fields?.keyJudgment?.enum)!==JSON.stringify([header.keyJudgment]))
+     note('annual-optional-reader-header-drift');
+    const isTriad=topic==='new_triad';
+    const module=require(isTriad?'./report-paid-annual-triad':'./report-paid-annual-root-contrast');
+    const proof=isTriad?directive.sourceOwnedAnnualTriad:directive.sourceOwnedAnnualRootContrast;
+    const fixed=module.canonicalReader(prompt.facts,proof);
+    const exact=(field,value)=>JSON.stringify(field?.enum)===JSON.stringify([value]);
+    if(!proof||!fixed||!exact(leaf.properties?.label,fixed.label)||!exact(leaf.properties?.text,fixed.text)||
+       !exact(basis.interpretation,fixed.interpretation)||!exact(basis.condition,fixed.condition)||!exact(basis.limit,fixed.limit))
+     note('annual-optional-reader-source-or-enums-drift:'+topic);
+   }
    const expectedWireRefs=hour?.sourceRefs||triad?.sourceRefs||career?.sourceRefs||[...refs];
    if(hour&&(hour.kind!=='buyer-choice-hour-symbolic-extension-v1'||
       hour.distinctFromFreeVisibleNatal!==true||

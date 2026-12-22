@@ -1166,8 +1166,8 @@ function schema(prompt,transport){
    }
   }
   if(chapterId==='year_2027'){
-   const header=require('./report-paid-annual-day-context').canonicalReader(
-    payload.task.chapters[chapterId]?.topics?.impact?.sourceOwnedAnnualDayContext);
+   const header=require('./report-paid-annual-day-context').canonicalHeader(
+    payload.task.chapters[chapterId]?.topics);
    if(header){
     chapter.properties.title.enum=[header.title];
     chapter.properties.keyJudgment.enum=[header.keyJudgment];
@@ -1929,7 +1929,11 @@ function schema(prompt,transport){
        proof.rootErased!==false||proof.strengthMeasured!==false||
        proof.realLifeEventPredicted!==false)
       throw Error('PAID_ANNUAL_ROOT_CONTRAST_SCHEMA_SOURCE_DRIFT');
-    basis.properties.condition.enum=[proof.computedCondition];
+    const fixed=require('./report-paid-annual-root-contrast').canonicalReader(prompt.facts,proof);
+    if(!fixed)throw Error('PAID_ANNUAL_OPTIONAL_READER_SOURCE_DRIFT');
+    p.properties.label.enum=[fixed.label];
+    p.properties.text.enum=[fixed.text];
+    for(const field of ['interpretation','condition','limit'])basis.properties[field].enum=[fixed[field]];
     p.properties.text.description+=
      ' 별도 2027년 뿌리 위치의 해석 질문: '+proof.readerQuestion+
      ' 충을 맺는 자리 '+proof.collidedPosition+'와 별도 자리 '+proof.alternativePosition+
@@ -1945,7 +1949,11 @@ function schema(prompt,transport){
        !payload.source['facts.targetYearBranchRelations']||
        proof.transformed!==false||proof.futureEventPredicted!==false)
       throw Error('PAID_ANNUAL_TRIAD_SCHEMA_SOURCE_DRIFT');
-    basis.properties.condition.enum=[proof.computedCondition];
+    const fixed=require('./report-paid-annual-triad').canonicalReader(prompt.facts,proof);
+    if(!fixed)throw Error('PAID_ANNUAL_OPTIONAL_READER_SOURCE_DRIFT');
+    p.properties.label.enum=[fixed.label];
+    p.properties.text.enum=[fixed.text];
+    for(const field of ['interpretation','condition','limit'])basis.properties[field].enum=[fixed[field]];
     p.properties.text.description+=
      ' 2027년에 새로 완성된 조합만의 별도 질문: '+proof.readerQuestion+
      ' 완성된 세 글자: '+proof.groupBranches+'('+proof.groupType+')'+
@@ -2594,11 +2602,11 @@ function restoreEvidence(value,prompt){
     throw Error('AI report service annual relationship chapter header source mismatch');
   }
   if(id==='year_2027'){
-   const header=require('./report-paid-annual-day-context').canonicalReader(
-    payload.task.chapters[id]?.topics?.impact?.sourceOwnedAnnualDayContext);
+   const header=require('./report-paid-annual-day-context').canonicalHeader(
+    payload.task.chapters[id]?.topics);
    // Partial change-only QA probes omit chapter headers. The normal strict
    // provider response always has both; any impact paragraph also requires them.
-   if(header&&(chapter.paragraphs.impact!=null||Object.hasOwn(chapter,'title')||Object.hasOwn(chapter,'keyJudgment'))&&
+   if(header&&(chapter.paragraphs.impact!=null||chapter.paragraphs.new_triad!=null||chapter.paragraphs.root_contrast!=null||Object.hasOwn(chapter,'title')||Object.hasOwn(chapter,'keyJudgment'))&&
       (chapter.title!==header.title||chapter.keyJudgment!==header.keyJudgment))
     throw Error('AI report service annual secondary day chapter header source mismatch');
   }
@@ -2932,6 +2940,10 @@ function restoreEvidence(value,prompt){
         JSON.stringify(b.refs)!=='["facts.rootConditions"]'||
         b.condition!==proof.computedCondition)
       throw Error('AI report service annual root contrast evidence missing: '+id+':'+topic);
+     const fixed=require('./report-paid-annual-root-contrast').canonicalReader(prompt.facts,proof);
+     if(!fixed||p.label!==fixed.label||p.text!==fixed.text||
+        b.interpretation!==fixed.interpretation||b.condition!==fixed.condition||b.limit!==fixed.limit)
+      throw Error('AI report service annual root contrast reader meaning mismatch');
     }
     if(task.sourceOwnedAnnualTriad){
      const proof=task.sourceOwnedAnnualTriad;
@@ -2941,6 +2953,10 @@ function restoreEvidence(value,prompt){
         JSON.stringify(b.refs)!=='["facts.targetYearBranchRelations"]'||
         b.condition!==proof.computedCondition)
       throw Error('AI report service annual triad evidence missing: '+id+':'+topic);
+     const fixed=require('./report-paid-annual-triad').canonicalReader(prompt.facts,proof);
+     if(!fixed||p.label!==fixed.label||p.text!==fixed.text||
+        b.interpretation!==fixed.interpretation||b.condition!==fixed.condition||b.limit!==fixed.limit)
+      throw Error('AI report service annual triad reader meaning mismatch');
     }
     if(task.sourceOwnedDayHarmony){
      const proof=task.sourceOwnedDayHarmony;

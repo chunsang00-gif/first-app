@@ -43,4 +43,19 @@ function candidate(packet){
   futureEventPredicted:false,expertApproved:false
  });
 }
-module.exports={candidate,REF};
+const ANIMALS=Object.freeze(Object.fromEntries([...('子丑寅卯辰巳午未申酉戌亥')].map((b,i)=>[b,['쥐','소','호랑이','토끼','용','뱀','말','양','원숭이','닭','개','돼지'][i]])));
+function canonicalReader(packet,proof=candidate(packet)){
+ const actual=candidate(packet);
+ if(!actual||!require('node:util').isDeepStrictEqual(actual,proof)||
+    packet.targetYear?.pillar!=='丁未'||
+    (packet.status==='ready'&&!require('./report-calculation-integrity').verify(packet).pass))return null;
+ const animals=proof.natalPositions.map(position=>ANIMALS[packet.chart[position][1]]);
+ if(animals.some(x=>!x)||!ANIMALS[proof.annualBranch])return null;
+ const first=POS[proof.natalPositions[0]],second=POS[proof.natalPositions[1]],annual=ANIMALS[proof.annualBranch];
+ const objectParticle=word=>(word.charCodeAt(word.length-1)-0xAC00)%28?'을':'를';
+ const interpretation=first+'의 아래 글자는 '+animals[0]+', '+second+'의 아래 글자는 '+animals[1]+objectParticle(animals[1])+' 나타냅니다. '+
+  '태어났을 때 두 글자는 있었지만 '+annual+' 글자는 없었습니다. 2027년의 아래 글자는 '+annual+'이므로, 출생 때 없던 세 글자 배치가 2027년을 더한 전통 관계표에서 확인됩니다.';
+ const limit='이 표에서 세 글자가 모였다는 사실만으로 어느 기운이 더 강해지거나 실제 좋은 일이 일어난다고 판단하지 않습니다.';
+ return Object.freeze({label:'출생 때 없던 세 자리 배치',interpretation,condition:proof.computedCondition,limit,text:interpretation+' '+limit});
+}
+module.exports={candidate,canonicalReader,REF};

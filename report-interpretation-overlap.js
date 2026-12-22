@@ -29,6 +29,15 @@ function signatures(value){
  for(const sentence of String(value||'').split(/[.!?。！？\n]+/).map(x=>x.trim())){
   if(sentence.length<18||LIMIT.test(sentence))continue;
   for(const tag of TAGS)if(tag.terms.every(re=>re.test(sentence)))result.add(tag.id);
+  // The reader uses ordinary Korean rather than internal table terms.
+  // Exact two-position contrast + same source ledger still detects a
+  // duplicate even when the other paragraph reuses the older jargon.
+  if(/2027년/.test(sentence)&&/태어난\s*(?:해|달|날|시간)/.test(sentence)&&
+     /마주\s*보는\s*배치지만/.test(sentence)&&/글자와는\s*그런\s*배치가\s*아닙니다/.test(sentence))
+   result.add('annual-clash-vs-other-day-root');
+  if(/출생\s*때\s*없던\s*세\s*글자\s*배치/.test(sentence)&&
+     /2027년을\s*더한\s*전통\s*관계표에서\s*확인/.test(sentence))
+   result.add('new-annual-triad-membership');
  }
  return result;
 }

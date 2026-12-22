@@ -54,11 +54,10 @@ assert(optional.anyOf.some(x=>x.type==='null'),'optional evidence must not force
 const leaf=optional.anyOf.find(x=>x.type==='object');
 assert.deepEqual(leaf.properties.basis.properties.refs.items.enum,[triad.REF]);
 assert.deepEqual(leaf.properties.basis.properties.condition.enum,[actual.match.computedCondition]);
-const paragraph={label:'2027년에 갖춰지는 세 자리',text:'태어날 당시에는 두 자리만 갖춰졌지만 2027년 지지가 더해지며 전통 관계표의 세 글자가 모입니다. 이 계산만으로 실제 사건이나 좋은 해가 생긴다고 말할 수 없습니다.',
- basis:{refs:[triad.REF],condition:actual.match.computedCondition,
- interpretation:'새로운 2027년 지지가 기존 두 위치에 더해져 세 자리가 완성됩니다.',
- limit:'합화, 실현된 변화나 길흉은 확인되지 않았습니다.'}};
-const response=p=>({chapters:{year_2027:{paragraphs:{new_triad:p}}}});
+const fixed=triad.canonicalReader(actual.packet,actual.match);
+assert(fixed);
+const paragraph={label:fixed.label,text:fixed.text,basis:{refs:[triad.REF],condition:fixed.condition,interpretation:fixed.interpretation,limit:fixed.limit}};
+const response=p=>({chapters:{year_2027:{title:'2027년 풀이의 의미와 한계',keyJudgment:'이 해의 계산으로 전통적인 해석 범위를 확인하되 실제로 일어날 일을 단정하지 않습니다.',paragraphs:{new_triad:p}}}});
 assert.doesNotThrow(()=>writer.restoreEvidence(response(paragraph),prompt));
 const invalid=structuredClone(paragraph);invalid.basis.condition='2027년에 좋은 일이 생깁니다.';
 assert.throws(()=>writer.restoreEvidence(response(invalid),prompt),/annual triad evidence missing/);

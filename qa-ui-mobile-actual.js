@@ -32,6 +32,10 @@ async function probe(){
  assert.equal(pressure.actualModelCalls,0);
  assert.equal(pressure.result.report.meta.deliveryContract.actualTopicCount,11);
  const pressureReport=pressure.result.report;
+ const third=await require('./qa-authored-money64-full-rehearsal').rehearse();
+ assert.equal(third.result.status,'ready');assert.equal(third.actualModelCalls,0);
+ assert.equal(third.result.report.meta.deliveryContract.actualTopicCount,12);
+ const thirdReport=third.result.report;
  const server=http.createServer((req,res)=>{
   const origin='http://127.0.0.1:'+server.address().port;
   const decision=classify(origin,req.method,origin+req.url);
@@ -174,7 +178,11 @@ async function probe(){
       // DOM content is checked first, then actual viewport presentation.
       // An offscreen ancestor's innerText is not a reliable rendered-text test.
       stage='annual-detail-content';
-      const expected='태어난 날의 아래 글자는 개, 2027년의 아래 글자는 양';
+      const excerpts=expectedReport===thirdReport?[
+       '태어난 날의 아래 글자는 돼지, 태어난 해의 아래 글자는 토끼를 나타냅니다',
+       '2027년의 양 글자와 태어난 달의 소 글자는 전통 관계표에서 서로 마주 보는 배치지만'
+      ]:['태어난 날의 아래 글자는 개, 2027년의 아래 글자는 양'];
+      for(const expected of excerpts){
       const annual=page.locator('#detail-year_2027 .copy-block p').filter({hasText:expected});
       assert.equal(await annual.count(),1);
       assert((await annual.textContent()).includes(expected));
@@ -189,6 +197,7 @@ async function probe(){
       },{expected});
       assert((await annual.innerText()).includes(expected));
       await layout(width+' annual detail');
+      }
 
       stage='report-summary';
       assert((await page.locator('#reportBody .final-card').innerText()).includes(expectedReport.finalJudgment.headline));
@@ -241,6 +250,14 @@ async function probe(){
      await page.reload({waitUntil:'domcontentloaded'});
      await assertReport(pressureReport,11);
      await checkPressure();
+     stage='third-report-cache';
+     await page.evaluate(report=>sessionStorage.setItem('reportCompleted',JSON.stringify({
+      status:'ready',report,deliveryContractRequired:true})),thirdReport);
+     await page.reload({waitUntil:'domcontentloaded'});
+     await assertReport(thirdReport,12);
+     assert.equal(await page.locator('#detail-year_2027 .copy-block').count(),3);
+     await page.reload({waitUntil:'domcontentloaded'});
+     await assertReport(thirdReport,12);
      stage='report-network-counts';
      const counts={prohibited,pageErrors,dialogs,configReads};
      console.log('UI_MOBILE_FINAL_COUNTS='+JSON.stringify(counts));

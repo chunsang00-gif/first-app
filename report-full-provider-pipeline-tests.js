@@ -207,6 +207,14 @@ function bodyResponse(p,strict,kind){
      paragraphs[topic].text='2027년의 겉글자는 '+meaning[god]+
       '이라는 전통적 뜻을 설명합니다. '+paragraphs[topic].text;
    }
+   if(id==='year_2027'&&['new_triad','root_contrast'].includes(topic)&&paragraphs[topic]){
+    const proof=topic==='new_triad'?chapter.topics[topic].sourceOwnedAnnualTriad:chapter.topics[topic].sourceOwnedAnnualRootContrast;
+    if(proof){
+     const b=leaf.properties.basis.properties;
+     paragraphs[topic]={label:leaf.properties.label.enum[0],text:leaf.properties.text.enum[0],
+      basis:{refs:proof.sourceRefs,interpretation:b.interpretation.enum[0],condition:b.condition.enum[0],limit:b.limit.enum[0]}};
+    }
+   }
    if(id==='year_2027'&&topic==='impact'&&paragraphs[topic]&&
       chapter.topics.impact?.sourceOwnedAnnualDayContext?.mode==='secondary-table-only'){
     const proof=chapter.topics.impact.sourceOwnedAnnualDayContext;

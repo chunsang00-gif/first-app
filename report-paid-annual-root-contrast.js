@@ -42,4 +42,25 @@ function candidate(packet){
   transformationConfirmed:false,realLifeEventPredicted:false
  });
 }
-module.exports={candidate,REF};
+const ANIMALS=Object.freeze(Object.fromEntries([...('子丑寅卯辰巳午未申酉戌亥')].map((b,i)=>[b,['쥐','소','호랑이','토끼','용','뱀','말','양','원숭이','닭','개','돼지'][i]])));
+const ELEMENT=Object.freeze({甲:'나무',乙:'나무',丙:'불',丁:'불',戊:'흙',己:'흙',庚:'쇠',辛:'쇠',壬:'물',癸:'물'});
+const objectParticle={나무:'를',불:'을',흙:'을',쇠:'를',물:'을'};
+function canonicalReader(packet,proof=candidate(packet)){
+ const actual=candidate(packet);
+ if(!actual||!require('node:util').isDeepStrictEqual(actual,proof)||
+    packet.targetYear?.pillar!=='丁未'||
+    (packet.status==='ready'&&!require('./report-calculation-integrity').verify(packet).pass))return null;
+ const element=ELEMENT[proof.dayStem];
+ const collided=POS[proof.collidedPosition],other=POS[proof.alternativePosition];
+ const hit=proof.collidedRootId.split('.').at(-1),alt=proof.alternativeRootId.split('.').at(-1);
+ if(!element||ELEMENT[hit]!==element||ELEMENT[alt]!==element||!collided||!other)return null;
+ const animalA=ANIMALS[packet.chart[proof.collidedPosition][1]],animalB=ANIMALS[packet.chart[proof.alternativePosition][1]];
+ const annual=ANIMALS[packet.targetYear.pillar[1]];
+ const compare=stem=>stem===proof.dayStem?'중심 글자와 똑같은 글자':'중심 글자와 다르지만 같은 '+element+' 계열에 속하는 글자';
+ const interpretation='태어난 날의 중심 글자는 '+element+objectParticle[element]+' 나타냅니다. '+collided+'의 안쪽에는 '+compare(hit)+
+  '가 있고, '+other+'의 안쪽에는 '+compare(alt)+'가 있습니다. 2027년의 '+annual+' 글자와 '+collided+'의 '+animalA+
+  ' 글자는 전통 관계표에서 서로 마주 보는 배치지만, '+other+'의 '+animalB+' 글자와는 그런 배치가 아닙니다.';
+ const limit='한 자리에서 이런 관계가 확인됐다고 다른 자리의 글자까지 사라지거나 실제 힘이 약해진다고 판단하지 않습니다. 실제 생활의 변화도 이 계산만으로 알 수 없습니다.';
+ return Object.freeze({label:'마주 보는 한 자리와 별도 자리',interpretation,condition:proof.computedCondition,limit,text:interpretation+' '+limit});
+}
+module.exports={candidate,canonicalReader,REF};

@@ -57,11 +57,10 @@ assert(field.anyOf.some(x=>x.type==='null'),'no forced fictional paragraph');
 const leaf=field.anyOf.find(x=>x.type==='object');
 assert.deepEqual(leaf.properties.basis.properties.refs.items.enum,[reader.REF]);
 assert.deepEqual(leaf.properties.basis.properties.condition.enum,[actual.result.computedCondition]);
-const paragraph={label:'2027년 충과 두 뿌리 자리',text:'태어날 때 같은 오행의 숨은 글자가 두 위치에 있고 2027년 지지의 충은 한 자리에만 있으므로 다른 위치의 뿌리와 구분합니다. 한 자리의 충만으로 다른 뿌리가 사라지거나 실제 힘이 약해진다고 판단할 근거는 없습니다.',
- basis:{refs:[reader.REF],condition:actual.result.computedCondition,
- interpretation:'두 위치가 같은 오행의 출처를 품지만 한 자리만 세운 충의 상대입니다.',
- limit:'실제 신강약·합화·능력·결과는 계산으로 판정되지 않았습니다.'}};
-const response=p=>({chapters:{year_2027:{paragraphs:{root_contrast:p}}}});
+const fixed=reader.canonicalReader(actual.packet,actual.result);
+assert(fixed);
+const paragraph={label:fixed.label,text:fixed.text,basis:{refs:[reader.REF],condition:fixed.condition,interpretation:fixed.interpretation,limit:fixed.limit}};
+const response=p=>({chapters:{year_2027:{title:'2027년 풀이의 의미와 한계',keyJudgment:'이 해의 계산으로 전통적인 해석 범위를 확인하되 실제로 일어날 일을 단정하지 않습니다.',paragraphs:{root_contrast:p}}}});
 const restored=writer.restoreEvidence(response(paragraph),prompt);
 const actualEvidence=restored.chapters.year_2027.evidence;
 assert.equal(actualEvidence.length,1);

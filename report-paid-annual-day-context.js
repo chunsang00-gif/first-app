@@ -93,4 +93,11 @@ function canonicalReader(proof){
   interpretation:'태어난 날과 2027년의 두 글자에서 계산된 '+count+' 부수 관계를 다른 관계 종류와 구별합니다.',
   condition:proof.computedCondition,limit};
 }
-module.exports={build,canonicalReader};
+// Optional source-qualified observations must not be promised as if they
+// were necessarily present, and a headline must not contradict exact body.
+const NEUTRAL_HEADER=Object.freeze({title:'2027년 풀이의 의미와 한계',keyJudgment:'이 해의 계산으로 전통적인 해석 범위를 확인하되 실제로 일어날 일을 단정하지 않습니다.'});
+function canonicalHeader(topics){
+ return canonicalReader(topics?.impact?.sourceOwnedAnnualDayContext)||
+  (topics?.new_triad?.sourceOwnedAnnualTriad||topics?.root_contrast?.sourceOwnedAnnualRootContrast?NEUTRAL_HEADER:null);
+}
+module.exports={build,canonicalReader,canonicalHeader};
