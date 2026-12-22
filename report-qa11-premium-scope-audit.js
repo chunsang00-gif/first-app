@@ -30,7 +30,7 @@ function scope(packet,liveFirstPrompt){
   throw Error('QA11_CHAPTER_IDS_DIVERGED_FROM_PRODUCTION');
  const plan=guidance.preflight(packet);
  const actual=selection.select(GROUPS,plan,{mode:'adaptive-v1',
-  readerQuestion:packet.person?.readerDecision});
+  readerQuestion:packet.person?.readerDecision,mbti:packet.person?.mbti});
  const requested=liveFirstPrompt.requestedSections;
  const firstPlanned=batch.plan(actual.groups)[0];
  if(JSON.stringify(firstPlanned)!==JSON.stringify(requested))

@@ -117,7 +117,7 @@ async function inspect(options={}){
    throw Error('ADAPTIVE_COST_QUALIFIED_FIRST_CHAPTER_SCHEMA_DRIFT');
  }
  const selected=selection.select(GROUPS,plan,{mode:'adaptive-v1',
-  readerQuestion:first.facts.person?.readerDecision});
+  readerQuestion:first.facts.person?.readerDecision,mbti:first.facts.person?.mbti});
  if(!selected.canGenerate)throw Error('ADAPTIVE_OFFLINE_COST_REPORT_SCOPE_BLOCKED');
  const groups=batches.plan(selected.groups);
  if(JSON.stringify(groups[0])!==JSON.stringify(first.requestedSections))

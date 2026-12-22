@@ -42,6 +42,25 @@ const plan=require('./report-adaptive-v1-offline-cost-plan');
  assert.equal(report.chosenChapters.includes('year_2027'),true);
  assert.equal(process.env.OPENAI_API_KEY,before.key);
  assert.equal(process.env.REPORT_MODEL_URL,before.url);
+ // A forecast may not count a comparison chapter the customer cannot receive.
+ const capturedModule=require('./report-core-paid-full-prompt-capture');
+ const savedCapture=capturedModule.capture;
+ try{
+  for(const mbti of ['ISFP','모름',undefined]){
+   const input={...plan.sample};
+   if(mbti===undefined)delete input.mbti;else input.mbti=mbti;
+   capturedModule.capture=async()=>savedCapture(input);
+   const actual=await plan.inspect();
+   const expected=require('./report-product-coverage').calculate(input);
+   assert.equal(actual.chosenChapters.includes('mbti_contradiction'),mbti==='ISFP');
+   assert.equal(actual.chosenChapters.length,expected.estimate.plannedChapters);
+   assert.deepEqual([...actual.chosenChapters].sort(),
+    expected.estimate.chapters.filter(x=>x.includedInPlan).map(x=>x.id).sort());
+   assert.equal(actual.totalCalls,mbti==='ISFP'?6:5);
+   assert.equal(actual.providerCalls,0);
+   assert.equal(actual.salesApproved,false);
+  }
+ }finally{capturedModule.capture=savedCapture;}
  // Test the real OpenAI success-envelope callback without internet or paid
  // calls. Stop deliberately inside the private observer before the decoder.
  const captured=await require('./report-core-paid-full-prompt-capture')

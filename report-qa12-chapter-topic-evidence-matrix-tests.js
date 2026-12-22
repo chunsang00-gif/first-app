@@ -102,6 +102,26 @@ const keys=['NODE_ENV','RENDER','PAID_CORE_DEPTH_V2',
    });
    last=snapshot.prompt;lastPacket=packet;lastEvidence=result;
   }
+  // The audit must match the real buyer preview without inventing an MBTI chapter.
+  const coverage=require('./report-product-coverage');
+  const moneyBase={calendar:'solar',birthDate:'1994-10-15',birthTime:'02:20',gender:'male',readerDecision:'적금을 유지할지 대출을 상환할지 고민입니다.'};
+  for(const mbti of ['ISFP','모름',undefined]){
+   const input={...moneyBase,...(mbti===undefined?{}:{mbti})};
+   const packet=facts.build(input,2027), snapshot=await capture(input);
+   assert.equal(snapshot.providerCalls,0);
+   const shown=coverage.calculate(input), measured=require('./report-qa11-premium-scope-audit').scope(packet,snapshot.prompt), ledger=audit.inspect(packet,snapshot.prompt);
+   const expected=shown.estimate.chapters.filter(c=>c.includedInPlan).map(c=>c.id);
+   assert.equal(measured.chartSelectedChapters,shown.estimate.plannedChapters);
+   assert.equal(measured.chartEvidenceEligibleTopicUpperBound,shown.estimate.evidenceEligibleTopicUpperBound);
+   assert.deepEqual(measured.chartOmittedChapters.slice().sort(),shown.estimate.chapters.filter(c=>!c.includedInPlan).map(c=>c.id).sort());
+   assert.deepEqual(ledger.selectedChapters,expected);
+   assert.equal(ledger.eligibleSlots,shown.estimate.evidenceEligibleTopicUpperBound);
+   assert.equal(ledger.byChapter.mbti_contradiction.selected,mbti==='ISFP');
+   if(mbti!=='ISFP'){
+    assert.equal(ledger.byChapter.mbti_contradiction.eligible,0);
+    assert.equal(ledger.byChapter.mbti_contradiction.omittedBecause,'mbti-type-not-entered');
+   }
+  }
   assert(allStates.has('state-limits')&&allStates.has('use-primary'));
   assert.equal(observations[0].selectedChapters,6);
   assert.equal(observations[0].eligibleTopicUpperBound,18);
