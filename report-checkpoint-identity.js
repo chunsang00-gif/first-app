@@ -17,6 +17,15 @@ const files=[
 const sha=x=>crypto.createHash('sha256').update(x).digest('hex');
 function signature(input,env=process.env){
  const material=files.map(f=>[f,sha(fs.readFileSync(path.join(__dirname,f)))]);
+ // Only the separately verified Korean clock gets the calculation code
+ // fingerprint extension. Keep the prior unverified-clock identity intact
+ // for historical offline fixtures; a changed KST policy cannot resume.
+ const computed=require('./calendar-provider-node').calculate({
+  ...input,birthTime:input.unknownBirthTime?'12:00':input.birthTime
+ });
+ if(computed.status==='complete'&&computed.source.solarTermClock==='Asia/Seoul')
+  for(const f of ['calendar-provider-node.js','report-solar-term-timing.js','production-pipeline-node.js'])
+   material.push([f,sha(fs.readFileSync(path.join(__dirname,f)))]);
  const model=String(env.REPORT_MODEL_URL||'').trim()?
   'external:'+String(env.REPORT_MODEL_URL).trim():'openai:'+String(env.REPORT_MODEL||'');
  return sha(JSON.stringify({format:'validated-body-v1',input,model,material,targetYear:2027}));

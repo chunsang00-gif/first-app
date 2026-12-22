@@ -9,6 +9,25 @@ const {create}=require('./report-job-store');
 const check=require('./report-checkpoint-identity');
 const input={calendar:'solar',birthDate:'1990-06-15',birthTime:'12:00',
  gender:'male',mbti:'INFP',name:'offline-check'};
+// The previously validated KST batch may own an incorrect decade source.
+const kstCheckpoint={calendar:'solar',birthDate:'1990-01-11',birthTime:'12:15',
+ gender:'female',mbti:'ISFP',birthplace:'서울',birthCountry:'KR'};
+const priorSignature=d=>{
+ const sum=x=>crypto.createHash('sha256').update(x).digest('hex');
+ const files=['report-server-contract.js','report-generation-request.js',
+  'report-analysis-guidance.js','report-facts-node.js','report-chapter-selection.js',
+  'report-wire.js','report-schema.json','report-reader-policy.js','report-quality-node.js',
+  'report-provider-preflight.js','report-response-decoder.js','report-interpretation-overlap.js',
+  'report-source-ledger.js','report-grounding-review.js','report-editorial.js'];
+ return sum(JSON.stringify({format:'validated-body-v1',input:d,model:'openai:mock-restart',
+  material:files.map(f=>[f,sum(fs.readFileSync(path.join(__dirname,f)))]),targetYear:2027}));
+};
+const previousKst=priorSignature(kstCheckpoint);
+const {birthplace,birthCountry,...legacyCheckpoint}=kstCheckpoint;
+assert.equal(check.signature(legacyCheckpoint,{REPORT_MODEL:'mock-restart'}),priorSignature(legacyCheckpoint));
+assert.notEqual(check.signature(kstCheckpoint,{REPORT_MODEL:'mock-restart'}),previousKst);
+assert.throws(()=>check.resumeBatches({loadCheckpoint:()=>({identity:previousKst,batches:[]})},
+ 'old-kst',kstCheckpoint,{REPORT_MODEL:'mock-restart'}),/contract changed/);
 const requestId='restart-validated-job-20261016';
 const jobId='00000000-0000-4000-8000-000000000049';
 const batch={ids:['saju_core'],sections:[{id:'saju_core',title:'offline',

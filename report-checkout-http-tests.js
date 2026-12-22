@@ -480,6 +480,34 @@ const server=http.createServer(require('./server').handler);
   assert.equal(oldStatus.data.jobId,null);
   assert.equal(modelAttempts,beforeModels);
   assert.equal(chargeAttempts,beforeCharges);
+  // An old KST paid order can have the same 19-topic offer, but its
+  // decade evidence is no longer verified. The old owner remains paid;
+  // a new report cannot silently be bound to a changed source policy.
+  const changedKst={calendar:'solar',birthDate:'1990-01-11',birthTime:'12:15',
+   gender:'female',mbti:'ISFP',birthplace:'서울',birthCountry:'KR'};
+  const currentKst=require('./report-checkout-offer').build(changedKst);
+  const {digest:currentDigest,...oldKstFields}=currentKst;
+  assert.equal(currentKst.candidateTopicUpperBound,19);
+  oldKstFields.inputFingerprint='caa932443ed08d4d3716ba578c249f8c7f3f078908ba2eae5f4c89cf1f73450c';
+  const oldKstDigest=require('node:crypto').createHash('sha256').update(JSON.stringify(oldKstFields)).digest('hex');
+  assert.equal(oldKstDigest,'167fe91c40d9a13973befd0fc8bb135eb7d281c2511d3000da8bd90f6096057c');
+  assert.notEqual(currentDigest,oldKstDigest);
+  const oldKstOrder=oldLedger.reserve({offer:{...oldKstFields,digest:oldKstDigest}});
+  assert.equal((await post('/api/checkout/confirm',{
+   ...oldKstOrder,paymentKey:'offline-old-kst-policy',amount:9900})).code,200);
+  const callsAtKst=modelAttempts,chargesAtKst=chargeAttempts;
+  const oldKstMismatch=await post('/api/report',{
+   purchase:{orderId:oldKstOrder.orderId,ownerToken:oldKstOrder.ownerToken},
+   requestId:'test-old-kst-policy-mismatch',
+   analysisInput:{status:'ready',calculationInput:changedKst}});
+  assert.equal(oldKstMismatch.code,409);
+  assert.equal(oldKstMismatch.data.code,'PAYMENT_ORDER_REPORT_SCOPE_MISMATCH');
+  const preservedKst=await post('/api/checkout/status',oldKstOrder);
+  assert.equal(preservedKst.data.state,'verified-paid');
+  assert.equal(preservedKst.data.scope.candidateTopicUpperBound,19);
+  assert.equal(preservedKst.data.jobId,null);
+  assert.equal(modelAttempts,callsAtKst);
+  assert.equal(chargeAttempts,chargesAtKst);
   console.log('PASS real adaptive offer checkout offline: server-calculated chapters, persisted order scope, changed birth hour rejected before paid model, one charge per order, owner-only recovery, fulfill already-paid order after closing new sales; zero external requests');
  }finally{
   await new Promise(resolve=>server.close(resolve));

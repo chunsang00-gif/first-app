@@ -3,7 +3,7 @@ function run(name,fn){try{fn();console.log('PASS',name)}catch(e){console.error('
 const sample={calendar:'solar',birthDate:'2000-06-15',birthTime:'12:00',birthplace:'서울',gender:'female',mbti:'모름',name:''};
 run('generic solar input calculates four pillars',()=>{const r=C.calculate(sample);assert.equal(r.status,'complete');assert.ok(r.chart.year&&r.chart.month&&r.chart.day&&r.chart.hour)});
 run('unknown time suppresses hour pillar',()=>{const r=C.calculate({...sample,birthTime:'',unknownBirthTime:true});assert.equal(r.chart.hour,null)});
-run('Daewoon convention returns onset fields',()=>{const r=C.fortune(sample);assert.equal(r.status,'complete');assert.equal(typeof r.forward,'boolean');assert.ok(Number.isInteger(r.start.year))});
+run('Daewoon convention returns onset fields for legacy clock, verified KST remains withheld',()=>{assert.equal(C.fortune(sample).status,'unavailable_kst_fortune_unverified');const r=C.fortune({...sample,birthplace:undefined});assert.equal(r.status,'complete');assert.equal(typeof r.forward,'boolean');assert.ok(Number.isInteger(r.start.year))});
 run('2027 annual pillar is deterministic',()=>{assert.equal(P.annualPillar(2027),'丁未')});
 run('production result carries provenance',()=>{const r=P.calculate(sample);assert.ok(P.canAnalyze(r));assert.ok(r.provenance.year&&r.provenance.day)});
 run('report packet is facts-only and ready',()=>{const r=F.build(sample);assert.equal(r.status,'ready');assert.equal(r.constraints.factsOnly,true);assert.equal(r.constraints.nameAnalysisEnabled,false)});
@@ -302,8 +302,8 @@ run('seasonal boundary changes month pillar across early February',()=>{
  assert.notEqual(before.chart.year,after.chart.year);
 });
 run('decade fortune sequence is ordered and direction differs by gender',()=>{
- const male=C.fortune({...sample,birthDate:'1990-05-15',birthTime:'10:30',gender:'male'});
- const female=C.fortune({...sample,birthDate:'1990-05-15',birthTime:'10:30',gender:'female'});
+ const male=C.fortune({...sample,birthplace:undefined,birthDate:'1990-05-15',birthTime:'10:30',gender:'male'});
+ const female=C.fortune({...sample,birthplace:undefined,birthDate:'1990-05-15',birthTime:'10:30',gender:'female'});
  assert.equal(male.status,'complete');assert.equal(female.status,'complete');
  assert.notEqual(male.forward,female.forward);
  for(const f of [male,female]){

@@ -251,3 +251,31 @@ assert.equal(corrected.candidateTopicUpperBound,estimate.evidenceEligibleTopicUp
 assert.deepEqual(corrected.plannedChapterIds,estimate.chapters.filter(c=>c.includedInPlan).map(c=>c.id));
 assert.deepEqual(corrected,offer.build({...historical,birthplace:'서울'}));
 console.log('PASS stable historical KST years and exact historical offer scope; legacy checkout fingerprint retained');
+
+// A verified Korean solar-term clock does not yet verify the decade
+// start method: the provider's raw clock can change the actual 2027 row.
+// Formerly 1990-01-11 got 辛巳 and 1990-04-13 got 甲申 from the
+// uncorrected civil/ephemeris mix. Do not pass an unverified row to prose.
+for(const [birthDate,birthTime,gender,legacyPillar] of [
+ ['1990-01-11','12:15','female','辛巳'],
+ ['1990-04-13','00:15','male','甲申']
+]){
+ const d={calendar:'solar',birthDate,birthTime,gender,mbti:'ISFP'};
+ for(const extra of [{birthplace:'서울',birthCountry:'KR'},{birthplace:'서울'},{birthplace:'청주',birthCountry:'KR'}]){
+  const actual=facts.build({...d,...extra});
+  assert.equal(actual.status,'ready');
+  assert.equal(actual.calculationPolicy.solarTermClock,'Asia/Seoul');
+  assert.equal(actual.fortune.status,'unavailable_kst_fortune_unverified');
+  assert.equal(actual.fortune.activeDecade,null);
+  assert.deepEqual(actual.fortune.decades,[]);
+ }
+ const legacy=facts.build(d);
+ assert.equal(legacy.fortune.activeDecade.pillar,legacyPillar);
+}
+const sameScope={calendar:'solar',birthDate:'2026-02-04',birthTime:'05:15',gender:'male',mbti:'ISFP',birthplace:'서울',birthCountry:'KR'};
+const newScope=offer.build(sameScope);
+assert.notEqual(newScope.inputFingerprint,'1342f92a28da12bc1be4c599cbdba320394da8b5910827d021c4b71a8643d2be',
+ 'old known-clock offer cannot silently change its source policy even when chapter count matches');
+assert.notEqual(newScope.digest,'d6ba41325c7333349fb16d62d56496d29370783bd134fe8fc7d3e1eacf46563c');
+assert.deepEqual(newScope,offer.build({...sameScope,birthCountry:undefined}));
+assert.equal(newScope.candidateTopicUpperBound,coverage.calculate(sameScope).estimate.evidenceEligibleTopicUpperBound);

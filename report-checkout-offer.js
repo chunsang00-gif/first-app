@@ -41,6 +41,11 @@ function normalized(input){
   // Historical corrected calculations must also carry explicit KR or
   // their canonical coverage would silently revert to the old clock.
   if(Number(calculated.solarDate.slice(0,4))<1989)canonical.birthCountry='KR';
+  // Bind the changed source-availability policy even if the selected
+  // chapter IDs and counts happen to remain equal. Old paid orders must
+  // not silently regenerate with a different evidence contract.
+  if(require('./calendar-provider-node').fortune({...input,birthTime:canonical.birthTime}).status===
+     'unavailable_kst_fortune_unverified')canonical.fortunePolicy='kst-decade-unverified-v1';
  }
  return canonical;
 }
