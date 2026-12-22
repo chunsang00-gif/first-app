@@ -80,4 +80,30 @@ function candidate(packet){
   relativeStrengthAssessed:false,realizedEffect:false
  });
 }
-module.exports={candidate,FAMILIES};
+// This KST-only source contract permits one server-owned date expression,
+// not arbitrary calendar dates. Remove only the exact complete interval and
+// the literal target-year inclusion phrase before scanning residual calendar
+// tokens. Other numeric examples (amounts/counts) remain available.
+function canonicalReaderPeriod(proof){
+ const start=proof.decadeStartLocal,end=proof.decadeEndLocalExclusive;
+ if(typeof start!=='string'||typeof end!=='string')return null;
+ const civil=s=>s.endsWith(':00')?s.slice(0,16):s;
+ return civil(start)+'부터 '+civil(end)+' 직전까지';
+}
+function readerPeriodMatches(paragraph,proof){
+ if(proof?.selectionPolicy!=='kst-civil-sect1-full-ipchun-v1')return true;
+ const period=canonicalReaderPeriod(proof);
+ if(!period)return false;
+ for(const text of [paragraph?.label,paragraph?.text,paragraph?.basis?.interpretation,paragraph?.basis?.limit]){
+  if(typeof text!=='string')continue;
+  const residual=text.replaceAll(period,'').replaceAll(String(proof.targetYear)+'년을 포함하는 기간','');
+  // Calendar years, dates and bare four-digit year ranges. A range followed
+  // by an amount unit is not a year range. This is an explicit writing
+  // contract, not a general Korean temporal inference engine.
+  if(/(?<!\d)\d{4}\s*년|(?<!\d)\d{4}\s*[-/.]\s*\d{1,2}(?!\d)/.test(residual)||
+     /(?<!\d)\d{4}\s*[~〜～–—-]\s*\d{4}(?!\d)(?!\s*(?:원|만원|천원|억원))/.test(residual))
+   return false;
+ }
+ return true;
+}
+module.exports={candidate,FAMILIES,canonicalReaderPeriod,readerPeriodMatches};

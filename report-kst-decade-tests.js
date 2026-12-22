@@ -94,3 +94,57 @@ alteredCareer.fortune.decades[0].startLocal='2027-09-01 00:00:00';
 alteredCareer.fortune.activeDecade.startLocal='2027-09-01 00:00:00';
 assert.throws(()=>career.candidate(alteredCareer),/FULL_SEASON_MISMATCH/);
 assert(integrity.verify(alteredCareer).errors.includes('incorrect-kst-decade-calculation'));
+
+// The exact locked basis must not authorize a contradictory reader-facing
+// period. The actual restore path receives the compiled KST source.
+const writer=require('./report-generation-request');
+const plan=require('./report-analysis-guidance').preflight(careerPacket);
+const careerPrompt={stage:'body',facts:careerPacket,requestedSections:['career'],
+ analysisGuidance:{...require('./report-analysis-guidance').forRequest(['career'],careerPacket.person.mbti),editorialBlueprint:plan},
+ rules:{sectionGoals:require('./report-prompt').sectionGoals},priorSections:[]};
+const readerParagraph={label:'출생과 현재 시기의 직업 질문',
+ text:'출생의 배움과 지원이라는 질문은 익숙한 도움을 살피는 관점입니다. 현재 대운의 낯선 과제를 이해한다는 질문은 처음 보는 정보를 어떻게 익힐지 살피는 관점입니다. 두 질문이 다르다고 실제 이직이나 승진을 알 수는 없습니다.',
+ basis:{refs:proof.sourceRefs.slice(),condition:proof.computedCondition,
+  interpretation:'출생과 현재 시기의 전통적 분류가 다릅니다.',limit:'실제 직업 변화는 예측하지 않습니다.'}};
+const work=writer.compile(careerPrompt).task.chapters.career.topics.workstyle.sourceOwnedInterpretiveThesis;
+const anchor={label:'작업 방식과 결과물의 조건',text:work.careerWorkstyleCondition.readerParagraph,
+ basis:{refs:work.sourceRoles.map(x=>x.ref),interpretation:'실제 두 전통 분류의 다른 조건',
+ condition:work.careerWorkstyleCondition.computedCondition,limit:'실제 업무 성적이나 취업 결과를 예언하지 않습니다.'}};
+function restore(p){return require('./report-response-decoder').decode({chapters:{career:{
+ title:'직업 풀이',keyJudgment:'출생과 현재의 질문',evidence:[],mood:'reflective',
+ paragraphs:{workstyle:structuredClone(anchor),teamwork:null,growth:null,change:p}}},cover:null,finalJudgment:null},careerPrompt)}
+assert.doesNotThrow(()=>restore(structuredClone(readerParagraph)));
+for(const wrong of [
+ '2020-01-01 01:20부터 2029-11-15 01:20 직전까지 대운입니다.',
+ '2019-11-15 02:20부터 2029-11-15 01:20 직전까지의 대운입니다.',
+ '2021~2031년 대운입니다.',
+ '2021년부터 2031년까지 대운입니다.',
+ '2020년 1월 1일부터 2029년 11월 15일까지의 대운입니다.',
+ '2029-11-15 01:20부터 2019-11-15 01:20 직전까지의 대운입니다.',
+ '2019-11-15 01:20부터 2029-11-15 01:20까지의 대운입니다.',
+ '2019-11-15부터 2029-11-15 직전까지 대운입니다.',
+ '2019~2029년 대운입니다.',
+ '2020년 1월부터 2029년 11월까지 대운입니다.',
+ '대운은 2021년에 시작합니다.',
+ '2020년에 들어온 대운입니다.',
+ '대운이 2020년에 들어왔습니다.',
+ '2020년이 대운의 첫해입니다.',
+ '2020 년 1 월부터 2030 년 1 월까지의 대운입니다.',
+ '2019-11-15 01:20부터 2029-11-15 01:20 직전까지의 대운이며 대운은 2021년에 시작됩니다.'
+]){
+ const bad=structuredClone(readerParagraph);bad.text+=' '+wrong;
+ assert.throws(()=>restore(bad),/KST career decade reader period mismatch/);
+}
+for(const field of ['label','interpretation','limit']){
+ const bad=structuredClone(readerParagraph);
+ if(field==='label')bad.label='2021~2031년 대운';
+ else bad.basis[field]+=' 2021~2031년 대운입니다.';
+ assert.throws(()=>restore(bad),/KST career decade reader period mismatch/);
+}
+const explicit=structuredClone(readerParagraph);
+explicit.text+=' 2019-11-15 01:20부터 2029-11-15 01:20 직전까지로 계산됩니다.';
+assert.doesNotThrow(()=>restore(explicit));
+const example=structuredClone(readerParagraph);
+example.text+=' 2027년을 포함하는 기간의 업무 기준을 살펴보고 2~3가지 역할의 차이를 비교할 수 있습니다. 가상의 2000~3000만원 수치는 실제 금액이 아닙니다.';
+assert.doesNotThrow(()=>restore(example));
+console.log('PASS exact KST career reader period bounds, actual decoder and unrelated numeric controls');

@@ -1516,6 +1516,10 @@ function schema(prompt,transport){
      ' 2027년 세운을 근거로 별도 승진·이직 사건을 추정하거나, 출생 당시 '+
      '직업 성향을 다시 쓰지 않는다. 독자가 대운 시기의 질문과 원국의 '+
      '질문이 왜 다른지 알 수 있게 설명하되 실제 선택·성취는 판정하지 않는다.';
+    if(item.selectionPolicy==='kst-civil-sect1-full-ipchun-v1')
+     p.properties.text.description+=' 날짜는 필요할 때만 다음 표기를 글자 그대로 사용한다: '+
+      require('./report-paid-career-decade-reading').canonicalReaderPeriod(item)+
+      '. 대상 연도를 언급할 때에는 '+item.targetYear+'년을 포함하는 기간이라는 표기만 쓰고, 다른 날짜나 연도 범위는 쓰지 않는다. 일반적인 비교 예시는 날짜 없이 설명한다.';
    }
    if(task.sourceOwnedInterpretiveThesis){
     const thesis=task.sourceOwnedInterpretiveThesis;
@@ -2709,6 +2713,8 @@ function restoreEvidence(value,prompt){
         !period.sourceRefs.every(ref=>allowed.has(ref)&&b.refs.includes(ref))||
         b.condition!==period.computedCondition)
       throw Error('AI report service career decade evidence missing: '+id+':'+topic);
+     if(!require('./report-paid-career-decade-reading').readerPeriodMatches(p,period))
+      throw Error('AI report service KST career decade reader period mismatch: '+id+':'+topic);
     }
     const single=task.sourceOwnedSingleReading;
     if(single?.placementContrast){
