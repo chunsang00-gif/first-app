@@ -180,9 +180,9 @@ function bodyResponse(p,strict,kind){
    // Synthetic protocol fixtures must satisfy the SAME semantic source
    // constraints as the real paid writer, not merely cite an enum.
    if(id==='year_2027_relationship'&&topic==='change'&&paragraphs[topic]&&chapter.topics.change?.sourceOwnedAnnualRelationship){
-    const x=require('./report-paid-annual-reading').canonicalRelationshipReader(chapter.topics.change.sourceOwnedAnnualRelationship);
+    const x=require('./report-paid-annual-reading').canonicalRelationshipReader(chapter.topics.change.sourceOwnedAnnualRelationship,chapter.topics.change.sourceOwnedAnnualDecadeComparison);
     assert(x);
-    paragraphs[topic]={label:x.label,text:x.text,basis:{refs:[chapter.topics.change.sourceOwnedAnnualRelationship.sourceRef],
+    paragraphs[topic]={label:x.label,text:x.text,basis:{refs:chapter.topics.change.sourceOwnedAnnualDecadeComparison?.sourceRefs||[chapter.topics.change.sourceOwnedAnnualRelationship.sourceRef],
      interpretation:x.interpretation,condition:x.condition,limit:x.limit}};
    }
    if(id==='year_2027'&&topic==='change'&&paragraphs[topic]){

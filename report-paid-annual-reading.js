@@ -133,7 +133,7 @@ function buildRelationship({chapterId,topicId,topic,source}={}){
 // Reader wording is derived from the verified pair, not an arbitrary
 // favorable/unfavorable label. Two distinct conditional examples belong
 // to this existing topic; neither is a forecast or observed experience.
-function canonicalRelationshipReader(reading){
+function canonicalRelationshipReader(reading,comparison){
  if(reading?.kind!=='source-owned-annual-day-branch-reading-v1'||
     reading.directRelations?.length!==1||reading.unresolvedPriority!==true||
     reading.transformationAssessed!==false||reading.outcomePredicted!==false||
@@ -149,15 +149,31 @@ function canonicalRelationshipReader(reading){
  const interpretation='태어난 날의 아래 글자는 '+animals[reading.birthDayBranch]+
   ', 2027년의 아래 글자는 '+animals[reading.annualBranch]+
   '을 나타냅니다. 전통 관계표에서 두 글자는 '+(clash?'서로 마주 보는 배치입니다.':'서로 짝을 이룹니다.');
- const condition=clash?
+ let timeContrast='';
+ if(comparison){
+  if(comparison.kind!=='verified-annual-decade-day-comparison-v1'||clash||
+     reading.birthDayBranch!=='午'||reading.annualBranch!=='未'||reading.overlappingRelations||
+     reading.otherDirectTypes.length||comparison.annualDayPair?.branches!=='午未'||
+     comparison.annualDayPair.type!=='육합'||comparison.decadeDayPair?.branches!=='午子'||
+     comparison.decadeDayPair.type!=='충'||comparison.decadePillar?.[1]!=='子'||
+     comparison.additionalPaidTopic!==false||comparison.independentPaidValueApproved!==false||
+     comparison.priority!=='unresolved'||comparison.noEventPrediction!==true||
+     !/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(comparison.decadeStartLocal)||
+     !/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(comparison.decadeEndLocalExclusive))return null;
+  timeContrast=' 하지만 '+comparison.decadeStartLocal+'부터 '+comparison.decadeEndLocalExclusive+
+   ' 직전까지 이어지는 기간의 아래 글자는 쥐로, 태어난 날의 말 글자와 서로 마주 보는 배치입니다. 한 해의 짝 관계가 더 긴 기간에도 같은 배치로 이어지는 것은 아닙니다.';
+ }
+ const condition=comparison?
+  '가령 올해 만날 시간을 서로 정하는 경우와, 여러 해 유지해 온 약속에 새 요구가 생겨 다시 합의해야 하는 경우를 가정합니다. 처음 약속에 동의했다고 나중의 요구까지 동의한 것은 아니므로, 두 상황의 조건을 구별해 살피는 질문입니다.':clash?
   '가령 이미 정한 약속 시간과 새 부탁의 마감이 겹친다면, 바꿀 수 있는 일정과 상대의 동의가 있어야 변경할 수 있는 약속을 나누어 살피는 질문입니다.':
   '가령 두 사람이 만나기로 했어도 한 사람은 오전에만, 다른 사람은 저녁에만 가능하다면 아직 약속 조건이 맞지 않은 것입니다. 두 사람이 함께 동의할 수 있는 시간을 구별해 살피는 질문입니다.';
  const overlap=reading.otherDirectTypes.length?' 같은 두 글자에는 이 관계 외에 다른 관계도 함께 표시됩니다.':
   reading.overlappingRelations?' 이 관계 외에 겹쳐 있는 다른 배치도 있습니다.':'';
- const limit='어느 관계가 더 강한지 또는 실제 만남이나 이별이 일어날지는 이 계산으로 알 수 없습니다.';
+ const limit=(comparison?'서로 다른 기간의 관계를 한쪽이 지우거나 이긴다고 판단하지 않습니다. ':'')+
+  '어느 관계가 더 강한지 또는 실제 만남이나 이별이 일어날지는 이 계산으로 알 수 없습니다.';
  return Object.freeze({label,title:'2027년 관계에서 살펴볼 약속',
   keyJudgment:clash?'기존 약속과 새 요청이 겹치는 가상 상황을 읽습니다.':'두 사람이 함께 동의할 조건을 살펴보는 가상 상황을 읽습니다.',
-  text:interpretation+' '+condition+overlap+' '+limit,interpretation,condition,limit});
+  text:interpretation+timeContrast+' '+condition+overlap+' '+limit,interpretation:interpretation+timeContrast,condition,limit});
 }
 function workComparisonInYear(blueprint){
  const scope=blueprint?.year_2027_career?.annualDomainEvidence;

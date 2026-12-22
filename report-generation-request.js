@@ -161,11 +161,18 @@ function policyFor(prompt){
   prompt.paidCoreDepthV2!==true&&
   prompt.qaAdditiveDepthPreview!==true&&
   prompt.qaOfflineEditorialResearchPreview!==true;
- return (normalPaidCore(prompt)?policyParts.map((v,i)=>
+ const result=(normalPaidCore(prompt)?policyParts.map((v,i)=>
    normalPaidHourPolicyPart(i,normalizeNormalCorePolicyPart(i,v),
     sourceOwnedHourFirstChapter(prompt))).join('\n'):policy)+(prompt?.stage==='body'&&prompt?.requestedSections?.includes('saju_core')&&
   prompt.qaNatalDepthPreview!==true?'\n'+normalPaidMonthMethodBoundary:'')+
   (isNormalCore?'\n'+coreMeaningPriorityFor(prompt):'');
+ if(prompt?.stage==='body'&&prompt.requestedSections?.includes('year_2027_relationship')&&
+    require('./report-paid-annual-decade-day-context').candidate(prompt.facts)){
+  const from='2027년 관계 장은 실제 계산한 targetYearBranchContext.annualContext.day만 사용한다.';
+  if(!result.includes(from))throw Error('PAID_ANNUAL_DECADE_POLICY_DRIFT');
+  return result.replace(from,'2027년 관계 장은 실제 계산한 targetYearBranchContext.annualContext.day와 이 항목에서만 독립 검증한 fortune.activeDecade를 비교한다. 한 해와 긴 기간의 정확한 시작 및 종료 직전 시각을 구별하고 실제 사건이나 우선순위를 판단하지 않는다.');
+ }
+ return result;
 }
 // MBTI was present in money/work/relationship depth goals but the strict
 // writer schema did not permit those chapters to cite the actual MBTI input.
@@ -328,6 +335,10 @@ function normalCoreGoalFor(prompt){
 }
 // Shared source of truth for the actual mixed or isolated provider chapter.
 function scopedAnalysisGoal(prompt,id){
+ if(id==='year_2027_relationship'&&prompt.stage==='body'&&
+    require('./report-paid-annual-decade-day-context').candidate(prompt.facts))
+  return (prompt.rules?.sectionGoals?.[id]||'2027년의 계산된 출생일 관계를 한정해 설명한다.')+
+   ' 이 change 문단에서만 검증된 fortune.activeDecade의 긴 기간과 한 해의 다른 계산 관계를 대조한다. 정확한 기간과 두 출처를 구별하며 실제 관계의 우열이나 사건을 예측하지 않는다.';
  return id==='saju_core'&&normalPaidCore(prompt)?
   normalCoreGoalFor(prompt):prompt.rules?.sectionGoals?.[id]||null;
 }
@@ -632,6 +643,15 @@ function compile(prompt){
       topic.sourceOwnedAnnualDayContext=day;
      }
     }
+    if(chapterId==='year_2027_relationship'&&topicId==='change'&&topic.mode==='use-primary'){
+     const comparison=require('./report-paid-annual-decade-day-context').candidate(prompt.facts);
+     if(comparison){
+      if(!topic.allowedSourceRefs?.includes(comparison.sourceRefs[0])||
+         !require('node:util').isDeepStrictEqual(source['fortune.activeDecade'],prompt.facts.fortune.activeDecade))
+       throw Error('PAID_ANNUAL_DECADE_RELATIONSHIP_SOURCE_DRIFT');
+      topic.sourceOwnedAnnualDecadeComparison=comparison;
+     }
+    }
     const permitted=[...allowedRefs(payload,topic,chapterId,topicId)];
     topic.citableFacts=permitted.map(id=>{
      const fact=source[id]||{};
@@ -891,7 +911,11 @@ function compile(prompt){
       const actualDay=require('./report-branch-context').evaluate(prompt.facts.chart,prompt.facts.targetYear.pillar).annualContext.day;
       if(!annualRelationship||JSON.stringify(actualDay)!==JSON.stringify(source[ref]))
        throw Error('PAID_ANNUAL_RELATIONSHIP_SOURCE_DRIFT');
-      topic.sourceOwnedAnnualRelationship=annualRelationship;
+      topic.sourceOwnedAnnualRelationship=topic.sourceOwnedAnnualDecadeComparison?
+       {...annualRelationship,readerWritingGoal:annualRelationship.readerWritingGoal
+        .replace('사이의 직접 관계만 설명한다.','사이의 직접 관계와 검증된 긴 기간의 다른 관계를 구별한다.')+
+        ' 긴 기간의 정확한 시작과 종료 직전 시각, 그리고 같은 출생일과의 맞섬은 sourceOwnedAnnualDecadeComparison의 계산 범위에서만 설명한다. 두 기간의 관계가 서로를 지우거나 이긴다고 판단하지 않는다.'}:
+       annualRelationship;
      }
     }
    }
@@ -1097,7 +1121,8 @@ function schema(prompt,transport){
   }
   if(chapterId==='year_2027_relationship'){
    const reading=payload.task.chapters[chapterId]?.topics?.change?.sourceOwnedAnnualRelationship;
-   const header=require('./report-paid-annual-reading').canonicalRelationshipReader(reading);
+   const header=require('./report-paid-annual-reading').canonicalRelationshipReader(reading,
+    payload.task.chapters[chapterId]?.topics?.change?.sourceOwnedAnnualDecadeComparison);
    if(header){
     chapter.properties.title.enum=[header.title];
     chapter.properties.keyJudgment.enum=[header.keyJudgment];
@@ -2067,8 +2092,14 @@ function schema(prompt,transport){
         !sourceDay.primaryEvidence?.some(row=>row.type===item.type))||
        reading.overlappingRelations!==(sourceDay.hasCompetingClaims===true))
      throw Error('PAID_ANNUAL_RELATIONSHIP_SOURCE_DRIFT');
-    const fixed=require('./report-paid-annual-reading').canonicalRelationshipReader(reading);
+    const comparison=task.sourceOwnedAnnualDecadeComparison;
+    if(comparison&&(!require('node:util').isDeepStrictEqual(comparison,
+         require('./report-paid-annual-decade-day-context').candidate(prompt.facts))||
+         !comparison.sourceRefs.every(ref=>permitted.includes(ref))))
+     throw Error('PAID_ANNUAL_DECADE_RELATIONSHIP_SOURCE_DRIFT');
+    const fixed=require('./report-paid-annual-reading').canonicalRelationshipReader(reading,comparison);
     if(!fixed)throw Error('PAID_ANNUAL_RELATIONSHIP_SOURCE_DRIFT');
+    if(comparison)basis.properties.refs.description='한 해와 긴 기간의 독립된 관계를 구별하므로 계산 출처 두 개를 각각 한 번씩 인용한다.';
     p.properties.label.enum=[fixed.label];
     p.properties.text.enum=[fixed.text];
     for(const field of ['interpretation','condition','limit'])basis.properties[field].enum=[fixed[field]];
@@ -2360,6 +2391,17 @@ function allowedRefs(payload,task,chapterId,topic){
   if(path==='facts.annualTenGods.hiddenStems'&&Object.hasOwn(payload.source,'facts.annualTenGods')&&Array.isArray(payload.source['facts.annualTenGods']?.hiddenStems)&&payload.source['facts.annualTenGods'].hiddenStems.length)ids.add('facts.annualTenGods');
   if(path==='facts.tenGods')for(const id of Object.keys(payload.source))if(id.startsWith('natal.'))ids.add(id);
  }
+ if(chapterId==='year_2027_relationship'&&topic==='change'&&task?.sourceOwnedAnnualDecadeComparison){
+  const c=task.sourceOwnedAnnualDecadeComparison;
+  const period=payload.source['fortune.activeDecade'];
+  if(c.kind!=='verified-annual-decade-day-comparison-v1'||c.additionalPaidTopic!==false||
+     c.independentPaidValueApproved!==false||c.noEventPrediction!==true||
+     JSON.stringify(c.sourceRefs)!=='["facts.targetYearBranchContext.annualContext.day","fortune.activeDecade"]'||
+     !ids.has(c.sourceRefs[0])||period?.pillar!==c.decadePillar||
+     period?.startLocal!==c.decadeStartLocal||period?.endLocalExclusive!==c.decadeEndLocalExclusive)
+   throw Error('PAID_ANNUAL_DECADE_RELATIONSHIP_REFERENCE_DRIFT');
+  ids.add(c.sourceRefs[1]);
+ }
  if(chapterId==='year_2027'&&topic==='change'&&task?.annualWorkInYearRef)
   ids.add(task.annualWorkInYearRef);
  if(chapterId==='year_2027'&&topic==='change'&&task?.annualRepeatedDayDemandRef)
@@ -2451,7 +2493,8 @@ function restoreEvidence(value,prompt){
   }
   if(id==='year_2027_relationship'){
    const reading=payload.task.chapters[id]?.topics?.change?.sourceOwnedAnnualRelationship;
-   const header=require('./report-paid-annual-reading').canonicalRelationshipReader(reading);
+   const header=require('./report-paid-annual-reading').canonicalRelationshipReader(reading,
+    payload.task.chapters[id]?.topics?.change?.sourceOwnedAnnualDecadeComparison);
    if(header&&(chapter.title!==header.title||chapter.keyJudgment!==header.keyJudgment))
     throw Error('AI report service annual relationship chapter header source mismatch');
   }
@@ -2723,9 +2766,15 @@ function restoreEvidence(value,prompt){
     // the precise optional day-pair table they cite.
     if(task.sourceOwnedAnnualRelationship){
      const reading=task.sourceOwnedAnnualRelationship;
-     const fixed=require('./report-paid-annual-reading').canonicalRelationshipReader(reading);
+     const comparison=task.sourceOwnedAnnualDecadeComparison;
+     const fixed=require('./report-paid-annual-reading').canonicalRelationshipReader(reading,comparison);
+     const expectedRefs=comparison?.sourceRefs||[reading.sourceRef];
+     if(comparison&&!require('node:util').isDeepStrictEqual(comparison,
+        require('./report-paid-annual-decade-day-context').candidate(prompt.facts)))
+      throw Error('PAID_ANNUAL_DECADE_RELATIONSHIP_SOURCE_DRIFT');
      if(!fixed||id!=='year_2027_relationship'||topic!=='change'||
-        b.refs.length!==1||b.refs[0]!==reading.sourceRef||!allowed.has(reading.sourceRef)||
+        b.refs.length!==expectedRefs.length||new Set(b.refs).size!==expectedRefs.length||
+        !expectedRefs.every(ref=>b.refs.includes(ref)&&allowed.has(ref))||
         p.label!==fixed.label||p.text!==fixed.text||
         b.interpretation!==fixed.interpretation||b.condition!==fixed.condition||b.limit!==fixed.limit)
       throw Error('AI report service annual relationship reader meaning mismatch');
