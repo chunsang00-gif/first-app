@@ -99,6 +99,7 @@ function clientRender(report){
   assert(!output.includes('추가 세부 풀이'));
   assert(output.includes('새 유료 가치의 검증 결과가 아닙니다.'));
   assert(output.includes('태어난 날의 아래 글자는 개, 2027년의 아래 글자는 양'));
+  assert(output.includes('반환 책임을 옮기려면 상대와 다시 합의해야 합니다.'));
  }
 
  console.log('PASS authored normal full rehearsal: 6 chapters, 12 delivered paragraphs, positive/one-sided/generic synthesis, owner-only mock HTTP reopen 200/403, real renderer DOM VM, no paid calls or sale approval');

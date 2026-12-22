@@ -63,3 +63,42 @@ function build(a,b,relation){
  });
 }
 module.exports={build};
+
+// Optional exact three-source application inside the EXISTING closeness
+// topic. The selected two-role thesis is unchanged. A third role is allowed
+// only where all three original hidden rows and the actual day are verified.
+function buildTriad(packet,topic,source){
+ const pair=topic?.sourceOwnedInterpretiveThesis?.relationshipClosenessCondition;
+ const refs=['natal.day.hidden.戊','natal.day.hidden.辛','natal.day.hidden.丁'];
+ const categories=['편재','정관','상관'];
+ if(packet?.chart?.day!=='甲戌'||!packet.calculationInput)return null;
+ const actual=require('./report-facts-node').build(packet.calculationInput,packet.targetYear?.year);
+ const eq=require('node:util').isDeepStrictEqual;
+ if(actual.status!=='ready'||!eq(actual.chart,packet.chart)||!eq(actual.facts.tenGods.day,packet.facts.tenGods.day))
+  throw Error('PAID_CLOSENESS_TRIAD_CALCULATION_DRIFT');
+ if(JSON.stringify(pair?.sourceRefs)!==JSON.stringify(refs.slice(0,2))||
+    JSON.stringify(pair?.categories)!==JSON.stringify(categories.slice(0,2)))return null;
+ const rows=refs.map(ref=>topic.citableFacts?.find(r=>r.id===ref));
+ if(rows.some((r,i)=>!r||!topic.allowedSourceRefs?.includes(refs[i])||
+    r.stem!==refs[i].slice(-1)||r.tenGod!==categories[i]||
+    r.position!=='일지'||r.layer!=='지장간'||
+    source[refs[i]]?.stem!==r.stem||source[refs[i]]?.tenGod!==r.tenGod||
+    source[refs[i]]?.position!==r.position||source[refs[i]]?.layer!==r.layer))
+  throw Error('PAID_CLOSENESS_TRIAD_SOURCE_DRIFT');
+ const hidden=actual.facts.tenGods.day.hiddenStems;
+ if(hidden.length!==3||rows.some(r=>!hidden.some(h=>h.stem===r.stem&&h.tenGod===r.tenGod)))
+  throw Error('PAID_CLOSENESS_TRIAD_HIDDEN_DRIFT');
+ const relation=require('./report-paid-interpretive-bridge').exactElementRelation;
+ const directions=[relation(rows[2],rows[0]),relation(rows[0],rows[1]),relation(rows[2],rows[1])];
+ if(!eq(directions.map(d=>d.elementalDirection),['resource','resource','control-on-day']))
+  throw Error('PAID_CLOSENESS_TRIAD_DIRECTION_DRIFT');
+ const interpretation='태어난 날의 세 안쪽 글자는 필요한 물품을 마련하는 방법, 서로 합의한 책임, 기존 약속을 바꾸는 제안이라는 다른 질문을 다룹니다. 전통 계산에서는 변경 제안이 물품 마련을, 물품 마련이 합의한 책임을 뒷받침하는 방향인 반면, 변경 제안은 기존 약속을 제약하는 방향도 함께 있습니다.';
+ const scene='가령 함께 쓰던 물건 대신 다른 물건을 구할 길이 생겼더라도, 기존 반환일을 바꾸거나 반환 책임을 옮기려면 상대와 다시 합의해야 합니다. 필요한 물건을 마련하는 일과 이미 합의한 책임을 바꾸는 일은 같은 결정이 아닙니다.';
+ const limit='실제 상대의 동의나 감정, 관계의 결과 또는 세 방향 중 어느 쪽이 더 강한지는 판단하지 않습니다.';
+ return {kind:'verified-day-closeness-triad-v1',sourceRefs:refs,categories,directions,
+  title:'함께 쓰는 물건과 약속을 바꾸는 조건',keyJudgment:'물품을 마련하는 방법이 생겨도 반환 약속을 바꾸려면 다시 합의해야 합니다.',
+  label:'물품 마련과 약속 변경의 차이',text:interpretation+' '+scene+' '+limit,interpretation,
+  condition:pair.computedCondition+' 세 번째 출생일 안쪽 丁(상관)은 戊를 돕는 방향과 辛을 제약하는 방향이 함께 계산된다.',
+  limit,additionalPaidTopic:false,independentPaidValueApproved:false,personalOutcomeObserved:false};
+}
+module.exports.buildTriad=buildTriad;

@@ -777,7 +777,13 @@ function compile(prompt){
     // from the interpretation provided in the same paid text field.
     const bridge=require('./report-paid-interpretive-bridge');
     const thesis=bridge.build({chapterId,topicId,topic,packet:prompt.facts});
-    if(thesis)topic.sourceOwnedInterpretiveThesis=thesis;
+    if(thesis){
+     topic.sourceOwnedInterpretiveThesis=thesis;
+     if(chapterId==='relationship'&&topicId==='closeness'){
+      const triad=require('./report-paid-day-closeness-reader').buildTriad(prompt.facts,topic,source);
+      if(triad)topic.sourceOwnedClosenessTriad=triad;
+     }
+    }
     else{
      const single=bridge.buildSingle({chapterId,topicId,topic});
      if(single)topic.sourceOwnedSingleReading=single;
@@ -1728,15 +1734,28 @@ function schema(prompt,transport){
        relationReading.relationshipOutcomePredicted!==false||
        relationReading.traditionalPrioritySelected!==false)
       throw Error('PAID_CLOSENESS_SOURCE_OWNED_READER_DRIFT');
-     basis.properties.condition.enum=[relationReading.computedCondition];
+     const triad=task.sourceOwnedClosenessTriad;
+     const fresh=require('./report-paid-day-closeness-reader').buildTriad(prompt.facts,task,payload.source);
+     if(!require('node:util').isDeepStrictEqual(triad??null,fresh))
+      throw Error('PAID_CLOSENESS_TRIAD_SCHEMA_DRIFT');
+     basis.properties.condition.enum=[triad?.condition||relationReading.computedCondition];
+     if(triad){
+      chapter.properties.title.enum=[triad.title];
+      chapter.properties.keyJudgment.enum=[triad.keyJudgment];
+      p.properties.label.enum=[triad.label];
+      p.properties.text.enum=[triad.text];
+      basis.properties.refs.items.enum=[...triad.sourceRefs];
+      basis.properties.interpretation.enum=[triad.interpretation];
+      basis.properties.limit.enum=[triad.limit];
+     }
      basis.properties.condition.description=
       '계산된 출생일의 서로 다른 두 숨은 글자와 오행 관계를 바탕으로 한 가상 대화 조건. '+
       '정확한 문자열을 그대로 기록하며 실제 관계 결과의 증거가 아니다.';
      p.properties.text.description+=
-      ' 인간관계 장만의 새로운 구체적 질문: '+relationReading.readerWritingGoal+
+      ' 인간관계 장만의 새로운 구체적 질문: '+(triad?'실제 세 출생일 근거의 다른 방향을 하나의 공동 물품·반환 약속 상황에 연결한다. 돈·일 장의 거래·성과 판단을 관계 장에서 다시 쓰지 않는다.':relationReading.readerWritingGoal)+
       ' 첫 번째 출처의 질문: '+relationReading.firstQuestion+
       '. 두 번째 출처의 질문: '+relationReading.secondQuestion+
-      '. 두 뜻을 뜻밖의 부탁을 받는 하나의 가상 대화에 적용한다. 도움을 구할 수 있는지가 부탁을 맡는 범위에 어떤 차이를 만드는지 설명한다. 돈·일 장의 물품 마련 절차, 승인이나 검증 기준을 여기서 다시 풀지 않는다. 실제 가족·연인 이력이나 '+
+      '. 두 뜻을 '+relationReading.scene+'에 적용한다. '+(triad?'세 번째 실제 출생일의 변경 제안은 물품 마련과 기존 약속을 서로 다른 방향으로 연결하는 근거로만 사용한다. 별도 표현 장의 일반 뜻은 반복하지 않는다. ':'')+'돈·일 장의 물품 마련 절차, 승인이나 검증 기준을 여기서 다시 풀지 않는다. 실제 가족·연인 이력이나 '+
       '상대방 속마음을 추정하지 않는다. basis.condition의 계산 문자열은 고객 본문에 복사하지 않는다.';
     }
     if(thesis.classicalOutputWealthCandidate){
@@ -1790,7 +1809,8 @@ function schema(prompt,transport){
     // independently verified rows its comparative reading must cite.
     const exactSourceRefs=[...new Set([
      ...roles.map(row=>row.ref),
-     ...(thesis.exactStemBridge?.refs||[])
+     ...(thesis.exactStemBridge?.refs||[]),
+     ...(task.sourceOwnedClosenessTriad?.sourceRefs||[])
     ])];
     basis.properties.refs.description=
      '두 서로 다른 실제 분류 및 연결된 정확한 노출 관계를 비교해 문단을 작성한다면 '+
@@ -2708,8 +2728,20 @@ function restoreEvidence(value,prompt){
         expected.kind!=='verified-day-closeness-two-question-reading-v1'||
         expected.sourceRefs.some(ref=>!ref.startsWith('natal.day.hidden.')||
          !allowed.has(ref)||!b.refs.includes(ref))||
-        b.condition!==expected.computedCondition)
+        (!task.sourceOwnedClosenessTriad&&b.condition!==expected.computedCondition))
       throw Error('AI report service day-closeness two-question condition missing: '+id+':'+topic);
+     const triad=task.sourceOwnedClosenessTriad;
+     if(triad){
+      const fresh=require('./report-paid-day-closeness-reader').buildTriad(prompt.facts,task,payload.source);
+      if(chapter.title!==triad.title||chapter.keyJudgment!==triad.keyJudgment)
+       throw Error('AI report service day-closeness triad chapter header mismatch');
+      if(!require('node:util').isDeepStrictEqual(triad,fresh)||
+         b.refs.length!==3||new Set(b.refs).size!==3||
+         !triad.sourceRefs.every(ref=>allowed.has(ref)&&b.refs.includes(ref))||
+         p.label!==triad.label||p.text!==triad.text||
+         b.interpretation!==triad.interpretation||b.condition!==triad.condition||b.limit!==triad.limit)
+       throw Error('AI report service day-closeness triad reader mismatch: '+id+':'+topic);
+     }
     }
     if(task.sourceOwnedStressReading){
      const s=task.sourceOwnedStressReading;

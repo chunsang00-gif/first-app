@@ -74,7 +74,26 @@ function inspect(prompt,payload,schema){
    // broad seasonal/month ledger back into its outgoing strict JSON field.
    const hour=id==='saju_core'&&topic==='temperament'&&
     directive.sourceOwnedHourExtension;
-   const expectedWireRefs=hour?.sourceRefs||[...refs];
+   const triad=id==='relationship'&&topic==='closeness'&&directive.sourceOwnedClosenessTriad;
+   if(id==='relationship'&&topic==='closeness'){
+    let verified=null;
+    try{verified=require('./report-paid-day-closeness-reader').buildTriad(prompt.facts,directive,payload.source);}
+    catch{note('relationship-closeness-triad-calculation-unverified');}
+    if(!require('node:util').isDeepStrictEqual(verified,triad||null)||
+       (triad&&(triad.sourceRefs.length!==3||new Set(triad.sourceRefs).size!==3||
+        triad.sourceRefs.some(x=>!refs.has(x)||!x.startsWith('natal.day.hidden.')))))
+     note('relationship-closeness-triad-citations-unverified');
+    if(triad){
+     const header=chapters.properties[id]?.properties;
+     const exact=(field,value)=>JSON.stringify(field?.enum)===JSON.stringify([value]);
+     if(!exact(header?.title,triad.title)||!exact(header?.keyJudgment,triad.keyJudgment)||
+        !exact(leaf.properties?.label,triad.label)||!exact(leaf.properties?.text,triad.text)||
+        !exact(basis.interpretation,triad.interpretation)||!exact(basis.condition,triad.condition)||
+        !exact(basis.limit,triad.limit))
+      note('relationship-closeness-triad-writer-enums-drift');
+    }
+   }
+   const expectedWireRefs=hour?.sourceRefs||triad?.sourceRefs||[...refs];
    if(hour&&(hour.kind!=='buyer-choice-hour-symbolic-extension-v1'||
       hour.distinctFromFreeVisibleNatal!==true||
       expectedWireRefs.length!==2||

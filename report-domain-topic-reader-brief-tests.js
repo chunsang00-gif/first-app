@@ -176,7 +176,7 @@ for(const [calendar,birthDate,birthTime] of cases){
      assert(part.properties.text.description.includes(reading.firstQuestion));
      assert(part.properties.text.description.includes(reading.secondQuestion));
      assert(part.properties.text.description.includes('돈·일 장의 거래·성과 판단을 관계 장에서 다시 쓰지 않는다'));
-     assert.deepEqual(part.properties.basis.properties.condition.enum,[reading.computedCondition]);
+     assert.deepEqual(part.properties.basis.properties.condition.enum,[topic.sourceOwnedClosenessTriad?.condition||reading.computedCondition]);
     }
     if(thesis.exactStemBridge){
      const link=thesis.exactStemBridge;
