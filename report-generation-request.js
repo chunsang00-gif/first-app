@@ -998,9 +998,17 @@ function schema(prompt,transport){
   // Cover cards cannot link to a chapter excluded from this paid report.
   const ids=(payload.task.completedReport?.sections||[]).map(s=>s.id);
   const highlights=transport?.properties?.cover?.properties?.highlights?.items?.properties?.sectionId;
-  if(!highlights)return transport;
-  if(ids.length<3)throw Error('Insufficient supported chapters for a three-card premium cover');
+  const headline=require('./report-kst-synthesis-headlines').canonicalHeadlines(prompt);
+  if(!highlights&&!headline)return transport;
   const result=structuredClone(transport);
+  if(headline){
+   if(result.properties.cover?.properties?.headline)
+    result.properties.cover.properties.headline.enum=[headline.coverHeadline];
+   if(result.properties.finalJudgment?.properties?.headline)
+    result.properties.finalJudgment.properties.headline.enum=[headline.finalHeadline];
+  }
+  if(!highlights)return result;
+  if(ids.length<3)throw Error('Insufficient supported chapters for a three-card premium cover');
   result.properties.cover.properties.highlights.items.properties.sectionId.enum=ids;
   // This is the provider's REAL strict final text field, not another
   // editorial document. Prevent the known 1/3/7/final repetition before

@@ -109,9 +109,9 @@ const readerParagraph={label:verifiedReader.label,text:verifiedReader.text,
 function headerFor(prompt){
  return career.canonicalCareerChapterHeader(prompt.facts,writer.compile(prompt).task.chapters.career);
 }
-function restore(p,prompt=careerPrompt,headers=headerFor(prompt)){
+function restore(p,prompt=careerPrompt,headers=headerFor(prompt),extraWorkstyle=''){
  const work=writer.compile(prompt).task.chapters.career.topics.workstyle.sourceOwnedInterpretiveThesis;
- const anchor={label:'작업 방식과 결과물의 조건',text:work.careerWorkstyleCondition.readerParagraph,
+ const anchor={label:'작업 방식과 결과물의 조건',text:work.careerWorkstyleCondition.readerParagraph+extraWorkstyle,
   basis:{refs:[...new Set([...work.sourceRoles.map(x=>x.ref),...(work.exactStemBridge?.refs||[])])],
    interpretation:'실제 두 전통 분류의 다른 조건',condition:work.careerWorkstyleCondition.computedCondition,
    limit:'실제 업무 성적이나 취업 결과를 예언하지 않습니다.'}};
@@ -274,3 +274,86 @@ assert.equal(headerFor(legacy),null);
 assert.equal(strictChapter(legacy).title.enum,undefined);
 assert.equal(strictChapter(legacy).keyJudgment.enum,undefined);
 console.log('PASS actual KST career chapter headers, 4 directions, optional present/null, transition, fallback, legacy scope');
+
+// A real strict synthesis response used to allow a guarantee in the cover
+// and final headlines despite completed evidence-limited body chapters.
+function synthesisFixture(input,sections){
+ const packet=facts.build(input);
+ const prompt={stage:'synthesis',facts:packet,requestedSections:[],includeFinal:true,includeCover:true,
+  completedReport:{meta:packet.person.readerDecision?{readerDecision:packet.person.readerDecision}:{},sections}};
+ const value={chapters:{},cover:{headline:'출생 정보로 살펴본 사주 풀이',
+  description:'출생 정보와 실제 생활의 조건을 구별합니다.',keywords:['조건','비교','풀이'],
+  highlights:sections.slice(0,3).map(x=>({sectionId:x.id,title:'풀이의 범위',description:'실제 생활의 결과는 확인되지 않았습니다.'}))},
+  finalJudgment:{headline:'완성된 풀이에서 살펴볼 기준',
+   body:['실제 행동이 확인된 것은 아니므로 계산 결과를 선택 조건과 구별해 살펴봅니다.'],
+   strengths:['서로 다른 판단 조건을 살펴보는 관점'],watchouts:['실제 결과는 별도 확인이 필요합니다.'],
+   routines:[],closingQuestion:'출생 정보와 실제 선택의 조건을 비교합니다.',afterClosingText:''}};
+ return {prompt,value};
+}
+const actualCareer=restore(readerParagraph,careerPrompt).sections[0];
+const fakeSection=(id,text,topic)=>({id,title:'독립 검사용 장',keyJudgment:'검사용 가상 내용',
+ body:[text],bodyTopics:[topic],bodyLabels:['가상 조건'],mood:'reflective',evidence:[]});
+const completed=[fakeSection('saju_core','출생 정보와 실제 생활 조건을 분리합니다.','strength'),
+ actualCareer,fakeSection('year_2027','연도의 계산 범위와 실제 사건은 구별합니다.','change')];
+const synth=synthesisFixture(careerInput,completed);
+const decodeSynthesis=require('./report-response-decoder').decode;
+for(const [field,wrong] of [['cover','직장에 반드시 취업합니다.'],['finalJudgment','직장이 보장됩니다.']]){
+ const bad=structuredClone(synth.value);bad[field].headline=wrong;
+ assert.throws(()=>decodeSynthesis(bad,synth.prompt),/KST synthesis headline source mismatch/);
+}
+
+const headlineFor=require('./report-kst-synthesis-headlines').canonicalHeadlines;
+function validateSynthesis(fixture,expected){
+ assert.deepEqual(headlineFor(fixture.prompt),expected);
+ const transport=writer.schema(fixture.prompt,require('./report-wire').schemaFor(fixture.prompt,require('./report-schema.json')));
+ assert.deepEqual(transport.properties.cover.properties.headline.enum,[expected.coverHeadline]);
+ assert.deepEqual(transport.properties.finalJudgment.properties.headline.enum,[expected.finalHeadline]);
+ const value=structuredClone(fixture.value);
+ value.cover.headline=expected.coverHeadline;
+ value.finalJudgment.headline=expected.finalHeadline;
+ const actual=decodeSynthesis(value,fixture.prompt);
+ assert.equal(actual.cover.headline,expected.coverHeadline);
+ assert.equal(actual.finalJudgment.headline,expected.finalHeadline);
+ assert.deepEqual(actual.finalJudgment.body,value.finalJudgment.body);
+ assert.deepEqual(actual.finalJudgment.strengths,value.finalJudgment.strengths);
+ assert.deepEqual(actual.finalJudgment.watchouts,value.finalJudgment.watchouts);
+ assert.deepEqual(actual.finalJudgment.routines,value.finalJudgment.routines);
+ assert.equal(actual.finalJudgment.closingQuestion,value.finalJudgment.closingQuestion);
+ assert.deepEqual(actual.cover.highlights,value.cover.highlights);
+ for(const field of ['cover','finalJudgment']){
+  for(const wrong of ['직장이 보장됩니다.','실제 제공되지 않은 장의 최종 해답','내년에 승진합니다.']){
+   const bad=structuredClone(value);bad[field].headline=wrong;
+   assert.throws(()=>decodeSynthesis(bad,fixture.prompt),/KST synthesis headline source mismatch/);
+  }
+ }
+ return actual;
+}
+const neutral={coverHeadline:'출생 정보로 살펴본 사주 풀이',finalHeadline:'완성된 풀이에서 살펴볼 기준'};
+validateSynthesis(synth,neutral);
+// The MBTI cover can only name it when a real delivered section has text.
+const mbti= fakeSection('mbti_contradiction','입력된 유형과 출생 계산 자료를 별도로 비교합니다.','comparison');
+validateSynthesis(synthesisFixture(careerInput,[...completed,mbti]),{...neutral,coverHeadline:'사주와 MBTI를 함께 살펴본 풀이'});
+validateSynthesis(synthesisFixture({...careerInput,mbti:'모름'},[...completed,mbti]),neutral);
+validateSynthesis(synthesisFixture(careerInput,[...completed,{...mbti,body:[]}]),neutral);
+const question='기존 일을 유지할지 새로운 기술을 배울지 고민 중입니다.';
+const asked={...careerInput,readerDecision:question},askedPrompt=promptFor(asked);
+const qSource=career.candidate(askedPrompt.facts),qReader=career.canonicalCareerReader(qSource);
+const qParagraph={label:qReader.label,text:qReader.text,basis:{refs:qSource.sourceRefs.slice(),
+ condition:qSource.computedCondition,interpretation:qReader.interpretation,limit:qReader.limit}};
+const answer=' 기존 일을 유지할 때에는 이미 익힌 방법을 계속 활용할 수 있는 조건을 확인합니다. 새로운 기술을 배울 경우에는 익히는 시간과 준비할 도구를 따로 확보해야 하는지 설명합니다.';
+const askedCareer=restore(qParagraph,askedPrompt,headerFor(askedPrompt),answer).sections[0];
+const askedOmitted=restore(qParagraph,askedPrompt).sections[0];
+const choiceFixture=synthesisFixture(asked,[completed[0],askedCareer,completed[2]]);
+const choiceDomain=require('./report-paid-reader-question-domain');
+assert.equal(choiceDomain.locateDelivered(choiceFixture.prompt.completedReport)?.related?.chapterId,'career');
+choiceFixture.value.finalJudgment.body=[answer.trim()];
+validateSynthesis(choiceFixture,{...neutral,finalHeadline:'업무에 관한 두 선택의 판단 조건'});
+validateSynthesis(synthesisFixture(asked,[completed[0],askedOmitted,completed[2]]),neutral);
+const superficial=synthesisFixture(asked,[...completed,fakeSection('decision','선택할 때 조건을 살펴봅니다.','choice')]);
+validateSynthesis(superficial,neutral);
+const legacySynthesis=synthesisFixture({calendar:'solar',birthDate:'1962-05-15',birthTime:'01:20',gender:'male',mbti:'ISFP'},completed);
+assert.equal(headlineFor(legacySynthesis.prompt),null);
+const legacyTransport=writer.schema(legacySynthesis.prompt,require('./report-wire').schemaFor(legacySynthesis.prompt,require('./report-schema.json')));
+assert.equal(legacyTransport.properties.cover.properties.headline.enum,undefined);
+assert.equal(legacyTransport.properties.finalJudgment.properties.headline.enum,undefined);
+console.log('PASS KST synthesis headline schema/actual decoder, delivered MBTI, two choices, carried prior body, absent answer, legacy');

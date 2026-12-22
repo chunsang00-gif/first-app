@@ -50,6 +50,10 @@ function decode(value,prompt){
  const restored=generation.restoreEvidence(readerValue,prompt);
  if(prompt?.qaNatalDepthPreview===true)
   require('./report-core-paid-natal-depth-response-gate').assert(value,prompt);
+ const headline=require('./report-kst-synthesis-headlines').canonicalHeadlines(prompt);
+ if(headline&&((prompt.includeCover===true&&restored.cover?.headline!==headline.coverHeadline)||
+   (prompt.includeFinal===true&&restored.finalJudgment?.headline!==headline.finalHeadline)))
+  throw Error('AI report service KST synthesis headline source mismatch');
  const decoded=reader.normalizeVisible(wire.decode(restored,prompt));
  // The last paid synthesis must respect the same verified birth-year
  // boundary as the earlier chapters. Do not let a late cover or conclusion
