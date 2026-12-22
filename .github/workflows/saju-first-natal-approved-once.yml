@@ -1,0 +1,113 @@
+name: Isolated approved Saju natal chapter one-shot
+on:
+  push:
+    branches:
+      - tori/saju-one-shot-luna-20261222
+    paths:
+      - qa-approvals/saju-luna-first-natal-20261222.json
+permissions: {}
+concurrency:
+  group: saju-luna-first-natal-20261222-445e2c83
+  cancel-in-progress: false
+jobs:
+  preflight:
+    if: ${{ github.run_attempt == 1 && github.repository == 'chunsang00-gif/first-app' && vars.SAJU_QA_REVIEWED_SETUP_SHA != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: read
+    outputs:
+      bound: ${{ steps.gate.outputs.preflight_bound }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: setup
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 4956eb82946ce0d9a4d0af077d1311e0be5adb32
+          path: approved-source
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install exact application dependency without scripts
+        working-directory: approved-source
+        run: npm install --ignore-scripts --no-audit --no-fund --no-package-lock
+      - name: preflight only
+        id: gate
+        working-directory: setup
+        env:
+          SAJU_QA_REVIEWED_SETUP_SHA: ${{ vars.SAJU_QA_REVIEWED_SETUP_SHA }}
+          SAJU_QA_PROVIDER_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: node qa-first-natal-approved-actions.js preflight
+  claim:
+    needs: preflight
+    if: ${{ github.run_attempt == 1 && github.repository == 'chunsang00-gif/first-app' && vars.SAJU_QA_REVIEWED_SETUP_SHA != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    outputs:
+      bound: ${{ steps.gate.outputs.claim_bound }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: setup
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: claim only
+        id: gate
+        working-directory: setup
+        env:
+          SAJU_QA_REVIEWED_SETUP_SHA: ${{ vars.SAJU_QA_REVIEWED_SETUP_SHA }}
+          SAJU_QA_PREFLIGHT_BOUND: ${{ needs.preflight.outputs.bound }}
+          SAJU_QA_GITHUB_TOKEN: ${{ github.token }}
+        run: node qa-first-natal-approved-actions.js claim
+  paid:
+    needs: [preflight, claim]
+    if: ${{ github.run_attempt == 1 && github.repository == 'chunsang00-gif/first-app' && vars.SAJU_QA_REVIEWED_SETUP_SHA != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: setup
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 4956eb82946ce0d9a4d0af077d1311e0be5adb32
+          path: approved-source
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install exact application dependency without scripts
+        working-directory: approved-source
+        run: npm install --ignore-scripts --no-audit --no-fund --no-package-lock
+      - name: paid only
+        id: gate
+        working-directory: setup
+        env:
+          SAJU_QA_REVIEWED_SETUP_SHA: ${{ vars.SAJU_QA_REVIEWED_SETUP_SHA }}
+          SAJU_QA_PREFLIGHT_BOUND: ${{ needs.preflight.outputs.bound }}
+          SAJU_QA_CLAIM_BOUND: ${{ needs.claim.outputs.bound }}
+          SAJU_QA_GITHUB_TOKEN: ${{ github.token }}
+          SAJU_QA_PROVIDER_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: node qa-first-natal-approved-actions.js paid
+      - uses: actions/upload-artifact@v4
+        with:
+          name: first-natal-encrypted-receipt
+          path: setup/qa-first-natal-encrypted-result.json
+          if-no-files-found: error
+          retention-days: 3
