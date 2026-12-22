@@ -102,17 +102,20 @@ const plan=require('./report-analysis-guidance').preflight(careerPacket);
 const careerPrompt={stage:'body',facts:careerPacket,requestedSections:['career'],
  analysisGuidance:{...require('./report-analysis-guidance').forRequest(['career'],careerPacket.person.mbti),editorialBlueprint:plan},
  rules:{sectionGoals:require('./report-prompt').sectionGoals},priorSections:[]};
-const readerParagraph={label:'출생과 현재 시기의 직업 질문',
- text:'출생의 배움과 지원이라는 질문은 익숙한 도움을 살피는 관점입니다. 현재 대운의 낯선 과제를 이해한다는 질문은 처음 보는 정보를 어떻게 익힐지 살피는 관점입니다. 두 질문이 다르다고 실제 이직이나 승진을 알 수는 없습니다.',
+const verifiedReader=career.canonicalCareerReader(proof);
+const readerParagraph={label:verifiedReader.label,text:verifiedReader.text,
  basis:{refs:proof.sourceRefs.slice(),condition:proof.computedCondition,
-  interpretation:'출생과 현재 시기의 전통적 분류가 다릅니다.',limit:'실제 직업 변화는 예측하지 않습니다.'}};
-const work=writer.compile(careerPrompt).task.chapters.career.topics.workstyle.sourceOwnedInterpretiveThesis;
-const anchor={label:'작업 방식과 결과물의 조건',text:work.careerWorkstyleCondition.readerParagraph,
- basis:{refs:work.sourceRoles.map(x=>x.ref),interpretation:'실제 두 전통 분류의 다른 조건',
- condition:work.careerWorkstyleCondition.computedCondition,limit:'실제 업무 성적이나 취업 결과를 예언하지 않습니다.'}};
-function restore(p){return require('./report-response-decoder').decode({chapters:{career:{
- title:'직업 풀이',keyJudgment:'출생과 현재의 질문',evidence:[],mood:'reflective',
- paragraphs:{workstyle:structuredClone(anchor),teamwork:null,growth:null,change:p}}},cover:null,finalJudgment:null},careerPrompt)}
+  interpretation:verifiedReader.interpretation,limit:verifiedReader.limit}};
+function restore(p,prompt=careerPrompt){
+ const work=writer.compile(prompt).task.chapters.career.topics.workstyle.sourceOwnedInterpretiveThesis;
+ const anchor={label:'작업 방식과 결과물의 조건',text:work.careerWorkstyleCondition.readerParagraph,
+  basis:{refs:[...new Set([...work.sourceRoles.map(x=>x.ref),...(work.exactStemBridge?.refs||[])])],
+   interpretation:'실제 두 전통 분류의 다른 조건',condition:work.careerWorkstyleCondition.computedCondition,
+   limit:'실제 업무 성적이나 취업 결과를 예언하지 않습니다.'}};
+ return require('./report-response-decoder').decode({chapters:{career:{
+  title:'직업 풀이',keyJudgment:'출생과 현재의 질문',evidence:[],mood:'reflective',
+  paragraphs:{workstyle:anchor,teamwork:null,growth:null,change:p}}},cover:null,finalJudgment:null},prompt);
+}
 assert.doesNotThrow(()=>restore(structuredClone(readerParagraph)));
 for(const wrong of [
  '2020-01-01 01:20부터 2029-11-15 01:20 직전까지 대운입니다.',
@@ -143,8 +146,67 @@ for(const field of ['label','interpretation','limit']){
 }
 const explicit=structuredClone(readerParagraph);
 explicit.text+=' 2019-11-15 01:20부터 2029-11-15 01:20 직전까지로 계산됩니다.';
-assert.doesNotThrow(()=>restore(explicit));
+assert(career.readerPeriodMatches(explicit,proof));
 const example=structuredClone(readerParagraph);
 example.text+=' 2027년을 포함하는 기간의 업무 기준을 살펴보고 2~3가지 역할의 차이를 비교할 수 있습니다. 가상의 2000~3000만원 수치는 실제 금액이 아닙니다.';
-assert.doesNotThrow(()=>restore(example));
+assert(career.readerPeriodMatches(example,proof));
 console.log('PASS exact KST career reader period bounds, actual decoder and unrelated numeric controls');
+// Valid citations cannot make an undefined comparison or prediction publishable.
+for(const wrong of [
+ '출생 사주와 현재 운은 같은 분야에서도 서로 다른 질문을 다룹니다. 이 계산만으로 실제 이직이나 승진을 알 수는 없습니다.',
+ '다음 해에는 직장이 보장됩니다. 더 큰 자리를 얻을 시기입니다.',
+ '출생 쪽은 낯선 과제의 원리를 이해하는 문제이며 현재 기간은 교육과 도움을 받는 문제입니다. 업무를 맡을 때 두 조건을 비교합니다.',
+ '실제로 직장에서 인정받아 왔고 다음에는 더 좋은 일을 맡게 됩니다.'
+]){
+ const bad=structuredClone(readerParagraph);bad.text=wrong;
+ assert.throws(()=>restore(bad),/KST career decade reader substance mismatch/);
+}
+
+// All four real directions have distinct, bound Korean text and exact source IDs.
+const outputs=[];
+for(const [birthDate,natal,decade] of [
+ ['1962-01-21','편관','정관'],['1962-05-07','정관','편관'],
+ ['1962-05-15','정인','편인'],['1962-07-15','편인','정인']
+]){
+ const packet=facts.build({...base,birthDate}),source=career.candidate(packet);
+ assert.equal(source.natalSubtype,natal);assert.equal(source.decadeSubtype,decade);
+ const guidance=require('./report-analysis-guidance');
+ const prompt={...careerPrompt,facts:packet,analysisGuidance:{
+  ...guidance.forRequest(['career'],packet.person.mbti),editorialBlueprint:guidance.preflight(packet)}};
+ const earned=career.canonicalCareerReader(source);
+ const p={label:earned.label,text:earned.text,basis:{refs:source.sourceRefs.slice(),
+  condition:source.computedCondition,interpretation:earned.interpretation,limit:earned.limit}};
+ const schema=writer.schema(prompt,require('./report-wire').schemaFor(prompt,require('./report-schema.json')));
+ const slot=schema.properties.chapters.properties.career.properties.paragraphs.properties.change;
+ const leaf=slot.anyOf?.find(x=>x.type==='object')||slot;
+ assert.deepEqual(leaf.properties.label.enum,[earned.label]);
+ assert.deepEqual(leaf.properties.text.enum,[earned.text]);
+ assert.deepEqual(leaf.properties.basis.properties.interpretation.enum,[earned.interpretation]);
+ assert.deepEqual(leaf.properties.basis.properties.limit.enum,[earned.limit]);
+ const parsed=restore(structuredClone(p),prompt).sections[0];
+ assert(parsed.bodyTopics.includes('change'));
+ assert(parsed.body[parsed.bodyTopics.indexOf('change')].includes(source.decadeStartLocal.slice(0,16)));
+ assert(!restore(null,prompt).sections[0].bodyTopics.includes('change'));
+ for(const text of ['다음 해에는 직장이 보장됩니다. 더 큰 자리를 얻을 시기입니다.',
+   '출생과 현재는 서로 다른 질문을 다룹니다.',p.text+' 실제 승진은 보장됩니다.']){
+  const bad=structuredClone(p);bad.text=text;
+  assert.throws(()=>restore(bad,prompt),/KST career decade reader substance mismatch/);
+ }
+ for(const field of ['label','interpretation','limit']){
+  const bad=structuredClone(p);
+  if(field==='label')bad.label='실제 승진을 약속하는 풀이';
+  else bad.basis[field]='실제 승진은 보장됩니다.';
+  assert.throws(()=>restore(bad,prompt),/KST career decade reader substance mismatch/);
+ }
+ const duplicate=structuredClone(p);duplicate.basis.refs.push(duplicate.basis.refs[0]);
+ assert.throws(()=>restore(duplicate,prompt),/KST career decade reader substance mismatch/);
+ const reversed=structuredClone(p);reversed.basis.refs.reverse();
+ assert.doesNotThrow(()=>restore(reversed,prompt));
+ const swapped=structuredClone(p);
+ swapped.text=career.canonicalCareerReader({...source,natalSubtype:decade,decadeSubtype:natal}).text;
+ assert.throws(()=>restore(swapped,prompt),/KST career decade reader substance mismatch/);
+ outputs.push(earned.text);
+}
+assert.equal(new Set(outputs).size,4);
+assert.equal(career.canonicalCareerReader({...proof,selectionPolicy:undefined}),null);
+console.log('PASS actual decoder four KST career source directions, exact schema and omissions, no invented results or swapped meanings');

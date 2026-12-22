@@ -1516,10 +1516,15 @@ function schema(prompt,transport){
      ' 2027년 세운을 근거로 별도 승진·이직 사건을 추정하거나, 출생 당시 '+
      '직업 성향을 다시 쓰지 않는다. 독자가 대운 시기의 질문과 원국의 '+
      '질문이 왜 다른지 알 수 있게 설명하되 실제 선택·성취는 판정하지 않는다.';
-    if(item.selectionPolicy==='kst-civil-sect1-full-ipchun-v1')
-     p.properties.text.description+=' 날짜는 필요할 때만 다음 표기를 글자 그대로 사용한다: '+
-      require('./report-paid-career-decade-reading').canonicalReaderPeriod(item)+
-      '. 대상 연도를 언급할 때에는 '+item.targetYear+'년을 포함하는 기간이라는 표기만 쓰고, 다른 날짜나 연도 범위는 쓰지 않는다. 일반적인 비교 예시는 날짜 없이 설명한다.';
+    if(item.selectionPolicy==='kst-civil-sect1-full-ipchun-v1'){
+     const reader=require('./report-paid-career-decade-reading').canonicalCareerReader(item);
+     if(!reader)throw Error('PAID_KST_CAREER_READER_SOURCE_DRIFT');
+     p.properties.label.enum=[reader.label];
+     p.properties.text.enum=[reader.text];
+     basis.properties.interpretation.enum=[reader.interpretation];
+     basis.properties.limit.enum=[reader.limit];
+     p.properties.text.description+=' 검증된 출생과 현재 기간의 비교는 정해진 본문 그대로 사용한다. 분류의 강약이나 실제로 일어날 사건을 추정하지 않는다.';
+    }
    }
    if(task.sourceOwnedInterpretiveThesis){
     const thesis=task.sourceOwnedInterpretiveThesis;
@@ -2715,6 +2720,13 @@ function restoreEvidence(value,prompt){
       throw Error('AI report service career decade evidence missing: '+id+':'+topic);
      if(!require('./report-paid-career-decade-reading').readerPeriodMatches(p,period))
       throw Error('AI report service KST career decade reader period mismatch: '+id+':'+topic);
+     if(period.selectionPolicy==='kst-civil-sect1-full-ipchun-v1'){
+      const reader=require('./report-paid-career-decade-reading').canonicalCareerReader(period);
+      if(!reader||p.label!==reader.label||p.text!==reader.text||
+         b.interpretation!==reader.interpretation||b.limit!==reader.limit||
+         b.refs.length!==2||new Set(b.refs).size!==2)
+       throw Error('AI report service KST career decade reader substance mismatch: '+id+':'+topic);
+     }
     }
     const single=task.sourceOwnedSingleReading;
     if(single?.placementContrast){

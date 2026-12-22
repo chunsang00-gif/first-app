@@ -106,4 +106,34 @@ function readerPeriodMatches(paragraph,proof){
  }
  return true;
 }
-module.exports={candidate,FAMILIES,canonicalReaderPeriod,readerPeriodMatches};
+// A fixed, source-owned reader comparison is deliberately narrower than
+// free-form model prose. Only independently computed KST full-season pairs
+// are eligible; a traditional category is not an observed job or trait.
+function canonicalCareerReader(proof){
+ if(proof?.selectionPolicy!=='kst-civil-sect1-full-ipchun-v1')return null;
+ const period=canonicalReaderPeriod(proof);
+ const family=FAMILIES[proof.natalSubtype];
+ const where={year:'태어난 해',month:'태어난 달',day:'태어난 날',hour:'태어난 시간'}[proof.natalPosition];
+ const layer={'천간':'겉글자','지장간':'안쪽 글자'}[proof.natalLayer];
+ if(!period||!where||!layer||!family||family!==FAMILIES[proof.decadeSubtype]||
+    family!==proof.family||proof.natalSubtype===proof.decadeSubtype)return null;
+ const question={
+  '정관':'정해진 업무 범위와 승인 기준을 확인하는 문제',
+  '편관':'예외적인 요구를 받았을 때 담당자와 책임 범위를 확인하는 문제',
+  '정인':'설명이나 도움을 받아 필요한 내용을 배우는 문제',
+  '편인':'처음 접한 자료를 자기 방식으로 이해하는 문제'};
+ const scene={
+  '정관:편관':'가령 정해진 담당 업무 외에 새 요청을 받는다면, 기존 역할에 따라 처리할 일과 별도의 책임 확인이 필요한 일을 구별하는 질문입니다.',
+  '편관:정관':'가령 예상하지 못한 요청이 들어오면 어디까지 책임져야 하는지 확인하는 일과, 평소 업무에서 어떤 승인 기준을 지켜야 할지 확인하는 일은 다릅니다.',
+  '정인:편인':'가령 처음 맡은 분야의 교육을 받는다면, 필요한 설명과 지원을 받을 수 있는지와 낯선 자료의 의미를 어떻게 이해할지는 서로 다른 질문입니다.',
+  '편인:정인':'가령 낯선 자료의 이해가 막혔다면, 스스로 자료를 풀어 보는 것과 필요한 설명이나 도움을 어디에서 구할 수 있는지 묻는 것이 구별됩니다.'
+ }[proof.natalSubtype+':'+proof.decadeSubtype];
+ if(!scene)return null;
+ const limit='어느 쪽이 더 강한지, 실제 이직이나 승진이 일어날지는 이 계산으로 알 수 없습니다.';
+ const interpretation='출생 쪽에서는 '+question[proof.natalSubtype]+'를, 해당 기간 쪽에서는 '+question[proof.decadeSubtype]+'를 살피는 전통적인 분류입니다.';
+ const text=where+'의 '+layer+'에서는 '+question[proof.natalSubtype]+'를 살핍니다. '+
+  '해당 10년 주기('+period+')는 '+proof.targetYear+'년을 포함하는 기간으로, 사주에서 한 해의 시작으로 보는 입춘부터 다음 입춘 직전까지가 모두 들어갑니다. '+
+  '이 기간의 겉글자에서는 '+question[proof.decadeSubtype]+'를 살핍니다. '+scene+' '+limit;
+ return Object.freeze({label:family==='role'?'업무 기준과 예외 요청':'배움과 원리 이해',text,interpretation,limit});
+}
+module.exports={candidate,FAMILIES,canonicalReaderPeriod,readerPeriodMatches,canonicalCareerReader};
