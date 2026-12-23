@@ -32,7 +32,8 @@ const norm=s=>typeof s==='string'?s.replace(/\s+/g,' ').trim():'';
   annualPairAlreadyNatal:['year_2027.impact','year_2027_relationship.change']
  };
  function validateValueDisclosure(value,scope,topicIds){
-  if(!object(value)||value.kind!=='report-value-disclosure-v1'||value.scope!==scope||
+  const v2=value?.kind==='report-value-disclosure-v2'&&scope==='delivered';
+  if(!object(value)||(!v2&&value.kind!=='report-value-disclosure-v1')||value.scope!==scope||
      !unique(topicIds)||value.topicCount!==topicIds.length||
      value.independentPaidValueApproved!==false)return false;
   const allowed=['kind','scope','topicCount','independentPaidValueApproved'];
@@ -41,6 +42,16 @@ const norm=s=>typeof s==='string'?s.replace(/\s+/g,' ').trim():'';
    allowed.push(idKey,countKey);
    if(!unique(ids)||value[countKey]!==ids.length||
       !ids.every(id=>topicIds.includes(id)&&eligible.includes(id)))return false;
+  }
+  if(v2){
+   const ids=value.sameNatalPairAlreadyDeliveredTopicIds,map=value.sameNatalPairPriorTopics;
+   allowed.push('sameNatalPairAlreadyDeliveredTopicIds','sameNatalPairAlreadyDeliveredTopicCount','sameNatalPairPriorTopics');
+   if(!unique(ids)||ids.length!==value.sameNatalPairAlreadyDeliveredTopicCount||
+      !object(map)||Object.keys(map).length!==ids.length||!ids.every(id=>
+       ['year_2027_money.change','year_2027_career.change'].includes(id)&&topicIds.includes(id)&&
+       value.annualRoleAlreadyNatalTopicIds.includes(id)&&own(map,id)&&strings(map[id])&&unique(map[id])&&
+       map[id].every(prior=>!prior.startsWith('year_2027.')&&!prior.startsWith('year_2027_')&&
+        topicIds.includes(prior)&&topicIds.indexOf(prior)<topicIds.indexOf(id))))return false;
   }
   return Object.keys(value).length===allowed.length&&Object.keys(value).every(key=>allowed.includes(key));
  }

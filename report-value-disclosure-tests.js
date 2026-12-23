@@ -15,6 +15,8 @@ const inputContext=input=>{
  assert.equal(c.selfReportedOnlyTopicCount,4);assert.equal(c.frameworkComparisonTopicCount,2);
  assert.equal(c.independentPaidValueApproved,false);
  const {result}=await rehearse(),d=delivered({...ctx,report:result.report});
+ assert.equal(d.kind,'report-value-disclosure-v2');
+ assert.deepEqual(d.sameNatalPairPriorTopics,{});
  assert.equal(d.topicCount,12);assert.equal(d.knownPublicSourceOverlapTopicCount,4);
  assert.equal(d.selfReportedOnlyTopicCount,2);assert.equal(d.frameworkComparisonTopicCount,1);
  const topicIds=result.report.sections.flatMap(s=>s.bodyTopics.map(t=>s.id+'.'+t));
@@ -41,6 +43,8 @@ const inputContext=input=>{
    assert.deepEqual(row.annualRoleAlreadyNatalTopicIds,roles);
    assert.deepEqual(row.annualPairAlreadyNatalTopicIds,pairs);
   }
+  assert.deepEqual(actual.sameNatalPairPriorTopics,file==='money94entp'?{'year_2027_money.change':['relationship.expression']}:{});
+  assert.equal(actual.sameNatalPairAlreadyDeliveredTopicCount,file==='money94entp'?1:0);
   const blankEvidence={...run.result.report,sections:run.result.report.sections.map(s=>({...s,evidence:[]}))};
   const empty=delivered({...x,report:blankEvidence});
   for(const f of ['knownPublicSourceOverlap','selfReportedOnly','frameworkComparison','annualRoleAlreadyNatal','annualPairAlreadyNatal'])assert.equal(empty[f+'TopicCount'],0);

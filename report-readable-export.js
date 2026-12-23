@@ -16,23 +16,36 @@ const valueLabels=[
  ['annualRoleAlreadyNatal','출생 계산에도 있는 역할을 2027년에도 사용',['year_2027.change','year_2027_money.change','year_2027_career.change']],
  ['annualPairAlreadyNatal','출생 계산에도 있는 관계를 2027년에도 사용',['year_2027.impact','year_2027_relationship.change']]
 ];
+const valueFallback='무료 풀이 및 직접 입력한 선호가 포함될 수 있습니다.';
+const repeatLabel='다른 본문과 같은 두 전통 분류를 2027년에도 사용';
+const repeatTargets=['year_2027_money.change','year_2027_career.change'];
 function valueDisclosureText(value,scope,topicCount,allowedIds){
- const fallback='무료 풀이 및 직접 입력한 선호가 포함될 수 있습니다.';
- if(value?.kind!=='report-value-disclosure-v1'||value.scope!==scope||
+ const fallback=valueFallback,v2=value?.kind==='report-value-disclosure-v2'&&scope==='delivered';
+ if((!v2&&value?.kind!=='report-value-disclosure-v1')||value.scope!==scope||
     value.topicCount!==topicCount||!Number.isInteger(topicCount)||topicCount<0||
     value.independentPaidValueApproved!==false||!(allowedIds instanceof Set)||
     allowedIds.size!==topicCount)return fallback;
+ const labels=v2?[...valueLabels,['sameNatalPairAlreadyDelivered',repeatLabel,repeatTargets]]:valueLabels;
  const keys=['kind','scope','topicCount','independentPaidValueApproved',
-  ...valueLabels.flatMap(([key])=>[key+'TopicIds',key+'TopicCount'])];
+  ...labels.flatMap(([key])=>[key+'TopicIds',key+'TopicCount'])];
+ if(v2)keys.push('sameNatalPairPriorTopics');
  if(Object.keys(value).length!==keys.length||keys.some(key=>!Object.hasOwn(value,key))||
     (root.REPORT_VALIDATOR?.validateValueDisclosure&&
      !root.REPORT_VALIDATOR.validateValueDisclosure(value,scope,[...allowedIds])))return fallback;
  const lines=[];
- for(const [key,label,eligible] of valueLabels){
+ for(const [key,label,eligible] of labels){
   const ids=value[key+'TopicIds'],count=value[key+'TopicCount'];
   if(!Array.isArray(ids)||!Number.isInteger(count)||count!==ids.length||
      new Set(ids).size!==ids.length||ids.some(id=>!allowedIds.has(id)||!eligible.includes(id)))return fallback;
   if(count)lines.push(label+' '+count+'개');
+ }
+ if(v2){
+  const map=value.sameNatalPairPriorTopics,ids=value.sameNatalPairAlreadyDeliveredTopicIds,ordered=[...allowedIds];
+  if(!map||typeof map!=='object'||Array.isArray(map)||Object.keys(map).length!==ids.length||
+    !ids.every(id=>Object.hasOwn(map,id)&&value.annualRoleAlreadyNatalTopicIds.includes(id)&&
+     Array.isArray(map[id])&&map[id].length&&new Set(map[id]).size===map[id].length&&
+     map[id].every(prior=>typeof prior==='string'&&!prior.startsWith('year_2027.')&&!prior.startsWith('year_2027_')&&
+      allowedIds.has(prior)&&ordered.indexOf(prior)<ordered.indexOf(id))))return fallback;
  }
  return (lines.length?lines.join(' · ')+'. ':'')+
   '같은 항목이 중복 분류될 수 있습니다. 새로운 유료 풀이의 수나 검수 승인을 뜻하지 않습니다.';
@@ -45,6 +58,19 @@ const named=Object.freeze({
  year_2027_money:'2027년 금전',year_2027_career:'2027년 직업',
  year_2027_relationship:'2027년 관계'
 });
+// Per-paragraph note uses only validated delivered catalog IDs. No internal
+// source paths or arbitrary text are rendered; historical v1 receipts omit it.
+function annualRepeatNote(report,sectionId,topic){
+ const value=report?.meta?.deliveryContract?.valueDisclosure;
+ if(value?.kind!=='report-value-disclosure-v2')return '';
+ const ids=array(report?.sections).flatMap(s=>array(s?.bodyTopics).map(t=>s.id+'.'+t));
+ const target=sectionId+'.'+topic;
+ if(valueDisclosureText(value,'delivered',ids.length,new Set(ids))===valueFallback||
+  !value.sameNatalPairAlreadyDeliveredTopicIds.includes(target))return '';
+ const chapters=[...new Set(value.sameNatalPairPriorTopics[target].map(id=>named[id.split('.')[0]]))].filter(Boolean);
+ return (chapters.length?chapters.join('·')+' 풀이에서 다룬':'앞의 풀이에서 다룬')+
+  ' 두 전통 분류를 2027년 위치에 다시 적용한 내용입니다. 새로운 분류가 두 개 늘어난 것은 아닙니다.';
+}
 const style=[
  ':root{color-scheme:light;font-family:system-ui,-apple-system,"Malgun Gothic",sans-serif;color:#1b2735;background:#edf2f7}',
  '*{box-sizing:border-box}body{margin:0}main{max-width:860px;margin:20px auto;background:white;padding:48px 52px;box-shadow:0 12px 40px #23364a14}',
@@ -134,9 +160,10 @@ function build(report){
    '<div class="reader-question"><strong>내가 직접 적은 고민</strong><p>'+
    esc(report.meta.readerDecision.trim())+'</p><small>사용자가 입력한 문장이며 출생정보로 확인된 사실은 아닙니다.</small></div>':'';
   const paragraphs=s.body.map((text,i)=>{
-   const recap=freeMonthRecap(s,i);
+   const recap=freeMonthRecap(s,i),repeat=annualRepeatNote(report,s.id,s.bodyTopics?.[i]);
    return '<section class="topic'+(recap?' free-month-recap':'')+'" id="part-'+s.position+'-topic-'+(i+1)+'">'+
     (recap?'<div class="recap-notice">기존 무료 설계의 출생월 설명 · 별도 유료 가치로 보지 않음</div>':'')+
+    (repeat?'<small class="annual-repeat-note">'+esc(repeat)+'</small>':'')+
     '<p>'+esc(text)+'</p></section>';
   }).join('');
   return '<article id="part-'+s.position+'"><h2>'+esc(chapterLabel(s.id))+'</h2>'+
@@ -192,5 +219,5 @@ function save(report){
  anchor.click();
  setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
-root.REPORT_READER_EXPORT={build,save,valueDisclosureText};
+root.REPORT_READER_EXPORT={build,save,valueDisclosureText,annualRepeatNote};
 })(window);

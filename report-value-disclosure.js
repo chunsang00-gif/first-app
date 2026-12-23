@@ -1,7 +1,9 @@
 'use strict';
 // Display-only structural disclosures. Flags deliberately overlap and are not
 // approval of independent paid value; no raw references escape this module.
-const KIND='report-value-disclosure-v1';
+const KIND='report-value-disclosure-v1',DELIVERED_KIND='report-value-disclosure-v2';
+const REPEAT_TARGETS=new Set(['year_2027_money.change','year_2027_career.change']);
+const priorTopic=id=>!id.startsWith('year_2027.')&&!id.startsWith('year_2027_');
 const FLAGS=['knownPublicSourceOverlap','selfReportedOnly','frameworkComparison','annualRoleAlreadyNatal','annualPairAlreadyNatal'];
 const MBTI_SELF=new Set(['mbti_contradiction.information','mbti_contradiction.judgment','mbti_contradiction.energy','mbti_contradiction.planning']);
 const MBTI_COMPARE=new Set(['mbti_contradiction.agreement','mbti_contradiction.difference']);
@@ -16,10 +18,20 @@ const ALLOWED={
 const {usedPaths}=require('./report-source-ledger');
 const validId=id=>typeof id==='string'&&Object.entries(require('./report-outline').topics).some(([chapter,topics])=>Object.keys(topics).some(topic=>chapter+'.'+topic===id));
 function validate(value,{scope,topicIds}={}){
- if(!value||value.kind!==KIND||value.scope!==scope||!['candidate','delivered'].includes(scope)||
+ const v2=value?.kind===DELIVERED_KIND&&scope==='delivered';
+ if(!value||(!v2&&value.kind!==KIND)||value.scope!==scope||!['candidate','delivered'].includes(scope)||
   !Array.isArray(topicIds)||topicIds.some(id=>!validId(id))||new Set(topicIds).size!==topicIds.length||
   value.topicCount!==topicIds.length||value.independentPaidValueApproved!==false)return false;
  const keys=['kind','scope','topicCount','independentPaidValueApproved',...FLAGS.flatMap(f=>[f+'TopicIds',f+'TopicCount'])];
+ if(v2){
+  const ids=value.sameNatalPairAlreadyDeliveredTopicIds,map=value.sameNatalPairPriorTopics;
+  keys.push('sameNatalPairAlreadyDeliveredTopicIds','sameNatalPairAlreadyDeliveredTopicCount','sameNatalPairPriorTopics');
+  if(!Array.isArray(ids)||new Set(ids).size!==ids.length||value.sameNatalPairAlreadyDeliveredTopicCount!==ids.length||
+     !map||typeof map!=='object'||Array.isArray(map)||Object.keys(map).length!==ids.length||
+     !ids.every(id=>REPEAT_TARGETS.has(id)&&topicIds.includes(id)&&value.annualRoleAlreadyNatalTopicIds?.includes(id)&&Object.hasOwn(map,id)&&
+      Array.isArray(map[id])&&map[id].length&&new Set(map[id]).size===map[id].length&&map[id].every(prior=>
+       typeof prior==='string'&&priorTopic(prior)&&topicIds.includes(prior)&&topicIds.indexOf(prior)<topicIds.indexOf(id))))return false;
+ }
  return Object.keys(value).length===keys.length&&keys.every(k=>Object.hasOwn(value,k))&&FLAGS.every(f=>{
   const ids=value[f+'TopicIds'];return Array.isArray(ids)&&new Set(ids).size===ids.length&&ids.length===value[f+'TopicCount']&&ids.every(id=>topicIds.includes(id)&&ALLOWED[f].has(id));
  });
@@ -85,6 +97,10 @@ function candidate({packet,blueprint,chapters,readingSample,publicDomains}){
 }
 function delivered({packet,report,readingSample,publicDomains}){
  const rows=(report?.sections||[]).flatMap(s=>(s.bodyTopics||[]).map(topic=>({id:s.id+'.'+topic,refs:usedPaths(s,topic)})));
- return classify({scope:'delivered',packet,rows,readingSample,publicDomains});
+ const result=classify({scope:'delivered',packet,rows,readingSample,publicDomains});
+ const sameNatalPairPriorTopics=require('./report-annual-pair-overlap').inspect({packet,report});
+ const sameNatalPairAlreadyDeliveredTopicIds=Object.keys(sameNatalPairPriorTopics);
+ return {...result,kind:DELIVERED_KIND,sameNatalPairAlreadyDeliveredTopicIds,
+  sameNatalPairAlreadyDeliveredTopicCount:sameNatalPairAlreadyDeliveredTopicIds.length,sameNatalPairPriorTopics};
 }
 module.exports={candidate,delivered,validate};

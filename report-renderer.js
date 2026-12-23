@@ -22,7 +22,7 @@ function readableChapterTitle(id,hasMbti){
 }
 function section(s,hasMbti,report,choiceLinks){
  const theme=themes[s.id]||['상세 분석','•',''];
- const blocks=list(s.body).map((text,index)=>({text,index,freeRecap:freeMonthRecap(s,index)}))
+ const blocks=list(s.body).map((text,index)=>({text,index,freeRecap:freeMonthRecap(s,index),repeat:window.REPORT_READER_EXPORT?.annualRepeatNote?.(report,s.id,s.bodyTopics?.[index])||''}))
   .filter(x=>typeof x.text==='string'&&x.text.trim());
  const withArt=new Set(['saju_core','money','career','relationship','stress','integrated_judgment','year_2027']);
  const character=withArt.has(s.id)?window.CHARACTER_ASSETS.detail(s.id,report,window.LIVE_REPORT_UI?.input?.()||{},s):'';
@@ -38,7 +38,7 @@ function section(s,hasMbti,report,choiceLinks){
  const customerQuestionHtml=selfReportedQuestion?
   `<div class="reader-decision-note"><small>내가 직접 입력한 고민</small><p>${esc(selfReportedQuestion)}</p><small>직접 작성한 질문이며, 사주로 알아낸 사실은 아닙니다.</small></div>`:'';
 
- return `<section class="section detail-section ${theme[2]}" id="detail-${esc(s.id)}" data-report-id="${esc(s.id)}"><header class="detail-head"><div><h2>${esc(chapterTitle)}</h2></div>${character?`<div class="detail-symbol" aria-hidden="true">${character}</div>`:''}</header>${customerQuestionHtml}${judgment?paragraph(judgment):''}<div class="detail-copy">${blocks.map(({text,index,freeRecap})=>freeRecap?`<details class="copy-block free-month-recap" id="topic-${esc(s.id)}-${index}"><summary>기존 무료 설계의 출생월 설명 · 별도 유료 가치로 보지 않음</summary>${paragraph(text)}</details>`:`<div class="copy-block" id="topic-${esc(s.id)}-${index}">${paragraph(text)}</div>`).join('')}</div></section>`;
+ return `<section class="section detail-section ${theme[2]}" id="detail-${esc(s.id)}" data-report-id="${esc(s.id)}"><header class="detail-head"><div><h2>${esc(chapterTitle)}</h2></div>${character?`<div class="detail-symbol" aria-hidden="true">${character}</div>`:''}</header>${customerQuestionHtml}${judgment?paragraph(judgment):''}<div class="detail-copy">${blocks.map(({text,index,freeRecap,repeat})=>freeRecap?`<details class="copy-block free-month-recap" id="topic-${esc(s.id)}-${index}"><summary>기존 무료 설계의 출생월 설명 · 별도 유료 가치로 보지 않음</summary>${paragraph(text)}</details>`:`<div class="copy-block" id="topic-${esc(s.id)}-${index}">${repeat?`<small class="meta annual-repeat-note">${esc(repeat)}</small>`:''}${paragraph(text)}</div>`).join('')}</div></section>`;
 }
 function shareText(report,name,mbti,animal){const core=(report.sections||[]).find(s=>s.id==='saju_core')?.keyJudgment||'';const hasMbti=mbti!=='모름';return `${name}님의 ${hasMbti?'사주 × MBTI':'사주'} 결과\n${hasMbti?mbti+' · ':''}${animal}\n${core}`}
 function restart(){sessionStorage.removeItem('reportJobId');location.href=location.pathname}

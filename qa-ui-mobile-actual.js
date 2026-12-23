@@ -209,6 +209,16 @@ async function probe(){
       const value=expectedReport.meta?.deliveryContract?.valueDisclosure;
       assert.equal(value?.scope,'delivered');
       assert.equal(value.topicCount,topicCount);
+      assert.equal(value.kind,'report-value-disclosure-v2');
+      const repeats=value.sameNatalPairAlreadyDeliveredTopicIds;
+      assert.equal(await page.locator('#reportBody .annual-repeat-note').count(),repeats.length);
+      if(repeats.length){
+       assert(shownDisclosure.includes('다른 본문과 같은 두 전통 분류를 2027년에도 사용 '+repeats.length+'개'));
+       for(const id of repeats){
+        const [chapter]=id.split('.');
+        assert.match(await page.locator('#detail-'+chapter+' .annual-repeat-note').textContent(),/새로운 분류가 두 개 늘어난 것은 아닙니다/);
+       }
+      }
       assert(shownDisclosure.includes('무료 해석 근거와 겹침 '+value.knownPublicSourceOverlapTopicCount+'개'));
       assert(shownDisclosure.includes('중복 분류될 수 있습니다'));
       assert(!shownDisclosure.includes('saju_core.strength'));

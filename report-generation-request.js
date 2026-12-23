@@ -947,6 +947,7 @@ function compile(prompt){
      if(annualReading){
       if(chapterId==='year_2027_money'&&
          (!require('./report-calculation-integrity').verify(prompt.facts).pass||
+          !require('node:util').isDeepStrictEqual(annualReading,require('./report-paid-annual-reading').verifiedMoneyReading(prompt.facts))||
           !require('./report-paid-annual-reading').canonicalMoneyReader(annualReading)))
        throw Error('PAID_ANNUAL_MONEY_SOURCE_DRIFT');
       topic.sourceOwnedAnnualReading=annualReading;
@@ -2229,7 +2230,7 @@ function schema(prompt,transport){
      throw Error('PAID_ANNUAL_READING_SOURCE_DRIFT:'+chapterId+':'+topic);
     if(chapterId==='year_2027_money'){
      const fixed=require('./report-paid-annual-reading').canonicalMoneyReader(reading);
-     if(!fixed)throw Error('PAID_ANNUAL_MONEY_SOURCE_DRIFT');
+     if(!fixed||!require('node:util').isDeepStrictEqual(reading,require('./report-paid-annual-reading').verifiedMoneyReading(prompt.facts)))throw Error('PAID_ANNUAL_MONEY_SOURCE_DRIFT');
      p.properties.label.enum=[fixed.label];
      p.properties.text.enum=[fixed.text];
      for(const field of ['interpretation','condition','limit'])basis.properties[field].enum=[fixed[field]];
@@ -3057,7 +3058,7 @@ function restoreEvidence(value,prompt){
       throw Error('AI report service paid annual comparison source citation missing: '+id+':'+topic);
      if(id==='year_2027_money'){
       const fixed=require('./report-paid-annual-reading').canonicalMoneyReader(proof);
-      if(!fixed||b.refs.length!==2||new Set(b.refs).size!==2||
+      if(!fixed||!require('node:util').isDeepStrictEqual(proof,require('./report-paid-annual-reading').verifiedMoneyReading(prompt.facts))||b.refs.length!==2||new Set(b.refs).size!==2||
          p.label!==fixed.label||p.text!==fixed.text||
          b.interpretation!==fixed.interpretation||b.condition!==fixed.condition||b.limit!==fixed.limit)
        throw Error('AI report service annual money reader meaning mismatch');
