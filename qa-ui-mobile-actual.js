@@ -189,6 +189,11 @@ async function probe(){
      stage='final-check';
      assert.equal(await page.locator('#reportCheckoutSection').count(),0);
      assert.match(await page.locator('#coverageSalesNotice').innerText(),/결제나 유료 AI 생성 요청은 진행하지 않습니다/);
+     const candidateDisclosure=await page.locator('#reportBody .report-coverage .report-value-disclosure').innerText();
+     assert.match(candidateDisclosure,/무료 해석 근거와 겹침 [1-9][0-9]*개/);
+     assert(candidateDisclosure.includes('중복 분류될 수 있습니다'));
+     assert(!candidateDisclosure.includes('추가 풀이 후보'));
+
      const assertReport=async(expectedReport,topicCount)=>{
       stage='report-structure';
       await page.locator('#reportBody .report-contents').waitFor();
@@ -200,6 +205,16 @@ async function probe(){
       const volume=await page.locator('#reportBody .report-delivered-scope').innerText();
       assert(volume.includes(expectedReport.sections.length+'개 장 · 세부 풀이 '+topicCount+'개 · 그중 출생월 복습 1개'));
       assert(!volume.includes('추가 세부 풀이'));
+      const shownDisclosure=await page.locator('#reportBody .report-value-disclosure').innerText();
+      const value=expectedReport.meta?.deliveryContract?.valueDisclosure;
+      assert.equal(value?.scope,'delivered');
+      assert.equal(value.topicCount,topicCount);
+      assert(shownDisclosure.includes('무료 해석 근거와 겹침 '+value.knownPublicSourceOverlapTopicCount+'개'));
+      assert(shownDisclosure.includes('중복 분류될 수 있습니다'));
+      assert(!shownDisclosure.includes('saju_core.strength'));
+      if(value.selfReportedOnlyTopicCount)
+       assert(shownDisclosure.includes('직접 입력한 MBTI 선호만 설명 '+value.selfReportedOnlyTopicCount+'개'));
+
       // Detail sections use content-visibility:auto: exact offscreen
       // DOM content is checked first, then actual viewport presentation.
       // An offscreen ancestor's innerText is not a reliable rendered-text test.

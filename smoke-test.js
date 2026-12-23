@@ -107,7 +107,15 @@ const estimated=await coverageResponse.json();
 assert.equal(estimated.status,'ready');
 assert.equal(Object.hasOwn(estimated,'readingSample'),false);
 assert.equal(Object.hasOwn(estimated,'interpretivePreviews'),false);
-assert(!JSON.stringify(estimated).includes('무료 풀이'));
+// The scope may disclose overlap with free readings, never their full text
+// or internal provenance. Compare against the actual server-side free cards.
+const actualPublic=require('./report-product-coverage').calculate(input);
+for(const card of [...actualPublic.readingSample.cards,...actualPublic.interpretivePreviews])
+ assert(!JSON.stringify(estimated).includes(card.text));
+const candidateIds=estimated.estimate.chapters.flatMap(c=>c.eligibleTopics.map(t=>c.id+'.'+t.id));
+assert(require('./report-value-disclosure').validate(estimated.valueDisclosure,{scope:'candidate',topicIds:candidateIds}));
+assert.equal(estimated.valueDisclosure.independentPaidValueApproved,false);
+assert(!/natal\.|facts\.|annual\.stem|person\.mbti/.test(JSON.stringify(estimated.valueDisclosure)));
 assert.equal(estimated.catalog.chapterDefinitions,12);
 assert.equal(estimated.catalog.topicDefinitions,35);
 assert.equal(estimated.productProposal.kind,'chart-specific-evidence-scoped-product-proposal-v1');

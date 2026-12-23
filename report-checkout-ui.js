@@ -346,7 +346,7 @@ async function restore(){
  }
  return false;
 }
-async function mount({container,analysisInput,proposal,isCurrent}={}){
+async function mount({container,analysisInput,proposal,isCurrent,valueDisclosure,allowedTopicIds}={}){
  if(!container||!analysisInput?.calculationInput||
     proposal?.status!=='draft-not-for-sale')return;
  const state=read();
@@ -357,14 +357,17 @@ async function mount({container,analysisInput,proposal,isCurrent}={}){
  if(!cfg||!container.isConnected||
     (typeof isCurrent==='function'&&!isCurrent()))return;
  const notice=find('coverageSalesNotice');
- if(notice)notice.textContent='이 출생정보로 작성 가능한 후보 구성입니다. 추가 풀이 후보 수에는 이미 무료로 공개한 출생월 복습을 포함하지 않았습니다. 실제 완성 문단 수는 아닙니다.';
+ if(notice)notice.textContent='이 출생정보로 작성 가능한 후보 구성입니다. 무료 풀이 및 직접 입력한 선호가 포함될 수 있습니다. 실제 완성 문단 수는 아닙니다.';
  const panel=document.createElement('section');panel.className='section report-checkout';
  panel.id='reportCheckoutSection';
  const heading=document.createElement('h2');
  heading.textContent='맞춤형 유료 보고서 결제';
  const description=document.createElement('p');
- description.textContent=proposal.plannedChapterCount+'개 장, 최대 '+
-  proposal.additionalTopicCandidateUpperBound+'개 추가 풀이 후보를 계산했습니다. 전체 작성 후보 '+proposal.topicCandidateUpperBound+'개 중 이미 무료 공개된 출생월 복습 '+proposal.freeBaselineTopicCount+'개를 제외한 수치입니다. 실제 새 유료 풀이의 완성이나 검수 승인을 의미하지 않으며 12장·35항목 고정 제공 상품이 아닙니다.';
+ description.textContent=proposal.plannedChapterCount+'개 장 · 작성 후보 최대 '+
+  proposal.topicCandidateUpperBound+'개 항목입니다. '+
+  (window.REPORT_READER_EXPORT?.valueDisclosureText?.(valueDisclosure,'candidate',
+   proposal.topicCandidateUpperBound,allowedTopicIds)||'무료 풀이 및 직접 입력한 선호가 포함될 수 있습니다.')+
+  ' 실제 새 유료 풀이의 완성이나 검수 승인을 의미하지 않으며 12장·35항목 고정 제공 상품이 아닙니다.';
  const chapterTitle=document.createElement('p');
  chapterTitle.textContent='결제 전에 확인할 실제 작성 후보 장 목록';
  const chapterList=document.createElement('ul');

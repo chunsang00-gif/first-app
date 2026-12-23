@@ -3,7 +3,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const source=fs.readFileSync(path.join(__dirname,'report-renderer.js'),'utf8');
-function run(mbti,readerDecision,withCareer=false,withoutDecision=false,includeFreeRecap=false,coreHourText=null){
+function run(mbti,readerDecision,withCareer=false,withoutDecision=false,includeFreeRecap=false,coreHourText=null,disclosure=null){
  const details=[];
  const window={
   CHARACTER_ASSETS:{
@@ -12,7 +12,7 @@ function run(mbti,readerDecision,withCareer=false,withoutDecision=false,includeF
    detail:id=>{details.push(id);return '<span class="test-art"></span>'}
   },
   LIVE_REPORT_UI:{input:()=>({mbti})},
-  REPORT_VALIDATOR:{validate:()=>({pass:true,errors:[]})},
+  REPORT_VALIDATOR:{validate:()=>({pass:true,errors:[],scopeVerification:'verified-delivery-contract'})},
   REPORT_SHARE:{mount(){},mountFull(){}},
   addEventListener(){}
  };
@@ -57,7 +57,14 @@ function run(mbti,readerDecision,withCareer=false,withoutDecision=false,includeF
   sections,
   finalJudgment:{headline:'종합 총평',body:['마지막 본문'],closingQuestion:'마지막 결론'}
  };
+ if(disclosure){
+  report.meta.deliveryContract={valueDisclosure:disclosure};
+  sections.find(s=>s.id==='year_2027').bodyTopics=['change'];
+  sections.find(s=>s.id==='mbti_contradiction').bodyTopics=['agreement'];
+ }
  const sandbox={window,document,console,requestAnimationFrame:fn=>fn()};
+ vm.runInNewContext(fs.readFileSync(path.join(__dirname,'report-readable-export.js'),'utf8'),sandbox);
+
  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'report-paid-reader-question-domain.js'),'utf8'),sandbox,{filename:'report-paid-reader-question-domain.js'});
  vm.runInNewContext(source,sandbox,{filename:'report-renderer.js'});
  const qa=window.REPORT_RENDERER.render(report,target);
@@ -151,6 +158,20 @@ assert(recap.html.includes('실제로 작성된 분석: 6개 장 · 세부 풀�
 assert(recap.html.includes('작성 2개 · 출생월 복습 1개'));
 assert(recap.html.includes('작성 수는 기존 무료 설계와 비교한 새 유료 가치의 검증 결과가 아닙니다.'));
 assert(!recap.html.includes('추가 세부 풀이'));
+const disclosure={kind:'report-value-disclosure-v1',scope:'delivered',topicCount:7,independentPaidValueApproved:false};
+for(const [key,ids] of Object.entries({
+ knownPublicSourceOverlap:['saju_core.strength','year_2027.change'],
+ selfReportedOnly:[],frameworkComparison:['mbti_contradiction.agreement'],
+ annualRoleAlreadyNatal:['year_2027.change'],annualPairAlreadyNatal:[]
+})){disclosure[key+'TopicIds']=ids;disclosure[key+'TopicCount']=ids.length;}
+const shown=run('ISFP',null,false,false,true,null,disclosure).html;
+assert(shown.includes('무료 해석 근거와 겹침 2개'));
+assert(shown.includes('사주와 입력 MBTI 비교 1개'));
+assert(shown.includes('중복 분류될 수 있습니다'));
+assert(!shown.includes('year_2027.change'));
+const bad=structuredClone(disclosure);bad.knownPublicSourceOverlapTopicIds.push('year_2027.change');
+assert(run('ISFP',null,false,false,true,null,bad).html.includes('무료 풀이 및 직접 입력한 선호가 포함될 수 있습니다'));
+
 assert(!recap.html.includes('href="#topic-saju_core-1"'),
  'already FREE month text cannot be added to the premium-only topic navigation');
 const ordinary=run('ISFP');

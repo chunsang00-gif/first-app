@@ -34,6 +34,10 @@ function legacyReport(version,counts,ids){
 (async()=>{
  const audit=await rehearse(),r=audit.result.report,c=r.meta.deliveryContract;
  assert.equal(audit.result.deliveryContractRequired,true);
+ assert.equal(c.valueDisclosure.scope,'delivered');
+ assert.equal(c.valueDisclosure.topicCount,c.actualTopicCount);
+ assert.equal(c.valueDisclosure.knownPublicSourceOverlapTopicCount,4);
+ assert.equal(c.valueDisclosure.selfReportedOnlyTopicCount,2);
  const {qa}=browser();
  assert.deepEqual(clone(qa.TOPICS),Object.fromEntries(Object.entries(topics).map(([k,v])=>[k,Object.keys(v)])));
  assert.equal(qa.validate(r).scopeVerification,'verified-delivery-contract');

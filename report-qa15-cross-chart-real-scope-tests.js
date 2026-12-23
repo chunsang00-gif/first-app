@@ -72,7 +72,8 @@ for(const day of days)for(const birthTime of times){
  assert(shown.notice.includes('조건부 2027년 분야별 해석 '+
   shown.productProposal.conditionalChapterCount+'개 장'));
  assert(shown.notice.includes('전체 작성 후보는 최대 '+valid+'개'));
- assert(shown.notice.includes('추가 풀이 후보는 최대 '+(valid-1)+'개'));
+ assert(!shown.notice.includes('추가 풀이 후보는 최대'));
+ assert.equal(shown.valueDisclosure.topicCount,valid);
  assert.equal(shown.estimate.freeBaselineTopicCount,1);
  assert.equal(shown.productProposal.additionalTopicCandidateUpperBound,valid-1);
  assert(!shown.notice.includes(date),'private birth date cannot leak into preview');

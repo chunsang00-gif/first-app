@@ -282,8 +282,8 @@ function scenario({kind='success',amount='9900',confirm='ok',state='verified-pai
   assert.deepEqual(list.children.map(x=>x.textContent),[
    '사주 기본 풀이','선택과 결정','2027년 기본 해석'
   ]);
-  assert(panel.children.find(x=>x.tagName==='p').textContent.includes('최대 4개 추가 풀이 후보'),
-   'checkout must not sell the same free birth-month recap as a fifth new topic');
+  assert(panel.children.find(x=>x.tagName==='p').textContent.includes('작성 후보 최대 5개'),
+   'checkout must show structural total, not an independent paid remainder');
   const checkbox=panel.children.find(x=>x.tagName==='label').children[0];
   const start=panel.children.find(x=>x.tagName==='button');
   checkbox.checked=true;

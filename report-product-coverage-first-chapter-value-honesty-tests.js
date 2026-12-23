@@ -44,9 +44,9 @@ try{
  assert(p.temperament.title.includes('출생시간'));
  assert(p.temperament.title.includes('유료 원고 미검증'));
  assert(!p.result.notice.includes('완성된'));
- assert(p.result.notice.includes('무료에서 이미 제공한 출생월 설명 1개'));
- assert(p.result.notice.includes('추가 풀이 후보는 최대 '+
-  p.result.estimate.additionalTopicCandidateUpperBound+'개'));
+ assert(p.result.notice.includes('무료에서 제공한 해석 근거'));
+ assert(!p.result.notice.includes('추가 풀이 후보는 최대'));
+ assert.equal(p.result.valueDisclosure.independentPaidValueApproved,false);
  assert.equal(p.result.estimate.evidenceEligibleTopicUpperBound,
   p.result.estimate.additionalTopicCandidateUpperBound+1,
   'the original writer topic count retains the free source, but buyer-facing count excludes it');

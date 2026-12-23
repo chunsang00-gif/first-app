@@ -22,6 +22,28 @@ const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const unique=x=>Array.isArray(x)&&new Set(x).size===x.length;
 const subset=(ordered,master)=>strings(ordered)&&unique(ordered)&&same(ordered,master.filter(id=>ordered.includes(id)));
 const norm=s=>typeof s==='string'?s.replace(/\s+/g,' ').trim():'';
+// The optional sidecar contains only catalog IDs and nonexclusive counts.
+ // It is not a proof of paid novelty; absence on older saved reports is valid.
+ const disclosureGroups={
+  knownPublicSourceOverlap:['saju_core.strength','year_2027.change','money.earning','career.workstyle'],
+  selfReportedOnly:['mbti_contradiction.information','mbti_contradiction.judgment','mbti_contradiction.energy','mbti_contradiction.planning'],
+  frameworkComparison:['mbti_contradiction.agreement','mbti_contradiction.difference'],
+  annualRoleAlreadyNatal:['year_2027.change','year_2027_money.change','year_2027_career.change'],
+  annualPairAlreadyNatal:['year_2027.impact','year_2027_relationship.change']
+ };
+ function validateValueDisclosure(value,scope,topicIds){
+  if(!object(value)||value.kind!=='report-value-disclosure-v1'||value.scope!==scope||
+     !unique(topicIds)||value.topicCount!==topicIds.length||
+     value.independentPaidValueApproved!==false)return false;
+  const allowed=['kind','scope','topicCount','independentPaidValueApproved'];
+  for(const [prefix,eligible] of Object.entries(disclosureGroups)){
+   const idKey=prefix+'TopicIds',countKey=prefix+'TopicCount',ids=value[idKey];
+   allowed.push(idKey,countKey);
+   if(!unique(ids)||value[countKey]!==ids.length||
+      !ids.every(id=>topicIds.includes(id)&&eligible.includes(id)))return false;
+  }
+  return Object.keys(value).length===allowed.length&&Object.keys(value).every(key=>allowed.includes(key));
+ }
 function validate(r){
  const errors=[],warnings=[],structural=[];
  const issue=x=>{errors.push(x);structural.push(x);};
@@ -58,6 +80,9 @@ function validate(r){
    }
    if(contract.actualChapterCount!==ids.length||contract.actualTopicCount!==actual||
       contract.evidenceEligibleTopicUpperBound!==eligible)issue('verified delivery contract count mismatch');
+   if(own(contract,'valueDisclosure')&&!validateValueDisclosure(contract.valueDisclosure,'delivered',
+      contractRows.flatMap(row=>Array.isArray(row?.deliveredTopicIds)?row.deliveredTopicIds.map(topic=>row.id+'.'+topic):[])))
+    issue('verified delivery value disclosure malformed');
   }
  }else if(adaptiveLegacy){
   if(!checkAdaptiveIds(ids))issue('legacy adaptive chapter id/order/minimum mismatch');
@@ -127,4 +152,4 @@ function validate(r){
  if(declared&&!structural.length)scope='verified-delivery-contract';
  return finish(scope);
 }
-return {IDS,TOPICS,validate};})();window.REPORT_VALIDATOR=REPORT_VALIDATOR;
+return {IDS,TOPICS,validate,validateValueDisclosure};})();window.REPORT_VALIDATOR=REPORT_VALIDATOR;

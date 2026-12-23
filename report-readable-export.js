@@ -8,6 +8,35 @@ const array=value=>Array.isArray(value)?value:[];
 // from an independently sourced paid explanation in the offline export.
 const freeMonthRecap=(section,i)=>section?.id==='saju_core'&&
  Array.isArray(section.bodyTopics)&&section.bodyTopics[i]==='strength';
+// Counts classify overlapping sources, not an independently valuable remainder.
+const valueLabels=[
+ ['knownPublicSourceOverlap','무료 해석 근거와 겹침',['saju_core.strength','year_2027.change','money.earning','career.workstyle']],
+ ['selfReportedOnly','직접 입력한 MBTI 선호만 설명',['mbti_contradiction.information','mbti_contradiction.judgment','mbti_contradiction.energy','mbti_contradiction.planning']],
+ ['frameworkComparison','사주와 입력 MBTI 비교',['mbti_contradiction.agreement','mbti_contradiction.difference']],
+ ['annualRoleAlreadyNatal','출생 계산에도 있는 역할을 2027년에도 사용',['year_2027.change','year_2027_money.change','year_2027_career.change']],
+ ['annualPairAlreadyNatal','출생 계산에도 있는 관계를 2027년에도 사용',['year_2027.impact','year_2027_relationship.change']]
+];
+function valueDisclosureText(value,scope,topicCount,allowedIds){
+ const fallback='무료 풀이 및 직접 입력한 선호가 포함될 수 있습니다.';
+ if(value?.kind!=='report-value-disclosure-v1'||value.scope!==scope||
+    value.topicCount!==topicCount||!Number.isInteger(topicCount)||topicCount<0||
+    value.independentPaidValueApproved!==false||!(allowedIds instanceof Set)||
+    allowedIds.size!==topicCount)return fallback;
+ const keys=['kind','scope','topicCount','independentPaidValueApproved',
+  ...valueLabels.flatMap(([key])=>[key+'TopicIds',key+'TopicCount'])];
+ if(Object.keys(value).length!==keys.length||keys.some(key=>!Object.hasOwn(value,key))||
+    (root.REPORT_VALIDATOR?.validateValueDisclosure&&
+     !root.REPORT_VALIDATOR.validateValueDisclosure(value,scope,[...allowedIds])))return fallback;
+ const lines=[];
+ for(const [key,label,eligible] of valueLabels){
+  const ids=value[key+'TopicIds'],count=value[key+'TopicCount'];
+  if(!Array.isArray(ids)||!Number.isInteger(count)||count!==ids.length||
+     new Set(ids).size!==ids.length||ids.some(id=>!allowedIds.has(id)||!eligible.includes(id)))return fallback;
+  if(count)lines.push(label+' '+count+'개');
+ }
+ return (lines.length?lines.join(' · ')+'. ':'')+
+  '같은 항목이 중복 분류될 수 있습니다. 새로운 유료 풀이의 수나 검수 승인을 뜻하지 않습니다.';
+}
 const named=Object.freeze({
  saju_core:'사주 기본',mbti_contradiction:'사주와 MBTI',
  decision:'선택과 결정',money:'돈',career:'일',
@@ -57,6 +86,8 @@ function build(report){
   new Set(s.bodyTopics).size===s.bodyTopics.length);
  const actualTopics=accurate?sections.reduce((n,s)=>n+s.body.length,0):null;
  const freeTopicCount=accurate?sections.reduce((n,s)=>n+s.bodyTopics.filter((_,i)=>freeMonthRecap(s,i)).length,0):null;
+ const disclosure=actualTopics===null?'':valueDisclosureText(report?.meta?.deliveryContract?.valueDisclosure,
+  'delivered',actualTopics,new Set(sections.flatMap(s=>s.bodyTopics.map(t=>s.id+'.'+t))));
  const buyerChoice=root.REPORT_BUYER_QUESTION_LINKS?.locateDelivered(report)||null;
  const choiceShortcuts=buyerChoice?
   '<aside class="choice-shortcut" aria-label="고민과 관련된 실제 풀이"><strong>내가 적은 고민, 관련 풀이 바로가기</strong><p>실제로 제공된 장과 문단만 안내합니다.</p><div class="choice-shortcut-links">'+
@@ -139,6 +170,7 @@ function build(report){
   (cover.description?'<p>'+esc(cover.description)+'</p>':'')+
   '<div class="scope">실제로 작성된 내용: '+summary+'</div>'+
   (actualTopics===null?'':'<p class="subtle">작성 수는 기존 무료 설계와 비교한 새 유료 가치의 검증 결과가 아닙니다.</p>')+
+  (disclosure?'<p class="subtle report-value-disclosure">'+esc(disclosure)+'</p>':'')+
   (keys.length?'<div class="keywords">'+keys.map(k=>'<span>#'+esc(k.replace(/^#+/,''))+'</span>').join('')+'</div>':'')+
   table+'</header>'+choiceShortcuts+
   '<nav aria-label="실제 작성된 장 목록"><strong>내 보고서 목차</strong><ol>'+
@@ -160,5 +192,5 @@ function save(report){
  anchor.click();
  setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
-root.REPORT_READER_EXPORT={build,save};
+root.REPORT_READER_EXPORT={build,save,valueDisclosureText};
 })(window);

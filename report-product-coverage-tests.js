@@ -244,8 +244,9 @@ const names=['NODE_ENV','RENDER','PAID_CORE_DEPTH_V2',
    assert(result.notice.includes('기본 해석 '+proposal.mainChapterCount+'개 장'));
    assert(result.notice.includes('조건부 2027년 분야별 해석 '+proposal.conditionalChapterCount+'개 장'));
    assert(result.notice.includes('전체 작성 후보는 최대 '+eligible+'개'));
-   assert(result.notice.includes('무료에서 이미 제공한 출생월 설명 1개'));
-   assert(result.notice.includes('추가 풀이 후보는 최대 '+(eligible-1)+'개'));
+   assert(result.notice.includes('무료에서 제공한 해석 근거'));
+   assert(!result.notice.includes('추가 풀이 후보는 최대'));
+   assert.equal(result.valueDisclosure.topicCount,eligible);
    assert(result.notice.includes('실제 완성·품질 승인된 유료 문단 수가 아니라'));
    assert(!/TEST_DO_NOT_EXPOSE|TEST_ADDRESS_DO_NOT_EXPOSE/.test(result.notice),
     'customer notice cannot echo sensitive input');

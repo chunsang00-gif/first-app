@@ -161,7 +161,8 @@ function calculate(input){
   throw Error('PRODUCT_COVERAGE_CONTRACT_DRIFT');
  const planned=new Set(choice.plannedIds);
  const productProposal=require('./report-adaptive-product-proposal').build(blueprint,choice);
- const interpretivePreviews=independentDomainReadings(packet,blueprint,planned);
+ const publicDomains=independentDomainReadings(packet,blueprint,planned,{includeSourceRefs:true});
+ const interpretivePreviews=publicDomains.map(({sourceRefs,...preview})=>preview);
  // Chapter counts are only a broad scope estimate. They MUST NOT imply
  // that the first PAID chapter can contain anything beyond the FREE text.
  // Reuse the exact production precharge gate; no model/merchant is called.
@@ -300,8 +301,9 @@ function calculate(input){
      c.eligibleTopics.length+c.excludedTopics.length!==c.definedTopicSlots:
      c.excludedTopics.length!==(c.omittedReason===WHY['mbti-type-not-entered']?c.definedTopicSlots:0))))
   throw Error('PRODUCT_COVERAGE_COUNT_MISMATCH');
+ const valueDisclosure=require('./report-value-disclosure').candidate({packet,blueprint,chapters,readingSample,publicDomains});
  return {
-  status:'ready',kind:'prepurchase-report-scope-v1',
+  status:'ready',kind:'prepurchase-report-scope-v1',valueDisclosure,
   readingSample,interpretivePreviews,productProposal,firstChapterFeasibility,
   catalog:{chapterDefinitions:expected.length,topicDefinitions:currentDefined,
    originallyPlannedTopics:35,historicalDefinitionShortfall},
@@ -323,9 +325,8 @@ function calculate(input){
   notice:'이 출생정보에서는 기본 해석 '+productProposal.mainChapterCount+
    '개 장과 조건부 2027년 분야별 해석 '+productProposal.conditionalChapterCount+
    '개 장이 선택됐습니다. 전체 작성 후보는 최대 '+eligible+
-   '개이며, 그중 무료에서 이미 제공한 출생월 설명 '+alreadyFree+
-   '개를 제외한 추가 풀이 후보는 최대 '+additional+
-   '개입니다. 실제 완성·품질 승인된 유료 문단 수가 아니라 미검증 작성 상한입니다.',
+   '개이며, 이미 무료에서 제공한 해석 근거와 겹치는 항목과 직접 입력한 MBTI의 설명 등이 포함됩니다. '+
+   '실제 완성·품질 승인된 유료 문단 수가 아니라 미검증 작성 상한입니다.',
   limitations:[
    '항목마다 독립적인 풀이가 가능한지는 실제 작성·검증 후에만 확정됩니다.',
    '근거가 약하거나 다른 항목과 중복되면 해당 문단이 생략될 수 있습니다.',
@@ -366,7 +367,7 @@ function purchasePreview(summary){
   firstChapterFeasibility:{...first,message:(first.birthTimeKnown===false?'출생시간을 입력하지 않아 시간에 따른 풀이는 제외합니다. ':'')+(first.status==='source-candidate-not-validated'?
    '입력에 맞춘 보고서의 계산 근거를 확인했습니다. 원고 검증이 끝나면 구매할 수 있습니다.':
    '현재 입력으로는 유료 첫 장의 해석 근거를 충분히 확인할 수 없습니다.')},
-  notice:'입력에 맞춰 구성 후보를 확인했습니다. 실제 보고서의 항목은 검증 결과에 따라 달라집니다.'
+  notice:'입력에 맞춰 구성 후보를 확인했습니다. 무료 풀이와 겹치는 근거 및 입력한 MBTI 설명이 포함될 수 있으며, 독립적인 유료 가치나 실제 보고서 항목은 검증되지 않았습니다.'
  };
 }
 module.exports={calculate,NAMES,independentDomainReadings,alreadyPublicDomainReadings,purchasePreview};

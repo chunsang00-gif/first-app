@@ -72,6 +72,14 @@ function inspect({report,packet,coverage}={}){
   });
  }
  if(deliveredTopics>upperBound)errors.push('delivered-more-topics-than-evidence-allows');
+ // Disclosure is display-only. Retain the historical accounting fields for
+ // compatibility but never infer an independently valuable paid remainder.
+ // Only actual retained, structurally valid topic IDs can be disclosed.
+ const valueDisclosure=!errors.length?require('./report-value-disclosure').delivered({
+  packet,blueprint,report,
+  readingSample:require('./report-reading-sample').build(packet),
+  publicDomains:require('./report-product-coverage').alreadyPublicDomainReadings(packet,{includeSourceRefs:true})
+ }):null;
  return {
   kind:'final-report-delivery-scope-v1',
   status:errors.length?'inconsistent':'verified-structural-counts',
@@ -85,7 +93,7 @@ function inspect({report,packet,coverage}={}){
   actualAlreadyFreeTopics,
   actualAdditionalDeliveredTopics:deliveredTopics-actualAlreadyFreeTopics,
   omittedEligibleTopicCount:Math.max(0,upperBound-deliveredTopics),
-  byChapter,
+  byChapter,...(valueDisclosure?{valueDisclosure}:{}),
   countsAreNotTraditionalExpertReview:true,
   actualReaderValueIndependentlyApproved:false,
   saleApproved:false,independentHumanReviewCompleted:false
@@ -117,6 +125,6 @@ function clientContract({report,packet,coverage,qa}={}){
  return {kind:'verified-adaptive-delivery-v1',mode:'adaptive-v1',catalogVersion:outline.version,
   plannedIds,chapters,evidenceEligibleTopicUpperBound:checked.evidenceEligibleTopicUpperBound,
   actualChapterCount:checked.actualDeliveredChapters,actualTopicCount:checked.actualDeliveredTopics,
-  saleApproved:false};
+  valueDisclosure:checked.valueDisclosure,saleApproved:false};
 }
 module.exports={inspect,clientContract};
