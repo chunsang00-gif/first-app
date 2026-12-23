@@ -165,6 +165,7 @@ async function probe(){
      assert.equal(multiData.estimate.canAttemptGeneration,false);
      assert.equal(multiData.firstChapterFeasibility.buyerQuestionRouteAvailable,false);
      assert.match(await page.locator('.report-first-chapter-status').innerText(),/유료 판매 불가/);
+     assert.match(await page.locator('.report-first-chapter-status').innerText(),/현재 화면에서는 계산에 따른 구성안만 확인할 수 있습니다/);
      assert.equal(await page.locator('#reportCheckoutSection').count(),0);
      assert.equal(configReads,0);
      await layout(width+' multiple-choice coverage');
@@ -190,7 +191,8 @@ async function probe(){
      assert.equal(await page.locator('#reportCheckoutSection').count(),0);
      assert.match(await page.locator('#coverageSalesNotice').innerText(),/결제나 유료 AI 생성 요청은 진행하지 않습니다/);
      const candidateDisclosure=await page.locator('#reportBody .report-coverage .report-value-disclosure').innerText();
-     assert.match(candidateDisclosure,/무료 해석 근거와 겹침 [1-9][0-9]*개/);
+     assert.match(candidateDisclosure,/기본 풀이 초안의 근거와 겹침 [1-9][0-9]*개/);
+     assert.match(await page.locator('.report-coverage').innerText(),/현재 화면에서는 풀이 본문을 제공하지 않습니다/);
      assert(candidateDisclosure.includes('중복 분류될 수 있습니다'));
      assert(!candidateDisclosure.includes('추가 풀이 후보'));
 

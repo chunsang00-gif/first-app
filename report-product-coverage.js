@@ -358,16 +358,22 @@ function purchasePreview(summary){
  if(summary.status!=='ready')return summary;
  const {readingSample,interpretivePreviews,...preview}=summary;
  const first=preview.firstChapterFeasibility;
- // Preserve the internal structural offer so an already-paid customer's
- // exact scope can be checked, but never advertise an impossible purchase.
+ // This route intentionally returns scope only. The internal free-reading
+ // ledger is not delivered to this screen; do not claim it was shown.
+ const publicTitle=topic=>({...topic,title:topic.title==='출생 해에서 확인한 전통적 뜻(이미 무료 공개)'?
+  '출생 해에서 확인한 전통적 뜻(기본 풀이 후보)':topic.title});
+ const estimate={...preview.estimate,chapters:preview.estimate.chapters.map(c=>({...c,
+  eligibleTopics:c.eligibleTopics.map(publicTitle),excludedTopics:c.excludedTopics.map(publicTitle)}))};
  if(first.buyerQuestionRouteAvailable===false)
-  return {...preview,estimate:{...preview.estimate,canAttemptGeneration:false},
-   notice:'현재 입력은 무료 계산 결과와 구성 후보만 볼 수 있습니다. 유료 보고서를 제공할 수 없는 질문입니다.'};
- return {...preview,
+  return {...preview,estimate:{...estimate,canAttemptGeneration:false},
+   firstChapterFeasibility:{...first,message:first.message.replace(/무료 풀이(?:와 계산 결과는|는) 볼 수 있습니다\.$/,
+    '현재 화면에서는 계산에 따른 구성안만 확인할 수 있습니다.')},
+   notice:'현재 화면에서는 계산에 따른 구성안만 확인할 수 있습니다. 유료 보고서를 제공할 수 없는 질문입니다.'};
+ return {...preview,estimate,
   firstChapterFeasibility:{...first,message:(first.birthTimeKnown===false?'출생시간을 입력하지 않아 시간에 따른 풀이는 제외합니다. ':'')+(first.status==='source-candidate-not-validated'?
-   '입력에 맞춘 보고서의 계산 근거를 확인했습니다. 원고 검증이 끝나면 구매할 수 있습니다.':
+   '입력에 맞춘 보고서의 계산 근거를 확인했습니다. 실제 원고 검증과 판매 승인이 완료되기 전에는 구매할 수 없습니다.':
    '현재 입력으로는 유료 첫 장의 해석 근거를 충분히 확인할 수 없습니다.')},
-  notice:'입력에 맞춰 구성 후보를 확인했습니다. 무료 풀이와 겹치는 근거 및 입력한 MBTI 설명이 포함될 수 있으며, 독립적인 유료 가치나 실제 보고서 항목은 검증되지 않았습니다.'
+  notice:'입력에 맞춰 구성 후보를 확인했습니다. 기본 풀이 초안과 겹치는 근거 및 입력한 MBTI 설명이 포함될 수 있으며, 독립적인 유료 가치나 실제 보고서 항목은 검증되지 않았습니다.'
  };
 }
 module.exports={calculate,NAMES,independentDomainReadings,alreadyPublicDomainReadings,purchasePreview};

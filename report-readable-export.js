@@ -20,7 +20,7 @@ const valueFallback='무료 풀이 및 직접 입력한 선호가 포함될 수 
 const repeatLabel='다른 본문과 같은 두 전통 분류를 2027년에도 사용';
 const repeatTargets=['year_2027_money.change','year_2027_career.change'];
 function valueDisclosureText(value,scope,topicCount,allowedIds){
- const fallback=valueFallback,v2=value?.kind==='report-value-disclosure-v2'&&scope==='delivered';
+ const fallback=scope==='candidate'?'기본 풀이 초안과 겹치는 근거 및 직접 입력한 선호가 포함될 수 있습니다.':valueFallback,v2=value?.kind==='report-value-disclosure-v2'&&scope==='delivered';
  if((!v2&&value?.kind!=='report-value-disclosure-v1')||value.scope!==scope||
     value.topicCount!==topicCount||!Number.isInteger(topicCount)||topicCount<0||
     value.independentPaidValueApproved!==false||!(allowedIds instanceof Set)||
@@ -37,7 +37,7 @@ function valueDisclosureText(value,scope,topicCount,allowedIds){
   const ids=value[key+'TopicIds'],count=value[key+'TopicCount'];
   if(!Array.isArray(ids)||!Number.isInteger(count)||count!==ids.length||
      new Set(ids).size!==ids.length||ids.some(id=>!allowedIds.has(id)||!eligible.includes(id)))return fallback;
-  if(count)lines.push(label+' '+count+'개');
+  if(count)lines.push((scope==='candidate'&&key==='knownPublicSourceOverlap'?'기본 풀이 초안의 근거와 겹침':label)+' '+count+'개');
  }
  if(v2){
   const map=value.sameNatalPairPriorTopics,ids=value.sameNatalPairAlreadyDeliveredTopicIds,ordered=[...allowedIds];

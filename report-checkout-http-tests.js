@@ -613,7 +613,7 @@ const server=http.createServer(require('./server').handler);
    const preview=await post('/api/report-coverage',input);assert.equal(preview.code,200);
    assert.equal(preview.data.firstChapterFeasibility.buyerQuestionRouteAvailable,false);
    assert.equal(preview.data.estimate.canAttemptGeneration,false);
-   assert.match(preview.data.firstChapterFeasibility.message,/무료 풀이/);
+   assert.match(preview.data.firstChapterFeasibility.message,/현재 화면에서는 계산에 따른 구성안만 확인할 수 있습니다/);
    const rejected=await post('/api/checkout/start',{analysisInput:{status:'ready',calculationInput:input}});
    assert.equal(rejected.code,422);assert.equal(rejected.data.reason,'buyer-stress-comparison-route-unavailable');assert.equal(rejected.data.orderId,undefined);
   }

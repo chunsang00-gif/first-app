@@ -357,7 +357,7 @@ async function mount({container,analysisInput,proposal,isCurrent,valueDisclosure
  if(!cfg||!container.isConnected||
     (typeof isCurrent==='function'&&!isCurrent()))return;
  const notice=find('coverageSalesNotice');
- if(notice)notice.textContent='이 출생정보로 작성 가능한 후보 구성입니다. 무료 풀이 및 직접 입력한 선호가 포함될 수 있습니다. 실제 완성 문단 수는 아닙니다.';
+ if(notice)notice.textContent='이 출생정보로 작성 가능한 후보 구성입니다. 기본 풀이 초안과 겹치는 근거 및 직접 입력한 선호가 포함될 수 있습니다. 실제 완성 문단 수는 아닙니다.';
  const panel=document.createElement('section');panel.className='section report-checkout';
  panel.id='reportCheckoutSection';
  const heading=document.createElement('h2');
@@ -366,7 +366,7 @@ async function mount({container,analysisInput,proposal,isCurrent,valueDisclosure
  description.textContent=proposal.plannedChapterCount+'개 장 · 작성 후보 최대 '+
   proposal.topicCandidateUpperBound+'개 항목입니다. '+
   (window.REPORT_READER_EXPORT?.valueDisclosureText?.(valueDisclosure,'candidate',
-   proposal.topicCandidateUpperBound,allowedTopicIds)||'무료 풀이 및 직접 입력한 선호가 포함될 수 있습니다.')+
+   proposal.topicCandidateUpperBound,allowedTopicIds)||'기본 풀이 초안과 겹치는 근거 및 직접 입력한 선호가 포함될 수 있습니다.')+
   ' 실제 새 유료 풀이의 완성이나 검수 승인을 의미하지 않으며 12장·35항목 고정 제공 상품이 아닙니다.';
  const chapterTitle=document.createElement('p');
  chapterTitle.textContent='결제 전에 확인할 실제 작성 후보 장 목록';

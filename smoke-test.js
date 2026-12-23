@@ -163,7 +163,7 @@ assert(servedUI.includes('별도 계산 근거가 있는 2027년 추가 분야')
  'conditional annual source group must be visible separately');
 assert(servedUI.includes('작성 후보 질문 보기')&&servedUI.includes('x.eligibleTopics.map'),
  'HTTP reader must render exact source-eligible questions rather than fabricated fixed 35 topics');
-assert(servedUI.includes('지금은 구성안만 확인할 수 있습니다. 결제와 보고서 전달은 판매 승인 후에 시작됩니다.'));
+assert(servedUI.includes('지금은 구성안만 확인할 수 있습니다. 현재 화면에서는 풀이 본문을 제공하지 않습니다. 실제 원고 검증과 판매 승인이 완료되기 전에는 결제할 수 없습니다.'));
 assert(!servedUI.includes('sample.cards.map')&&!servedUI.includes('interpretivePreviews'),
  'purchase UI must not render an interpretation before payment');
 assert(servedApiClient.includes("'/api/report-coverage'"));
