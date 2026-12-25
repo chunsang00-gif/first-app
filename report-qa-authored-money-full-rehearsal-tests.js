@@ -63,7 +63,29 @@ function clientRender(report){
  assert.equal(m.firstGateEligibleUnionCount,17);
  assert.equal(m.rows.filter(r=>r.firstChapterEligible).length,1);
  assert(m.rows.every(r=>r.priorFreeSamePair.length===2&&r.publicPreviewScopeOnly));
+ for(const reverse of [false,true]){
+  const missing=await rehearse('missing-buyer-answer',reverse);
+  assert.equal(missing.mockedProviderAttempts,3);assert.equal(missing.actualModelCalls,0);
+  assert.equal(missing.checkpoints.length,2);assert(missing.requests.every(r=>r.stage==='body'));
+ }
+ const code=require('./report-diagnostics').failureCode('PAID_MONEY_SAVINGS_LOAN_RESPONSE_REQUIRED');
+ assert.equal(code,'REPORT_CONTENT_REJECTED');
+ assert.match(require('./report-diagnostics').messageFor(code),/자동 재생성하지 않습니다/);
  const a=await rehearse();
+ const reversed=await rehearse('authored',true);
+ assert.equal(reversed.result.status,'ready');
+ for(const whole of [a,reversed]){
+  const saved=structuredClone(whole.checkpoints.slice(0,3));
+  const money=saved[2].sections.find(s=>s.id==='money');
+  const index=money.bodyTopics.indexOf('spending');assert(index>=0);
+  for(const key of ['body','bodyTopics','bodyLabels'])money[key].splice(index,1);
+  money.evidence=money.evidence.filter(e=>!e.startsWith('spending:'));
+  let calls=0;
+  await assert.rejects(()=>require('./report-server-contract').generate(whole.fixture,
+   async()=>{calls++;throw Error('must not call')},()=>{},()=>{},saved,
+   {paidWholeNatalContext:true,enforceBuyerRoute:true}),/PAID_MONEY_SAVINGS_LOAN_RESPONSE_REQUIRED/);
+  assert.equal(calls,0);
+ }
  assert.equal(a.result.status,'ready');assert(a.result.qa.pass);
  assert.deepEqual(a.result.qa.warnings,[]);
  const career=a.result.report.sections.find(s=>s.id==='career');

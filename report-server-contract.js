@@ -452,6 +452,19 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
  const reusedEvidenceFor=(ids)=>require('./report-source-ledger').reusedBefore(ids,editorialBlueprint,priorSections,packet);
  const wholeNatal=options.paidWholeNatalContext===true;
  const separateReaderQuestion=wholeNatal&&groups[0]?.length===1&&groups[0][0]==='saju_core';
+ // A normal paid isolated-natal report delegates this verified two-choice
+ // question to the money body. A missing optional paragraph must not become
+ // a completed buyer report or an additional paid synthesis request.
+ const requireSavingsLoanAnswer=(ids,sections)=>{
+  const q=packet.person?.readerDecision;
+  if(!separateReaderQuestion||!options.enforceBuyerRoute||!ids.includes('money')||
+     !['적금을 유지할지 대출을 상환할지 고민입니다.','대출을 상환할지 적금을 유지할지 고민입니다.'].includes(q))return;
+  const related=require('./report-paid-reader-question-domain')
+   .locateDelivered({meta:{readerDecision:q},sections})?.related;
+  const answer=related&&sections[related.chapterIndex]?.body?.[related.topicIndex];
+  if(!answer||require('./report-paid-core-two-choice-value').inspect(answer,q).length)
+   throw Error('PAID_MONEY_SAVINGS_LOAN_RESPONSE_REQUIRED');
+ };
  const request=(ids,extra={})=>require('./report-instruction-audit').assert({...base,...extra,
  ...(wholeNatal&&extra.stage==='body'&&ids.length>0&&
      ids.every(id=>id==='money'||id==='career'||id==='relationship')?{paidCompactDomainContext:true}:{}),
@@ -517,6 +530,7 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
    throw Error('PAID_STRESS_RESPONSE_CONTRAST_REQUIRED');
   if(wholeNatal&&verified.sections.some(s=>s.id==='career')&&require('./report-paid-career-growth-reader').delivered(packet,verified.sections,editorialBlueprint)===false)
    throw Error('PAID_CAREER_GROWTH_RESPONSE_REQUIRED');
+  requireSavingsLoanAnswer(ids,verified.sections);
   restored.push(verified);
   priorSections.push(...verified.sections.map(s=>({id:s.id,keyJudgment:s.keyJudgment,bodyLabels:s.bodyLabels,bodyTopics:s.bodyTopics,topicConclusions:s.body.slice(),evidence:s.evidence.slice()})));
  }
@@ -656,6 +670,7 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
    throw Error('PAID_STRESS_RESPONSE_CONTRAST_REQUIRED');
   if(wholeNatal&&ids.includes('career')&&require('./report-paid-career-growth-reader').delivered(packet,result.sections,editorialBlueprint)===false)
    throw Error('PAID_CAREER_GROWTH_RESPONSE_REQUIRED');
+  requireSavingsLoanAnswer(ids,result.sections);
   priorSections.push(...result.sections.map(s=>({id:s.id,keyJudgment:s.keyJudgment,bodyLabels:s.bodyLabels,bodyTopics:s.bodyTopics,topicConclusions:s.body.slice(),evidence:s.evidence.slice()})));
   await onValidatedBatch({ids:ids.slice(),sections:result.sections,completedSections:priorSections.length});
   onProgress({stage:'body',completed:done+=ids.length,total:plannedIds.length});return result;

@@ -21,6 +21,7 @@ function failureCode(message){
  if(m.includes('content filter'))return 'MODEL_CONTENT_FILTER';
  if(m.includes('invalid report structure'))return 'REPORT_STRUCTURE_INVALID';
  if(m.includes('factually inconsistent report data'))return 'REPORT_FACT_MISMATCH';
+ if(m==='PAID_MONEY_SAVINGS_LOAN_RESPONSE_REQUIRED')return 'REPORT_CONTENT_REJECTED';
  if(m.includes('reader-facing editorial defects')||m.includes('non-specific interpretation')||
     m.includes('repeated chapter')||m.includes('duplicated topic explanations')||
     m.includes('cross-chapter recycled thesis'))

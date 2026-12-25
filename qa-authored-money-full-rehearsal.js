@@ -58,7 +58,7 @@ function responseFor(p,s,summaryVariant){
     par[topic]={label:f.label.enum[0],text:f.text.enum[0],basis:{refs:['person.mbti'],interpretation:b.interpretation.enum[0],condition:b.condition.enum[0],limit:b.limit.enum[0]}};
     continue;
    }
-   const row=authored[id][topic];
+   const row=(summaryVariant==='missing-buyer-answer'&&id==='money'&&topic==='spending')?null:authored[id][topic];
    if(!row){par[topic]=null;continue;}
    const f=slot.anyOf?.[0]?.properties||slot.properties,b=f.basis.properties;
    par[topic]={label:f.label.enum?.[0]||row[0],text:f.text.enum?.[0]||row[1],basis:{
@@ -69,7 +69,8 @@ function responseFor(p,s,summaryVariant){
  }
  return response;
 }
-async function rehearse(summaryVariant='authored'){
+async function rehearse(summaryVariant='authored',reverse=false){
+ const input=reverse?{...INPUT,readerDecision:'대출을 상환할지 적금을 유지할지 고민입니다.'}:INPUT;
  assert.equal(process.env.NODE_ENV,'test');
  assert.notEqual(process.env.RENDER,'true');
  for(const key of ['OPENAI_API_KEY','REPORT_MODEL','REPORT_MODEL_KEY','REPORT_MODEL_URL'])
@@ -88,11 +89,18 @@ async function rehearse(summaryVariant='authored'){
    if(p.stage==='synthesis')authoredSummary=structuredClone(response.finalJudgment);
    return {ok:true,json:async()=>({output_text:JSON.stringify(response)})};
   };
-  const result=await generate(INPUT,callOpenAI,()=>{},b=>checkpoints.push(structuredClone(b)),[],{
+  if(summaryVariant==='missing-buyer-answer'){
+   await assert.rejects(()=>generate(input,callOpenAI,()=>{},b=>checkpoints.push(structuredClone(b)),[],{
+    paidWholeNatalContext:true,enforceBuyerRoute:true}),/PAID_MONEY_SAVINGS_LOAN_RESPONSE_REQUIRED/);
+   assert.equal(calls,3);assert.equal(checkpoints.length,2);assert(!authoredSummary);
+   assert.deepEqual(requests[2].chapters,['money','career']);
+   return {kind:'missing-buyer-answer-regression',mockedProviderAttempts:calls,actualModelCalls:0,merchantCalls:0,requests,checkpoints};
+  }
+  const result=await generate(input,callOpenAI,()=>{},b=>checkpoints.push(structuredClone(b)),[],{
    paidWholeNatalContext:true,enforceBuyerRoute:true});
   assert.equal(calls,6);assert.equal(checkpoints.length,5);
   assert(authoredSummary);
-  return {kind:'hand-authored-offline-normal-pipeline-rehearsal',fixture:INPUT,summaryVariant,
+  return {kind:'hand-authored-offline-normal-pipeline-rehearsal',fixture:input,summaryVariant,
    mockedProviderAttempts:calls,actualModelCalls:0,merchantCalls:0,requests,checkpoints,authoredSummary,result,
    providerGenerated:false,saleApproved:false};
  }finally{
