@@ -81,7 +81,7 @@ async function probe(){
     const context=await browser.newContext({viewport:{width,height:844},isMobile:true,hasTouch:true,locale:'ko-KR'});
     try{
      let prohibited=0,pageErrors=0,dialogs=0,configReads=0;
-     // Only during this one owner-recovery fixture, fulfill exactly two
+     // Only during this one owner-recovery fixture, intercept exactly three
      // read-only requests in Chromium. The actual keyless server and
      // shared route policy never permit /api/report-status.
      const recoveryId='qa-mobile-existing-report',recoveryToken='a'.repeat(64);
@@ -90,11 +90,12 @@ async function probe(){
      await context.route('**/*',route=>{
       const r=route.request(),decision=classify(addr,r.method(),r.url());
       if(recoveryActive&&r.url()===recoveryUrl){
-       if(r.method()!=='GET'||r.headers()['x-report-access-token']!==recoveryToken||recoveryGets>=2){
+       if(r.method()!=='GET'||r.headers()['x-report-access-token']!==recoveryToken||recoveryGets>=3){
         prohibited++;return route.abort();
        }
        recoveryGets++;
-       return route.fulfill(recoveryGets===1?{
+       if(recoveryGets===1)return route.abort('failed');
+       return route.fulfill(recoveryGets===2?{
         status:503,json:{errors:['일시적인 조회 실패 (모의)']}
        }:{status:200,json:{status:'ready',report,deliveryContractRequired:true}});
       }
@@ -414,10 +415,18 @@ async function probe(){
      assert.equal(recoveryGets,1,'resume first checks the same stored job');
      assert.match(await page.locator('#reportBody').innerText(),/다시 결제하거나 새 보고서를 생성하지 말고/);
      assert.equal(await page.locator('#retryReport').count(),0);
-     await layout(width+' owner retry');
+     await layout(width+' owner retry after transport failure');
+     await retry.click();
+     // The next exact owner GET returns a temporary HTTP 503, rather than a
+     // rejected fetch. It must remain separately recoverable, without POST.
+     await retry.waitFor({state:'visible'});
+     assert.equal(recoveryGets,2,'retry after transport failure uses the original owner job');
+     assert.match(await page.locator('#reportBody').innerText(),/다시 결제하거나 새 보고서를 생성하지 말고/);
+     assert.equal(await page.locator('#retryReport').count(),0);
+     await layout(width+' owner retry after HTTP 503');
      await retry.click();
      await page.locator('#reportBody .report-contents').waitFor({state:'visible'});
-     assert.equal(recoveryGets,2,'retry must only lookup the original owner job');
+     assert.equal(recoveryGets,3,'retry after HTTP 503 must only lookup the original owner job');
      assert.equal(await retry.count(),0);
      assert.equal(await page.locator('#reportBody .copy-block').count(),12);
      const recovered=await page.evaluate(()=>{
@@ -431,7 +440,7 @@ async function probe(){
      stage='report-network-counts';
      const counts={prohibited,pageErrors,dialogs,configReads,recoveryGets};
      console.log('UI_MOBILE_FINAL_COUNTS='+JSON.stringify(counts));
-     assert.deepEqual(counts,{prohibited:0,pageErrors:0,dialogs:0,configReads:1,recoveryGets:2});
+     assert.deepEqual(counts,{prohibited:0,pageErrors:0,dialogs:0,configReads:1,recoveryGets:3});
      console.log('PASS local app input, Korean boundary errors, confirmation, free result, cached mock full report, reopen and owner GET retry at viewport '+width);
     }finally{await context.close();}
    }

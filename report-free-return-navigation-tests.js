@@ -184,6 +184,87 @@ const active=n=>screens[n-1].classList.contains('active');
  assert.equal(mockStarts,1);
  assert.equal(statusCalls.length,7);
  assert.match(els.reportBody.innerHTML,/기존 원고 본문/);
+ // Actual paid-entry API path: POST acknowledges the existing purchase, then
+ // the first owner status GET loses its network connection before any response.
+ ctx.REPORT_API.generate=apiCtx.REPORT_API.generate;
+ const paidFixture={orderId:'existing-order',ownerToken:'a'.repeat(64)};
+ const readyFixture={status:'ready',deliveryContractRequired:true,report:{sections:[{title:'보관된 보고서',body:['연결 복구 원고']}]}};
+ const networkCalls=[];
+ let nextStart='processing',nextStatus='throw';
+ apiCtx.fetch=async(url,opts)=>{
+  networkCalls.push([opts.method||'GET',url]);
+  if(url==='/api/report'){
+   assert.equal(opts.method,'POST');
+   assert.deepEqual(JSON.parse(opts.body).purchase,paidFixture);
+   if(nextStart==='throw')throw new TypeError('Failed to fetch before job established');
+   const accessToken=nextStart==='malformed'?'not-an-owner-token':paidFixture.ownerToken;
+   return {ok:true,status:200,json:async()=>({status:'processing',jobId:'network-job',accessToken})};
+  }
+  assert.equal(url,'/api/report-status?id=network-job');
+  assert.equal(opts.method,undefined);
+  assert.equal(opts.headers['x-report-access-token'],paidFixture.ownerToken);
+  if(nextStatus==='owner-changed'){
+   storedJob.set('reportJobAccessToken','b'.repeat(64));
+   throw new TypeError('Failed to fetch old owner status');
+  }
+  if(nextStatus==='throw')throw new TypeError('Failed to fetch owner status');
+  if(nextStatus===403||nextStatus===422){
+   const response={ok:false,status:nextStatus,json:async()=>({error:'owner status denied'})};
+   response.clone=()=>response;
+   return response;
+  }
+  if(nextStatus==='body-throw')return {ok:true,status:200,json:async()=>{throw new TypeError('connection lost reading status body')}};
+  if(nextStatus==='body-abort')return {ok:true,status:200,json:async()=>{const error=new Error('aborted status body');error.name='AbortError';throw error}};
+  if(nextStatus==='body-syntax')return {ok:true,status:200,json:async()=>{throw new SyntaxError('invalid JSON')}};
+  return {ok:true,status:200,json:async()=>readyFixture};
+ };
+ storedJob.clear();
+ await ctx.LIVE_REPORT_UI.generatePurchased({status:'ready'},paidFixture);
+ assert.deepEqual(networkCalls,[['POST','/api/report'],['GET','/api/report-status?id=network-job']]);
+ assert.equal(storedJob.get('reportJobId'),'network-job');
+ assert.equal(storedJob.get('reportJobAccessToken'),paidFixture.ownerToken);
+ assert.match(els.reportBody.innerHTML,/기존 보고서 다시 조회/,'network rejection after job acknowledgment must offer owner-only retry');
+ assert.doesNotMatch(els.reportBody.innerHTML,/입력 정보 그대로 다시 생성/);
+ assert.equal(typeof els.retryExistingReport.listeners.click,'function');
+ nextStatus=200;
+ await els.retryExistingReport.listeners.click();
+ assert.deepEqual(networkCalls,[['POST','/api/report'],['GET','/api/report-status?id=network-job'],['GET','/api/report-status?id=network-job']]);
+ assert.match(els.reportBody.innerHTML,/연결 복구 원고/);
+ assert.equal(storedJob.has('reportJobId'),false);
+ assert.equal(JSON.parse(storedJob.get('reportCompleted')).status,'ready');
+ // A 200 header alone is not delivery if the status body connection drops.
+ for(const statusMode of ['body-throw','body-abort']){
+  storedJob.clear();networkCalls.length=0;nextStatus=statusMode;
+  await ctx.LIVE_REPORT_UI.generatePurchased({status:'ready'},paidFixture);
+  assert.deepEqual(networkCalls,[['POST','/api/report'],['GET','/api/report-status?id=network-job']]);
+  assert.equal(storedJob.get('reportJobId'),'network-job');
+  assert.match(els.reportBody.innerHTML,/기존 보고서 다시 조회/,'transport interruption while reading an acknowledged owner status body must offer GET-only retry');
+  nextStatus=200;
+  await els.retryExistingReport.listeners.click();
+  assert.deepEqual(networkCalls,[['POST','/api/report'],['GET','/api/report-status?id=network-job'],['GET','/api/report-status?id=network-job']]);
+  assert.match(els.reportBody.innerHTML,/연결 복구 원고/);
+ }
+ // A reopened existing job with the same transient fetch rejection must
+ // remain recoverable without even a mock start request.
+ storedJob.clear();networkCalls.length=0;nextStatus='throw';
+ storedJob.set('reportJobId','network-job');
+ storedJob.set('reportJobAccessToken',paidFixture.ownerToken);
+ assert.equal(await ctx.LIVE_REPORT_UI.resume(),true);
+ assert.match(els.reportBody.innerHTML,/기존 보고서 다시 조회/);
+ nextStatus=200;
+ await els.retryExistingReport.listeners.click();
+ assert.deepEqual(networkCalls,[['GET','/api/report-status?id=network-job'],['GET','/api/report-status?id=network-job']]);
+ assert.match(els.reportBody.innerHTML,/연결 복구 원고/);
+ // The recovery signal must not be broadened beyond an established owner GET.
+ for(const [startMode,statusMode,expected] of [['throw',200,1],['malformed',200,1],['processing',403,2],['processing',422,2],['processing','owner-changed',2],['processing','body-syntax',2]]){
+  storedJob.clear();networkCalls.length=0;nextStart=startMode;nextStatus=statusMode;
+  delete els.retryExistingReport.listeners.click;
+  await ctx.LIVE_REPORT_UI.generatePurchased({status:'ready'},paidFixture);
+  assert.equal(networkCalls.length,expected);
+  assert.doesNotMatch(els.reportBody.innerHTML,/기존 보고서 다시 조회|입력 정보 그대로 다시 생성/);
+  assert.equal(els.retryExistingReport.listeners.click,undefined);
+  assert.equal(networkCalls.filter(([method])=>method==='POST').length,1);
+ }
  ctx.REPORT_API.generate=priorGenerate;
  ctx.REPORT_API.resume=priorResume;ctx.sessionStorage=priorStorage;
  ctx.sessionStorage.getItem=key=>key==='reportJobId'?'expired-id':null;

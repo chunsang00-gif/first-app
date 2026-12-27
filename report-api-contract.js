@@ -39,7 +39,21 @@ async function poll(jobId){
  const token=sessionStorage.getItem('reportJobAccessToken');
  if(!/^[a-f0-9]{64}$/.test(token||''))
   return {status:'error',errors:['이전 보고서의 접근 확인 정보가 없어 결과를 조회할 수 없습니다.']};
- const deadline=Date.now()+1800000;while(Date.now()<deadline){await wait(2000);const s=await fetch(`/api/report-status?id=${encodeURIComponent(jobId)}`,{cache:'no-store',headers:{'x-report-access-token':token}});if(s.status===404){sessionStorage.removeItem('reportJobId');sessionStorage.removeItem('reportJobAccessToken');return {status:'missing'}}if(!s.ok){if(s.status===422){const rejected=await s.clone().json().catch(()=>null);if(rejected?.code==='REPORT_QUALITY_REJECTED'&&rejected.report){try{sessionStorage.setItem('reportQualityDraft',JSON.stringify(rejected))}catch{}sessionStorage.removeItem('reportJobId');return rejected;}}if(s.status===422)sessionStorage.removeItem('reportJobId');const detail=await errorDetail(s);return {status:'error',errors:[detail||`report status ${s.status}`],...((s.status===429||s.status>=500)?{canRetryExisting:true}:{})}}const x=await s.json();acceptTiming(x.timing);if(x.status==='processing'){window.REPORT_API.progress=x.progress;continue;}if(x.status==='ready')return completedResult(x,jobId);sessionStorage.removeItem('reportJobId');return {status:'error',errors:[x.message||'report generation failed']}}return {status:'error',errors:['분석이 아직 진행 중입니다. 잠시 후 기존 작업의 완료 여부를 다시 조회해 주세요.'],canRetryExisting:true}}
+ // Only a previously established, unchanged owner job can be retried.
+ // Never turn a failed initial POST into another purchase/generation.
+ const interrupted=()=>({status:'error',errors:['기존 보고서 조회 중 연결이 끊겼습니다.'],
+  canRetryExisting:sessionStorage.getItem('reportJobId')===jobId&&sessionStorage.getItem('reportJobAccessToken')===token});
+ const deadline=Date.now()+1800000;while(Date.now()<deadline){await wait(2000);
+ let s;
+ try{s=await fetch(`/api/report-status?id=${encodeURIComponent(jobId)}`,{cache:'no-store',headers:{'x-report-access-token':token}})}
+ catch{return interrupted()}
+ if(s.status===404){sessionStorage.removeItem('reportJobId');sessionStorage.removeItem('reportJobAccessToken');return {status:'missing'}}if(!s.ok){if(s.status===422){const rejected=await s.clone().json().catch(()=>null);if(rejected?.code==='REPORT_QUALITY_REJECTED'&&rejected.report){try{sessionStorage.setItem('reportQualityDraft',JSON.stringify(rejected))}catch{}sessionStorage.removeItem('reportJobId');return rejected;}}if(s.status===422)sessionStorage.removeItem('reportJobId');const detail=await errorDetail(s);return {status:'error',errors:[detail||`report status ${s.status}`],...((s.status===429||s.status>=500)?{canRetryExisting:true}:{})}}let x;
+ try{x=await s.json()}catch(e){
+  // A body stream can disconnect even after successful HTTP headers.
+  if(e?.name==='TypeError'||e?.name==='AbortError')return interrupted();
+  throw e; // malformed JSON or an unexpected client failure is not transient
+ }
+ acceptTiming(x.timing);if(x.status==='processing'){window.REPORT_API.progress=x.progress;continue;}if(x.status==='ready')return completedResult(x,jobId);sessionStorage.removeItem('reportJobId');return {status:'error',errors:[x.message||'report generation failed']}}return {status:'error',errors:['분석이 아직 진행 중입니다. 잠시 후 기존 작업의 완료 여부를 다시 조회해 주세요.'],canRetryExisting:true}}
 async function resume(){
  timing=null;
  const raw=sessionStorage.getItem('reportCompleted'),id=sessionStorage.getItem('reportJobId');
