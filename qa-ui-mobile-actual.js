@@ -81,8 +81,28 @@ async function probe(){
     const context=await browser.newContext({viewport:{width,height:844},isMobile:true,hasTouch:true,locale:'ko-KR'});
     try{
      let prohibited=0,pageErrors=0,dialogs=0,configReads=0;
+     // Only during this one owner-recovery fixture, fulfill exactly two
+     // read-only requests in Chromium. The actual keyless server and
+     // shared route policy never permit /api/report-status.
+     const recoveryId='qa-mobile-existing-report',recoveryToken='a'.repeat(64);
+     const recoveryUrl=addr+'/api/report-status?id='+recoveryId;
+     let recoveryActive=false,recoveryGets=0;
      await context.route('**/*',route=>{
       const r=route.request(),decision=classify(addr,r.method(),r.url());
+      if(recoveryActive&&r.url()===recoveryUrl){
+       if(r.method()!=='GET'||r.headers()['x-report-access-token']!==recoveryToken||recoveryGets>=2){
+        prohibited++;return route.abort();
+       }
+       recoveryGets++;
+       return route.fulfill(recoveryGets===1?{
+        status:503,json:{errors:['일시적인 조회 실패 (모의)']}
+       }:{status:200,json:{status:'ready',report,deliveryContractRequired:true}});
+      }
+      // No POST or other API is allowed during this owner-only lookup,
+      // including preview calls otherwise approved earlier in this test.
+      if(recoveryActive&&(r.method()!=='GET'||decision==='disabled-checkout'||decision==='blocked')){
+       prohibited++;return route.abort();
+      }
       if(decision==='disabled-checkout')configReads++;
       if(decision==='asset'||decision==='preview'||decision==='disabled-checkout')return route.continue();
       // External assets are not loaded. Any attempted API must fail the test.
@@ -380,11 +400,39 @@ async function probe(){
      assert.equal(await page.locator('#detail-mbti_contradiction .copy-block').count(),5);
      await page.reload({waitUntil:'domcontentloaded'});
      await assertReport(sfReport,14);
+     stage='report-owner-retry';
+     await page.evaluate(({id,token})=>{
+      sessionStorage.removeItem('reportCompleted');
+      sessionStorage.removeItem('reportQualityDraft');
+      sessionStorage.setItem('reportJobId',id);
+      sessionStorage.setItem('reportJobAccessToken',token);
+     },{id:recoveryId,token:recoveryToken});
+     recoveryActive=true;
+     await page.reload({waitUntil:'domcontentloaded'});
+     const retry=page.locator('#retryExistingReport');
+     await retry.waitFor({state:'visible'});
+     assert.equal(recoveryGets,1,'resume first checks the same stored job');
+     assert.match(await page.locator('#reportBody').innerText(),/다시 결제하거나 새 보고서를 생성하지 말고/);
+     assert.equal(await page.locator('#retryReport').count(),0);
+     await layout(width+' owner retry');
+     await retry.click();
+     await page.locator('#reportBody .report-contents').waitFor({state:'visible'});
+     assert.equal(recoveryGets,2,'retry must only lookup the original owner job');
+     assert.equal(await retry.count(),0);
+     assert.equal(await page.locator('#reportBody .copy-block').count(),12);
+     const recovered=await page.evaluate(()=>{
+      const cached=JSON.parse(sessionStorage.getItem('reportCompleted'));
+      return {jobId:sessionStorage.getItem('reportJobId'),report:cached.report};
+     });
+     assert.equal(recovered.jobId,null);
+     assert.deepEqual(recovered.report,JSON.parse(JSON.stringify(report)));
+     await layout(width+' owner report recovered');
+     recoveryActive=false;
      stage='report-network-counts';
-     const counts={prohibited,pageErrors,dialogs,configReads};
+     const counts={prohibited,pageErrors,dialogs,configReads,recoveryGets};
      console.log('UI_MOBILE_FINAL_COUNTS='+JSON.stringify(counts));
-     assert.deepEqual(counts,{prohibited:0,pageErrors:0,dialogs:0,configReads:1});
-     console.log('PASS local app input, Korean boundary errors, confirmation, free result, cached mock full report and reopen at viewport '+width);
+     assert.deepEqual(counts,{prohibited:0,pageErrors:0,dialogs:0,configReads:1,recoveryGets:2});
+     console.log('PASS local app input, Korean boundary errors, confirmation, free result, cached mock full report, reopen and owner GET retry at viewport '+width);
     }finally{await context.close();}
    }
   }finally{await browser.close();}

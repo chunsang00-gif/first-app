@@ -26,7 +26,7 @@ function el(id,value=''){
 const ids=['inputError','birthYear','birthMonth','birthDay','time','city','birthCountry','name',
  'mbti','unknownTime','leapMonth','readerDecision','bar','prev','next',
  'actions','reportTitle','reportMeta','reportBody','summary',
- 'returnFromCoverageError','coverageBackToInput','returnToInput'];
+ 'returnFromCoverageError','coverageBackToInput','returnToInput','retryExistingReport'];
 const els=Object.fromEntries(ids.map(id=>[id,el(id)]));
 Object.assign(els.birthYear,{value:'1982'});
 Object.assign(els.birthMonth,{value:'11'});
@@ -123,6 +123,69 @@ const active=n=>screens[n-1].classList.contains('active');
  await scheduled.shift()();
  assert.equal(coverage.count,2,'a coverage failure retries only /api/report-coverage');
  assert.equal(calls.length,2,'coverage retry must NOT duplicate /api/calculate');
+ // A temporary owner-only status HTTP error is not a failed charge or
+ // report generation. Exercise real report-api-contract polling inside the
+ // actual result UI, then retry only the existing job from the visible button.
+ const priorResume=ctx.REPORT_API.resume,priorStorage=ctx.sessionStorage;
+ const storedJob=new Map([['reportJobId','existing-id'],['reportJobAccessToken','a'.repeat(64)]]);
+ const statusCalls=[],statusCodes=[503,429,200,503,404,403,200];
+ const storage={getItem:k=>storedJob.get(k)||null,setItem:(k,v)=>storedJob.set(k,v),removeItem:k=>storedJob.delete(k)};
+ const apiCtx={window:null,sessionStorage:storage,console,Date,JSON,Promise,
+  REPORT_VALIDATOR:{validate:()=>({pass:true,structuralPass:true,scopeVerification:'verified-delivery-contract'})},
+  setTimeout:fn=>{fn();return 1},fetch:async(url,opts)=>{
+   assert.equal(url,'/api/report-status?id=existing-id');
+   assert.equal(opts.headers['x-report-access-token'],'a'.repeat(64));
+   assert.equal(opts.method,undefined,'read existing status only');
+   statusCalls.push(url);
+   const status=statusCodes.shift();
+   return {status,ok:status===200,json:async()=>status===200?{status:'ready',deliveryContractRequired:true,report:{sections:[{title:'보관된 보고서',body:['기존 원고 본문']} ]}}:{error:'STATUS_UNAVAILABLE'}};
+  }};
+ apiCtx.window=apiCtx;vm.createContext(apiCtx);
+ vm.runInContext(fs.readFileSync(path.join(__dirname,'report-api-contract.js'),'utf8'),apiCtx);
+ ctx.sessionStorage=storage;ctx.REPORT_API.resume=apiCtx.REPORT_API.resume;
+ assert.equal(await ctx.LIVE_REPORT_UI.resume(),true);
+ assert.equal(statusCalls.length,1);
+ assert.equal(storedJob.get('reportJobId'),'existing-id');
+ assert.match(els.reportBody.innerHTML,/기존 보고서 다시 조회/,'temporary HTTP failure must offer visible owner-only recovery');
+ assert.equal(typeof els.retryExistingReport.listeners.click,'function');
+ await els.retryExistingReport.listeners.click();
+ assert.equal(statusCalls.length,2,'retry the same owner-bound GET, never create a report');
+ assert.match(els.reportBody.innerHTML,/기존 보고서 다시 조회/,'429 is also retryable by explicit owner action');
+ await els.retryExistingReport.listeners.click();
+ assert.equal(statusCalls.length,3);
+ assert.equal(storedJob.has('reportJobId'),false,'ready artifact clears pending job only');
+ assert.match(els.reportBody.innerHTML,/기존 원고 본문/,'same owner artifact opens after status retry');
+ assert.equal(JSON.parse(storedJob.get('reportCompleted')).status,'ready');
+ // An expired artifact is a different result and must show return control.
+ storedJob.delete('reportCompleted');
+ storedJob.set('reportJobId','existing-id');
+ assert.equal(await ctx.LIVE_REPORT_UI.resume(),true);
+ assert.match(els.reportBody.innerHTML,/기존 보고서 다시 조회/);
+ await els.retryExistingReport.listeners.click();
+ assert.equal(statusCalls.length,5);
+ assert.equal(storedJob.has('reportJobId'),false,'definitive 404 clears expired job');
+ assert.match(els.reportBody.innerHTML,/이전 분석 작업이 만료됐습니다/);
+ // A denied token is not a transient retry candidate.
+ storedJob.set('reportJobId','existing-id');
+ storedJob.set('reportJobAccessToken','a'.repeat(64));
+ assert.equal(await ctx.LIVE_REPORT_UI.resume(),true);
+ assert.equal(statusCalls.length,6);
+ assert.doesNotMatch(els.reportBody.innerHTML,/기존 보고서 다시 조회/);
+ assert.equal(storedJob.get('reportJobId'),'existing-id');
+ // A newly started paid job whose first status check hit a transient
+ // response uses the same retry control; no second generation.
+ storedJob.delete('reportJobId');
+ let mockStarts=0;
+ const priorGenerate=ctx.REPORT_API.generate;
+ ctx.REPORT_API.generate=async()=>{mockStarts++;storedJob.set('reportJobId','existing-id');return {status:'error',canRetryExisting:true}};
+ await ctx.LIVE_REPORT_UI.generatePurchased({status:'ready'},{orderId:'existing-order',ownerToken:'a'.repeat(64)});
+ assert.match(els.reportBody.innerHTML,/기존 보고서 다시 조회/);
+ await els.retryExistingReport.listeners.click();
+ assert.equal(mockStarts,1);
+ assert.equal(statusCalls.length,7);
+ assert.match(els.reportBody.innerHTML,/기존 원고 본문/);
+ ctx.REPORT_API.generate=priorGenerate;
+ ctx.REPORT_API.resume=priorResume;ctx.sessionStorage=priorStorage;
  ctx.sessionStorage.getItem=key=>key==='reportJobId'?'expired-id':null;
  assert.equal(await ctx.LIVE_REPORT_UI.resume(),true);
  assert(els.reportBody.innerHTML.includes('이전 분석 작업이 만료됐습니다'));
