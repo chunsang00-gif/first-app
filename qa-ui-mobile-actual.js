@@ -315,36 +315,56 @@ async function probe(){
      await assertReport(report,12);
      // Existing normal money94 rehearsal has the identical validated local
      // reader pair; no paid provider response or private evidence is loaded.
+     // content-visibility:auto may leave an offscreen detail section skipped.
+     // Verify exact DOM first, then wait for each actual viewport rendering,
+     // including the closed-by-default recap, before using innerText.
      stage='core-pair-reader-detail';
      const core=page.locator('#detail-saju_core');
-     const coreTitle=core.locator('h3');
-     await coreTitle.scrollIntoViewIfNeeded();
-     await coreTitle.waitFor({state:'visible'});
-     assert.equal(await coreTitle.innerText(),'같이 내는 돈, 내 뜻대로 쓸 수 있는 돈');
+     const coreTitle=core.locator('.detail-head h3');
+     const title='같이 내는 돈, 내 뜻대로 쓸 수 있는 돈';
+     assert.equal(await coreTitle.textContent(),title);
      assert.equal(await core.locator('.copy-block').count(),2);
+     const renderedText=async(locator,selector,expected)=>{
+      await locator.scrollIntoViewIfNeeded();
+      await locator.waitFor({state:'visible'});
+      await page.waitForFunction(({selector,expected})=>{
+       const e=document.querySelector(selector);
+       if(!e)return false;
+       const b=e.getBoundingClientRect();
+       return b.width>0&&b.height>0&&b.top<innerHeight&&b.bottom>0&&e.innerText.includes(expected);
+      },{selector,expected});
+      return locator.innerText();
+     };
+     assert.equal(await renderedText(coreTitle,'#detail-saju_core .detail-head h3',title),title);
+     stage='core-pair-reader-hour';
      const hourCopy=core.locator('#topic-saju_core-0 p');
-     await hourCopy.scrollIntoViewIfNeeded();
-     await hourCopy.waitFor({state:'visible'});
-     const hourText=await hourCopy.innerText();
-     assert(hourText.includes('같이 부담하던 돈이 달라질 때'));
+     const hourLabel='같이 부담하던 돈이 달라질 때';
+     assert.equal(await hourCopy.locator('strong').textContent(),hourLabel);
+     const hourText=await renderedText(hourCopy,'#topic-saju_core-0 p',hourLabel);
      assert(hourText.includes('여기서 중요한 것은 비용이 많고 적음만이 아니라 그중 얼마를 내가 책임지게 되느냐입니다.'));
      assert(hourText.includes('예를 들어 가족과 반씩 부담하던 생활비를 어느 달부터 혼자 내게 되었다고 해 볼까요.'));
      assert(!/유리한 점:|주의할 점:|60만 원/.test(hourText));
      assert.equal(await hourCopy.locator('br').count(),6);
+     stage='core-pair-reader-recap';
      const monthRecap=core.locator('#topic-saju_core-1');
-     assert.match(await monthRecap.locator('summary').innerText(),/별도 유료 가치로 보지 않음/);
-     await monthRecap.locator('summary').click();
+     const summary=monthRecap.locator('summary');
      const monthCopy=monthRecap.locator('p');
-     await monthCopy.scrollIntoViewIfNeeded();
-     const monthText=await monthCopy.innerText();
-     assert(monthText.includes('맡은 돈과 내가 쓸 수 있는 돈은 다릅니다'));
+     assert.match(await summary.textContent(),/별도 유료 가치로 보지 않음/);
+     assert.equal(await monthRecap.evaluate(e=>e.open),false);
+     await summary.scrollIntoViewIfNeeded();
+     await summary.click();
+     assert.equal(await monthRecap.evaluate(e=>e.open),true);
+     const monthLabel='맡은 돈과 내가 쓸 수 있는 돈은 다릅니다';
+     assert.equal(await monthCopy.locator('strong').textContent(),monthLabel);
+     const monthText=await renderedText(monthCopy,'#topic-saju_core-1 p',monthLabel);
      assert(monthText.includes('돈을 맡았다는 것과 그 돈을 자유롭게 사용할 수 있다는 것은 별개이지요.'));
      assert(monthText.includes('두 상황은 이해를 돕기 위해 가정한 사례입니다.'));
      assert(!/유리한 점:|주의할 점:|120만 원/.test(monthText));
      assert.equal(await monthCopy.locator('br').count(),8);
-     const coreText=await core.innerText();
-     assert(!/natal\.|겉글자|안쪽 글자|오행|[\p{Script=Han}]/u.test(coreText));
-     await monthRecap.locator('summary').click();
+     assert(!/natal\.|겉글자|안쪽 글자|오행|[\p{Script=Han}]/u.test(await core.textContent()));
+     await summary.click();
+     assert.equal(await monthRecap.evaluate(e=>e.open),false);
+     stage='core-pair-reader-layout';
      await layout(width+' core pair reader detail');
      stage='money-navigation';
      const link=page.locator('.report-contents a[href="#detail-money"]');
