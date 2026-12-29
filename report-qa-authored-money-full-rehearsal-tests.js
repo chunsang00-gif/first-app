@@ -71,6 +71,18 @@ function clientRender(report){
  const code=require('./report-diagnostics').failureCode('PAID_MONEY_SAVINGS_LOAN_RESPONSE_REQUIRED');
  assert.equal(code,'REPORT_CONTENT_REJECTED');
  assert.match(require('./report-diagnostics').messageFor(code),/자동 재생성하지 않습니다/);
+ for(const [variant,category] of [['cover-money-guarantee','money'],['cover-career-guarantee','career'],['cover-relationship-guarantee','relationship'],['cover-split-year-guarantee','money']]){
+  const rejected=await rehearse(variant);
+  assert.equal(rejected.result.status,'rejected','deterministic 2027 outcome in visible cover keyword: '+category);
+  assert(rejected.result.qa.errors.includes('cover: deterministic 2027 real-world outcome ('+category+')'));
+  assert.equal(rejected.mockedProviderAttempts,6);assert.equal(rejected.actualModelCalls,0);assert.equal(rejected.merchantCalls,0);
+ }
+ const safeCover=await rehearse('cover-safe-annual-keyword');
+ assert.equal(safeCover.result.status,'ready');
+ assert(safeCover.result.report.cover.keywords.includes('2027년 수입 확인 기준'));
+ const splitSafeCover=await rehearse('cover-split-year-safe');
+ assert.equal(splitSafeCover.result.status,'ready');
+ assert(splitSafeCover.result.report.cover.keywords.includes('2027년. 수입 확인 기준'));
  const a=await rehearse();
  const reversed=await rehearse('authored',true);
  assert.equal(reversed.result.status,'ready');

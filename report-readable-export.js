@@ -8,6 +8,51 @@ const array=value=>Array.isArray(value)?value:[];
 // from an independently sourced paid explanation in the offline export.
 const freeMonthRecap=(section,i)=>section?.id==='saju_core'&&
  Array.isArray(section.bodyTopics)&&section.bodyTopics[i]==='strength';
+// Presentation only: the exact, previously verified source-owned reader
+// pair. Other charts, changed text, or unverified/mixed evidence never match.
+// This does not rewrite the stored report or its raw evidence.
+const corePairBodies=[
+ '태어난 시간의 겉글자가 안쪽 글자를 제약합니다. 태어난 시간의 겉글자는 함께 쓸 돈을 나누는 뜻이고, 태어난 시간의 안쪽 글자는 매달 정해진 비용을 감당하는 뜻입니다. 가령 둘이 나눠 내던 비용을 이번 달에 혼자 맡는다면, 수입이 같아도 다음 달까지 묶어 둘 수 있는 돈은 줄어듭니다. 공동 부담에서 내 몫이 얼마인지 알아야 매달 남길 금액도 정할 수 있다는 풀이입니다.',
+ '태어난 달의 겉글자는 자기 몫을 직접 맡는 뜻이고, 안쪽 글자는 여러 곳에서 돈과 재료를 마련하는 뜻입니다. 이 사주에서는 맡은 일의 범위가 쓸 수 있는 자원을 제한한다고 풉니다. 공동 구매를 맡았다면 계좌에 모인 돈 전부를 내 뜻대로 쓸 수는 없습니다. 다른 사람이 용도를 정해 보낸 돈을 빼야 내가 움직일 수 있는 금액이 나옵니다.'
+];
+const corePairEvidencePrefixes=[
+ 'temperament: natal.hour.stem (시간 乙 겁재); natal.hour.hidden.己 (시지 己 정재) / 해석:',
+ 'strength: natal.month.stem (월간 甲 비견); natal.month.hidden.戊 (월지 戊 편재) / 해석:'
+];
+// Full deterministic basis matches too: a correct citation prefix on changed
+// interpretation/condition/limit is not sufficient to rewrite the reader text.
+const hourCondition='가령 '+corePairBodies[0].split(' 가령 ')[1];
+const monthCondition='공동 구매를 '+corePairBodies[1].split(' 공동 구매를 ')[1];
+const corePairEvidence=[
+ corePairEvidencePrefixes[0]+' '+corePairBodies[0].split(' 가령 ')[0]+' / 조건: '+hourCondition+' / 한계: 출생시간의 두 글자를 대조한 전통 풀이의 범위이며 실제 행동이나 결과는 확인되지 않습니다.',
+ corePairEvidencePrefixes[1]+'  '+corePairBodies[1].split(' 공동 구매를 ')[0]+' / 조건: '+monthCondition+' / 한계: 두 글자의 전통적 관계를 풀이한 예이며 실제 행동과 결과는 확인되지 않습니다.'
+];
+function coreReaderProjection(section){
+ const equal=(a,b)=>Array.isArray(a)&&a.length===b.length&&b.every((v,i)=>a[i]===v);
+ if(section?.id!=='saju_core'||!equal(section.bodyTopics,['temperament','strength'])||
+    !equal(section.bodyLabels,['공동 지출 뒤에 남는 돈','내가 맡을 몫과 쓸 수 있는 돈'])||
+    !equal(section.body,corePairBodies)||
+    !equal(section.evidence,corePairEvidence))
+  return section;
+ return {...section,title:'같이 내는 돈, 내 뜻대로 쓸 수 있는 돈',
+  keyJudgment:'돈이 얼마나 있는지도 중요하지만, 그중 내가 책임질 몫과 마음대로 쓸 수 있는 몫은 따로 살펴볼 필요가 있습니다.',
+  bodyLabels:['같이 부담하던 돈이 달라질 때','맡은 돈과 내가 쓸 수 있는 돈은 다릅니다'],
+  body:[
+   ['수입은 그대로인데 생활비가 버거워질 때가 있습니다. 사주에서 태어난 시간에 해당하는 부분을 보면 함께 나누어 부담하는 일과 꾸준히 나가는 비용이 맞물려 있습니다.',
+    '예를 들어 가족과 반씩 부담하던 생활비를 어느 달부터 혼자 내게 되었다고 해 볼까요. 월급도, 전체 생활비도 달라지지 않았지만 다른 지출까지 그대로라면, 내가 쓸 수 있는 돈은 줄어들겠지요. 여기서 중요한 것은 비용이 많고 적음만이 아니라 그중 얼마를 내가 책임지게 되느냐입니다.',
+    '누구의 몫인지 이야기를 나누고 정할 수 있다면 앞으로의 지출도 한결 가늠하기 수월합니다. 반대로 서로 당연하다고 생각하는 부담이 다르면, 생각했던 것보다 내게 남는 돈이 적을 수도 있습니다.'].join('\n\n'),
+   ['태어난 달 쪽은 조금 다른 이야기입니다. 맡은 일과 그 일을 위해 마련한 돈·물건이 서로 연결돼 있습니다. 돈이나 물건을 관리하게 되는 경우, 맡은 역할에 따라 어디까지 결정할 수 있는지도 달라진다고 보는 것입니다.',
+    '가령 여러 사람이 공동으로 무언가를 사기로 하고 필요한 돈을 한 사람에게 맡겼다고 해 봅시다. 계좌에는 돈이 충분해 보여도 그중 대부분이 정해진 물건값이라면, 다른 용도로 쓸 수 있는 돈은 그보다 적습니다. 돈을 맡았다는 것과 그 돈을 자유롭게 사용할 수 있다는 것은 별개이지요.',
+    '자원과 결정 권한을 잘 구분할 수 있다면 필요한 일을 맡더라도 무리한 계획을 세우지 않는 데 도움이 됩니다. 주의할 점은 맡아서 관리하는 돈을 모두 자신의 여유 자금으로 생각하지 않는 것입니다.',
+    '두 상황은 이해를 돕기 위해 가정한 사례입니다. 실제로 공동 지출을 하고 있거나 남의 돈을 관리하고 있다는 뜻은 아닙니다. 사주만으로 개인의 재산이나 금전적 성과를 알 수는 없습니다.'].join('\n\n')
+  ]};
+}
+// Only the verified two-topic presentation passes projected=true. All text is
+// escaped before inserting visual line breaks; counts still reflect two topics.
+function readerParagraphHtml(text,label,projected){
+ return '<p>'+(projected?'<strong>'+esc(label)+'</strong><br><br>'+
+  String(text).split('\n\n').map(esc).join('<br><br>'):esc(text))+'</p>';
+}
 // Counts classify overlapping sources, not an independently valuable remainder.
 const valueLabels=[
  ['knownPublicSourceOverlap','무료 해석 근거와 겹침',['saju_core.strength','year_2027.change','money.earning','career.workstyle']],
@@ -102,7 +147,8 @@ function build(report){
      !Array.isArray(s.body)||!s.body.length||
      s.body.some(t=>typeof t!=='string'||!t.trim()))
    throw Error('READABLE_EXPORT_INVALID_COMPLETED_CHAPTER:'+(i+1));
-  return {...s,position:i+1};
+  const projected=coreReaderProjection(s);
+  return {...projected,position:i+1,readerProjected:projected!==s};
  });
  if(new Set(sections.map(s=>s.id)).size!==sections.length)
   throw Error('READABLE_EXPORT_DUPLICATE_CHAPTER');
@@ -164,9 +210,10 @@ function build(report){
    return '<section class="topic'+(recap?' free-month-recap':'')+'" id="part-'+s.position+'-topic-'+(i+1)+'">'+
     (recap?'<div class="recap-notice">기존 무료 설계의 출생월 설명 · 별도 유료 가치로 보지 않음</div>':'')+
     (repeat?'<small class="annual-repeat-note">'+esc(repeat)+'</small>':'')+
-    '<p>'+esc(text)+'</p></section>';
+    readerParagraphHtml(text,s.bodyLabels?.[i],s.readerProjected)+'</section>';
   }).join('');
   return '<article id="part-'+s.position+'"><h2>'+esc(chapterLabel(s.id))+'</h2>'+
+   (s.readerProjected?'<h3>'+esc(s.title)+'</h3>':'')+
    (judgment?'<p>'+esc(judgment)+'</p>':'')+
    customerQuestion+paragraphs+'</article>';
  }).join('');
@@ -219,5 +266,5 @@ function save(report){
  anchor.click();
  setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
-root.REPORT_READER_EXPORT={build,save,valueDisclosureText,annualRepeatNote};
+root.REPORT_READER_EXPORT={build,save,valueDisclosureText,annualRepeatNote,coreReaderProjection,readerParagraphHtml};
 })(window);

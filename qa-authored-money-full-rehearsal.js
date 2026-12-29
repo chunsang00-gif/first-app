@@ -42,6 +42,8 @@ function responseFor(p,s,summaryVariant){
    strengths:['일의 조건에서 이해와 변경 승인을 구별하는 관점'],
    watchouts:['공동 물품 사용과 반환 책임을 하나로 보는 경우'],
    routines:[],closingQuestion:'두 선택에 필요한 실제 금액과 비용을 확인했는지부터 판단할 수 있습니다.',afterClosingText:''};
+  const coverKeywordVariants={'cover-money-guarantee':'2027년 수입이 반드시 늘어납니다','cover-career-guarantee':'내년에는 승진이 확정됩니다','cover-relationship-guarantee':'2027년 결혼하게 됩니다','cover-safe-annual-keyword':'2027년 수입 확인 기준','cover-split-year-guarantee':'2027년. 수입이 반드시 늘어납니다','cover-split-year-safe':'2027년. 수입 확인 기준'};
+  if(Object.hasOwn(coverKeywordVariants,summaryVariant))response.cover.keywords[2]=coverKeywordVariants[summaryVariant];
   if(summaryVariant==='one-sided')response.finalJudgment.body=['대출을 상환할 때는 수수료를 빼고 남길 금액과 기간을 먼저 확인합니다. 먼저 갚은 경우에는 늦게 갚은 경우와 실제 이자 차이를 별도로 확인하는 것이 기준입니다.'];
   if(summaryVariant==='generic-both')response.finalJudgment.body=['적금을 유지할 때는 적금 조건을 비교하고 필요한 사항을 먼저 확인합니다. 대출을 상환할 때는 대출 조건을 비교하고 필요한 사항을 먼저 확인합니다.'];
   return response;

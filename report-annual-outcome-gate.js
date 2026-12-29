@@ -45,7 +45,7 @@ function check(report){
  const findings=[];
  const sections=[
   ...(report?.sections||[]),
-  ...(report?.cover?[{id:'cover',title:report.cover.headline,body:[report.cover.description,...(report.cover.highlights||[]).flatMap(x=>[x.title,x.description])]}]:[]),
+  ...(report?.cover?[{id:'cover',title:report.cover.headline,keywords:Array.isArray(report.cover.keywords)?report.cover.keywords:[],body:[report.cover.description,...(report.cover.highlights||[]).flatMap(x=>[x.title,x.description])]}]:[]),
   ...(report?.finalJudgment?[{id:'finalJudgment',title:report.finalJudgment.headline,body:[...(report.finalJudgment.body||[]),report.finalJudgment.closingQuestion,...(report.finalJudgment.strengths||[]),...(report.finalJudgment.watchouts||[])],routines:(report.finalJudgment.routines||[]).flatMap(r=>[r?.trigger,r?.action,r?.reason])}]:[]),
   // A highlight linked to an annual chapter is itself in yearly scope,
   // even when the short card says "승진합니다" without repeating "2027".
@@ -61,10 +61,15 @@ function check(report){
   if(!domain&&!annual&&!summary)continue;
   for(const [field,parts] of [
    ['title',[section.title]],['keyJudgment',[section.keyJudgment]],
-   ['body',section.body||[]],['evidence',section.evidence||[]],['routines',section.routines||[]]
+   ['body',section.body||[]],['keywords',section.keywords||[]],['evidence',section.evidence||[]],['routines',section.routines||[]]
   ]){
-   for(let i=0;i<parts.length;i++)for(const sentence of sentences(parts[i])){
-    if(summary&&!section.annualSource&&!annual&&!explicitYear.test(sentence))continue;
+   for(let i=0;i<parts.length;i++){
+    const pieces=sentences(parts[i]);
+    // A year-only label inside the very same cover keyword scopes its
+    // following text. Never inherit the year across separate keywords.
+    const keywordYearPrefix=field==='keywords'&&/^(?:2027\s*년|내년)$/.test(pieces[0]||'');
+    for(const sentence of pieces){
+    if(summary&&!section.annualSource&&!annual&&!keywordYearPrefix&&!explicitYear.test(sentence))continue;
     // A report writer may misplace a claim in another annual chapter.
     // Chapter labels define annual context, not permission by outcome type.
     for(const category of Object.keys(outcomes)){
@@ -72,6 +77,7 @@ function check(report){
      const matches=outcomes[category].map(re=>re.exec(sentence)).filter(Boolean);
      if(!matches.some(match=>!explicitlyNegatedQuote(sentence,match)))continue;
      findings.push({section:section.id,field,index:i,category,code:'deterministic-2027-outcome'});
+    }
     }
    }
   }

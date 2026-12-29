@@ -213,3 +213,69 @@ assert(!exp.build(noMoneyAnswer).includes('class="choice-shortcut"'),
 console.log('PASS work95 offline saved report has the same exact buyer-hour anchor and unique question ownership as live reader');
 
 console.log('PASS offline readable HTML export: delivered-only chapters/paragraphs, exact source-owned counts, bounded final summary, escaped private input, no network or script or fake chapter');
+// The source-owned canonical pair is produced by the existing deterministic
+// reader functions, not a saved provider manuscript. Projection changes only
+// displayed wording, never the original report or its evidence/counts.
+{
+ const hourPair={elementDirection:'day-controls',hourVisibleRole:'겁재',hourHiddenRole:'정재',sourceRefs:['natal.hour.stem','natal.hour.hidden.己']};
+ const opening={text:'태어난 시간의 겉글자가 안쪽 글자를 제약합니다.',refs:hourPair.sourceRefs};
+ const hour=require('./report-paid-core-hour-pair-meaning').composeReaderParagraph(hourPair,opening);
+ const month=require('./report-paid-core-reader-value-plan').composeReaderParagraph({evidenceFocus:{tenGodFocus:{monthStem:{sourceId:'natal.month.stem',tenGod:'비견'},monthMainHidden:{sourceId:'natal.month.hidden.戊',tenGod:'편재'},elementLink:{kind:'visible-controls-hidden'}}}},{'natal.month.stem':{tenGod:'비견'},'natal.month.hidden.戊':{tenGod:'편재'}});
+ const core={id:'saju_core',title:'기존 제목',keyJudgment:'기존 판단',bodyTopics:['temperament','strength'],
+  bodyLabels:[hour.label,month.label],body:[hour.text,month.text],evidence:[
+   'temperament: natal.hour.stem (시간 乙 겁재); natal.hour.hidden.己 (시지 己 정재) / 해석: '+hour.basis.interpretation+' / 조건: '+hour.basis.condition+' / 한계: '+hour.basis.limit,
+   'strength: natal.month.stem (월간 甲 비견); natal.month.hidden.戊 (월지 戊 편재) / 해석: '+month.basis.interpretation+' / 조건: '+month.basis.condition+' / 한계: '+month.basis.limit
+  ]};
+ const before=JSON.stringify(core),view=exp.coreReaderProjection(core);
+ assert.equal(view.title,'같이 내는 돈, 내 뜻대로 쓸 수 있는 돈');
+ assert.match(view.keyJudgment,/내가 책임질 몫과 마음대로 쓸 수 있는 몫/);
+ assert(!view.body.join(' ').includes('겉글자'));
+ assert.match(view.body[0],/예를 들어 가족과 반씩 부담하던 생활비를 어느 달부터 혼자 내게 되었다고 해 볼까요/);
+ assert.match(view.body[1],/두 상황은 이해를 돕기 위해 가정한 사례입니다/);
+ assert.match(view.body[1],/사주만으로 개인의 재산이나 금전적 성과를 알 수는 없습니다/);
+ assert(!/유리한 점:|주의할 점:|60만 원|120만 원/.test(view.body.join(' ')));
+ assert.equal(JSON.stringify(view.evidence),JSON.stringify(core.evidence));
+ assert.equal(JSON.stringify(core),before);
+ const visible=exp.build({...report,sections:[core]});
+ for(const body of view.body)for(const segment of body.split('\n\n'))assert(visible.includes(segment));
+ assert(visible.includes(view.title)&&visible.includes(view.keyJudgment)&&visible.includes('<br><br>'));
+ assert(view.bodyLabels.every(label=>visible.includes(label)));
+ assert(!visible.includes(opening.text));
+ const sandbox={window:{
+  CHARACTER_ASSETS:{badge:()=>'',hero:()=>'',detail:()=>''},
+  LIVE_REPORT_UI:{input:()=>({mbti:'ISFP'})},
+  REPORT_VALIDATOR:{validate:()=>({pass:true,errors:[],scopeVerification:'verified-delivery-contract'})},
+  REPORT_SHARE:{mount(){},mountFull(){}},addEventListener(){}
+ },document:{body:{classList:{add(){}}},getElementById(){return null}},console,requestAnimationFrame:fn=>fn()};
+ for(const script of ['report-paid-reader-question-domain.js','report-readable-export.js','report-renderer.js'])
+  vm.runInNewContext(fs.readFileSync(script,'utf8'),sandbox);
+ const target={innerHTML:'',closest(){return null},querySelector(){return null},querySelectorAll(){return []}};
+ const complete={...report,sections:[core]};
+ sandbox.window.REPORT_RENDERER.render(complete,target);
+ for(const body of view.body)for(const segment of body.split('\n\n'))assert(target.innerHTML.includes(segment));
+ assert(target.innerHTML.includes(view.title)&&target.innerHTML.includes(view.keyJudgment)&&target.innerHTML.includes('<br><br>'));
+ assert(view.bodyLabels.every(label=>target.innerHTML.includes(label)));
+ assert(!target.innerHTML.includes(opening.text));
+ assert.equal(JSON.stringify(core),before);
+ const withoutCover={...complete,cover:null};
+ sandbox.window.REPORT_RENDERER.render(withoutCover,target);
+ assert(!target.innerHTML.includes(core.keyJudgment));
+ assert(target.innerHTML.includes(view.keyJudgment));
+ const actualTitle='검증된 별도 표지 제목';
+ const independentCover={...complete,cover:{...report.cover,headline:actualTitle}};
+ sandbox.window.REPORT_RENDERER.render(independentCover,target);
+ assert(target.innerHTML.includes(actualTitle),'actual cover remains authoritative');
+ assert(!target.innerHTML.includes('natal.hour.stem'));
+ for(const change of [
+  s=>s.evidence[0]=s.evidence[0].replace('natal.hour.hidden.己','natal.hour.hidden.丁'),
+  s=>s.body[0]+=' 다른 조건입니다.',
+  s=>s.bodyTopics.reverse(),
+  s=>s.bodyLabels[1]='다른 달 풀이',
+  s=>s.evidence.pop(),
+  s=>s.evidence[0]+=' 다른 근거입니다.'
+ ]){
+  const other=structuredClone(core);change(other);
+  assert.equal(exp.coreReaderProjection(other),other,'unaltered causal ground must match exactly');
+ }
+ console.log('PASS exact source-owned reader pair presentation, original body/evidence unchanged and contrast refused');
+}
