@@ -1,0 +1,9 @@
+{
+  "authorizationVerified": true,
+  "singleAttempt": true,
+  "noRetries": true,
+  "candidateCommit": "4956eb82946ce0d9a4d0af077d1311e0be5adb32",
+  "model": "gpt-6-luna",
+  "requestSha256": "445e2c8308861f80cd60616ba171f068338cd869b31ce3024e8fa8f8262c1039",
+  "maxOutputTokens": 18000
+}
