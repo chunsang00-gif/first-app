@@ -81,3 +81,7 @@
 ### G1-READER-02 / G1-LANGUAGE-01 (2026-12-29 12:30)
 - 목표: 별도 normal money00 읽기용 원고의 기계적 문법과 실제 reader-save HTML 영어/한자·전문어 제거. 두 검토된 exact source set에만 표시용 자연 문체 registry 적용, 변조/혼합/다른 원고 불변; HTML 계산표는 원 값의 정확한 한글 독음/쉬운 뜻, 미상은 추론하지 않는다.
 - 검증: 정상 모의 pipeline→실제 validator/renderer→저장 버튼 Blob 2 profiles/독립 4 profiles, 18+4 타검, malformed 7, 원본/evidence/항목수 동일, no API. 320/390 real Chromium fifthReport 새 fixture에는 높은 가독성·free recap·overflow·표시영역 조건, exact 원격 CI 필요. 첫 실물 G1 개인화 깊이와 12×35 HOLD; 길이/표기 개선을 추가 유료 가치로 집계하지 않는다.
+
+### WRITER-V2-01 / WRITER-V2-02 (2026-12-30)
+- 01: 기존 restoreEvidence 생산 경로는 그대로 유지. QA-only 실제 normal G1 synthetic source contract를 추출해 작성 문장이 유효한 구조/언어/관계의 최소 조건을 통과하면 byte-for-byte 원문을 보존하고 미달이면 null. 3 차트/22 반례/actual old raw 불합격/원래 frozen hash 및 0 provider 확인. Human-only pending, paid added value·12×35·출시 HOLD. 잔존 false accepts 실제 성공/가족 갈등 단정 확인, lexical gate 단독 운영 금지.
+- 02: writer와 독립 editor 결과를 exact text+source digest로 결속하는 offline review gate 설계·실행 테스트. 동일 장면/서로 다른 계산에 따른 실제 의미 차이, generic control과 미개입 제3 차트의 문체 및 유료가치 블라인드 검수, 무료 월 복습 분리. 반려/없음/변경 source 또는 text/타 작성자와 동일 reviewer 승인 거절; 통과해도 운영 미승인. 실제 후속 provider/결제/배포는 별도 승인. 근거가 부족하면 보류하고 실제 결과 기록.
