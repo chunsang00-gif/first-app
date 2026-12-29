@@ -140,7 +140,7 @@ assert(!html.includes('기존 무료 설계의 출생월 설명 · 별도 유료
 const withoutMbti=structuredClone(report);withoutMbti.meta.mbti='모름';
 const withoutMbtiHtml=exp.build(withoutMbti);
 assert(!withoutMbtiHtml.includes('직접 입력한 MBTI:'));
-assert(withoutMbtiHtml.includes('<div class="eyebrow">SAJU · 개인 보관용</div>'));
+assert(withoutMbtiHtml.includes('<div class="eyebrow">사주 · 개인 보관용</div>'));
 assert(!withoutMbtiHtml.includes('사주와 MBTI 비교'),
  'do not advertise a missing MBTI preference as a delivered interpretation');
 assert(!withoutMbtiHtml.includes('사주 × MBTI 보고서'));
@@ -151,7 +151,7 @@ assert(withoutMbtiHtml.includes('<h2>사주 종합</h2>'));
 const withoutHour=structuredClone(withoutMbti);
 delete withoutHour.meta.chart.hour;
 const withoutHourHtml=exp.build(withoutHour);
-assert(withoutHourHtml.includes('<th scope="row">시주</th><td>시간 모름 — 출생시간을 입력하지 않아 계산하지 않음</td>'),
+assert(withoutHourHtml.includes('<th scope="row">태어난 시간</th><td>시간 모름 — 출생시간을 입력하지 않아 계산하지 않음</td>'),
  'offline reading must disclose the fourth pillar is uncalculated, as the live app does');
 assert(withoutHourHtml.includes('출생정보에서 계산된 자리와 시간 미상 안내'));
 assert(!withoutHourHtml.includes('丁卯'),
@@ -279,3 +279,101 @@ console.log('PASS offline readable HTML export: delivered-only chapters/paragrap
  }
  console.log('PASS exact source-owned reader pair presentation, original body/evidence unchanged and contrast refused');
 }
+
+// Use the actual normal mocked report, not a hand-built second chart.
+const previousNodeEnv=process.env.NODE_ENV;
+process.env.NODE_ENV='test';
+(async()=>{
+ const rehearsal=await require('./qa-authored-money00-full-rehearsal').rehearse();
+ assert.equal(rehearsal.result.status,'ready');assert.equal(rehearsal.actualModelCalls,0);
+ const complete=rehearsal.result.report;
+ const core=complete.sections.find(s=>s.id==='saju_core'),before=JSON.stringify(complete);
+ const view=exp.coreReaderProjection(core);
+ assert.notEqual(view,core,'normal money00 reader gets reviewed wording');
+ assert.equal(view.title,'갑작스러운 일을 맡게 된다면');
+ assert.match(view.body[0],/필요한 돈이나 물품을 마련할 수 있는지가/);
+ assert.match(view.body[0],/차나 장비를 빌릴 수 있는지에 따라 어디까지 맡을 수 있을지 달라집니다/);
+ assert.match(view.body[0],/실제로 그런 일이 생긴다는 예측은 아닙니다/);
+ assert.match(view.body[1],/처음 접하는 자료를 자기 방식으로 이해하는 일/);
+ assert(!/겉글자|안쪽 글자|편인|편관|편재|정재/.test(view.body.join(' ')));
+ assert.equal(JSON.stringify(view.evidence),JSON.stringify(core.evidence));
+ assert.equal(JSON.stringify(view.bodyTopics),JSON.stringify(core.bodyTopics));
+ const html=exp.build(complete);
+ const sandbox={window:{
+  CHARACTER_ASSETS:{badge:()=>'',hero:()=>'',detail:()=>''},
+  LIVE_REPORT_UI:{input:()=>({mbti:'ISFP'})},
+  REPORT_VALIDATOR:{validate:()=>({pass:true,errors:[],scopeVerification:'verified-delivery-contract'})},
+  REPORT_SHARE:{mount(){},mountFull(){}},addEventListener(){}
+ },document:{body:{classList:{add(){}}},getElementById(){return null}},console,requestAnimationFrame:fn=>fn()};
+ for(const script of ['report-paid-reader-question-domain.js','report-readable-export.js','report-renderer.js'])
+  vm.runInNewContext(fs.readFileSync(script,'utf8'),sandbox);
+ const target={innerHTML:'',closest(){return null},querySelector(){return null},querySelectorAll(){return []}};
+ sandbox.window.REPORT_RENDERER.render(complete,target);
+ for(const rendered of [html,target.innerHTML]){
+  assert(rendered.includes(view.title));
+  for(const body of view.body)for(const segment of body.split('\n\n'))assert(rendered.includes(segment));
+  assert(rendered.includes('기존 무료 설계의 출생월 설명 · 별도 유료 가치로 보지 않음'));
+  assert(!rendered.includes(core.body[0]));
+ }
+ for(const mutate of [
+  s=>s.evidence[0]+=' 변조',s=>s.evidence[1]+=' 변조',s=>s.body[0]+=' 다릅니다.',
+  s=>s.body[1]+=' 다릅니다.',s=>s.bodyTopics.reverse(),s=>s.bodyLabels[0]='임의 제목',
+  s=>s.bodyLabels.pop(),s=>s.evidence.pop(),s=>s.id='career'
+ ]){
+  const other=structuredClone(core);mutate(other);assert.equal(exp.coreReaderProjection(other),other);
+ }
+ const money94=(await require('./qa-authored-money-full-rehearsal').rehearse()).result.report.sections.find(s=>s.id==='saju_core');
+ const mixed=structuredClone(core);
+ for(const field of ['body','bodyLabels','evidence'])mixed[field][1]=money94[field][1];
+ assert.equal(exp.coreReaderProjection(mixed),mixed,'mixed approved topics do not imply an approved chapter');
+ assert.equal(JSON.stringify(complete),before);
+ console.log('PASS money00 normal mock actual reader/export projection, source-exact and mixed-topic refusal');
+})().then(async()=>{
+ // The normal completed report's actual "읽기용 전체 보고서 저장" button
+ // must produce a Korean-readable calculation table, not a raw technical export.
+ const cases=[
+  ['./qa-authored-money-full-rehearsal',['갑술 · 큰 나무 / 개','갑술 · 큰 나무 / 개','갑술 · 큰 나무 / 개','을축 · 풀과 덩굴 / 소']],
+  ['./qa-authored-money00-full-rehearsal',['경진 · 단단한 쇠 / 용','신사 · 정제된 쇠 / 뱀','계유 · 작은 물 / 닭','기미 · 부드러운 흙 / 양']]
+ ];
+ for(const [file,expected] of cases){
+  const result=await require(file).rehearse();
+  assert.equal(result.result.status,'ready');
+  assert.equal(result.actualModelCalls,0);
+  const r=result.result.report,before=JSON.stringify(r);
+  let download,callback;
+  const sandbox={window:{
+   CHARACTER_ASSETS:{badge:()=>'',hero:()=>'',detail:()=>''},
+   LIVE_REPORT_UI:{input:()=>({mbti:r.meta.mbti})},
+   REPORT_VALIDATOR:{validate:()=>({pass:true,errors:[],scopeVerification:'verified-delivery-contract'})},
+   REPORT_SHARE:{mount(){},mountFull(){}},addEventListener(){}
+  },document:{body:{classList:{add(){}}},getElementById(){return null},
+   createElement:()=>({click(){}})},console,requestAnimationFrame:fn=>fn(),
+   Blob,URL:{createObjectURL(blob){download=blob;return 'blob:mock'},revokeObjectURL(){}},setTimeout(){}};
+  for(const script of ['report-paid-reader-question-domain.js','report-readable-export.js','report-renderer.js'])
+   vm.runInNewContext(fs.readFileSync(script,'utf8'),sandbox);
+  const target={innerHTML:'',closest(){return null},querySelector(selector){
+   if(selector==='#saveReadableReport')return {addEventListener(event,fn){assert.equal(event,'click');callback=fn}};
+   return null;
+  },querySelectorAll(){return []}};
+  sandbox.window.REPORT_RENDERER.render(r,target);
+  assert(target.innerHTML.includes('id="saveReadableReport"')&&typeof callback==='function');
+  assert(!target.innerHTML.includes('class="saju-table"'),'the unused live table is not reader-facing');
+  callback();
+  const actual=await download.text();
+  const table=actual.match(/<table class="chart">[\s\S]*?<\/table>/)?.[0];
+  assert(table);
+  assert(!/[\p{Script=Han}]/u.test(table)&&!/연주|월주|일주|시주/.test(table));
+  assert(actual.includes('<div class="eyebrow">사주 × MBTI · 개인 보관용</div>'));
+  for(const [i,label] of ['태어난 해','태어난 달','태어난 날','태어난 시간'].entries())
+   assert(table.includes('<th scope="row">'+label+'</th><td>'+expected[i]+'</td>'));
+  assert.equal(JSON.stringify(r),before,'display must never mutate actual calculation or report');
+  const unknown=structuredClone(r);delete unknown.meta.chart.hour;
+  const unknownTable=sandbox.window.REPORT_READER_EXPORT.build(unknown).match(/<table class="chart">[\s\S]*?<\/table>/)[0];
+  assert(unknownTable.includes('<th scope="row">태어난 시간</th><td>시간 모름 — 출생시간을 입력하지 않아 계산하지 않음</td>'));
+  assert(!unknownTable.includes(expected[3]));
+ }
+ console.log('PASS actual normal report reader-save button, exact Korean calculation chart for two contrast profiles, unknown hour not inferred, stored report unchanged');
+}).catch(e=>{console.error(e);process.exitCode=1}).finally(()=>{
+ if(previousNodeEnv===undefined)delete process.env.NODE_ENV;
+ else process.env.NODE_ENV=previousNodeEnv;
+});

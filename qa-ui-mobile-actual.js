@@ -418,6 +418,33 @@ async function probe(){
       status:'ready',report,deliveryContractRequired:true})),fifthReport);
      await page.reload({waitUntil:'domcontentloaded'});
      await assertReport(fifthReport,12);
+     // The second reviewed topic pair must show its own reader wording on
+     // the actual mobile screen, not the money94 chapter or raw definitions.
+     stage='fifth-report-cache';
+     assert.equal(await core.locator('.copy-block').count(),2);
+     const fifthTitle='갑작스러운 일을 맡게 된다면';
+     assert.equal(await coreTitle.textContent(),fifthTitle);
+     assert.equal(await renderedText(coreTitle,'#detail-saju_core .detail-head h3',fifthTitle),fifthTitle);
+     const fifthHourLabel='맡을 일에 필요한 자원';
+     assert.equal(await hourCopy.locator('strong').textContent(),fifthHourLabel);
+     const fifthHourText=await renderedText(hourCopy,'#topic-saju_core-0 p',fifthHourLabel);
+     assert(fifthHourText.includes('차나 장비를 빌릴 수 있는지에 따라 어디까지 맡을 수 있을지 달라집니다.'));
+     assert(fifthHourText.includes('실제로 그런 일이 생긴다는 예측은 아닙니다.'));
+     assert.equal(await hourCopy.locator('br').count(),4);
+     assert.match(await summary.textContent(),/별도 유료 가치로 보지 않음/);
+     assert.equal(await monthRecap.evaluate(e=>e.open),false);
+     await summary.scrollIntoViewIfNeeded();
+     await summary.click();
+     assert.equal(await monthRecap.evaluate(e=>e.open),true);
+     const fifthMonthLabel='새로운 자료를 이해하는 일과 꾸준히 드는 비용';
+     assert.equal(await monthCopy.locator('strong').textContent(),fifthMonthLabel);
+     const fifthMonthText=await renderedText(monthCopy,'#topic-saju_core-1 p',fifthMonthLabel);
+     assert(fifthMonthText.includes('처음 접하는 자료를 자기 방식으로 이해하는 일'));
+     assert.equal(await monthCopy.locator('br').count(),4);
+     assert(!/natal\.|겉글자|안쪽 글자|오행|[\p{Script=Han}]/u.test(await core.textContent()));
+     await summary.click();
+     assert.equal(await monthRecap.evaluate(e=>e.open),false);
+     await layout(width+' fifth reviewed core');
      await page.reload({waitUntil:'domcontentloaded'});
      await assertReport(fifthReport,12);
      stage='sixth-report-cache';

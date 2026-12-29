@@ -27,14 +27,7 @@ const corePairEvidence=[
  corePairEvidencePrefixes[0]+' '+corePairBodies[0].split(' 가령 ')[0]+' / 조건: '+hourCondition+' / 한계: 출생시간의 두 글자를 대조한 전통 풀이의 범위이며 실제 행동이나 결과는 확인되지 않습니다.',
  corePairEvidencePrefixes[1]+'  '+corePairBodies[1].split(' 공동 구매를 ')[0]+' / 조건: '+monthCondition+' / 한계: 두 글자의 전통적 관계를 풀이한 예이며 실제 행동과 결과는 확인되지 않습니다.'
 ];
-function coreReaderProjection(section){
- const equal=(a,b)=>Array.isArray(a)&&a.length===b.length&&b.every((v,i)=>a[i]===v);
- if(section?.id!=='saju_core'||!equal(section.bodyTopics,['temperament','strength'])||
-    !equal(section.bodyLabels,['공동 지출 뒤에 남는 돈','내가 맡을 몫과 쓸 수 있는 돈'])||
-    !equal(section.body,corePairBodies)||
-    !equal(section.evidence,corePairEvidence))
-  return section;
- return {...section,title:'같이 내는 돈, 내 뜻대로 쓸 수 있는 돈',
+const coreMoney94View={title:'같이 내는 돈, 내 뜻대로 쓸 수 있는 돈',
   keyJudgment:'돈이 얼마나 있는지도 중요하지만, 그중 내가 책임질 몫과 마음대로 쓸 수 있는 몫은 따로 살펴볼 필요가 있습니다.',
   bodyLabels:['같이 부담하던 돈이 달라질 때','맡은 돈과 내가 쓸 수 있는 돈은 다릅니다'],
   body:[
@@ -46,6 +39,42 @@ function coreReaderProjection(section){
     '자원과 결정 권한을 잘 구분할 수 있다면 필요한 일을 맡더라도 무리한 계획을 세우지 않는 데 도움이 됩니다. 주의할 점은 맡아서 관리하는 돈을 모두 자신의 여유 자금으로 생각하지 않는 것입니다.',
     '두 상황은 이해를 돕기 위해 가정한 사례입니다. 실제로 공동 지출을 하고 있거나 남의 돈을 관리하고 있다는 뜻은 아닙니다. 사주만으로 개인의 재산이나 금전적 성과를 알 수는 없습니다.'].join('\n\n')
   ]};
+// Each reviewed topic is bound to its complete original label, body and
+// evidence, not just its two citations. A chapter may be projected only when
+// all of its topics match the same reviewed set, in their original order.
+const reviewedCoreSets=[
+ {view:coreMoney94View,topics:[
+  {id:'temperament',label:'공동 지출 뒤에 남는 돈',body:corePairBodies[0],evidence:corePairEvidence[0]},
+  {id:'strength',label:'내가 맡을 몫과 쓸 수 있는 돈',body:corePairBodies[1],evidence:corePairEvidence[1]}
+ ]},
+ {view:{
+  title:'갑작스러운 일을 맡게 된다면',
+  keyJudgment:'갑작스러운 책임을 맡는 일과 그 일을 감당할 자원을 마련하는 일이 어떻게 연결되는지 살펴봅니다.',
+  bodyLabels:['맡을 일에 필요한 자원','새로운 자료를 이해하는 일과 꾸준히 드는 비용'],
+  body:[
+   ['예상치 못한 일을 맡게 된다면, 필요한 돈이나 물품을 마련할 수 있는지가 중요합니다. 태어난 시간을 풀이할 때에는 이런 자원이 뜻밖의 요구나 책임을 뒷받침하는 관계로 읽습니다.',
+    '예를 들어 급히 물건을 옮겨 달라는 부탁을 받았다고 해 봅시다. 차나 장비를 빌릴 수 있는지에 따라 어디까지 맡을 수 있을지 달라집니다. 실제로 그런 일이 생긴다는 예측은 아닙니다.'].join('\n\n'),
+   ['태어난 달에서는 처음 접하는 자료를 자기 방식으로 이해하는 일과 꾸준히 드는 비용을 관리하는 일을 따로 살핍니다.',
+    '내용을 이해하는 것과 비용을 감당하는 것은 별개의 문제라는 전통 풀이입니다. 실제 비용이나 결과를 예측하는 이야기는 아닙니다.'].join('\n\n')
+  ]},topics:[
+  {id:'temperament',label:'갑작스러운 책임의 조건',
+   body:'태어난 시간의 안쪽 글자가 겉글자를 뒷받침합니다. 태어난 시간의 안쪽 글자는 필요한 돈이나 물품을 마련하는 뜻입니다. 겉글자는 갑자기 생긴 요구와 책임을 살피는 뜻입니다. 갑작스러운 요구를 맡을 때 쓸 돈이나 물품을 마련할 길이 있는지가 책임을 감당하는 조건입니다.',
+   evidence:'temperament: natal.hour.stem (시간 己 편관); natal.hour.hidden.丁 (시지 丁 편재) / 해석: 태어난 시간의 안쪽 글자가 겉글자를 뒷받침합니다. 태어난 시간의 안쪽 글자는 필요한 돈이나 물품을 마련하는 뜻입니다. 겉글자는 갑자기 생긴 요구와 책임을 살피는 뜻입니다. / 조건: 갑작스러운 요구를 맡을 때 쓸 돈이나 물품을 마련할 길이 있는지가 책임을 감당하는 조건입니다. / 한계: 출생시간의 두 글자를 대조한 전통 풀이의 범위이며 실제 행동이나 결과는 확인되지 않습니다.'},
+  {id:'strength',label:'낯선 자료와 반복 비용',
+   body:'태어난 달의 겉글자는 낯선 자료를 자기 방식으로 이해하는 뜻이며 안쪽 글자는 반복되는 비용을 꾸준히 관리하는 뜻입니다. 낯선 자료의 뜻을 알아보는 일과 반복 비용을 계산하는 질문은 구별합니다.',
+   evidence:'strength: natal.month.stem (월간 辛 편인); natal.month.hidden.丙 (월지 丙 정재) / 해석: 두 출처의 전통적 의미를 구별합니다. / 조건: 제시한 가상 상황에서만 비교합니다. / 한계: 실제 사건을 예측하지 않습니다.'}
+ ]}
+];
+function coreReaderProjection(section){
+ if(section?.id!=='saju_core')return section;
+ const fields=['bodyTopics','bodyLabels','body','evidence'];
+ const match=reviewedCoreSets.find(set=>fields.every(field=>
+  Array.isArray(section[field])&&section[field].length===set.topics.length)&&
+  set.topics.every((topic,i)=>section.bodyTopics[i]===topic.id&&
+   section.bodyLabels[i]===topic.label&&section.body[i]===topic.body&&section.evidence[i]===topic.evidence));
+ // Return fresh reader arrays: the stored report and the reviewed registry
+ // are not changed by consumer code.
+ return match?{...section,...match.view,body:[...match.view.body],bodyLabels:[...match.view.bodyLabels]}:section;
 }
 // Only the verified two-topic presentation passes projected=true. All text is
 // escaped before inserting visual line breaks; counts still reflect two topics.
@@ -184,15 +213,26 @@ function build(report){
   ' · 세부 풀이 '+actualTopics+'개'+
   (freeTopicCount?' · 그중 출생월 복습 '+freeTopicCount+'개':'')));
  const chart=report?.meta?.chart||{};
- const chartRows=[['연주',chart.year],['월주',chart.month],['일주',chart.day],['시주',chart.hour]]
+ // Keep the original calculated characters in the stored report/JSON.
+ // The reading-only table spells the exact two characters in Korean,
+ // followed by their traditional symbols; it makes no new interpretation.
+ const stems={甲:['갑','큰 나무'],乙:['을','풀과 덩굴'],丙:['병','큰 불'],丁:['정','작은 불'],戊:['무','큰 흙'],己:['기','부드러운 흙'],庚:['경','단단한 쇠'],辛:['신','정제된 쇠'],壬:['임','큰 물'],癸:['계','작은 물']};
+ const branches={子:['자','쥐'],丑:['축','소'],寅:['인','호랑이'],卯:['묘','토끼'],辰:['진','용'],巳:['사','뱀'],午:['오','말'],未:['미','양'],申:['신','원숭이'],酉:['유','닭'],戌:['술','개'],亥:['해','돼지']};
+ const readablePair=value=>{
+  const letters=[...value];
+  const a=stems[letters[0]],b=branches[letters[1]];
+  return letters.length===2&&a&&b?
+   a[0]+b[0]+' · '+a[1]+' / '+b[1]:'계산 정보를 읽을 수 없음';
+ };
+ const chartRows=[['태어난 해',chart.year],['태어난 달',chart.month],['태어난 날',chart.day],['태어난 시간',chart.hour]]
   .filter(row=>typeof row[1]==='string'&&row[1].trim());
- const hourUnknown=!chartRows.some(row=>row[0]==='시주');
+ const hourUnknown=!chartRows.some(row=>row[0]==='태어난 시간');
  const table=chartRows.length?
   '<table class="chart"><caption class="subtle">'+
   (hourUnknown?'출생정보에서 계산된 자리와 시간 미상 안내':'출생정보에서 계산된 네 자리')+
   '</caption><tbody>'+
-  chartRows.map(([key,v])=>'<tr><th scope="row">'+esc(key)+'</th><td>'+esc(v)+'</td></tr>').join('')+
-  (hourUnknown?'<tr><th scope="row">시주</th><td>시간 모름 — 출생시간을 입력하지 않아 계산하지 않음</td></tr>':'')+
+  chartRows.map(([key,v])=>'<tr><th scope="row">'+esc(key)+'</th><td>'+esc(readablePair(v))+'</td></tr>').join('')+
+  (hourUnknown?'<tr><th scope="row">태어난 시간</th><td>시간 모름 — 출생시간을 입력하지 않아 계산하지 않음</td></tr>':'')+
   '</tbody></table>':'';
  const body=sections.map(s=>{
   const judgment=String(s.keyJudgment||'').trim();
@@ -236,7 +276,7 @@ function build(report){
   '<meta name="viewport" content="width=device-width,initial-scale=1">'+
   '<meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; base-uri &#39;none&#39;; form-action &#39;none&#39;">'+
   '<title>'+esc(title)+'</title><style>'+style+'</style></head><body><main>'+
-  '<header><div class="eyebrow">'+(hasMbti?'SAJU × MBTI':'SAJU')+' · 개인 보관용</div>'+
+  '<header><div class="eyebrow">'+(hasMbti?'사주 × MBTI':'사주')+' · 개인 보관용</div>'+
   '<h1>'+nameText+'님의 '+esc(title)+'</h1>'+
   '<p class="subtle">완성된 보고서를 읽고 인쇄할 수 있도록 저장한 문서입니다. 인터넷 연결이 필요하지 않습니다.'+
   (mbti==='모름'?'':' · 직접 입력한 MBTI: '+esc(mbti))+'</p>'+

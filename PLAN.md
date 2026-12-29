@@ -77,3 +77,7 @@
 ### G1-UI-02 (2026-12-29 12:00)
 - RED: fc8aaff exact CI52434905342 offline/HTTP 통과, Chromium 실패; 신규 core/owner 단계 진단 누락. 원인 확정 전 불합격으로 유지.
 - 후보: 원고·제공 범위 변경 없이 실제 DOM→viewport 렌더 기다림과 복습 펼침/닫힘·문장·줄바꿈·누출 및 layout 검사 강화. 정적 단계 진단만 허용. 개발자와 독립 QA 로컬 검증 완료, 실제 Chromium은 새 SHA 원격 검증 필요. 동일 원인 2회 실패 시 이전 자기 변경 원복, 독립 재설계 후 다음 단일 문제. 비용/모델/결제/배포 0.
+
+### G1-READER-02 / G1-LANGUAGE-01 (2026-12-29 12:30)
+- 목표: 별도 normal money00 읽기용 원고의 기계적 문법과 실제 reader-save HTML 영어/한자·전문어 제거. 두 검토된 exact source set에만 표시용 자연 문체 registry 적용, 변조/혼합/다른 원고 불변; HTML 계산표는 원 값의 정확한 한글 독음/쉬운 뜻, 미상은 추론하지 않는다.
+- 검증: 정상 모의 pipeline→실제 validator/renderer→저장 버튼 Blob 2 profiles/독립 4 profiles, 18+4 타검, malformed 7, 원본/evidence/항목수 동일, no API. 320/390 real Chromium fifthReport 새 fixture에는 높은 가독성·free recap·overflow·표시영역 조건, exact 원격 CI 필요. 첫 실물 G1 개인화 깊이와 12×35 HOLD; 길이/표기 개선을 추가 유료 가치로 집계하지 않는다.
