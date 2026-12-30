@@ -462,7 +462,26 @@ function moneyEarningReaderPreview(prompt){
   throw Error('QA_MONEY_EARNING_READER_V2_SCOPE_UNVERIFIED');
  return true;
 }
+function coreHourReaderPreview(prompt){
+ if(!prompt||!('qaCoreHourReaderPreview' in prompt))return false;
+ if(!Object.hasOwn(prompt,'qaCoreHourReaderPreview')||
+    prompt.qaCoreHourReaderPreview!=='core-hour-reader-v2'||
+    process.env.NODE_ENV!=='test'||Object.keys(process.env).some(key=>
+     /^(?:RENDER|OPENAI|AZURE_OPENAI|ANTHROPIC|GOOGLE_API|GEMINI|AI_PROVIDER|LLM_PROVIDER|REPORT_MODEL|TOSS)(?:_|$)/.test(key))||
+    prompt.stage!=='body'||!Array.isArray(prompt.requestedSections)||
+    prompt.requestedSections.length!==1||prompt.requestedSections[0]!=='saju_core'||
+    prompt.paidWholeNatalContext!==true||prompt.separateReaderQuestionFromCore!==true||
+    ['qaWorkstyleReaderPreview','qaMoneyEarningReaderPreview','qaPressureBuyerRoutePreview',
+      'qaNatalDepthPreview','qaAdditiveDepthPreview','qaOfflineEditorialResearchPreview']
+     .some(key=>key in prompt)||
+    ('paidCoreDepthV2' in prompt&&prompt.paidCoreDepthV2!==false)||
+    !prompt.facts?.calculationInput||
+    !require('./report-calculation-integrity').verify(prompt.facts).pass)
+  throw Error('QA_CORE_HOUR_READER_V2_SCOPE_UNVERIFIED');
+ return true;
+}
 function compile(prompt){
+ const coreHourPreview=coreHourReaderPreview(prompt);
  const workstylePreview=workstyleReaderPreview(prompt);
  const moneyEarningPreview=moneyEarningReaderPreview(prompt);
  if(prompt?.qaPressureBuyerRoutePreview===true)
@@ -830,6 +849,10 @@ function compile(prompt){
     // Choose the REAL chart-specific source pair FIRST. The earlier
     // reader brief chose its own arbitrary first role, often different
     // from the interpretation provided in the same paid text field.
+    if(coreHourPreview&&chapterId==='saju_core'&&topicId==='temperament'&&topic.sourceOwnedHourPairMeaning){
+     const candidate=require('./report-core-hour-reader-v2').build(prompt.facts,topic,source);
+     if(candidate)topic.qaCoreHourReaderV2=candidate;
+    }
     const bridge=require('./report-paid-interpretive-bridge');
     const thesis=bridge.build({chapterId,topicId,topic,packet:prompt.facts});
     if(thesis){
@@ -1525,6 +1548,19 @@ function schema(prompt,transport){
       pair.writerInstruction;
     }else if(ext.wholeNatalCategoryDistinct===true)
      throw Error('CORE_HOUR_PAIR_MISSING_FROM_ELIGIBLE_WRITER_SCHEMA');
+    if(task.qaCoreHourReaderV2){
+     const fixed=task.qaCoreHourReaderV2;
+     const fresh=require('./report-core-hour-reader-v2').build(prompt.facts,task,payload.source);
+     if(!coreHourReaderPreview(prompt)||!require('node:util').isDeepStrictEqual(fixed,fresh)||
+        fixed.kind!=='verified-core-hour-reader-v2'||
+        !require('node:util').isDeepStrictEqual(fixed.sourceRefs,ext.sourceRefs)||
+        require('./report-paid-core-hour-pair-meaning').composeReaderParagraph(pair,task.calculatedOpening))
+      throw Error('QA_CORE_HOUR_READER_V2_SCHEMA_DRIFT');
+     p.properties.label.enum=[fixed.label];p.properties.text.enum=[fixed.text];
+     basis.properties.refs.items.enum=[...fixed.sourceRefs];
+     basis.properties.refs.minItems=2;basis.properties.refs.maxItems=2;
+     for(const k of ['interpretation','condition','limit'])basis.properties[k].enum=[fixed[k]];
+    }
     if(task.customerDeclaredChoiceSituation){
      const extra=task.customerDeclaredChoiceSituation;
      if(extra.kind!=='buyer-self-reported-work-and-study-context-v1'||
@@ -2853,8 +2889,21 @@ function restoreEvidence(value,prompt){
        b.interpretation!==fixed.basis.interpretation||b.condition!==fixed.basis.condition||b.limit!==fixed.basis.limit)
      throw Error('AI report service month recap ownership reader mismatch');
    }
+   const coreHourCandidate=task.qaCoreHourReaderV2;
+   if(coreHourCandidate){
+    const fixed=require('./report-core-hour-reader-v2').build(prompt.facts,task,payload.source);
+    if(id!=='saju_core'||topic!=='temperament'||limited||!coreHourReaderPreview(prompt)||
+       !require('node:util').isDeepStrictEqual(fixed,coreHourCandidate)||
+       fixed.kind!=='verified-core-hour-reader-v2'||
+       !task.calculatedOpening||
+       require('./report-paid-core-hour-pair-meaning').composeReaderParagraph(task.sourceOwnedHourPairMeaning,task.calculatedOpening)||
+       !require('node:util').isDeepStrictEqual(b.refs,fixed.sourceRefs)||
+       p.label!==fixed.label||p.text!==fixed.text||b.interpretation!==fixed.interpretation||
+       b.condition!==fixed.condition||b.limit!==fixed.limit)
+     throw Error('QA_CORE_HOUR_READER_V2_RESPONSE_MISMATCH');
+   }
    if(task.calculatedOpening&&
-      (typeof p.text!=='string'||(!monthReading&&!p.text.trimStart().startsWith(task.calculatedOpening.text))||
+      (typeof p.text!=='string'||(!monthReading&&!coreHourCandidate&&!p.text.trimStart().startsWith(task.calculatedOpening.text))||
        task.calculatedOpening.refs.some(ref=>!b.refs?.includes(ref))))
     throw Error('AI report service dropped the verified first-chapter comparison: '+topic);
 
@@ -3485,4 +3534,4 @@ function restoreEvidence(value,prompt){
  }
  return result;
 }
-module.exports={workstyleReaderPreview,moneyEarningReaderPreview,policy,policyFor,editorialGoalFor,scopedAnalysisGoal,compile,schema,restoreEvidence,allowedRefs,completeRootSummaryCitation};
+module.exports={coreHourReaderPreview,workstyleReaderPreview,moneyEarningReaderPreview,policy,policyFor,editorialGoalFor,scopedAnalysisGoal,compile,schema,restoreEvidence,allowedRefs,completeRootSummaryCitation};
