@@ -22,8 +22,9 @@ function readableChapterTitle(id,hasMbti){
 }
 function section(s,hasMbti,report,choiceLinks){
  const projected=window.REPORT_READER_EXPORT?.coreReaderProjection?.(s)||s;
+ const annualProjection=window.REPORT_READER_EXPORT?.annualDayReaderProjection?.(s,report);
  const readerProjected=projected!==s;s=projected;
- const topicParagraph=(text,index)=>readerProjected?window.REPORT_READER_EXPORT.readerParagraphHtml(text,s.bodyLabels[index],true):paragraph(text);
+ const topicParagraph=(text,index)=>annualProjection?.index===index?window.REPORT_READER_EXPORT.readerParagraphHtml(annualProjection.text,annualProjection.label,true):readerProjected?window.REPORT_READER_EXPORT.readerParagraphHtml(text,s.bodyLabels[index],true):paragraph(text);
  const theme=themes[s.id]||['상세 분석','•',''];
  const blocks=list(s.body).map((text,index)=>({text,index,freeRecap:freeMonthRecap(s,index),repeat:window.REPORT_READER_EXPORT?.annualRepeatNote?.(report,s.id,s.bodyTopics?.[index])||''}))
   .filter(x=>typeof x.text==='string'&&x.text.trim());

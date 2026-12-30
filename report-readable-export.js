@@ -76,7 +76,135 @@ function coreReaderProjection(section){
  // are not changed by consumer code.
  return match?{...section,...match.view,body:[...match.view.body],bodyLabels:[...match.view.bodyLabels]}:section;
 }
-// Only the verified two-topic presentation passes projected=true. All text is
+// Bounded verified annual display rows. Each entry is generated from the
+// complete normal decoder result; no browser-side chart inference or partial
+// content match. Only the matching impact paragraph is projected.
+const reviewedAnnualDayRows=[
+ {
+  "chart": {
+   "year": "甲戌",
+   "month": "甲戌",
+   "day": "甲戌",
+   "hour": "乙丑"
+  },
+  "title": "2027년 풀이의 의미와 한계",
+  "keyJudgment": "이 해의 계산으로 전통적인 해석 범위를 확인하되 실제로 일어날 일을 단정하지 않습니다.",
+  "topics": [
+   "change",
+   "impact"
+  ],
+  "label": "태어난 날과 2027년의 글자",
+  "body": "태어난 날의 아래 글자는 개, 2027년의 아래 글자는 양을 나타냅니다. 전통 관계표에서 두 글자는 두 가지 부수 관계에 해당하지만, 직접 마주 보는 배치나 짝을 이루는 배치는 확인되지 않습니다. 태어난 날과 태어난 시간의 글자 사이에도 별도의 관계가 표시됩니다. 어느 관계가 더 강한지, 실제 갈등이나 만남·이별이 일어날지는 이 표만으로 판단하지 않습니다.",
+  "evidence": "impact: facts.targetYearBranchContext.annualContext.day / 해석: 태어난 날과 2027년의 두 글자에서 계산된 두 가지 부수 관계를 다른 관계 종류와 구별합니다. / 조건: 2027년 未와 출생일 戌의 직접 관계표에서 형·파 관계가 확인되었습니다. 충·육합의 독립적 관계를 뜻하지 않으며 실제 사람 사이의 사건은 계산하지 않습니다. / 한계: 어느 관계가 더 강한지, 실제 갈등이나 만남·이별이 일어날지는 이 표만으로 판단하지 않습니다.",
+  "view": {
+   "label": "태어난 날과 2027년의 관계",
+   "text": "태어난 날과 2027년을 전통 사주 풀이에서 비교하면 서로 다른 두 가지 관계가 확인됩니다. 다만 직접 맞서거나 짝을 이루는 관계는 아닙니다.\n\n태어난 날과 출생 당시의 시간 사이에도 별개의 관계가 나타납니다.\n\n어느 관계가 더 강한지, 실제 갈등이나 만남·이별이 생길지는 이 계산만으로 알 수 없습니다."
+  }
+ },
+ {
+  "chart": {
+   "year": "丙子",
+   "month": "癸巳",
+   "day": "壬戌",
+   "hour": "甲辰"
+  },
+  "title": "2027년 풀이의 의미와 한계",
+  "keyJudgment": "이 해의 계산으로 전통적인 해석 범위를 확인하되 실제로 일어날 일을 단정하지 않습니다.",
+  "topics": [
+   "change",
+   "impact"
+  ],
+  "label": "태어난 날과 2027년의 글자",
+  "body": "태어난 날의 아래 글자는 개, 2027년의 아래 글자는 양을 나타냅니다. 전통 관계표에서 두 글자는 두 가지 부수 관계에 해당하지만, 직접 마주 보는 배치나 짝을 이루는 배치는 확인되지 않습니다. 태어난 날과 태어난 시간의 글자 사이에도 별도의 관계가 표시됩니다. 어느 관계가 더 강한지, 실제 갈등이나 만남·이별이 일어날지는 이 표만으로 판단하지 않습니다.",
+  "evidence": "impact: facts.targetYearBranchContext.annualContext.day / 해석: 태어난 날과 2027년의 두 글자에서 계산된 두 가지 부수 관계를 다른 관계 종류와 구별합니다. / 조건: 2027년 未와 출생일 戌의 직접 관계표에서 형·파 관계가 확인되었습니다. 충·육합의 독립적 관계를 뜻하지 않으며 실제 사람 사이의 사건은 계산하지 않습니다. / 한계: 어느 관계가 더 강한지, 실제 갈등이나 만남·이별이 일어날지는 이 표만으로 판단하지 않습니다.",
+  "view": {
+   "label": "태어난 날과 2027년의 관계",
+   "text": "태어난 날과 2027년을 전통 사주 풀이에서 비교하면 서로 다른 두 가지 관계가 확인됩니다. 다만 직접 맞서거나 짝을 이루는 관계는 아닙니다.\n\n태어난 날과 출생 당시의 시간 사이에도 별개의 관계가 나타납니다.\n\n어느 관계가 더 강한지, 실제 갈등이나 만남·이별이 생길지는 이 계산만으로 알 수 없습니다."
+  }
+ },
+ {
+  "chart": {
+   "year": "甲戌",
+   "month": "癸酉",
+   "day": "甲子",
+   "hour": "乙丑"
+  },
+  "title": "2027년 풀이의 의미와 한계",
+  "keyJudgment": "이 해의 계산으로 전통적인 해석 범위를 확인하되 실제로 일어날 일을 단정하지 않습니다.",
+  "topics": [
+   "change",
+   "impact"
+  ],
+  "label": "태어난 날과 2027년의 글자",
+  "body": "태어난 날의 아래 글자는 쥐, 2027년의 아래 글자는 양을 나타냅니다. 전통 관계표에서 두 글자는 한 가지 부수 관계에 해당하지만, 직접 마주 보는 배치나 짝을 이루는 배치는 확인되지 않습니다. 태어난 날과 태어난 달·시간의 글자 사이에도 별도의 관계가 표시됩니다. 어느 관계가 더 강한지, 실제 갈등이나 만남·이별이 일어날지는 이 표만으로 판단하지 않습니다.",
+  "evidence": "impact: facts.targetYearBranchContext.annualContext.day / 해석: 태어난 날과 2027년의 두 글자에서 계산된 한 가지 부수 관계를 다른 관계 종류와 구별합니다. / 조건: 2027년 未와 출생일 子의 직접 관계표에서 해 관계가 확인되었습니다. 충·육합의 독립적 관계를 뜻하지 않으며 실제 사람 사이의 사건은 계산하지 않습니다. / 한계: 어느 관계가 더 강한지, 실제 갈등이나 만남·이별이 일어날지는 이 표만으로 판단하지 않습니다.",
+  "view": {
+   "label": "태어난 날과 2027년의 관계",
+   "text": "태어난 날과 2027년을 전통 사주 풀이에서 비교하면 한 가지 관계가 확인됩니다. 다만 직접 맞서거나 짝을 이루는 관계는 아닙니다.\n\n태어난 날과 출생 당시의 달·시간 사이에도 별개의 관계가 나타납니다.\n\n어느 관계가 더 강한지, 실제 갈등이나 만남·이별이 생길지는 이 계산만으로 알 수 없습니다."
+  }
+ },
+ {
+  "chart": {
+   "year": "甲戌",
+   "month": "癸酉",
+   "day": "甲子",
+   "hour": "辛未"
+  },
+  "title": "2027년 풀이의 의미와 한계",
+  "keyJudgment": "이 해의 계산으로 전통적인 해석 범위를 확인하되 실제로 일어날 일을 단정하지 않습니다.",
+  "topics": [
+   "change",
+   "impact"
+  ],
+  "label": "태어난 날과 2027년의 글자",
+  "body": "태어난 날의 아래 글자는 쥐, 2027년의 아래 글자는 양을 나타냅니다. 전통 관계표에서 두 글자는 한 가지 부수 관계에 해당하지만, 직접 마주 보는 배치나 짝을 이루는 배치는 확인되지 않습니다. 태어난 날과 태어난 달·시간의 글자 사이에도 별도의 관계가 표시됩니다. 태어난 시간의 아래 글자도 양을 나타냅니다. 태어난 날과 그 시간 사이에 같은 한 가지 분류가 이미 있어 2027년에 새로 생긴 관계 종류라고 보지 않습니다. 어느 관계가 더 강한지, 실제 갈등이나 만남·이별이 일어날지는 이 표만으로 판단하지 않습니다.",
+  "evidence": "impact: facts.targetYearBranchContext.annualContext.day / 해석: 태어난 날과 2027년의 두 글자에서 계산된 한 가지 부수 관계를 다른 관계 종류와 구별합니다. / 조건: 2027년 未와 출생일 子의 직접 관계표에서 해 관계가 확인되었습니다. 충·육합의 독립적 관계를 뜻하지 않으며 실제 사람 사이의 사건은 계산하지 않습니다. / 한계: 어느 관계가 더 강한지, 실제 갈등이나 만남·이별이 일어날지는 이 표만으로 판단하지 않습니다.",
+  "view": {
+   "label": "태어난 날과 2027년의 관계",
+   "text": "태어난 날과 2027년을 전통 사주 풀이에서 비교하면 한 가지 관계가 확인됩니다. 다만 직접 맞서거나 짝을 이루는 관계는 아닙니다.\n\n태어난 날과 출생 당시의 달·시간 사이에도 별개의 관계가 나타납니다. 태어난 날과 출생 당시의 시간 사이에는 같은 관계가 이미 나타납니다. 2027년에 새로 생긴 관계의 종류는 아닙니다.\n\n어느 관계가 더 강한지, 실제 갈등이나 만남·이별이 생길지는 이 계산만으로 알 수 없습니다."
+  }
+ },
+ {
+  "chart": {
+   "year": "辛酉",
+   "month": "辛丑",
+   "day": "戊戌",
+   "hour": "己未"
+  },
+  "title": "2027년 풀이의 의미와 한계",
+  "keyJudgment": "이 해의 계산으로 전통적인 해석 범위를 확인하되 실제로 일어날 일을 단정하지 않습니다.",
+  "topics": [
+   "change",
+   "impact"
+  ],
+  "label": "태어난 날과 2027년의 글자",
+  "body": "태어난 날의 아래 글자는 개, 2027년의 아래 글자는 양을 나타냅니다. 전통 관계표에서 두 글자는 두 가지 부수 관계에 해당하지만, 직접 마주 보는 배치나 짝을 이루는 배치는 확인되지 않습니다. 태어난 날과 태어난 해·달·시간의 글자 사이에도 별도의 관계가 표시됩니다. 태어난 시간의 아래 글자도 양을 나타냅니다. 태어난 날과 그 시간 사이에 같은 두 가지 분류가 이미 있어 2027년에 새로 생긴 관계 종류라고 보지 않습니다. 어느 관계가 더 강한지, 실제 갈등이나 만남·이별이 일어날지는 이 표만으로 판단하지 않습니다.",
+  "evidence": "impact: facts.targetYearBranchContext.annualContext.day / 해석: 태어난 날과 2027년의 두 글자에서 계산된 두 가지 부수 관계를 다른 관계 종류와 구별합니다. / 조건: 2027년 未와 출생일 戌의 직접 관계표에서 형·파 관계가 확인되었습니다. 충·육합의 독립적 관계를 뜻하지 않으며 실제 사람 사이의 사건은 계산하지 않습니다. / 한계: 어느 관계가 더 강한지, 실제 갈등이나 만남·이별이 일어날지는 이 표만으로 판단하지 않습니다.",
+  "view": {
+   "label": "태어난 날과 2027년의 관계",
+   "text": "태어난 날과 2027년을 전통 사주 풀이에서 비교하면 서로 다른 두 가지 관계가 확인됩니다. 다만 직접 맞서거나 짝을 이루는 관계는 아닙니다.\n\n태어난 날과 출생 당시의 해·달·시간 사이에도 별개의 관계가 나타납니다. 태어난 날과 출생 당시의 시간 사이에는 같은 두 가지 관계가 이미 나타납니다. 2027년에 새로 생긴 관계의 종류는 아닙니다.\n\n어느 관계가 더 강한지, 실제 갈등이나 만남·이별이 생길지는 이 계산만으로 알 수 없습니다."
+  }
+ }
+];
+function annualDayReaderProjection(section,report){
+ if(section?.id!=='year_2027'||report?.meta?.targetYear!==2027)return null;
+ const chart=report.meta.chart;
+ if(!chart||typeof chart!=='object'||Array.isArray(chart))return null;
+ const fields=['bodyTopics','bodyLabels','body','evidence'];
+ const topics=section.bodyTopics;
+ if(!Array.isArray(topics)||!topics.length||new Set(topics).size!==topics.length||
+     fields.some(k=>!Array.isArray(section[k])||section[k].length!==topics.length||new Set(section[k]).size!==topics.length||Array.from(section[k]).some(v=>typeof v!=='string'||!v.trim()))||
+     !section.evidence.every((v,i)=>v.startsWith(topics[i]+': ')))return null;
+ const index=topics.indexOf('impact');
+ if(index<0)return null;
+ const match=reviewedAnnualDayRows.find(r=>
+  Object.keys(chart).length===Object.keys(r.chart).length&&Object.keys(r.chart).every(k=>Object.hasOwn(chart,k)&&chart[k]===r.chart[k])&&
+  section.title===r.title&&section.keyJudgment===r.keyJudgment&&
+  r.topics.length===topics.length&&r.topics.every((t,i)=>t===topics[i])&&
+  section.bodyLabels[index]===r.label&&section.body[index]===r.body&&section.evidence[index]===r.evidence);
+ return match?{index,label:match.view.label,text:match.view.text}:null;
+}
+// Only a verified presentation passes projected=true. All text is
 // escaped before inserting visual line breaks; counts still reflect two topics.
 function readerParagraphHtml(text,label,projected){
  return '<p>'+(projected?'<strong>'+esc(label)+'</strong><br><br>'+
@@ -177,7 +305,7 @@ function build(report){
      s.body.some(t=>typeof t!=='string'||!t.trim()))
    throw Error('READABLE_EXPORT_INVALID_COMPLETED_CHAPTER:'+(i+1));
   const projected=coreReaderProjection(s);
-  return {...projected,position:i+1,readerProjected:projected!==s};
+  return {...projected,position:i+1,readerProjected:projected!==s,annualProjection:annualDayReaderProjection(s,report)};
  });
  if(new Set(sections.map(s=>s.id)).size!==sections.length)
   throw Error('READABLE_EXPORT_DUPLICATE_CHAPTER');
@@ -250,7 +378,7 @@ function build(report){
    return '<section class="topic'+(recap?' free-month-recap':'')+'" id="part-'+s.position+'-topic-'+(i+1)+'">'+
     (recap?'<div class="recap-notice">기존 무료 설계의 출생월 설명 · 별도 유료 가치로 보지 않음</div>':'')+
     (repeat?'<small class="annual-repeat-note">'+esc(repeat)+'</small>':'')+
-    readerParagraphHtml(text,s.bodyLabels?.[i],s.readerProjected)+'</section>';
+    readerParagraphHtml(s.annualProjection?.index===i?s.annualProjection.text:text,s.annualProjection?.index===i?s.annualProjection.label:s.bodyLabels?.[i],s.readerProjected||s.annualProjection?.index===i)+'</section>';
   }).join('');
   return '<article id="part-'+s.position+'"><h2>'+esc(chapterLabel(s.id))+'</h2>'+
    (s.readerProjected?'<h3>'+esc(s.title)+'</h3>':'')+
@@ -306,5 +434,5 @@ function save(report){
  anchor.click();
  setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
-root.REPORT_READER_EXPORT={build,save,valueDisclosureText,annualRepeatNote,coreReaderProjection,readerParagraphHtml};
+root.REPORT_READER_EXPORT={build,save,valueDisclosureText,annualRepeatNote,coreReaderProjection,annualDayReaderProjection,readerParagraphHtml};
 })(window);
