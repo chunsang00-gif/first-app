@@ -6,6 +6,7 @@ const classical=require('./qa-v4-classical-wealth-bridge');
 const integrated=require('./report-v4-integrated-judgment');
 const sourceCatalog=require('./report-v5-source-owned-catalog');
 const annual=require('./report-v4-annual-action');
+const career=require('./report-v5-career-authored');
 const labels={
  saju_core:'사주로 읽는 나의 기질',mbti_contradiction:'성격 유형과 사주 비교',decision:'선택과 결정',money:'돈과 경제생활',career:'일과 직업',relationship:'관계와 소통',stress:'압박과 대처',integrated_judgment:'종합 판단',year_2027:'2027년 흐름',year_2027_money:'2027년 재물',year_2027_career:'2027년 일',year_2027_relationship:'2027년 관계'
 };
@@ -98,6 +99,13 @@ function compose(packet,raw,annualRaw){
   if(ch.topics.some(t=>t.id===row.topicId))continue;
   const presented=catalogPresentation(row);ch.topics.push(presented);ch.basis.push(presented.readerLimit);
  }
+ const careerEdition=career.compose(packet);
+ // Optional offline authored topics: only a whole exact-profile normal-decoder
+ // proof can accompany the reader edition. Never copy a different profile.
+ if(careerEdition){
+  if(chapters.some(c=>c.id===careerEdition.id)||careerEdition.saleApproved||careerEdition.verifiedDelivery||careerEdition.additionalPaidTopicCount!==0)return null;
+  chapters.push({id:careerEdition.id,title:careerEdition.title,conclusion:'',topics:careerEdition.topics,basis:careerEdition.topics.map(t=>t.readerLimit)});
+ }
  if(annualEdition){
   const ch=chapters.find(c=>c.id===annualEdition.chapter.id);
   if(ch){const locked=ch.topics.find(t=>t.id==='change');if(!locked||locked.original.text!==annualEdition.chapter.topics.find(t=>t.id==='change').paragraphs[0])return null;
@@ -108,7 +116,7 @@ function compose(packet,raw,annualRaw){
  }
  chapters.sort((a,b)=>Object.keys(topics).indexOf(a.id)-Object.keys(topics).indexOf(b.id));
  const actualTopics=chapters.reduce((n,c)=>n+c.topics.length,0);
- return {kind:'v5-reader-editorial-draft',actualTopics,actualChapters:chapters.length,sourceCatalog:catalog,annualEvidence:annualEdition?.proof??null,verifiedDelivery:false,saleApproved:false,additionalPaidTopicCount:0,independentPaidValueApproved:false,binding:exact.binding,proof:base.proof,profile:{birthDate:packet.calculationInput.birthDate,birthTime:packet.calculationInput.birthTime,mbti:/^[IE][NS][TF][JP]$/.test(packet.person.mbti)?packet.person.mbti:null},summary:base.proof.structure==='expression-mediation'?['함께 쓰는 작업 시간이 부족하다면, 반복 준비를 줄일 수 있는지 살펴보세요.','현실 점검: 새 결과물에 드는 시간과 재료도 함께 비교하세요.']:['여러 사람이 같은 기회를 쓰며 일이 겹친다면, 사용 시간과 역할을 살펴보세요.','현실 점검: 참여자의 동의와 조정 권한이 있어야 합니다.'],summarySources:['전통 해석의 조건부 비교','사용자가 직접 적은 경험과 실행 조건은 종합 판단에 따로 제시'],chapters,catalogue:catalogue(chapters),omittedChapters:Object.keys(topics).filter(k=>!chapters.some(c=>c.id===k))};
+ return {kind:'v5-reader-editorial-draft',actualTopics,actualChapters:chapters.length,sourceCatalog:catalog,annualEvidence:annualEdition?.proof??null,careerEvidence:careerEdition,verifiedDelivery:false,saleApproved:false,additionalPaidTopicCount:0,independentPaidValueApproved:false,binding:exact.binding,proof:base.proof,profile:{birthDate:packet.calculationInput.birthDate,birthTime:packet.calculationInput.birthTime,mbti:/^[IE][NS][TF][JP]$/.test(packet.person.mbti)?packet.person.mbti:null},summary:base.proof.structure==='expression-mediation'?['함께 쓰는 작업 시간이 부족하다면, 반복 준비를 줄일 수 있는지 살펴보세요.','현실 점검: 새 결과물에 드는 시간과 재료도 함께 비교하세요.']:['여러 사람이 같은 기회를 쓰며 일이 겹친다면, 사용 시간과 역할을 살펴보세요.','현실 점검: 참여자의 동의와 조정 권한이 있어야 합니다.'],summarySources:['전통 해석의 조건부 비교','사용자가 직접 적은 경험과 실행 조건은 종합 판단에 따로 제시'],chapters,catalogue:catalogue(chapters),omittedChapters:Object.keys(topics).filter(k=>!chapters.some(c=>c.id===k))};
 }
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function render(packet,raw,annualRaw){

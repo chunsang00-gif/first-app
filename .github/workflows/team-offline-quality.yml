@@ -39,6 +39,8 @@ jobs:
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-v5-reader-edition-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-v5-source-owned-catalog-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-v4-annual-action-tests.js
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-v5-career-authored-tests.js
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-v5-annual-other-actions-tests.js
           CHROME_BIN="$(PLAYWRIGHT_BROWSERS_PATH=0 node -p "require('playwright').chromium.executablePath()")"
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test PLAYWRIGHT_MODULE=playwright CHROME_PATH="$CHROME_BIN" node qa-money-decision-context-v1-browser-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test PLAYWRIGHT_MODULE=playwright CHROME_PATH="$CHROME_BIN" node qa-money-decision-app-browser-tests.js
