@@ -171,7 +171,7 @@ function clientRender(report){
  for(const output of [client.html,exported]){
   assert(output.includes('6개 장 · 세부 풀이 12개 · 그중 출생월 복습 1개'));
   assert(!output.includes('추가 세부 풀이'));
-  assert(output.includes('새 유료 가치의 검증 결과가 아닙니다.'));
+  assert(output.includes('무료 풀이에 없는 새로운 유료 해석이 그만큼 있다는 뜻은 아닙니다.'));
   assert(output.includes('태어난 날과 2027년을 전통 사주 풀이에서 비교하면 서로 다른 두 가지 관계가 확인됩니다. 다만 직접 맞서거나 짝을 이루는 관계는 아닙니다.'));
   assert(output.includes('태어난 날과 출생 당시의 시간 사이에도 별개의 관계가 나타납니다.'));
   assert(output.includes('어느 관계가 더 강한지, 실제 갈등이나 만남·이별이 생길지는 이 계산만으로 알 수 없습니다.'));

@@ -156,7 +156,7 @@ assert(recap.html.includes('새 출생시간의 독립적인 의미'));
 assert(recap.html.includes('무료 공개된 출생월의 전통적인 기질 풀이'));
 assert(recap.html.includes('실제로 작성된 분석: 6개 장 · 세부 풀이 7개 · 그중 출생월 복습 1개'));
 assert(recap.html.includes('작성 2개 · 출생월 복습 1개'));
-assert(recap.html.includes('작성 수는 기존 무료 설계와 비교한 새 유료 가치의 검증 결과가 아닙니다.'));
+assert(recap.html.includes('위 숫자는 실제 작성된 항목 수입니다. 무료 풀이에 없는 새로운 유료 해석이 그만큼 있다는 뜻은 아닙니다.'));
 assert(!recap.html.includes('추가 세부 풀이'));
 const disclosure={kind:'report-value-disclosure-v1',scope:'delivered',topicCount:7,independentPaidValueApproved:false};
 for(const [key,ids] of Object.entries({
@@ -165,12 +165,12 @@ for(const [key,ids] of Object.entries({
  annualRoleAlreadyNatal:['year_2027.change'],annualPairAlreadyNatal:[]
 })){disclosure[key+'TopicIds']=ids;disclosure[key+'TopicCount']=ids.length;}
 const shown=run('ISFP',null,false,false,true,null,disclosure).html;
-assert(shown.includes('무료 해석 근거와 겹침 2개'));
-assert(shown.includes('사주와 입력 MBTI 비교 1개'));
-assert(shown.includes('중복 분류될 수 있습니다'));
+assert(shown.includes('무료 풀이와 근거 일부가 겹치는 항목 2개'));
+assert(shown.includes('사주와 입력하신 MBTI를 비교한 항목 1개'));
+assert(shown.includes('한 항목이 여러 분류에 들어갈 수 있으므로'));
 assert(!shown.includes('year_2027.change'));
 const bad=structuredClone(disclosure);bad.knownPublicSourceOverlapTopicIds.push('year_2027.change');
-assert(run('ISFP',null,false,false,true,null,bad).html.includes('무료 풀이 및 직접 입력한 선호가 포함될 수 있습니다'));
+assert(run('ISFP',null,false,false,true,null,bad).html.includes('무료 풀이와 겹치는 근거 또는 입력하신 선호에 관한 설명이 포함될 수 있습니다'));
 
 assert(!recap.html.includes('href="#topic-saju_core-1"'),
  'already FREE month text cannot be added to the premium-only topic navigation');

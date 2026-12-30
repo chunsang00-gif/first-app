@@ -212,9 +212,9 @@ async function probe(){
      assert.equal(await page.locator('#reportCheckoutSection').count(),0);
      assert.match(await page.locator('#coverageSalesNotice').innerText(),/결제나 유료 AI 생성 요청은 진행하지 않습니다/);
      const candidateDisclosure=await page.locator('#reportBody .report-coverage .report-value-disclosure').innerText();
-     assert.match(candidateDisclosure,/기본 풀이 초안의 근거와 겹침 [1-9][0-9]*개/);
+     assert.match(candidateDisclosure,/기본 풀이 초안과 근거 일부가 겹치는 항목 [1-9][0-9]*개/);
      assert.match(await page.locator('.report-coverage').innerText(),/현재 화면에서는 풀이 본문을 제공하지 않습니다/);
-     assert(candidateDisclosure.includes('중복 분류될 수 있습니다'));
+     assert(candidateDisclosure.includes('한 항목이 여러 분류에 들어갈 수 있으므로'));
      assert(!candidateDisclosure.includes('추가 풀이 후보'));
 
      const assertReport=async(expectedReport,topicCount)=>{
@@ -236,17 +236,17 @@ async function probe(){
       const repeats=value.sameNatalPairAlreadyDeliveredTopicIds;
       assert.equal(await page.locator('#reportBody .annual-repeat-note').count(),repeats.length);
       if(repeats.length){
-       assert(shownDisclosure.includes('다른 본문과 같은 두 전통 분류를 2027년에도 사용 '+repeats.length+'개'));
+       assert(shownDisclosure.includes('다른 장에서 다룬 두 전통 분류를 2027년 풀이에도 적용한 항목 '+repeats.length+'개'));
        for(const id of repeats){
         const [chapter]=id.split('.');
         assert.match(await page.locator('#detail-'+chapter+' .annual-repeat-note').textContent(),/새로운 분류가 두 개 늘어난 것은 아닙니다/);
        }
       }
-      assert(shownDisclosure.includes('무료 해석 근거와 겹침 '+value.knownPublicSourceOverlapTopicCount+'개'));
-      assert(shownDisclosure.includes('중복 분류될 수 있습니다'));
+      assert(shownDisclosure.includes('무료 풀이와 근거 일부가 겹치는 항목 '+value.knownPublicSourceOverlapTopicCount+'개'));
+      assert(shownDisclosure.includes('한 항목이 여러 분류에 들어갈 수 있으므로'));
       assert(!shownDisclosure.includes('saju_core.strength'));
       if(value.selfReportedOnlyTopicCount)
-       assert(shownDisclosure.includes('직접 입력한 MBTI 선호만 설명 '+value.selfReportedOnlyTopicCount+'개'));
+       assert(shownDisclosure.includes('입력하신 MBTI 선호만 설명한 항목 '+value.selfReportedOnlyTopicCount+'개'));
 
       // Detail sections use content-visibility:auto: exact offscreen
       // DOM content is checked first, then actual viewport presentation.

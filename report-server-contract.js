@@ -275,6 +275,8 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
   throw Error('NATIVE_BUYER_WRITER_NOT_GENERATION_OPTION');
  if(options!=null&&['paidNativeEarningReader','paidNativeWorkstyleReader'].some(k=>k in Object(options)))
   throw Error('NATIVE_DOMAIN_WRITER_NOT_GENERATION_OPTION');
+ if(options!=null&&'paidNativeAnnualChangeReader' in Object(options))
+  throw Error('NATIVE_ANNUAL_WRITER_NOT_GENERATION_OPTION');
  // Offline test-only compiler markers are not generation modes.
  // Refuse them before reading checkpoints, calculating a chart or calling any callback.
  if(options!=null&&'qaRelationshipClosenessReaderPreview' in Object(options))
@@ -508,6 +510,37 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
  // Preserve complete earlier paragraphs: later sentences can contain the repeated
  // consequence or advice. No extra model call is used to summarize or rewrite them.
  const priorSections=[];
+ // Reconstruct the exact annual source task from the real calculated
+ // packet on resume. A checkpoint with current identity must also retain
+ // the exact native row when this source-owned reader is eligible.
+ const annualScopeRequest=ids=>({
+  stage:'body',facts:packet,requestedSections:ids,paidAnnualNatalRepeat:true,
+  ...(coverage.omitted.some(item=>item.reason==='annual-work-comparison-in-year')?
+   {annualWorkInYearRef:require('./report-paid-annual-reading').workComparisonInYear(editorialBlueprint)}:{}),
+  analysisGuidance:{...analysisGuidance.forRequest(ids,packet.person?.mbti),editorialBlueprint:Object.fromEntries(ids.map(id=>[id,editorialBlueprint[id]]))}
+ });
+ const assertNativeAnnualRow=(req,sections)=>{
+  if(!req)return;
+  const helper=require('./report-native-annual-reader'),eq=require('node:util').isDeepStrictEqual;
+  if(!helper.enabled(req))throw Error('NATIVE_ANNUAL_CHECKPOINT_SCOPE');
+  const compiled=require('./report-generation-request').compile(req);
+  const task=compiled.task?.chapters?.year_2027?.topics?.change;
+  const proof=helper.build(req.facts,task,compiled.source);
+  if(!proof||!eq(proof,task.sourceOwnedNativeAnnualChangeReader))throw Error('NATIVE_ANNUAL_CHECKPOINT_PROOF');
+  const section=sections.find(s=>s.id==='year_2027');
+  const i=section?.bodyTopics?.indexOf('change')??-1;
+  if(i<0||section.bodyTopics.filter(t=>t==='change').length!==1||
+     section.bodyLabels?.[i]!==proof.label||section.body?.[i]!==proof.text||
+     !eq(require('./report-source-ledger').usedPaths(section,'change'),proof.sourceRefs))
+   throw Error('NATIVE_ANNUAL_CHECKPOINT_ROW_DRIFT');
+  const evidence='change: '+proof.sourceRefs.map(ref=>{
+   const row=compiled.source[ref];
+   if(!row)throw Error('NATIVE_ANNUAL_CHECKPOINT_SOURCE');
+   return row.position?ref+' ('+row.position+' '+row.stem+' '+row.tenGod+')':ref;
+  }).join('; ')+' / 해석: '+proof.interpretation+' / 조건: '+proof.condition+' / 한계: '+proof.limit;
+  if(!eq(section.evidence?.filter(x=>typeof x==='string'&&x.startsWith('change: ')),[evidence]))
+   throw Error('NATIVE_ANNUAL_CHECKPOINT_ROW_DRIFT');
+ };
  // Resume is opt-in. Only a contiguous prefix of the current generation plan
  // may be reused; every cached section must pass the same structural checks.
  if(!Array.isArray(resumeBatches)||resumeBatches.length>groups.length)throw Error('Invalid QA resume batch count');
@@ -519,6 +552,11 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
   const verified=validateBatch({sections:batch.sections},ids);
   const factual=quality.verifyEvidenceAgainstFacts({sections:verified.sections},packet);
   if(factual.errors.length)throw Error('QA resume factual mismatch: '+factual.errors.join('; '));
+  if(wholeNatal&&JSON.stringify(ids)==='["year_2027"]'){
+   const req=annualScopeRequest(ids);
+   if(require('./report-native-annual-reader').qualify(req))
+    assertNativeAnnualRow({...req,paidNativeAnnualChangeReader:true},verified.sections);
+  }
   if(require('./report-grounding-review').inspect(verified,packet).blockingErrors.length)
    throw Error('QA resume has non-specific interpretation');
   const editable=require('./report-editorial');
@@ -720,13 +758,17 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
     if(ids.includes(id)&&readers.qualify(bodyRequest,id))
      bodyRequest=require('./report-instruction-audit').assert({...bodyRequest,[flag]:true});
   }
+  if(wholeNatal&&JSON.stringify(ids)==='["year_2027"]'&&require('./report-native-annual-reader').qualify(bodyRequest))
+   bodyRequest=require('./report-instruction-audit').assert({...bodyRequest,paidNativeAnnualChangeReader:true});
   const nativeScope=wholeNatal&&ids.some(id=>id==="career"||id==="relationship");
   const nativeRequest=nativeScope?structuredClone(bodyRequest):null;
   const concreteRequest=bodyRequest.paidNativeEarningReader===true||bodyRequest.paidNativeWorkstyleReader===true
    ?structuredClone(bodyRequest):null;
+  const annualRequest=bodyRequest.paidNativeAnnualChangeReader===true?structuredClone(bodyRequest):null;
   const modelResult=await callModel(bodyRequest);
   let result=validateBatch(enforceAnnualEvidenceLimits(modelResult,editorialBlueprint,packet),ids);
   assertBatchFactual(result,ids);
+  assertNativeAnnualRow(annualRequest,result.sections);
   if(wholeNatal){
    const roles=new Map(require('./report-fact-bindings').build(packet).map(row=>[row.id,row.tenGod]));
    for(const section of result.sections)require('./report-paid-concrete-readings').edit(section,roles,concreteRequest);

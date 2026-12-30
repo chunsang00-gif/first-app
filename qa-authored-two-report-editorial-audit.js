@@ -27,7 +27,7 @@ async function audit(){
   assert(refs.every(r=>row.refs.includes(r)));
   if(base.sourceRefs)assert.deepEqual(base.sourceRefs,refs);
   for(const x of prior)assert(base.text.includes(x),id+' prior '+x);
-  for(const x of actual)assert(row.text.includes(x),id+' actual '+x);
+  if(id==='year_2027.change')require('./qa-native-domain-overlap-proof').assertDelivered(packet,id,row,actual,p.requests.find(q=>q.stage==='body'&&q.chapters.includes('year_2027'))?.chapters);else for(const x of actual)assert(row.text.includes(x),id+' actual '+x);
   return {id,refs:row.refs,priorRefs:refs,classification:'prior-free-meaning-overlap',priorText:base.text,deliveredText:row.text};
  }
  const overlapping=[

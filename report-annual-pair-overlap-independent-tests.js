@@ -81,7 +81,7 @@ function omit(r,id){const {section,index}=find(r,id);section.bodyTopics.splice(i
     assert(!require('./report-value-disclosure').validate(bad.meta.deliveryContract.valueDisclosure,{scope:'delivered',topicIds:allIds}));
     mutations++;
    }
-   assert(html.includes('다른 본문과 같은 두 전통 분류를 2027년에도 사용'),'v2 export explicit nonexclusive repeat');
+   assert(html.includes('다른 장에서 다룬 두 전통 분류를 2027년 풀이에도 적용한 항목'),'v2 export explicit nonexclusive repeat');
    assert(html.includes('class="annual-repeat-note"'),'v2 export per-topic note');
    assert(!oldHtml.includes('class="annual-repeat-note"'),'legacy does not invent a repeat receipt');
    const body=find(report,annual).section.body[find(report,annual).index];

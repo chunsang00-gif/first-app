@@ -14,7 +14,7 @@ async function audit(){
   const row=delivered.get(id);assert(row&&old);assert(refs.every(ref=>row.refs.includes(ref)));
   if(old.sourceRefs)assert.deepEqual(old.sourceRefs,refs);
   for(const word of before)assert(old.text.includes(word));
-  require('./qa-native-domain-overlap-proof').assertDelivered(packet,id,row,after);
+  require('./qa-native-domain-overlap-proof').assertDelivered(packet,id,row,after,run.requests.find(q=>q.stage==='body'&&q.chapters.includes('year_2027'))?.chapters);
   return {id,refs:row.refs,priorRefs:refs,classification:'prior-free-meaning-overlap',priorText:old.text,deliveredText:row.text};
  }
  const overlaps=[

@@ -388,17 +388,17 @@ function verifiedTopicHeadingHtml(section,index,report,gate){
 }
 // Counts classify overlapping sources, not an independently valuable remainder.
 const valueLabels=[
- ['knownPublicSourceOverlap','무료 해석 근거와 겹침',['saju_core.strength','year_2027.change','money.earning','career.workstyle']],
- ['selfReportedOnly','직접 입력한 MBTI 선호만 설명',['mbti_contradiction.information','mbti_contradiction.judgment','mbti_contradiction.energy','mbti_contradiction.planning']],
- ['frameworkComparison','사주와 입력 MBTI 비교',['mbti_contradiction.agreement','mbti_contradiction.difference']],
- ['annualRoleAlreadyNatal','출생 계산에도 있는 역할을 2027년에도 사용',['year_2027.change','year_2027_money.change','year_2027_career.change']],
- ['annualPairAlreadyNatal','출생 계산에도 있는 관계를 2027년에도 사용',['year_2027.impact','year_2027_relationship.change']]
+ ['knownPublicSourceOverlap','무료 풀이와 근거 일부가 겹치는 항목',['saju_core.strength','year_2027.change','money.earning','career.workstyle']],
+ ['selfReportedOnly','입력하신 MBTI 선호만 설명한 항목',['mbti_contradiction.information','mbti_contradiction.judgment','mbti_contradiction.energy','mbti_contradiction.planning']],
+ ['frameworkComparison','사주와 입력하신 MBTI를 비교한 항목',['mbti_contradiction.agreement','mbti_contradiction.difference']],
+ ['annualRoleAlreadyNatal','출생 풀이에 나온 역할을 2027년에도 적용한 항목',['year_2027.change','year_2027_money.change','year_2027_career.change']],
+ ['annualPairAlreadyNatal','출생 풀이에 나온 관계를 2027년에도 적용한 항목',['year_2027.impact','year_2027_relationship.change']]
 ];
-const valueFallback='무료 풀이 및 직접 입력한 선호가 포함될 수 있습니다.';
-const repeatLabel='다른 본문과 같은 두 전통 분류를 2027년에도 사용';
+const valueFallback='무료 풀이와 겹치는 근거 또는 입력하신 선호에 관한 설명이 포함될 수 있습니다.';
+const repeatLabel='다른 장에서 다룬 두 전통 분류를 2027년 풀이에도 적용한 항목';
 const repeatTargets=['year_2027_money.change','year_2027_career.change'];
 function valueDisclosureText(value,scope,topicCount,allowedIds){
- const fallback=scope==='candidate'?'기본 풀이 초안과 겹치는 근거 및 직접 입력한 선호가 포함될 수 있습니다.':valueFallback,v2=value?.kind==='report-value-disclosure-v2'&&scope==='delivered';
+ const fallback=scope==='candidate'?'기본 풀이 초안과 겹치는 근거 또는 입력하신 선호에 관한 설명이 포함될 수 있습니다.':valueFallback,v2=value?.kind==='report-value-disclosure-v2'&&scope==='delivered';
  if((!v2&&value?.kind!=='report-value-disclosure-v1')||value.scope!==scope||
     value.topicCount!==topicCount||!Number.isInteger(topicCount)||topicCount<0||
     value.independentPaidValueApproved!==false||!(allowedIds instanceof Set)||
@@ -415,7 +415,7 @@ function valueDisclosureText(value,scope,topicCount,allowedIds){
   const ids=value[key+'TopicIds'],count=value[key+'TopicCount'];
   if(!Array.isArray(ids)||!Number.isInteger(count)||count!==ids.length||
      new Set(ids).size!==ids.length||ids.some(id=>!allowedIds.has(id)||!eligible.includes(id)))return fallback;
-  if(count)lines.push((scope==='candidate'&&key==='knownPublicSourceOverlap'?'기본 풀이 초안의 근거와 겹침':label)+' '+count+'개');
+  if(count)lines.push((scope==='candidate'&&key==='knownPublicSourceOverlap'?'기본 풀이 초안과 근거 일부가 겹치는 항목':label)+' '+count+'개');
  }
  if(v2){
   const map=value.sameNatalPairPriorTopics,ids=value.sameNatalPairAlreadyDeliveredTopicIds,ordered=[...allowedIds];
@@ -426,7 +426,7 @@ function valueDisclosureText(value,scope,topicCount,allowedIds){
       allowedIds.has(prior)&&ordered.indexOf(prior)<ordered.indexOf(id))))return fallback;
  }
  return (lines.length?lines.join(' · ')+'. ':'')+
-  '같은 항목이 중복 분류될 수 있습니다. 새로운 유료 풀이의 수나 검수 승인을 뜻하지 않습니다.';
+  '한 항목이 여러 분류에 들어갈 수 있으므로 숫자를 합치면 실제 항목 수와 다를 수 있습니다. 이 숫자는 별도의 유료 해석 가치나 검수 승인이 확인되었다는 뜻이 아닙니다.';
 }
 const named=Object.freeze({
  saju_core:'사주 기본',mbti_contradiction:'사주와 MBTI',
@@ -591,7 +591,7 @@ function build(report){
   (cover.headline?'<h2>'+esc(cover.headline)+'</h2>':'')+
   (cover.description?'<p>'+esc(cover.description)+'</p>':'')+
   '<div class="scope">실제로 작성된 내용: '+summary+'</div>'+
-  (actualTopics===null?'':'<p class="subtle">작성 수는 기존 무료 설계와 비교한 새 유료 가치의 검증 결과가 아닙니다.</p>')+
+  (actualTopics===null?'':'<p class="subtle">위 숫자는 실제 작성된 항목 수입니다. 무료 풀이에 없는 새로운 유료 해석이 그만큼 있다는 뜻은 아닙니다.</p>')+
   (disclosure?'<p class="subtle report-value-disclosure">'+esc(disclosure)+'</p>':'')+
   (keys.length?'<div class="keywords">'+keys.map(k=>'<span>#'+esc(k.replace(/^#+/,''))+'</span>').join('')+'</div>':'')+
   table+'</header>'+choiceShortcuts+

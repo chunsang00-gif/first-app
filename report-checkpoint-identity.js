@@ -28,7 +28,10 @@ const files=[
  'report-paid-core-two-choice-value.js','report-paid-final-choice-application.js',
  'report-kst-synthesis-headlines.js',
  'report-native-domain-readers.js','report-native-domain-reader-copy.json','report-money-earning-reader-v2.js',
- 'report-career-workstyle-reader-v2.js'
+ 'report-career-workstyle-reader-v2.js',
+ 'report-native-annual-reader.js','report-native-annual-reader-copy.json',
+ 'report-annual-change-reader-v2.js','report-paid-annual-integrated-scope.js',
+ 'report-paid-annual-time-layer.js','report-paid-annual-reading.js'
 ];
 const sha=x=>crypto.createHash('sha256').update(x).digest('hex');
 function signature(input,env=process.env){
@@ -44,7 +47,7 @@ function signature(input,env=process.env){
    material.push([f,sha(fs.readFileSync(path.join(__dirname,f)))]);
  const model=String(env.REPORT_MODEL_URL||'').trim()?
   'external:'+String(env.REPORT_MODEL_URL).trim():'openai:'+String(env.REPORT_MODEL||'');
- return sha(JSON.stringify({format:'validated-body-v4-native-domain-authoring',input,model,material,targetYear:2027}));
+ return sha(JSON.stringify({format:'validated-body-v5-native-annual-authoring',input,model,material,targetYear:2027}));
 }
 function resumeBatches(store,jobId,input,env=process.env){
  const record=store.loadCheckpoint(jobId);

@@ -102,7 +102,7 @@ coreRecap.sections[0].bodyTopics=['temperament','strength'];
 coreRecap.sections[0].bodyLabels=['추가 출생시간 풀이','출생월 기본 복습'];
 const recapHtml=exp.build(coreRecap);
 assert(recapHtml.includes('실제로 작성된 내용: 9개 장 · 세부 풀이 18개 · 그중 출생월 복습 1개'));
-assert(recapHtml.includes('작성 수는 기존 무료 설계와 비교한 새 유료 가치의 검증 결과가 아닙니다.'));
+assert(recapHtml.includes('위 숫자는 실제 작성된 항목 수입니다. 무료 풀이에 없는 새로운 유료 해석이 그만큼 있다는 뜻은 아닙니다.'));
 assert(!recapHtml.includes('추가 세부 풀이'));
 const disclosed=structuredClone(coreRecap);
 disclosed.sections.find(s=>s.id==='year_2027').bodyTopics=['change','impact'];
@@ -117,14 +117,14 @@ for(const [prefix,ids] of Object.entries({
 })){d[prefix+'TopicIds']=ids;d[prefix+'TopicCount']=ids.length;}
 disclosed.meta.deliveryContract={valueDisclosure:d};
 const dh=exp.build(disclosed);
-assert(dh.includes('무료 해석 근거와 겹침 2개'));
-assert(dh.includes('직접 입력한 MBTI 선호만 설명 1개'));
-assert(dh.includes('중복 분류될 수 있습니다'));
+assert(dh.includes('무료 풀이와 근거 일부가 겹치는 항목 2개'));
+assert(dh.includes('입력하신 MBTI 선호만 설명한 항목 1개'));
+assert(dh.includes('한 항목이 여러 분류에 들어갈 수 있으므로'));
 assert(!dh.includes('year_2027.change'));
 for(const mut of [x=>x.knownPublicSourceOverlapTopicIds.push('year_2027.change'),x=>x.knownPublicSourceOverlapTopicCount=4,x=>x.independentPaidValueApproved=true,x=>x.selfReportedOnlyTopicIds=['money.absent']]){
  const bad=structuredClone(disclosed);mut(bad.meta.deliveryContract.valueDisclosure);
- assert(!exp.build(bad).includes('무료 해석 근거와 겹침 2개'));
- assert(exp.build(bad).includes('무료 풀이 및 직접 입력한 선호가 포함될 수 있습니다'));
+ assert(!exp.build(bad).includes('무료 풀이와 근거 일부가 겹치는 항목 2개'));
+ assert(exp.build(bad).includes('무료 풀이와 겹치는 근거 또는 입력하신 선호에 관한 설명이 포함될 수 있습니다'));
 }
 
 assert(recapHtml.includes('class="topic free-month-recap" id="part-1-topic-2"'));

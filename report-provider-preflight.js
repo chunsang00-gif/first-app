@@ -55,6 +55,13 @@ function inspect(prompt,payload,schema){
     return ['teamwork-v2-reader-canonical-task-drift'];
   }
  }catch{return ['teamwork-v2-reader-scope-unverified'];}
+ try{
+  if(require('./report-native-annual-reader').enabled(prompt)){
+   const canonical=writer.compile(prompt);
+   if(!require('node:util').isDeepStrictEqual(canonical.task?.chapters?.year_2027?.topics?.change,payload.task?.chapters?.year_2027?.topics?.change))
+    return ['native-annual-canonical-task-drift'];
+  }
+ }catch{return ['native-annual-scope-unverified'];}
  try{writer.coreHourReaderPreview(prompt);}
  catch{return ['core-hour-v2-reader-scope-unverified'];}
  try{
@@ -139,6 +146,8 @@ function inspect(prompt,payload,schema){
    const slot=slots[topic];
    if(!directive||!slot){note('body-topic-missing:'+id+'/'+topic);continue}
    const active=directive.mode!=='state-limits';
+   if(Object.hasOwn(directive,'sourceOwnedNativeAnnualChangeReader')&&(!active||id!=='year_2027'||topic!=='change'||!Object.hasOwn(prompt,'paidNativeAnnualChangeReader')))
+    note('native-annual-scope-unverified:'+id+'/'+topic);
    if(Object.hasOwn(directive,'qaAnnualChangeReaderV2')&&(!active||id!=='year_2027'||topic!=='change'||!Object.hasOwn(prompt,'qaAnnualChangeReaderPreview')))
     note('annual-change-v2-scope-unverified');
    if(Object.hasOwn(directive,'qaRelationshipClosenessReaderV2')&&(!active||id!=='relationship'||topic!=='closeness'||!Object.hasOwn(prompt,'qaRelationshipClosenessReaderPreview')))
@@ -529,7 +538,30 @@ function inspect(prompt,payload,schema){
       note('annual-change-v2-source-or-enums-drift');
     }catch{note('annual-change-v2-source-unverified');}
    }
-   const expectedWireRefs=annualChange?.sourceRefs||teamwork?.sourceRefs||nativeBuyerSpending?.sourceRefs||nativeDomain?.sourceRefs||moneySpending?.sourceRefs||coreHour?.sourceRefs||moneyEarning?.sourceRefs||workstyle?.sourceRefs||hour?.sourceRefs||triad?.sourceRefs||career?.sourceRefs||handover?.sourceRefs||stress?.sourceRefs||storage?.sourceRefs||growth?.sourceRefs||expression?.sourceRefs||recap?.basis?.refs||[...refs];
+   let nativeAnnual=null;
+   if(Object.hasOwn(directive,'sourceOwnedNativeAnnualChangeReader')||
+      (id==='year_2027'&&topic==='change'&&Object.hasOwn(prompt,'paidNativeAnnualChangeReader'))){
+    try{
+     const reader=require('./report-native-annual-reader');
+     if(id!=='year_2027'||topic!=='change'||!reader.enabled(prompt))
+      throw Error('native-annual-scope');
+     nativeAnnual=directive.sourceOwnedAnnualIntegratedScope?reader.build(prompt.facts,directive,payload.source):null;
+     const exact=(field,value)=>require('node:util').isDeepStrictEqual(field?.enum,[value]);
+     if(!nativeAnnual||!require('node:util').isDeepStrictEqual(nativeAnnual,directive.sourceOwnedNativeAnnualChangeReader)||
+        nativeAnnual.kind!=='verified-native-annual-change-reader-v1'||
+        !require('node:util').isDeepStrictEqual(nativeAnnual.sourceRefs,['facts.annualTenGods'])||
+        !refs.has('facts.annualTenGods')||
+        (task.anchor===topic?(slot.type!=='object'||Object.hasOwn(slot,'anyOf')):
+         (!Array.isArray(slot.anyOf)||slot.anyOf.length!==2||
+          !slot.anyOf.some(x=>x.type==='null')||!slot.anyOf.some(x=>x.type==='object')))||
+        basis.refs?.minItems!==1||basis.refs?.maxItems!==1||
+        !exact(leaf.properties?.label,nativeAnnual.label)||!exact(leaf.properties?.text,nativeAnnual.text)||
+        !exact(basis.interpretation,nativeAnnual.interpretation)||!exact(basis.condition,nativeAnnual.condition)||
+        !exact(basis.limit,nativeAnnual.limit))
+      note('native-annual-source-or-enums-drift');
+    }catch{note('native-annual-scope-unverified');}
+   }
+   const expectedWireRefs=nativeAnnual?.sourceRefs||annualChange?.sourceRefs||teamwork?.sourceRefs||nativeBuyerSpending?.sourceRefs||nativeDomain?.sourceRefs||moneySpending?.sourceRefs||coreHour?.sourceRefs||moneyEarning?.sourceRefs||workstyle?.sourceRefs||hour?.sourceRefs||triad?.sourceRefs||career?.sourceRefs||handover?.sourceRefs||stress?.sourceRefs||storage?.sourceRefs||growth?.sourceRefs||expression?.sourceRefs||recap?.basis?.refs||[...refs];
    if(hour&&(hour.kind!=='buyer-choice-hour-symbolic-extension-v1'||
       hour.distinctFromFreeVisibleNatal!==true||
       expectedWireRefs.length!==2||

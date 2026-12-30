@@ -356,7 +356,7 @@ const active=n=>screens[n-1].classList.contains('active');
  assert.match(markup,/현재 유료 판매 불가/);
  assert.match(markup,/지금은 구성안만 확인할 수 있습니다/);
  assert.match(markup,/현재 화면에서는 풀이 본문을 제공하지 않습니다/);
- assert(!/이미 무료 공개|무료 풀이 및 직접 입력한 선호/.test(markup));
+ assert(!/이미 무료 공개|무료 풀이 및 직접 입력한 선호|무료 풀이와 겹치는 근거 또는 입력하신 선호/.test(markup));
  assert(!Object.hasOwn(view,'readingSample')&&!Object.hasOwn(view,'interpretivePreviews'));
  assert(!markup.includes('태어난 시간의 겉글자가 안쪽 글자를 제약합니다.'));
  assert(!markup.includes('풀이 본문은 결제를 확인한 뒤 제공합니다.'),

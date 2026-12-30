@@ -546,6 +546,7 @@ function compile(prompt){
  const coreHourPreview=coreHourReaderPreview(prompt);
  const workstylePreview=workstyleReaderPreview(prompt);
  const annualChangePreview=annualChangeReaderPreview(prompt);
+ const nativeAnnual=require('./report-native-annual-reader'),nativeAnnualChange=nativeAnnual.enabled(prompt);
  const moneyEarningPreview=moneyEarningReaderPreview(prompt);
  const moneySpendingPreview=moneySpendingReaderPreview(prompt);
  const nativeDomain=require('./report-native-domain-readers');
@@ -1083,6 +1084,10 @@ function compile(prompt){
          source[integrated.sourceRef].stemTenGod!==integrated.annualGod)
        throw Error('PAID_ANNUAL_INTEGRATED_SCOPE_UNVERIFIED');
       topic.sourceOwnedAnnualIntegratedScope=integrated;
+      if(nativeAnnualChange){
+       const candidate=nativeAnnual.build(prompt.facts,topic,source);
+       if(candidate)topic.sourceOwnedNativeAnnualChangeReader=candidate;
+      }
       if(annualChangePreview){
        const candidate=require('./report-annual-change-reader-v2').build(prompt.facts,topic,source);
        if(candidate)topic.qaAnnualChangeReaderV2=candidate;
@@ -1210,6 +1215,8 @@ function compile(prompt){
     }
    }
   }
+  if(nativeAnnualChange&&!task.chapters.year_2027?.topics?.change?.sourceOwnedNativeAnnualChangeReader)
+   throw Error('NATIVE_ANNUAL_READER_PROOF_REQUIRED');
   if(nativeEarning&&!task.chapters.money?.topics?.earning?.sourceOwnedNativeEarningReader||
      nativeWorkstyle&&!task.chapters.career?.topics?.workstyle?.sourceOwnedNativeWorkstyleReader)
    throw Error('NATIVE_DOMAIN_READER_PROOF_REQUIRED');
@@ -2515,6 +2522,17 @@ function schema(prompt,transport){
      '이 명식의 한정된 작성 경계: '+proof.writerBoundary+
      ' 금전·직업의 별도 장이 누락되더라도 자원을 모으거나 일이 잘 풀리는 사건을 창작하지 않는다. '+
      '새 소제목이나 추가 유료 문단을 만들지 않고 이 change 문단의 원래 목적에 맞게 설명한다.';
+    if(task.sourceOwnedNativeAnnualChangeReader){
+     const h=require('./report-native-annual-reader'),fixed=task.sourceOwnedNativeAnnualChangeReader;
+     const fresh=h.build(prompt.facts,task,payload.source);
+     if(!h.enabled(prompt)||!require('node:util').isDeepStrictEqual(fixed,fresh)||
+        fixed.kind!=='verified-native-annual-change-reader-v1'||JSON.stringify(fixed.sourceRefs)!=='["facts.annualTenGods"]')
+      throw Error('NATIVE_ANNUAL_READER_SCHEMA_DRIFT');
+     p.properties.label.enum=[fixed.label];p.properties.text.enum=[fixed.text];
+     basis.properties.refs.items.enum=[...fixed.sourceRefs];
+     basis.properties.refs.minItems=1;basis.properties.refs.maxItems=1;
+     for(const k of ['interpretation','condition','limit'])basis.properties[k].enum=[fixed[k]];
+    }
     if(task.qaAnnualChangeReaderV2){
      const fixed=task.qaAnnualChangeReaderV2;
      const fresh=require('./report-annual-change-reader-v2').build(prompt.facts,task,payload.source);
@@ -3441,6 +3459,14 @@ function restoreEvidence(value,prompt){
         JSON.stringify(task.sourceOwnedAnnualIntegratedScope)!==JSON.stringify(actual)||
         !b.refs.includes(actual.sourceRef))
       throw Error('AI report service general annual meaning lacks original yearly source: '+id+':'+topic);
+     if(task.sourceOwnedNativeAnnualChangeReader){
+      const h=require('./report-native-annual-reader'),fixed=task.sourceOwnedNativeAnnualChangeReader;
+      const fresh=h.build(prompt.facts,task,payload.source);
+      if(!h.enabled(prompt)||!require('node:util').isDeepStrictEqual(fixed,fresh)||
+         fixed.kind!=='verified-native-annual-change-reader-v1'||!require('node:util').isDeepStrictEqual(b.refs,fixed.sourceRefs)||
+         p.label!==fixed.label||p.text!==fixed.text||b.interpretation!==fixed.interpretation||b.condition!==fixed.condition||b.limit!==fixed.limit)
+       throw Error('NATIVE_ANNUAL_READER_RESPONSE_MISMATCH');
+     }
      if(task.qaAnnualChangeReaderV2){
       const fixed=task.qaAnnualChangeReaderV2;
       const fresh=require('./report-annual-change-reader-v2').build(prompt.facts,task,payload.source);
