@@ -201,7 +201,80 @@ async function qaHandler(req,res){
  return json(res,202,{status:'processing',message:'One QA attempt started; no automatic retry'});
 }
 
-async function handler(req,res){try{if(req.url.split('?')[0]==='/api/internal/report-qa')return await qaHandler(req,res);if(req.method==='GET'&&req.url.split('?')[0]==='/api/health'){const c=diagnostics.configuration();return json(res,200,{status:'ok',reportServiceConfigured:c.configured,premiumSalesReady:paymentSalesReady(),reportGenerationEnabled:(localMockEnabled(req)||paymentSalesReady())&&c.configured,configurationIssues:c.issues,deployCommit:process.env.RENDER_GIT_COMMIT||process.env.GIT_COMMIT||null})}if(req.method==='GET'&&req.url==='/api/checkout/config'){
+
+// Internal editorial-only preview. The caller supplies original input and
+// pending author drafts, never a trusted calculation packet or paid job.
+// Keep all safeguards independent of the live report / checkout path.
+const V6_PREVIEW_PATH='/api/internal/v6-editorial-preview',V6_PREVIEW_MAX_BYTES=200000;
+const V6_INPUT_FIELDS=new Set(['calendar','gender','mbti','birthDate','birthTime','unknownBirthTime','leapMonth','readerDecision','decisionContext','birthCountry','name','birthplace']);
+function v6PreviewAllowed(req){
+ const socket=req.socket,headers=req.headers||{};
+ const loopback=['127.0.0.1','::1','::ffff:127.0.0.1'].includes(socket?.remoteAddress);
+ const host=String(headers.host||'').toLowerCase();
+ const expectedHosts=['127.0.0.1','localhost','[::1]'].map(h=>h+':'+socket?.localPort);
+ return req.url===V6_PREVIEW_PATH&&process.env.V6_EDITORIAL_PREVIEW_ENABLED==='1'&&
+  ['test','development'].includes(process.env.NODE_ENV)&&
+  !Object.keys(process.env).some(k=>k==='RENDER'||k.startsWith('RENDER_'))&&
+  loopback&&Number.isSafeInteger(socket?.localPort)&&expectedHosts.includes(host)&&
+  !Object.keys(headers).some(k=>k==='origin'||k==='forwarded'||k.startsWith('x-forwarded-')||k==='x-real-ip'||k.startsWith('access-control-request-'))&&
+  !['cross-site','same-site'].includes(headers['sec-fetch-site']);
+}
+function readV6PreviewBody(req){
+ return new Promise((resolve,reject)=>{
+  const fail=code=>{reject(code);req.resume()};
+  if(Number(req.headers['content-length'])>V6_PREVIEW_MAX_BYTES)return fail('too-large');
+  let bytes=0,chunks=[],stopped=false;
+  req.on('data',chunk=>{
+   if(stopped)return;
+   bytes+=chunk.length;
+   if(bytes>V6_PREVIEW_MAX_BYTES){stopped=true;chunks=[];return fail('too-large')}
+   chunks.push(chunk);
+  });
+  req.on('error',()=>reject('invalid-json'));
+  req.on('aborted',()=>reject('invalid-json'));
+  req.on('end',()=>{
+   if(stopped)return;
+   try{resolve(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Buffer.concat(chunks))))}
+   catch{reject('invalid-json')}
+  });
+ });
+}
+const v6Plain=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
+async function v6PreviewHandler(req,res){
+ if(!v6PreviewAllowed(req))return json(res,404,{status:'not-found'});
+ if(req.method!=='POST')return json(res,405,{status:'blocked',code:'METHOD_NOT_ALLOWED'});
+ if(!/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(req.headers['content-type']||'')||
+    (req.headers['content-encoding']&&req.headers['content-encoding']!=='identity'))
+  return json(res,415,{status:'blocked',code:'JSON_REQUIRED'});
+ let value;
+ try{value=await readV6PreviewBody(req)}
+ catch(code){return json(res,code==='too-large'?413:400,{status:'blocked',code:code==='too-large'?'PREVIEW_TOO_LARGE':'INVALID_JSON'})}
+ if(!v6Plain(value)||Object.keys(value).length!==2||!Object.hasOwn(value,'analysisInput')||!Object.hasOwn(value,'authors')||
+    !v6Plain(value.analysisInput)||!Array.isArray(value.authors)||value.authors.length>35||
+    Object.keys(value.analysisInput).some(k=>!V6_INPUT_FIELDS.has(k))||
+    (Object.hasOwn(value.analysisInput,'mbti')&&typeof value.analysisInput.mbti!=='string'))
+  return json(res,400,{status:'blocked',code:'INVALID_PREVIEW_REQUEST'});
+ try{
+  const input={...value.analysisInput};
+  if(validateInput(input).length)return json(res,422,{status:'blocked',code:'INVALID_CALCULATION_INPUT'});
+  if(input.unknownBirthTime)input.birthTime='12:00';
+  const packet=facts.build(input,2027);
+  if(packet.status!=='ready')return json(res,422,{status:'blocked',code:'CALCULATION_UNAVAILABLE'});
+  const preview=require('./report-v6-editorial-preview'),candidate=preview.compose(packet,value.authors);
+  if(!candidate||candidate.saleApproved!==false||candidate.verifiedDelivery!==false||
+     candidate.completedNormalReport!==false||candidate.additionalPaidTopicCount!==0)
+   return json(res,422,{status:'blocked',code:'EDITORIAL_PREVIEW_UNAVAILABLE'});
+  const html=preview.render(packet,value.authors);
+  if(typeof html!=='string')return json(res,422,{status:'blocked',code:'EDITORIAL_PREVIEW_UNAVAILABLE'});
+  // No input, source packet, customer record, payment/job IDs or raw draft
+  // JSON in the reply. Only escaped editorial HTML and non-sale metadata.
+  return json(res,200,{status:'editorial-preview',kind:candidate.kind,counts:candidate.counts,
+   editorialStatus:candidate.editorialStatus,saleApproved:false,verifiedDelivery:false,
+   completedNormalReport:false,additionalPaidTopicCount:0,html});
+ }catch{return json(res,500,{status:'error',code:'EDITORIAL_PREVIEW_ERROR'})}
+}
+
+async function handler(req,res){try{if(req.url.split('?')[0]===V6_PREVIEW_PATH)return await v6PreviewHandler(req,res);if(req.url.split('?')[0]==='/api/internal/report-qa')return await qaHandler(req,res);if(req.method==='GET'&&req.url.split('?')[0]==='/api/health'){const c=diagnostics.configuration();return json(res,200,{status:'ok',reportServiceConfigured:c.configured,premiumSalesReady:paymentSalesReady(),reportGenerationEnabled:(localMockEnabled(req)||paymentSalesReady())&&c.configured,configurationIssues:c.issues,deployCommit:process.env.RENDER_GIT_COMMIT||process.env.GIT_COMMIT||null})}if(req.method==='GET'&&req.url==='/api/checkout/config'){
  // Client key is publishable. Merchant secret and API tokens stay server-only.
  // Never advertise an active checkout unless every existing approval passes.
  if(!paymentSalesReady())return json(res,200,{enabled:false,productMode:'adaptive-v1'});
