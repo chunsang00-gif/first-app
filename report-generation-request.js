@@ -3345,6 +3345,36 @@ function restoreEvidence(value,prompt){
       throw Error('AI report service annual interpretation lacks an actual yearly-to-natal source pair: '+id+':'+topic);
     }
    }
+   // The provider must pass all original citation and prose checks first.
+   // The extra two refs belong exclusively to the recomputed local reader,
+   // not to the provider's citation vocabulary or a new billed paragraph.
+   if(id==='year_2027'&&topic==='change'&&!limited){
+    const fixed=require('./report-paid-annual-time-layer').forTask(prompt.facts,task,payload.source);
+    if(fixed){
+     // Preserve previous source-owned multi-topic heading and reject any
+     // otherwise prohibited original outcome before normalizing this header.
+     if(require('./report-annual-outcome-gate').check({sections:[{
+      id,title:chapter.title,keyJudgment:chapter.keyJudgment,body:[p.label,p.text]
+     }]}).length)
+      throw Error('AI report service annual time-layer outcome prediction');
+     const existingHeader=require('./report-paid-annual-day-context').canonicalHeader(
+      payload.task.chapters[id]?.topics);
+     if(!existingHeader){
+      chapter.title='2027년과 긴 흐름';
+      chapter.keyJudgment=fixed.proof.relationship==='same-pillar'?
+       '한 해와 긴 기간의 전통적 주제가 겹칩니다.':
+       '한 해의 뜻밖의 요구와 책임은 긴 기간의 배움과 도움이라는 주제와 다릅니다.';
+     }
+     p.label=fixed.label;
+     p.text=fixed.text;
+     Object.assign(b,{refs:[...fixed.proof.sourceRefs],
+      interpretation:fixed.proof.relationship==='same-pillar'?
+       '한 해와 긴 기간의 두 글자 및 전통적 분류가 같습니다.':
+       '한 해의 뜻밖의 요구와 책임 및 긴 기간의 배움과 도움은 서로 다른 전통적 분류입니다.',
+      condition:'확인된 긴 기간 하나가 2027년의 전체 입춘 범위를 포함할 때의 비교입니다.',
+      limit:'같거나 다른 전통적 분류로 실제 사건, 강도 또는 개인의 행동을 확정하지 않습니다.'});
+    }
+   }
    chapter.evidence.push(limited
     ?topic+': 직접 판단할 근거 없음 / 한계: '+b.limit
     :topic+': '+b.refs.map(ref=>{const s=payload.source[ref];return s.position?ref+' ('+s.position+' '+s.stem+' '+s.tenGod+')':ref;}).join('; ')+' / 해석: '+b.interpretation+' / 조건: '+b.condition+' / 한계: '+b.limit);

@@ -64,6 +64,15 @@ function reusedBefore(nextIds,blueprint,priorSections,packet){
    const index=section.bodyTopics?.indexOf(topic)??-1;
    if(index<0)continue;
    const permitted=new Set(candidates(section.id,topic,task));
+   // Normal annual time-layer restoration owns two additional local refs.
+   // They remain outside the model's allowedRefs; trace them for reuse only
+   // if the accepted prior reader exactly matches the recomputed version.
+   if(section.id==='year_2027'&&topic==='change'&&compiled&&packet?.facts){
+    const defined=compiled.task?.chapters?.year_2027?.topics?.change;
+    const fixed=require('./report-paid-annual-time-layer').forTask(packet,defined,compiled.source);
+    if(fixed&&(section.body??section.topicConclusions)?.[index]===fixed.text&&section.bodyLabels?.[index]===fixed.label)
+     fixed.proof.sourceRefs.forEach(ref=>permitted.add(ref));
+   }
    const actual=usedPaths(section,topic);
    for(const path of actual){
     if(!permitted.has(path)||!needed.has(path))continue;
