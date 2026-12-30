@@ -55,6 +55,32 @@ function inspect(prompt,payload,schema){
  // The normal native domain authoring scopes are independently rebound
  // to the canonical ordinary task. A forged omission or a citation-narrowing
  // task supplied by the caller cannot stand in for a verified source.
+ try{
+  const h=require('./report-native-career-header'),career=payload.task?.chapters?.career,fresh=h.build(prompt,career,payload.source);
+  if(!eq(fresh,career?.sourceOwnedNativeChapterHeader??null))return ['native-career-header-canonical-drift'];
+  if(fresh){
+   const c=writer.compile(prompt)?.task?.chapters?.career,fields=schema.properties?.chapters?.properties?.career?.properties;
+   if(!eq(c?.sourceOwnedNativeChapterHeader,fresh)||!eq(fields?.title?.enum,[fresh.title])||!eq(fields?.keyJudgment?.enum,[fresh.keyJudgment]))return ['native-career-header-schema-drift'];
+  }
+  if(Object.entries(payload.task?.chapters||{}).some(([id,ch])=>id!=='career'&&Object.hasOwn(ch,h.marker)))
+   return ['native-career-header-scope-unverified'];
+ }catch{return ['native-career-header-scope-unverified'];}
+ try{
+  const headerIds=['year_2027','year_2027_money','year_2027_career'],h=require('./report-native-annual-header');
+  for(const [id,ch] of Object.entries(payload.task?.chapters||{})){
+   if(!headerIds.includes(id)){
+    if(Object.hasOwn(ch,'sourceOwnedNativeAnnualHeader'))return ['native-annual-header-scope-unverified'];
+    continue;
+   }
+   const fresh=h.build(prompt,ch,payload.source,id);
+   if(!eq(fresh,ch.sourceOwnedNativeAnnualHeader??null))return ['native-annual-header-canonical-drift:'+id];
+   if(fresh){
+    const verified=writer.compile(prompt)?.task?.chapters?.[id],fields=schema.properties?.chapters?.properties?.[id]?.properties;
+    if(!eq(verified?.sourceOwnedNativeAnnualHeader,fresh)||!eq(fields?.title?.enum,[fresh.title])||!eq(fields?.keyJudgment?.enum,[fresh.keyJudgment]))
+     return ['native-annual-header-schema-drift:'+id];
+   }
+  }
+ }catch{return ['native-annual-header-scope-unverified'];}
  const nativeDomains=[
   ['money','earning','paidNativeEarningReader','sourceOwnedNativeEarningReader'],
   ['career','workstyle','paidNativeWorkstyleReader','sourceOwnedNativeWorkstyleReader']
@@ -312,9 +338,9 @@ function inspect(prompt,payload,schema){
     const original=annual.canonicalMoneyReader(verified);
     const fixed=nativeExtension||original;
     if(nativeExtension&&(!original||!['label','title','keyJudgment','interpretation','condition','limit'].every(k=>eq(nativeExtension[k],original[k]))||!eq(nativeExtension.sourceRefs,verified?.sourceRefs)))note('annual-money-native-prior-proof-drift');
-    const header=chapters.properties[id]?.properties;
+    const header=chapters.properties[id]?.properties,effective=require('./report-native-annual-header').effective(prompt,task,payload.source,id);
     const exact=(field,value)=>JSON.stringify(field?.enum)===JSON.stringify([value]);
-    if(!fixed||!exact(header?.title,fixed.title)||!exact(header?.keyJudgment,fixed.keyJudgment)||
+    if(!fixed||!effective||!exact(header?.title,effective.title)||!exact(header?.keyJudgment,effective.keyJudgment)||
        !exact(leaf.properties?.label,fixed.label)||!exact(leaf.properties?.text,fixed.text)||
        !exact(basis.interpretation,fixed.interpretation)||!exact(basis.condition,fixed.condition)||!exact(basis.limit,fixed.limit))
      note('annual-money-writer-enums-drift');
@@ -331,15 +357,15 @@ function inspect(prompt,payload,schema){
     const original=annual.canonicalCareerReader(verified);
     const fixed=nativeExtension||original;
     if(nativeExtension&&(!original||!['label','title','keyJudgment','interpretation','condition','limit'].every(k=>eq(nativeExtension[k],original[k]))||!eq(nativeExtension.sourceRefs,verified?.sourceRefs)))note('annual-career-native-prior-proof-drift');
-    const header=chapters.properties[id]?.properties;
+    const header=chapters.properties[id]?.properties,effective=require('./report-native-annual-header').effective(prompt,task,payload.source,id);
     const exact=(field,value)=>JSON.stringify(field?.enum)===JSON.stringify([value]);
-    if(!fixed||!exact(header?.title,fixed.title)||!exact(header?.keyJudgment,fixed.keyJudgment)||
+    if(!fixed||!effective||!exact(header?.title,effective.title)||!exact(header?.keyJudgment,effective.keyJudgment)||
        !exact(leaf.properties?.label,fixed.label)||!exact(leaf.properties?.text,fixed.text)||
        !exact(basis.interpretation,fixed.interpretation)||!exact(basis.condition,fixed.condition)||!exact(basis.limit,fixed.limit))
      note('annual-career-writer-enums-drift');
    }
    if(id==='year_2027'&&['new_triad','root_contrast'].includes(topic)){
-    const header=require('./report-paid-annual-day-context').canonicalHeader(task.topics);
+    const header=require('./report-native-annual-header').effective(prompt,task,payload.source,id);
     const fields=chapters.properties[id]?.properties;
     if(!header||JSON.stringify(fields?.title?.enum)!==JSON.stringify([header.title])||
        JSON.stringify(fields?.keyJudgment?.enum)!==JSON.stringify([header.keyJudgment]))
@@ -399,7 +425,7 @@ function inspect(prompt,payload,schema){
     if(!require('node:util').isDeepStrictEqual(fresh,fixed))note('wealth-growth-source-drift');
     if(fixed){
      const exact=(field,value)=>JSON.stringify(field?.enum)===JSON.stringify([value]);
-     const header=id==='money'?reader.header(task.topics):require('./report-paid-career-decade-reading').canonicalCareerChapterHeader(prompt.facts,task);
+     const header=id==='money'?reader.header(task.topics):require('./report-native-career-header').effective(prompt,task,payload.source);
      const fields=chapters.properties[id]?.properties;
      if(!exact(leaf.properties?.label,fixed.label)||!exact(leaf.properties?.text,fixed.text)||!exact(basis.interpretation,fixed.interpretation)||!exact(basis.condition,fixed.condition)||!exact(basis.limit,fixed.limit)||
        (header&&(!exact(fields?.title,header.title)||!exact(fields?.keyJudgment,header.keyJudgment))))note('wealth-growth-writer-enums-drift');
@@ -427,7 +453,7 @@ function inspect(prompt,payload,schema){
      }catch{note('teamwork-v2-reader-scope-unverified');}
     }
     if(handover){
-     const header=require('./report-paid-career-decade-reading').canonicalCareerChapterHeader(prompt.facts,task);
+     const header=require('./report-native-career-header').effective(prompt,task,payload.source);
      const fields=chapters.properties[id]?.properties;
      if(!header||JSON.stringify(fields?.title?.enum)!==JSON.stringify([header.title])||
         JSON.stringify(fields?.keyJudgment?.enum)!==JSON.stringify([header.keyJudgment]))

@@ -27,4 +27,29 @@ async function run(reverse=false,kst=false,baseline=false,resume=[]){
   return {result,requests,checkpoints,input,network};
  }finally{domain.qualify=oldDomain;summary.qualify=oldSummary;global.fetch=oldFetch;}
 }
-module.exports={run};
+// Separate exact old-vs-current career header proof for the !KST domain
+// comparison only. The native candidate is derived from captured ordinary
+// requests; no product behavior or old provider input is altered.
+function careerHeaderDelta(old,now){
+ const batch=x=>x.requests.find(r=>r.q.requestedSections.includes('career')),before=batch(old),after=batch(now);
+ const chapter=x=>x.p.task.chapters.career;
+ assert(before&&after);assert.equal(chapter(before).sourceOwnedNativeChapterHeader,undefined);
+ const prior=require('./report-paid-career-decade-reading').canonicalCareerChapterHeader(before.q.facts,chapter(before));
+ const h=require('./report-native-career-header'),current=h.build(after.q,chapter(after),after.p.source);
+ assert(current);assert.deepEqual(current,chapter(after).sourceOwnedNativeChapterHeader);assert.deepEqual(current.priorHeader,prior);
+ assert.equal(current.roleKey,'정인|상관');assert.deepEqual(current.sourceRefs,['natal.hour.hidden.癸','natal.year.hidden.丁']);
+ assert.equal(current.additionalPaidTopic,false);assert.equal(current.observedWorkOutcome,false);assert.equal(current.careerOutcomePredicted,false);
+ const oldLiteral={title:'기존 지침과 새 작업 방법',keyJudgment:'가령 새 작업을 검토한다면, ‘기존 지침이나 조언을 어떤 근거로 배워 적용하는지’와 ‘기존 절차 대신 제안한 방법을 어떤 기준으로 검증할지’는 구별해서 살펴볼 질문입니다.'};
+ const newLiteral={title:'새 방법을 제안하기 전에',keyJudgment:'기존 방법을 바꾸려면 그 방법이 막아 주던 실수부터 살펴보세요.'};
+ assert.deepEqual(prior,oldLiteral);assert.deepEqual(h.effective(after.q,chapter(after),after.p.source),newLiteral);
+ for(const [run,request,literal] of [[old,before,oldLiteral],[now,after,newLiteral]]){
+  const section=run.result.report.sections.find(x=>x.id==='career'),cp=run.checkpoints.flatMap(x=>x.sections).find(x=>x.id==='career');
+  const schema=request.s.properties.chapters.properties.career.properties;
+  for(const k of ['title','keyJudgment']){
+   assert.equal(section[k],literal[k]);assert.equal(cp[k],literal[k]);assert.equal(request.raw.chapters.career[k],literal[k]);assert.deepEqual(schema[k].enum,[literal[k]]);
+  }
+ }
+ h.assertSection(after.q,after.p,now.result.report.sections);
+ return {prior:oldLiteral,current:newLiteral};
+}
+module.exports={run,careerHeaderDelta};

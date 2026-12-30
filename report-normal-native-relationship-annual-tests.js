@@ -23,10 +23,54 @@ function apply(before,after){
  }
  return altered;
 }
+// Native annual headers are coupled to the exact current annual body
+// proof. The historical baseline deliberately disables that proof. Pin
+// both old and new literal heads and independently rebuild their sources.
+const annualHeaders={
+ 'money00-full':{'year_2027_money':['2027년 금전에서 살펴볼 조건','출생 때의 반복 비용 관리에 관한 질문과 2027년의 외부 자원 활용에 관한 질문을 구별합니다.','2027년 금전에서 살펴볼 조건','매달 나갈 돈을 남기는 문제와 필요한 돈을 밖에서 마련하는 문제는 별개입니다.']},
+ 'money90-full':{'year_2027_career':['2027년 직업에서 살펴볼 조건','출생 때의 예상 밖의 업무 요청에 관한 질문과 2027년의 정해진 역할과 규칙에 관한 질문을 구별합니다.','2027년 직업에서 살펴볼 조건','뜻밖의 요청을 처리하는 일과 이미 맡은 업무의 절차를 지키는 일은 별개입니다.']},
+ 'money94entp-full':{
+ 'year_2027':['2027년의 결과물 질문','해당 연도의 분류는 실제 성과를 의미하지 않습니다.','2027년 준비한 일을 마치는 조건','준비한 일을 실제 결과로 마치는 방법을 살펴봅니다.'],
+ 'year_2027_money':['2027년 금전에서 살펴볼 조건','출생 때의 방법 변경 제안에 관한 질문과 2027년의 결과물 완성에 관한 질문을 구별합니다.','2027년 금전에서 살펴볼 조건','방법을 바꿔 보자는 제안만으로 실제 결과물을 완성한 것은 아닙니다.']},
+ 'stress86-full':{'year_2027_career':['2027년 직업에서 살펴볼 조건','출생 때의 정해진 역할과 규칙에 관한 질문과 2027년의 예상 밖의 업무 요청에 관한 질문을 구별합니다.','2027년 직업에서 살펴볼 조건','평소 맡은 일과 갑자기 들어온 부탁은 처리할 때 살필 내용이 다릅니다.']},
+ 'work62-full':{'year_2027_career':['2027년 직업에서 살펴볼 조건','출생 때의 자료를 스스로 이해하기에 관한 질문과 2027년의 설명을 받아 배우기에 관한 질문을 구별합니다.','2027년 직업에서 살펴볼 조건','낯선 자료를 혼자 읽는 일과 필요한 도움을 어디서 받을지 살피는 일은 별개입니다.']}
+};
+function applyHeaders(before,after,headers){
+ for(const [id,words] of Object.entries(headers)){
+  const old=before.sections.find(s=>s.id===id),current=after.sections.find(s=>s.id===id);
+  if(!current){assert(!old);continue;}
+  assert(old);assert.deepEqual([old.title,old.keyJudgment],words.slice(0,2));assert.deepEqual([current.title,current.keyJudgment],words.slice(2));
+  old.title=words[2];old.keyJudgment=words[3];
+ }
+}
+function verifyHeaders(b,headers){
+ const F=require('./report-facts-node'),G=require('./report-analysis-guidance'),W=require('./report-generation-request'),H=require('./report-native-annual-header');
+ const packet=F.build(b.fixture||b.input,2027),plan=G.preflight(packet);
+ for(const [id,words] of Object.entries(headers)){
+  const batch=b.checkpoints.find(c=>c.sections.some(s=>s.id===id)),ids=batch.ids;
+  const req={stage:'body',facts:packet,requestedSections:ids,...(ids.includes('year_2027')?{paidAnnualNatalRepeat:true}:{}),
+   ...(ids.includes('year_2027')&&b.result.coverage.omitted.some(x=>x.reason==='annual-work-comparison-in-year')?{annualWorkInYearRef:require('./report-paid-annual-reading').workComparisonInYear(plan)}:{}),
+   analysisGuidance:{...G.forRequest(ids,packet.person?.mbti),editorialBlueprint:Object.fromEntries(ids.map(x=>[x,plan[x]]))}};
+  if(domain.qualify(req))req.paidNativeAnnualDomainReader=true;
+  if(general.qualify(req))req.paidNativeAnnualChangeReader=true;
+  const compiled=W.compile(req),chapter=compiled.task.chapters[id],proof=H.build(req,chapter,compiled.source,id);
+  assert(proof);assert.deepEqual(chapter.sourceOwnedNativeAnnualHeader,proof);
+  assert.deepEqual([proof.title,proof.keyJudgment],words.slice(2));assert.equal(proof.additionalPaidTopic,false);
+  assert.equal(proof.actualOutcomeObserved,false);assert.equal(proof.predictedOutcome,false);
+  if(id!=='year_2027')assert.deepEqual([proof.priorHeader.title,proof.priorHeader.keyJudgment],words.slice(0,2));else assert.equal(proof.priorHeader,null);
+  H.assertSection(req,compiled,batch.sections,id);
+ }
+}
 function compare(a,b,name){
  assert.equal(a.result.status,'ready');assert.equal(b.result.status,'ready');
- assert.deepEqual(a.result.qa,b.result.qa);assert.deepEqual(a.result.coverage,b.result.coverage);
- const expected=structuredClone(a.result.report),changed=apply(expected,b.result.report);
+ const expectedQa=structuredClone(a.result.qa);
+ if(name==='money94entp-full'&&expectedQa.warnings.length){
+  assert.deepEqual(expectedQa.warnings,['cross-chapter motif review (logic-and-proof): saju_core / mbti_contradiction / career / year_2027_money']);
+  assert.deepEqual(b.result.qa.warnings,[]);expectedQa.warnings=[];
+ }
+ assert.deepEqual(expectedQa,b.result.qa);assert.deepEqual(a.result.coverage,b.result.coverage);
+ const expected=structuredClone(a.result.report),changed=apply(expected,b.result.report),headers=annualHeaders[name]||{};
+ if(Object.keys(headers).length)verifyHeaders(b,headers);applyHeaders(expected,b.result.report,headers);
  if(name==='money94entp-full'){
   // The independently verified ENTP strength/watchout recap depends on
   // the newly exact delivered day pair. It must be absent in the old
@@ -51,7 +95,7 @@ function compare(a,b,name){
   }
  }else assert.deepEqual(a.result.report.finalJudgment,b.result.report.finalJudgment);
  assert.deepEqual(expected,b.result.report);
- const cps=structuredClone(a.checkpoints);for(let i=0;i<cps.length;i++)apply(cps[i],b.checkpoints[i]);assert.deepEqual(cps,b.checkpoints);
+ const cps=structuredClone(a.checkpoints);for(let i=0;i<cps.length;i++){apply(cps[i],b.checkpoints[i]);applyHeaders(cps[i],b.checkpoints[i],headers);}assert.deepEqual(cps,b.checkpoints);
  assert.deepEqual(expected.finalJudgment,b.result.report.finalJudgment);assert.equal(b.result.report.meta.deliveryContract.saleApproved,false);
  return changed;
 }

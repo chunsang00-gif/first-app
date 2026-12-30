@@ -60,7 +60,11 @@ for(const [id,birthDate] of cases){
    ]){
     const cp=structuredClone(report.checkpoints),s=cp.flatMap(b=>b.sections).find(s=>s.id===id);
     mutate(s,s.bodyTopics.indexOf(topic));let unexpected=0;
-    await assert.rejects(generate(report.input,()=>{unexpected++;throw Error('unexpected callback')},()=>{},()=>{},cp,opts),/NATIVE_DOMAIN_CHECKPOINT_ROW_DRIFT|QA resume factual mismatch/);
+    // Current exact workstyle header proof checks its anchor row before
+    // the older native-domain row guard. Preserve rejection at that
+    // earlier exact gate; money rows retain their original guard.
+    const expectedError=id==='career'&&topic==='workstyle'?/NATIVE_CAREER_HEADER_CHECKPOINT_DRIFT|QA resume factual mismatch/:/NATIVE_DOMAIN_CHECKPOINT_ROW_DRIFT|QA resume factual mismatch/;
+    await assert.rejects(generate(report.input,()=>{unexpected++;throw Error('unexpected callback')},()=>{},()=>{},cp,opts),expectedError);
     assert.equal(unexpected,0);negatives++;
    }
    // Even a malicious local callback after the strict response decoder
@@ -71,7 +75,7 @@ for(const [id,birthDate] of cases){
     const s=result.sections?.find(x=>x.id===id);
     if(s&&s.bodyTopics.includes(topic))s.bodyLabels[s.bodyTopics.indexOf(topic)]+=' 다른 제목';
     return result;
-   },()=>{},()=>{checkpoints++},[],opts),/NATIVE_DOMAIN_CHECKPOINT_ROW_DRIFT/);
+   },()=>{},()=>{checkpoints++},[],opts),id==='career'&&topic==='workstyle'?/NATIVE_CAREER_HEADER_CHECKPOINT_DRIFT/:/NATIVE_DOMAIN_CHECKPOINT_ROW_DRIFT/);
    assert(called<report.requests.length);assert.equal(checkpoints,called-1);negatives++;
   }
  }

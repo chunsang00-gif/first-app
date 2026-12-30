@@ -36,6 +36,13 @@ function check(q,x,extra={}){
  for(const name of ['interpretation','condition','limit'])assert.deepEqual(b[name].enum,[proof[name]]);
  const stripped=structuredClone(c);delete task(stripped)[key];
  if(extra.paidNativeRelationshipPairReader)delete stripped.task.chapters.relationship.topics.closeness.sourceOwnedNativeRelationshipPairReader;
+ const header=c.task.chapters[id].sourceOwnedNativeAnnualHeader;
+ if(header){
+  assert.deepEqual(header,require('./report-native-annual-header').build(p,c.task.chapters[id],c.source,id));
+  assert.deepEqual(header.priorHeader,require('./report-native-annual-header').priorHeader(oldC.task.chapters[id],id));
+  for(const k of ['title','keyJudgment'])assert.deepEqual(s.properties.chapters.properties[id].properties[k].enum,[header[k]]);
+  delete stripped.task.chapters[id].sourceOwnedNativeAnnualHeader;
+ }
  assert.deepEqual(stripped,oldC);
  const raw={chapters:{[id]:shell(c,s,id)},cover:null,finalJudgment:null};raw.chapters[id].paragraphs[topic]=row(proof);
  if(raw.chapters[id].paragraphs[c.task.chapters[id].anchor]===null){otherAnchor++;return;}

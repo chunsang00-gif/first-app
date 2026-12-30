@@ -14,7 +14,7 @@ concurrency:
 jobs:
   offline-quality:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
         with:
@@ -126,6 +126,11 @@ jobs:
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-mbti-difference-decoder-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-mbti-difference-server-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-fixed-checkpoint-guard-tests.js
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-career-header-tests.js
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-annual-header-tests.js
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-normal-native-career-header-tests.js
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-reader-header-server-tests.js
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-work-stress-core-display-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-v6-editorial-preview-http-tests.js
           CHROME_BIN="$(PLAYWRIGHT_BROWSERS_PATH=0 node -p "require('playwright').chromium.executablePath()")"
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test PLAYWRIGHT_MODULE=playwright CHROME_PATH="$CHROME_BIN" node qa-native-recap-fixed-mobile-tests.js

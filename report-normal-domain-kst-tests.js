@@ -36,6 +36,9 @@ async function main(){
     const s2=structuredClone(batch.s),slot=s2.properties.chapters.properties[id].properties.paragraphs.properties[spec.topic];delete (slot.anyOf?.[0]||slot).properties.text.enum;
     assert(preflight.inspect(batch.q,batch.p,s2).length);negative++;
    }
+   const {current}=require('./qa-normal-domain-kst-rehearsal').careerHeaderDelta(old,now);
+   Object.assign(expected.sections.find(x=>x.id==='career'),current);
+   Object.assign(cps.flatMap(x=>x.sections).find(x=>x.id==='career'),current);
   }else{
    const synth=now.requests.find(x=>x.q.stage==='synthesis'),prior=old.requests.find(x=>x.q.stage==='synthesis');
    assert.equal(synth.q.paidNativeBuyerSynthesis,true);assert.equal(prior.q.paidNativeBuyerSynthesis,undefined);

@@ -7,7 +7,8 @@ const W=require('./report-generation-request'),D=require('./report-response-deco
 const fixture=require('./report-annual-reader-projection-fixture');
 const freeze=x=>{if(x&&typeof x==='object'){Object.values(x).forEach(freeze);Object.freeze(x);}return x;};
 // Recorded core display from the preceding B/C presentation version.
-// Preserve legacy display for seven other profiles, while the actual normal
+// Preserve the independently reviewed exact display of seven other profiles
+// (including the separately tested newer work62/stress86 views), while the actual normal
 // raw report is compared to its own immutable checkpoint before/after rendering.
 const baseline={
  money:'4d4e4b1cb59d15e2bc9e2927ec44c4eed56e12aefb6fb0bb5e7a5a35ecde02b5',
@@ -16,8 +17,8 @@ const baseline={
  money90:'181b86051293cc3647751c9c73f86b342167a962f1957917467e6753347ec17d',
  money94entp:null,
  pressure:'f9ca2d91b5a8dd4cf56caa69b61b6046b353279b5159093eaba9a9afe3d08550',
- stress86:'7b4ec75b1d58840ab60024a3c4e115b5c3fc40f5f66b889535ee4a4547319782',
- work62:'5adb11a4cc71d3857ac10cbedeea97e0854ad261f845d42ade021a4bbacdffd6',
+ stress86:'17c590847bd293bfd38cf906f82d8340d2cdc0f88c20e744ad1e2315af0cab94',
+ work62:'78009fc7fa4a9eccc789084de403e2c589fa12b44dde372426635a46de843422',
 };
 function runtime(full){
  const window={CHARACTER_ASSETS:{badge:()=>'',hero:()=>'',detail:()=>''},LIVE_REPORT_UI:{input:()=>({mbti:'ISFP'})},REPORT_SHARE:{mount(){},mountFull(){}},addEventListener(){},REPORT_VALIDATOR:{validate:()=>({pass:true,errors:[],scopeVerification:'fixture-only'})}};
@@ -94,7 +95,7 @@ async function main(){
   assert.equal(run.result.status,'ready');assert.equal(run.actualModelCalls,0);assert.equal(run.merchantCalls,0);assert.equal(run.saleApproved,false);
   const report=run.result.report,archived=JSON.stringify(report),s=core(report);const sectionsHash=hash(report.sections),receiptHash=hash(report.meta.deliveryContract);
   if(name==='money94entp'){coreNeg=verifyCore(report,q,c,raw,d);fullCore++;}
-  else {assert.equal(hash(reader.coreReaderProjection(s,report)),baseline[name],name+' other core view changed');fullOthers++;}
+  else {assert.equal(hash(reader.coreReaderProjection(s,report)),baseline[name],name+' exact independently reviewed core view changed');fullOthers++;}
   const a=verifyAnnual(report,M.INPUT,['money','pressure'].includes(name));if(a)fullAnnual++;
   const ids=report.sections.flatMap(s=>s.bodyTopics.map(t=>s.id+'.'+t)),disclosure=reader.valueDisclosureText(report.meta.deliveryContract.valueDisclosure,'delivered',ids.length,new Set(ids));
   for(const html of actual.render(report)){assert(html.includes(disclosure));assert(html.includes('별도 유료 가치로 보지 않음'));assert(html.includes(report.sections.length+'개 장 · 세부 풀이 '+ids.length+'개'));if(a){assert(html.includes(reader.readerParagraphHtml(a.text,a.label,true)));assert(html.includes(year(report).body[0]));assert(!html.includes(year(report).body[a.index]));}}
@@ -112,6 +113,6 @@ async function main(){
   }
  }
  assert.equal(annualPos,5);assert.equal(annualNeg,32);assert.equal(coreNeg,26);assert.equal(fullCore,1);assert.equal(fullAnnual,2);assert.equal(fullOthers,7);
- console.log(JSON.stringify({status:'pass',wholeMocks:full.length,fullCore,otherCoreUnchanged:fullOthers,coreNeg,annualPos,annualNeg,fullAnnual,otherFullAnnualUnchanged:full.length-fullAnnual,rawArchiveAndReceiptImmutable:true,actualModelCalls:0,merchantCalls:0,saleApproved:false}));
+ console.log(JSON.stringify({status:'pass',wholeMocks:full.length,fullCore,otherCoreExactExpected:fullOthers,coreNeg,annualPos,annualNeg,fullAnnual,otherFullAnnualUnchanged:full.length-fullAnnual,rawArchiveAndReceiptImmutable:true,actualModelCalls:0,merchantCalls:0,saleApproved:false}));
 }
 main().catch(e=>{console.error(e.stack);process.exitCode=1});

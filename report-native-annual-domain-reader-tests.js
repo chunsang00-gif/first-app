@@ -24,10 +24,14 @@ for(const kst of [false,true])for(const domain of ['money','career'])for(const [
  families.add(domain+':'+proof.natalSource.tenGod+'>'+proof.annualSource.tenGod);
  const p={...q,[FLAG]:true},ns=compile(p),newTask=ns.c.task.chapters[id].topics.change;
  assert.deepEqual(newTask[KEY],v);
- const without=clone(ns.c);delete without.task.chapters[id].topics.change[KEY];assert.deepEqual(without,c);
- const s0=clone(ns.s);s0.properties.chapters.properties[id].properties.paragraphs.properties.change=s.properties.chapters.properties[id].properties.paragraphs.properties.change;assert.deepEqual(s0,s);
- const oldRaw=raw(id,legacy,proof.sourceRefs),newRaw=raw(id,v,proof.sourceRefs),old=D.decode(oldRaw,q).sections[0],fresh=D.decode(newRaw,p).sections[0];
- assert.equal(fresh.body[0],v.text);assert.deepEqual({...fresh,body:old.body},old);
+ const header=require('./report-native-annual-header').build(p,ns.c.task.chapters[id],ns.c.source,id);
+ assert(header);assert.deepEqual(header,ns.c.task.chapters[id].sourceOwnedNativeAnnualHeader);assert.deepEqual(header.priorHeader,{title:legacy.title,keyJudgment:legacy.keyJudgment});
+ const without=clone(ns.c);delete without.task.chapters[id].topics.change[KEY];delete without.task.chapters[id].sourceOwnedNativeAnnualHeader;assert.deepEqual(without,c);
+ const s0=clone(ns.s);s0.properties.chapters.properties[id].properties.paragraphs.properties.change=s.properties.chapters.properties[id].properties.paragraphs.properties.change;
+ for(const field of ['title','keyJudgment'])s0.properties.chapters.properties[id].properties[field]=s.properties.chapters.properties[id].properties[field];
+ assert.deepEqual(s0,s);
+ const oldRaw=raw(id,legacy,proof.sourceRefs),newRaw=raw(id,{...v,title:header.title,keyJudgment:header.keyJudgment},proof.sourceRefs),old=D.decode(oldRaw,q).sections[0],fresh=D.decode(newRaw,p).sections[0];
+ assert.equal(fresh.body[0],v.text);assert.equal(fresh.title,header.title);assert.equal(fresh.keyJudgment,header.keyJudgment);assert.deepEqual({...fresh,body:old.body,keyJudgment:old.keyJudgment},old);
  assert.deepEqual(require('./report-source-ledger').usedPaths(fresh,'change'),proof.sourceRefs);
  assert.deepEqual(require('./report-annual-outcome-gate').check({sections:[fresh]}),[]);
  for(const edit of [r=>r.text=legacy.text,r=>r.label+='변조',r=>r.basis.interpretation+='변조',r=>r.basis.condition+='변조',r=>r.basis.limit+='변조',r=>r.basis.refs=[proof.sourceRefs[0]],r=>r.basis.refs.reverse(),r=>r.text+=' 실제 수익이 늘어납니다.']){
@@ -56,8 +60,10 @@ for(const name of ['money00','money94entp','money90']){
  const next=compile(p),cmp=clone(next.c),ss=clone(next.s);
  const id=ids.find(k=>k==='year_2027_money'||k==='year_2027_career');assert(cmp.task.chapters[id].topics.change[KEY]);
  delete cmp.task.chapters[id].topics.change[KEY];ss.properties.chapters.properties[id].properties.paragraphs.properties.change=legacy.s.properties.chapters.properties[id].properties.paragraphs.properties.change;
+ delete cmp.task.chapters[id].sourceOwnedNativeAnnualHeader;for(const field of ['title','keyJudgment'])ss.properties.chapters.properties[id].properties[field]=legacy.s.properties.chapters.properties[id].properties[field];
  if(name!=='money90'){
   assert(cmp.task.chapters.year_2027.topics.change[GENKEY]);delete cmp.task.chapters.year_2027.topics.change[GENKEY];
+  if(cmp.task.chapters.year_2027.sourceOwnedNativeAnnualHeader){delete cmp.task.chapters.year_2027.sourceOwnedNativeAnnualHeader;for(const field of ['title','keyJudgment'])ss.properties.chapters.properties.year_2027.properties[field]=legacy.s.properties.chapters.properties.year_2027.properties[field];}
   ss.properties.chapters.properties.year_2027.properties.paragraphs.properties.change=legacy.s.properties.chapters.properties.year_2027.properties.paragraphs.properties.change;
  }else assert.deepEqual(next.c.task.chapters.year_2027_relationship,legacy.c.task.chapters.year_2027_relationship);
  assert.deepEqual(cmp,legacy.c);assert.deepEqual(ss,legacy.s);combined++;
@@ -86,12 +92,22 @@ async function whole(){
    assert.deepEqual(require('./report-source-ledger').usedPaths(a,'change'),require('./report-source-ledger').usedPaths(b,'change'));
    if(id!=='year_2027'){assert.deepEqual(a.bodyLabels,b.bodyLabels);assert.deepEqual(a.evidence,b.evidence);}
    for(const s of [a,prior])for(const k of ['body','bodyLabels','evidence'])s[k][i]=b[k][i];
+   for(const s of [a,prior]){s.title=b.title;s.keyJudgment=b.keyJudgment;}
    changed.push(id);totalChanged++;
   }
   assert.deepEqual(changed,want,name+' unexpected changed annual domains');
-  assert.deepEqual(oldReport,after.result.report);assert.deepEqual(oldCp,after.checkpoints);assert.deepEqual(before.result.qa,after.result.qa);assert.deepEqual(before.result.coverage,after.result.coverage);
+  assert.deepEqual(oldReport,after.result.report);assert.deepEqual(oldCp,after.checkpoints);
+  if(name==='money94entp'){
+   // The better annual header removes exactly the old cross-chapter
+   // logic-and-proof repetition advisory. All other QA fields remain exact.
+   const beforeQa=clone(before.result.qa);
+   assert.deepEqual(beforeQa.warnings,['cross-chapter motif review (logic-and-proof): saju_core / mbti_contradiction / career / year_2027_money']);
+   assert.deepEqual(after.result.qa.warnings,[]);
+   beforeQa.warnings=[];assert.deepEqual(beforeQa,after.result.qa);
+  }else assert.deepEqual(before.result.qa,after.result.qa);
+  assert.deepEqual(before.result.coverage,after.result.coverage);
   assert.deepEqual(before.result.report.meta.deliveryContract,after.result.report.meta.deliveryContract);full++;
  }
- assert.equal(full,8);assert.equal(totalChanged,7);console.log(JSON.stringify({status:'pass',whole:full,totalChanged,allOtherFieldsExact:true,qaExact:true,coverageExact:true,checkpointsExactOutsideChangedRows:true,actualModelCalls:0,merchantCalls:0,saleApproved:false}));
+ assert.equal(full,8);assert.equal(totalChanged,7);console.log(JSON.stringify({status:'pass',whole:full,totalChanged,allOtherFieldsExact:true,qaExactExceptOneRemovedEntpAdvisory:true,coverageExact:true,checkpointsExactOutsideChangedRows:true,actualModelCalls:0,merchantCalls:0,saleApproved:false}));
 }
 whole().catch(e=>{console.error(e.stack);process.exitCode=1});

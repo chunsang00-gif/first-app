@@ -19,8 +19,22 @@ for(const [id,spec] of Object.entries(H.specs)){
   const oldClone=clone(c),scClone=clone(sc);
   delete oldClone.task.chapters[id].topics[spec.topic][spec.key];
   scClone.properties.chapters.properties[id].properties.paragraphs.properties[spec.topic]=oldSC.properties.chapters.properties[id].properties.paragraphs.properties[spec.topic];
+  // The verified native workstyle anchor may now also carry its exact
+  // chapter header. Normalize only the explicitly re-derived marker/enums
+  // to compare against the old unmarked reader; all other fields match.
+  const header=c.task.chapters[id].sourceOwnedNativeChapterHeader;
+  if(header){
+   assert.equal(id,'career');assert.deepEqual(header,require('./report-native-career-header').build(p,c.task.chapters[id],c.source));
+   assert.deepEqual(header.priorHeader,require('./report-paid-career-decade-reading').canonicalCareerChapterHeader(old.facts,canonical.task.chapters[id]));
+   for(const field of ['title','keyJudgment']){
+    assert.deepEqual(sc.properties.chapters.properties[id].properties[field].enum,[header[field]]);
+    scClone.properties.chapters.properties[id].properties[field]=oldSC.properties.chapters.properties[id].properties[field];
+   }
+   delete oldClone.task.chapters[id].sourceOwnedNativeChapterHeader;
+  }
   assert.deepEqual(oldClone,canonical);assert.deepEqual(scClone,oldSC);
   const raw=clone(f.response);raw.chapters[id].paragraphs[spec.topic]=row(proof);
+  if(header){raw.chapters[id].title=header.title;raw.chapters[id].keyJudgment=header.keyJudgment;}
   const d=decoder.decode(raw,p).sections[0],i=d.bodyTopics.indexOf(spec.topic);
   assert.equal(d.bodyLabels[i],proof.label);assert.equal(d.body[i],proof.text);
   for(const edit of [r=>r.label+=' 변조',r=>r.text+=' 반드시 성공합니다.',r=>r.basis.refs.reverse(),r=>r.basis.refs.pop(),r=>r.basis.refs.push(r.basis.refs[0]),r=>r.basis.condition+=' 변조',r=>r.basis.interpretation+=' 변조',r=>r.basis.limit+=' 변조']){

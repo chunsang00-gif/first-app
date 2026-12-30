@@ -112,7 +112,107 @@ const reviewedEntpCore={
   ]
  }
 };
+// Two more exact ordinary whole-report reader projections. Keep the
+// original calculator/writer, archived evidence, and report scope untouched.
+// Match the complete reviewed section, chart, year, type and buyer question;
+// all unsupported or modified inputs fall back to their stored copy.
+const reviewedWorkStressCore=[
+ {
+  "chart": {
+   "year": "壬寅",
+   "month": "甲辰",
+   "day": "戊子",
+   "hour": "壬戌"
+  },
+  "targetYear": 2027,
+  "mbti": "ISFP",
+  "readerDecision": "기존 일을 유지할지 새로운 기술을 배울지 고민입니다.",
+  "section": {
+   "id": "saju_core",
+   "title": "요구와 책임과 자원 활용",
+   "keyJudgment": "태어난 달에서는 요구와 책임을, 태어난 해에서는 자원 활용을 살피는 뜻이 확인됩니다.",
+   "evidence": [
+    "temperament: natal.hour.stem (시간 壬 편재); natal.hour.hidden.辛 (시지 辛 상관) / 해석: 두 출처의 전통적 의미를 구별합니다. / 조건: 제시한 가상 상황에서만 비교합니다. / 한계: 실제 사건을 예측하지 않습니다.",
+    "strength: natal.month.stem (월간 甲 편관); natal.month.hidden.戊 (월지 戊 비견) / 해석: 태어난 달의 겉글자는 갑작스러운 요구에 대응하는 책임 범위를 정하는 질문이고, 중심 안쪽 글자는 각자 맡을 자기 몫을 정하는 질문입니다. 전통 계산에서는 겉글자의 뜻이 안쪽 글자의 뜻을 제약하는 방향입니다. / 조건: 태어난 달에 계산된 두 글자의 뜻만 비교하는 복습입니다. / 한계: 이 계산으로 실제 행동이나 성과를 확인하지는 않습니다."
+   ],
+   "mood": "reflective",
+   "bodyTopics": [
+    "temperament",
+    "strength"
+   ],
+   "bodyLabels": [
+    "다른 아이디어와 필요한 재료",
+    "태어난 달의 두 글자 복습"
+   ],
+   "body": [
+    "태어난 시간의 안쪽 글자가 겉글자를 뒷받침합니다. 안쪽 글자는 기존에 없던 다른 방법을 제안하는 뜻이고 겉글자는 외부에서 필요한 자원을 확보하는 뜻입니다. 가령 빗물이 들어오는 창문에 새로운 덮개를 제안했다면 실제로 사용할 수 있는 재료를 어디서 마련할지 별도의 문제로 남습니다. 두 글자의 전통적 관계에 해당하는 가상의 경우입니다.",
+    "태어난 달의 겉글자는 갑작스러운 요구에 대응하는 책임 범위를 정하는 질문이고, 중심 안쪽 글자는 각자 맡을 자기 몫을 정하는 질문입니다. 전통 계산에서는 겉글자의 뜻이 안쪽 글자의 뜻을 제약하는 방향입니다. 이 계산으로 실제 행동이나 성과를 확인하지는 않습니다."
+   ]
+  },
+  "view": {
+   "title": "새 방법을 시도할 때 필요한 준비",
+   "keyJudgment": "태어난 달의 풀이는 뜻밖의 요구를 맡는 일, 태어난 해의 풀이는 필요한 자원을 구하는 일에 초점을 둡니다.",
+   "bodyLabels": [
+    "새 아이디어에 필요한 준비물",
+    "뜻밖의 요구와 각자가 맡을 일"
+   ],
+   "body": [
+    "전통 사주에서 태어난 시간을 풀이할 때는 기존 방법을 바꾸자는 제안이 필요한 물건이나 재료를 마련하는 데 도움을 주는 관계로 읽습니다.\n\n예를 들어 빗물이 들어오는 창문에 덮개를 달자는 아이디어를 냈다고 해 볼까요. 어떤 모양의 덮개를 달지 구체적으로 생각해 보면 필요한 재료의 크기와 종류도 보입니다. 무엇이 필요한지 알면 어디서 재료를 구할지 알아보기 쉬워집니다. 다만 필요한 재료를 모두 구할 수 있어도 그 덮개가 실제로 빗물을 막을지는 따로 살펴야 합니다.\n\n이 사례는 전통 풀이를 설명하기 위한 가정입니다. 실제로 그러한 작업을 했거나 필요한 물건을 마련했다는 뜻은 아닙니다.",
+    "태어난 달의 풀이에는 뜻밖의 요구에 대응하는 일과 각자 맡을 일을 정하는 뜻이 함께 나옵니다. 갑작스러운 요구를 얼마나 맡아야 하느냐에 따라 각자가 담당할 수 있는 일에도 제한이 생기는 관계로 풉니다. 실제 요청이나 업무 성과를 예측한 것은 아닙니다."
+   ]
+  }
+ },
+ {
+  "chart": {
+   "year": "丙寅",
+   "month": "丙申",
+   "day": "辛卯",
+   "hour": "乙未"
+  },
+  "targetYear": 2027,
+  "mbti": "ISFP",
+  "readerDecision": "스트레스가 쌓여 잠시 휴식을 취할지 계속할지 고민입니다.",
+  "section": {
+   "id": "saju_core",
+   "title": "해와 달에 겹치는 규칙과 역할",
+   "keyJudgment": "태어난 해와 달에서 규칙과 역할의 뜻이 함께 확인됩니다.",
+   "evidence": [
+    "temperament: natal.hour.stem (시간 乙 편재); natal.hour.hidden.丁 (시지 丁 편관) / 해석: 두 출처의 전통적 의미를 구별합니다. / 조건: 제시한 가상 상황에서만 비교합니다. / 한계: 실제 사건을 예측하지 않습니다.",
+    "strength: natal.month.stem (월간 丙 정관); natal.month.hidden.庚 (월지 庚 겁재); facts.natalBranchRelations / 해석: 두 출처의 전통적 의미를 구별합니다. / 조건: 제시한 가상 상황에서만 비교합니다. / 한계: 실제 사건을 예측하지 않습니다."
+   ],
+   "mood": "reflective",
+   "bodyTopics": [
+    "temperament",
+    "strength"
+   ],
+   "bodyLabels": [
+    "외부 자원과 갑자기 생긴 부탁",
+    "맡은 일과 나눠 쓸 몫"
+   ],
+   "body": [
+    "태어난 시간의 겉글자가 안쪽 글자를 뒷받침합니다. 태어난 시간의 겉글자는 밖에서 필요한 자원을 확보하는 뜻이고 태어난 시간의 안쪽 글자는 갑작스러운 요구에 대응하는 질문입니다. 가령 갑작스러운 요구로 오늘 안에 물품을 전달하는 부탁이 추가되었을 때 운반에 필요한 도구를 빌릴 길이 있는지에 따라 무엇을 맡을 수 있을지 묻는 상황입니다. 실제로 부탁을 받았다는 뜻은 아닙니다.",
+    "태어난 해와 달의 아랫글자는 서로 맞서는 관계입니다. 태어난 달의 겉글자는 정해진 역할과 규칙을 맡는 뜻이고 안쪽 글자는 공동 자원을 배분하는 뜻입니다. 같은 자원을 쓰더라도 맡기로 한 일과 함께 사용할 몫은 서로 구별해 읽습니다."
+   ]
+  },
+  "view": {
+   "title": "정해진 일과 갑작스러운 부탁",
+   "keyJudgment": "태어난 해와 달에는 정해진 역할과 규칙을 지키는 뜻이 공통으로 나옵니다.",
+   "bodyLabels": [
+    "갑자기 부탁받은 일에 필요한 준비",
+    "정해진 역할과 함께 쓸 몫"
+   ],
+   "body": [
+    "갑자기 부탁을 받았을 때 어디까지 맡을 수 있을지는 필요한 물품을 마련할 수 있느냐에 따라서도 달라집니다. 태어난 시간의 전통 사주 풀이에서는 밖에서 필요한 자원을 구하는 일이 예상 밖의 요구에 대응하는 일을 돕는 관계로 읽습니다.\n\n예를 들어 친구가 오늘 안에 짐을 옮겨 달라고 부탁했다고 가정해 볼까요. 차나 옮기는 데 필요한 도구를 빌릴 수 있다면 어떤 짐을 맡을 수 있을지 생각하기가 수월합니다. 하지만 필요한 도구를 구하지 못하면 맡을 일을 줄이거나 다른 방법을 찾아야 할 수 있습니다. 도구를 마련했다는 이유만으로 오늘 모든 짐을 옮길 수 있는 것은 아닙니다.\n\n이 이야기는 두 출생시간 글자의 의미를 보여 주기 위한 가정입니다. 실제 부탁이나 압박을 받았다는 뜻은 아닙니다.",
+    "태어난 해를 나타내는 동물은 호랑이, 태어난 달을 나타내는 동물은 원숭이입니다. 전통 관계표에서 두 표시는 서로 마주 보는 조합으로 분류됩니다. 이 배치만으로 실제 갈등이 생기거나 어느 한쪽이 더 강하다고 보지는 않습니다.\n\n태어난 달의 풀이에서는 정해진 역할에 따라 함께 쓰는 자원을 어떻게 나눌 수 있는지에도 제한이 생기는 관계로 읽습니다. 맡기로 한 일과 같이 쓸 몫은 별개라는 뜻입니다."
+   ]
+  }
+ }
+];
 function coreReaderProjection(section,report){
+ const exactChart=report?.meta?.chart;
+ const exactFields=['id','title','keyJudgment','mood','bodyTopics','bodyLabels','body','evidence'];
+ const exactCandidate=section&&exactChart&&typeof exactChart==='object'&&!Array.isArray(exactChart)&&Object.keys(exactChart).length===4&&reviewedWorkStressCore.find(x=>report.meta.targetYear===x.targetYear&&report.meta.mbti===x.mbti&&report.meta.readerDecision===x.readerDecision&&['year','month','day','hour'].every(k=>Object.hasOwn(exactChart,k)&&exactChart[k]===x.chart[k])&&exactFields.every(k=>JSON.stringify(section[k])===JSON.stringify(x.section[k])));
+ if(exactCandidate)return {...section,...exactCandidate.view,body:[...exactCandidate.view.body],bodyLabels:[...exactCandidate.view.bodyLabels]};
  const r=reviewedEntpCore,chart=report?.meta?.chart;
  const sameChart=chart&&typeof chart==='object'&&!Array.isArray(chart)&&Object.keys(chart).length===4&&['year','month','day','hour'].every(k=>Object.hasOwn(chart,k)&&chart[k]===r.chart[k]);
  const entpFields=['id','title','keyJudgment','mood','bodyTopics','bodyLabels','body','evidence'];

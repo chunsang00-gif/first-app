@@ -31,7 +31,7 @@ async function reopen(result){
 (async()=>{
  const x=await rehearse(),r=x.result,packet=facts.build(INPUT,2027);
  assert.equal(r.status,'ready');assert.equal(r.qa.pass,true);
- assert.equal(r.report.sections.find(s=>s.id==='career').title,'기존 지침과 새 작업 방법');
+ require('./qa-native-domain-overlap-proof').assertCareerHeader(packet,x,'기존 지침과 새 작업 방법',null);
  assert(r.qa.warnings.every(w=>w.startsWith('cross-chapter motif review (responsibility-and-rules)')));assert.equal(x.mockedProviderAttempts,7);
  assert.equal(x.checkpoints.length,6);assert.equal(x.actualModelCalls,0);assert.equal(x.merchantCalls,0);
  assert.equal(x.providerGenerated,false);assert.equal(x.saleApproved,false);

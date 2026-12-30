@@ -577,6 +577,7 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
   }).join('; ')+' / 해석: '+proof.interpretation+' / 조건: '+proof.condition+' / 한계: '+proof.limit;
   if(!eq(section.evidence?.filter(x=>typeof x==='string'&&x.startsWith('change: ')),[evidence]))
    throw Error('NATIVE_ANNUAL_CHECKPOINT_ROW_DRIFT');
+  require('./report-native-annual-header').assertSection(req,compiled,sections,'year_2027');
  };
  // Re-derive ordinary MBTI comparison source from the same packet and
  // blueprint, including on a validated checkpoint restore.
@@ -644,6 +645,9 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
   ].filter(v=>Object.hasOwn(req,v.flag));
   if(!specs.length)return;
   const compiled=require('./report-generation-request').compile(req);
+  // Exact native career header belongs to the same verified workstyle
+  // claim. The shared selector keeps unsupported and legacy headers intact.
+  require('./report-native-career-header').assertSection(req,compiled,sections);
   for(const v of specs){
    if(!v.enabled())throw Error('NATIVE_DOMAIN_CHECKPOINT_SCOPE');
    const task=compiled.task?.chapters?.[v.id]?.topics?.[v.topic],proof=v.build(task,compiled.source);
@@ -724,6 +728,8 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
     return row.position?ref+' ('+row.position+' '+row.stem+' '+row.tenGod+')':ref;
    }).join('; ')+' / 해석: '+proof.interpretation+' / 조건: '+proof.condition+' / 한계: '+proof.limit;
    if(!eq(matching,[evidence]))throw Error('NATIVE_ADDITIONAL_CHECKPOINT_ROW_DRIFT:'+v.id+':'+v.topic);
+   if(v.id==='year_2027_money'||v.id==='year_2027_career')
+    require('./report-native-annual-header').assertSection(req,compiled,sections,v.id);
   }
  };
  // A current checkpoint cannot claim an adapted fixed-reader row merely
@@ -750,7 +756,7 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
    const held=hold?.chapters?.includes(s.id)===true;
    const proof=held?old:v.build(req.facts,task,compiled.source);
    if(!proof||!eq(old.sourceRefs,proof.sourceRefs))throw Error('NATIVE_FIXED_CHECKPOINT_PROOF');
-   const h=s.id==='career'?require('./report-paid-career-decade-reading').canonicalCareerChapterHeader(req.facts,chapter):old;
+   const h=s.id==='career'?require('./report-native-career-header').effective(req,chapter,compiled.source):old;
    const evidence=v.topic+': '+proof.sourceRefs.map(ref=>{
     const r=compiled.source[ref];if(!r)throw Error('NATIVE_FIXED_CHECKPOINT_SOURCE');
     return r.position?ref+' ('+r.position+' '+r.stem+' '+r.tenGod+')':ref;
@@ -1042,7 +1048,10 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
     console.warn('[Native reader adaptation HOLD]',{requestedIds:ids,reason:'native-candidate-not-verified'});
    }
   }
-  // A later compatibility editor must never replace the newly proved row.
+  // A later compatibility editor must never replace the newly proved row
+  // or its exact source-owned career chapter header.
+  assertNativeDomainRows(concreteRequest,result.sections);
+  assertNativeAnnualRow(annualRequest,result.sections);
   assertCanonicalAdditionalRows(additionalRequest,result.sections);
   priorSections.push(...result.sections.map(s=>({id:s.id,keyJudgment:s.keyJudgment,bodyLabels:s.bodyLabels,bodyTopics:s.bodyTopics,topicConclusions:s.body.slice(),evidence:s.evidence.slice()})));
   await onValidatedBatch({ids:ids.slice(),sections:result.sections,completedSections:priorSections.length,...(batchNativeHold?{nativeReaderAdaptation:batchNativeHold}:{})});

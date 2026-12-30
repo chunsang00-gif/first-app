@@ -100,6 +100,7 @@ function clientRender(report){
  }
  assert.equal(a.result.status,'ready');assert(a.result.qa.pass);
  assert.deepEqual(a.result.qa.warnings,[]);
+ for(const whole of [a,reversed])require('./qa-native-domain-overlap-proof').assertCareerHeader(require('./report-facts-node').build(whole.fixture,2027),whole,'기존 지침과 새 작업 방법','정인|상관');
  const career=a.result.report.sections.find(s=>s.id==='career');
  const teamwork=career.body[career.bodyTopics.indexOf('teamwork')];
  assert.match(teamwork,/미리 정한 책임에 따라 동료끼리 나눌 수 있는 일의 범위가 달라지는 관계/);

@@ -1263,6 +1263,18 @@ function compile(prompt){
       Object.keys(t).some(key=>/^sourceOwned|^qa/.test(key)))
     throw Error('NATIVE_MBTI_DIFFERENCE_OMISSION_TASK_DRIFT');
   }
+  // The new career header is the literal explanation of the mandatory
+  // ordinary native workstyle anchor. Preserve the prior canonical header
+  // in the verified task, and do not invent a heading for unqualified scope.
+  const nativeCareerHeader=require('./report-native-career-header').build(prompt,task.chapters.career,source);
+  if(nativeCareerHeader)task.chapters.career.sourceOwnedNativeChapterHeader=nativeCareerHeader;
+  // Keep annual body/optional source proofs intact; new headers may only
+  // describe the existing mandatory native anchor in their proved scope.
+  for(const id of ['year_2027','year_2027_money','year_2027_career']){
+   const ch=task.chapters[id];if(!ch)continue;
+   const h=require('./report-native-annual-header').build(prompt,ch,source,id);
+   if(h)ch.sourceOwnedNativeAnnualHeader=h;
+  }
   if(mbtiComparison&&!task.chapters.mbti_contradiction?.topics?.agreement?.sourceOwnedNativeMbtiComparisonReader)
    throw Error('NATIVE_MBTI_COMPARISON_PROOF_REQUIRED');
   if(nativeAnnualChange&&!task.chapters.year_2027?.topics?.change?.sourceOwnedNativeAnnualChangeReader)
@@ -1455,24 +1467,21 @@ function schema(prompt,transport){
    if(header){chapter.properties.title.enum=[header.title];chapter.properties.keyJudgment.enum=[header.keyJudgment];}
   }
   if(chapterId==='career'){
-   const header=require('./report-paid-career-decade-reading').canonicalCareerChapterHeader(
-    prompt.facts,payload.task.chapters.career);
+   const header=require('./report-native-career-header').effective(prompt,payload.task.chapters.career,payload.source);
    if(header){
     chapter.properties.title.enum=[header.title];
     chapter.properties.keyJudgment.enum=[header.keyJudgment];
    }
   }
   if(chapterId==='year_2027_money'){
-   const header=require('./report-paid-annual-reading').canonicalMoneyReader(
-    payload.task.chapters[chapterId]?.topics?.change?.sourceOwnedAnnualReading);
+   const header=require('./report-native-annual-header').effective(prompt,payload.task.chapters[chapterId],payload.source,chapterId);
    if(header){
     chapter.properties.title.enum=[header.title];
     chapter.properties.keyJudgment.enum=[header.keyJudgment];
    }
   }
   if(chapterId==='year_2027_career'){
-   const header=require('./report-paid-annual-reading').canonicalCareerReader(
-    payload.task.chapters[chapterId]?.topics?.change?.sourceOwnedAnnualReading);
+   const header=require('./report-native-annual-header').effective(prompt,payload.task.chapters[chapterId],payload.source,chapterId);
    if(header){
     chapter.properties.title.enum=[header.title];
     chapter.properties.keyJudgment.enum=[header.keyJudgment];
@@ -1488,8 +1497,7 @@ function schema(prompt,transport){
    }
   }
   if(chapterId==='year_2027'){
-   const header=require('./report-paid-annual-day-context').canonicalHeader(
-    payload.task.chapters[chapterId]?.topics);
+   const header=require('./report-native-annual-header').effective(prompt,payload.task.chapters[chapterId],payload.source,chapterId);
    if(header){
     chapter.properties.title.enum=[header.title];
     chapter.properties.keyJudgment.enum=[header.keyJudgment];
@@ -3151,21 +3159,18 @@ function restoreEvidence(value,prompt){
     throw Error('AI report service natal day clash chapter header mismatch');
   }
   if(id==='career'){
-   const header=require('./report-paid-career-decade-reading').canonicalCareerChapterHeader(
-    prompt.facts,payload.task.chapters.career);
+   const header=require('./report-native-career-header').effective(prompt,payload.task.chapters.career,payload.source);
    if(header&&(chapter.title!==header.title||chapter.keyJudgment!==header.keyJudgment))
     throw Error(prompt.facts?.fortune?.source?.selectionPolicy==='kst-civil-sect1-full-ipchun-v1'?
      'AI report service KST career chapter header source mismatch':'AI report service teamwork reader chapter header source mismatch');
   }
   if(id==='year_2027_money'){
-   const header=require('./report-paid-annual-reading').canonicalMoneyReader(
-    payload.task.chapters[id]?.topics?.change?.sourceOwnedAnnualReading);
+   const header=require('./report-native-annual-header').effective(prompt,payload.task.chapters[id],payload.source,id);
    if(header&&(chapter.title!==header.title||chapter.keyJudgment!==header.keyJudgment))
     throw Error('AI report service annual money chapter header source mismatch');
   }
   if(id==='year_2027_career'){
-   const header=require('./report-paid-annual-reading').canonicalCareerReader(
-    payload.task.chapters[id]?.topics?.change?.sourceOwnedAnnualReading);
+   const header=require('./report-native-annual-header').effective(prompt,payload.task.chapters[id],payload.source,id);
    if(header&&(chapter.title!==header.title||chapter.keyJudgment!==header.keyJudgment))
     throw Error('AI report service annual career chapter header source mismatch');
   }
@@ -3177,11 +3182,10 @@ function restoreEvidence(value,prompt){
     throw Error('AI report service annual relationship chapter header source mismatch');
   }
   if(id==='year_2027'){
-   const header=require('./report-paid-annual-day-context').canonicalHeader(
-    payload.task.chapters[id]?.topics);
+   const header=require('./report-native-annual-header').effective(prompt,payload.task.chapters[id],payload.source,id);
    // Partial change-only QA probes omit chapter headers. The normal strict
    // provider response always has both; any impact paragraph also requires them.
-   if(header&&(chapter.paragraphs.impact!=null||chapter.paragraphs.new_triad!=null||chapter.paragraphs.root_contrast!=null||Object.hasOwn(chapter,'title')||Object.hasOwn(chapter,'keyJudgment'))&&
+   if(header&&(payload.task.chapters[id]?.sourceOwnedNativeAnnualHeader||chapter.paragraphs.impact!=null||chapter.paragraphs.new_triad!=null||chapter.paragraphs.root_contrast!=null||Object.hasOwn(chapter,'title')||Object.hasOwn(chapter,'keyJudgment'))&&
       (chapter.title!==header.title||chapter.keyJudgment!==header.keyJudgment))
     throw Error('AI report service annual secondary day chapter header source mismatch');
   }

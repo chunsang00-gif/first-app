@@ -17,8 +17,19 @@ for(const f of reps.representatives()){
  }
  assert(preflight.inspect(Object.create(p),c,s).length);denied++;
  assert.deepEqual(preflight.inspect(old,legacy,legacySchema),[]);
- const same=clone(c);delete task(same)[KEY];assert.deepEqual(same,legacy);
- const sameS=clone(s);sameS.properties.chapters.properties[ID].properties.paragraphs.properties.change=slot(legacySchema);assert.deepEqual(sameS,legacySchema);
+ const same=clone(c);delete task(same)[KEY];
+ const sameS=clone(s);sameS.properties.chapters.properties[ID].properties.paragraphs.properties.change=slot(legacySchema);
+ const header=c.task.chapters[ID].sourceOwnedNativeAnnualHeader;
+ if(header){
+  assert.deepEqual(header,require('./report-native-annual-header').build(p,c.task.chapters[ID],c.source,ID));
+  assert.deepEqual(header.priorHeader,require('./report-native-annual-header').priorHeader(legacy.task.chapters[ID],ID));
+  delete same.task.chapters[ID].sourceOwnedNativeAnnualHeader;
+  for(const field of ['title','keyJudgment']){
+   assert.deepEqual(s.properties.chapters.properties[ID].properties[field].enum,[header[field]]);
+   sameS.properties.chapters.properties[ID].properties[field]=legacySchema.properties.chapters.properties[ID].properties[field];
+  }
+ }
+ assert.deepEqual(same,legacy);assert.deepEqual(sameS,legacySchema);
  assert(preflight.inspect(old,c,s).length);denied++;
  accepted++;
  for(const mutate of [

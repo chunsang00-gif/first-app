@@ -9,8 +9,14 @@ for(const f of fixtures.representatives()){
  assert(H.qualify(q));const p={...q,[FLAG]:true},c=W.compile(p),s=W.schema(p,wire.schemaFor(p,schema)),proof=c.task.chapters[ID].topics.change[KEY];
  assert(proof);roles.add(proof.annualGod);assert.equal(proof.kind,'verified-native-annual-change-reader-v1');
  assert.deepEqual(P.inspect(p,c,s),[]);
- const ctl=clone(c),cs=clone(s);delete ctl.task.chapters[ID].topics.change[KEY];assert.deepEqual(ctl,legacy);cs.properties.chapters.properties[ID].properties.paragraphs.properties.change=LS.properties.chapters.properties[ID].properties.paragraphs.properties.change;assert.deepEqual(cs,LS);
+ const hdr=require('./report-native-annual-header'),header=hdr.build(p,c.task.chapters[ID],c.source,ID),ctl=clone(c),cs=clone(s);
+ assert.deepEqual(header,c.task.chapters[ID].sourceOwnedNativeAnnualHeader??null);
+ delete ctl.task.chapters[ID].topics.change[KEY];if(header)delete ctl.task.chapters[ID].sourceOwnedNativeAnnualHeader;
+ assert.deepEqual(ctl,legacy);cs.properties.chapters.properties[ID].properties.paragraphs.properties.change=LS.properties.chapters.properties[ID].properties.paragraphs.properties.change;
+ if(header)for(const field of ['title','keyJudgment'])cs.properties.chapters.properties[ID].properties[field]=LS.properties.chapters.properties[ID].properties[field];
+ assert.deepEqual(cs,LS);
  const raw=clone(f.response);raw.chapters[ID].paragraphs.change=row(proof);
+ if(header){raw.chapters[ID].title=header.title;raw.chapters[ID].keyJudgment=header.keyJudgment;}
  const decoded=decode(raw,p),sec=decoded.sections[0],i=sec.bodyTopics.indexOf('change');
  assert.equal(sec.body[i],proof.text);assert.equal(sec.bodyLabels[i],proof.label);
  assert.deepEqual(require('./report-source-ledger').usedPaths(sec,'change'),proof.sourceRefs);

@@ -6,7 +6,7 @@ const eq=require('node:util').isDeepStrictEqual;
 const writer=require('./report-generation-request');
 const ledger=require('./report-source-ledger');
 const readerFirst=require('./report-native-fixed-reader-first');
-const careerHeader=require('./report-paid-career-decade-reading').canonicalCareerChapterHeader;
+const careerHeader=require('./report-native-career-header');
 const targets=Object.freeze({
  career:{topic:'teamwork',oldKey:'sourceOwnedTeamworkHandover',build:readerFirst.buildTeamwork,kind:'verified-career-teamwork-reader-v2'},
  relationship:{topic:'closeness',oldKey:'sourceOwnedClosenessTriad',build:readerFirst.buildCloseness,kind:'verified-relationship-closeness-reader-v2'}
@@ -41,7 +41,7 @@ function adapt(request,result){
    return row.position?ref+' ('+row.position+' '+row.stem+' '+row.tenGod+')':ref;
   }).join('; ');
   const basis=x=>prefix+' / 해석: '+x.interpretation+' / 조건: '+x.condition+' / 한계: '+x.limit;
-  const h=section.id==='career'?careerHeader(packet,chapter):old;
+  const h=section.id==='career'?careerHeader.effective(request,chapter,source):old;
   if(!h||section.title!==h.title||section.keyJudgment!==h.keyJudgment)fail('HEADER');
   // An already verified current native row is not a fresh adaptation.
   // Older preview/native manuscripts do not match the original fixed row

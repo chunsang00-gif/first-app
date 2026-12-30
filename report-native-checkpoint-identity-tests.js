@@ -19,7 +19,7 @@ const files=['report-native-fixed-reader.js','report-career-teamwork-reader-v2.j
  'report-annual-personal-plan.js','report-native-mbti-comparison.js','report-native-mbti-comparison-copy.json','report-native-buyer-recap.js',
  'report-native-relationship-pair.js','report-native-relationship-pair-copy.json','report-native-annual-domain-reader.js','report-native-annual-domain-reader-copy.json',
  'report-native-relationship-expression.js','report-paid-relationship-expression-reader.js','report-native-buyer-earning-recap.js','report-native-mbti-difference-omission.js',
- 'report-native-work-stress-synthesis.js','report-native-fixed-reader-first.js','report-delivery-scope.js','report-release-gate.js'];
+ 'report-native-work-stress-synthesis.js','report-native-fixed-reader-first.js','report-delivery-scope.js','report-release-gate.js','report-native-career-header.js','report-native-annual-header.js'];
 const read=fs.readFileSync;
 for(const name of files){
  try{
@@ -54,6 +54,10 @@ const previousV8='d4a54f75dd58ada35465676b45649ab133a1f9087ed67115f15f224538f6d5
 const previousV8KST='622511e53a3634b67c569d5a27cd3ef141bf7013aa1a9222e59f1d770e5ec329';
 assert.throws(()=>identity.resumeBatches({loadCheckpoint:()=>({identity:previousV8,batches:[]})},'previous-v8',input,env),/contract changed/);
 assert.throws(()=>identity.resumeBatches({loadCheckpoint:()=>({identity:previousV8KST,batches:[]})},'previous-v8-kst',{...input,birthCountry:'KR',birthplace:'서울'},env),/contract changed/);
+const previousV9='1d9a91d3ee4ba51789928d2b011d80bcc869f60361a7c54b5b09ac29023ad13e';
+const previousV9KST='6b0bdd1373ac925788bb2c00d34470d4cea4244f9b234e14951d0bc52492e804';
+assert.throws(()=>identity.resumeBatches({loadCheckpoint:()=>({identity:previousV9,batches:[]})},'previous-v9',input,env),/contract changed/);
+assert.throws(()=>identity.resumeBatches({loadCheckpoint:()=>({identity:previousV9KST,batches:[]})},'previous-v9-kst',{...input,birthCountry:'KR',birthplace:'서울'},env),/contract changed/);
 const batches=[{ids:['money','career'],sections:[]}];
 const resumed=identity.resumeBatches({loadCheckpoint:()=>({identity:actual,batches})},'current',input,env);
 assert.deepEqual(resumed,batches);assert.notEqual(resumed,batches);

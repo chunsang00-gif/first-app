@@ -20,9 +20,10 @@ function build(q,existing){
  !require('./report-calculation-integrity').verify(q.facts).pass)return null;
  const packet=q.facts,plan=G.preflight(packet),sections=q.completedReport?.sections;
  if(!Array.isArray(sections)||new Set(sections.map(x=>x?.id)).size!==sections.length)return null;
- const compile=id=>W.compile({stage:'body',facts:packet,requestedSections:[id],analysisGuidance:{editorialBlueprint:{[id]:plan[id]}}});
- const career=compile('career'),ct=career.task.chapters.career.topics.workstyle;
- const relationship=compile('relationship'),rt=relationship.task.chapters.relationship.topics.closeness;
+ const bodyRequest=id=>({stage:'body',facts:packet,requestedSections:[id],analysisGuidance:{editorialBlueprint:{[id]:plan[id]}}});
+ const careerRequest=bodyRequest('career');if(domain.qualify(careerRequest,'career'))careerRequest.paidNativeWorkstyleReader=true;
+ const career=W.compile(careerRequest),ct=career.task.chapters.career.topics.workstyle;
+ const relationship=W.compile(bodyRequest('relationship')),rt=relationship.task.chapters.relationship.topics.closeness;
  const roles=ct.sourceOwnedInterpretiveThesis?.sourceRoles?.map(r=>r.tenGod),isfp=eq(roles,['정인','상관']),entp=eq(roles,['정인','식신']);
  if(!isfp&&!entp)return null;
  const cp=domain.build(packet,ct,career.source,'career'),rp=isfp?rel.buildCloseness(packet,rt,relationship.source):relPair.build(packet,rt,relationship.source);
@@ -32,7 +33,7 @@ function build(q,existing){
  if(!cs||!rs||!cs.bodyTopics?.includes('workstyle')||!rs.bodyTopics?.includes('closeness'))return null;
  verifyRow(cs,'workstyle',cp,career.source);verifyRow(rs,'closeness',rp,relationship.source);
  if(isfp?(rs.title!==rp.title||rs.keyJudgment!==rp.keyJudgment):(rs.title!=='가까운 관계에서 살펴볼 조건'||rs.keyJudgment!=='출생 때 계산된 관계와 가상의 대화 조건을 구별합니다.'))fail('RELATIONSHIP_HEADER');
- const ch=require('./report-paid-career-decade-reading').canonicalCareerChapterHeader(packet,career.task.chapters.career);
+ const ch=require('./report-native-career-header').effective(careerRequest,career.task.chapters.career,career.source);
  if(!ch||cs.title!==ch.title||cs.keyJudgment!==ch.keyJudgment)fail('CAREER_HEADER');
  if(q.factBindings!==undefined&&(!Array.isArray(q.factBindings)||
   [[cp,career],[rp,relationship]].some(([proof,c])=>proof.sourceRefs.some(ref=>!eq(q.factBindings.filter(row=>row?.id===ref),[c.source[ref]])))))fail('LEDGER');

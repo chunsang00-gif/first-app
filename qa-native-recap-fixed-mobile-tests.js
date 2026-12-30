@@ -17,6 +17,32 @@ const known={
  work62:{chapters:7,topics:13,beforeUpper:19,fragments:['받은 설명과 실제 작업 기록을 함께 보세요.','시범을 따라 하는 것만으로 끝내지 마세요.','지금 일을 하면서 새 기술을 배우는 방법도 있습니다.','시범을 따라 할 수 있다고 처음 접하는 예제까지 이해했다고 볼 수는 없습니다.']},
  stress86:{chapters:8,topics:13,beforeUpper:20,fragments:['부담이 새 요청 때문에 늘었다면 그 일까지 맡기로 했는지 확인해 보세요.','잠시 휴식을 취할 경우에는 이해하지 못한 내용을 적어 두세요.','계속할 경우에는 안내를 준 사람에게 모르는 부분을 물어보세요.','실제 건강 상태나 스트레스 원인을 알 수 없으므로','처음부터 맡기로 한 일과 새 부탁을 나누어 보면']}
 };
+const coreViews={
+ "work62": {
+  "title": "새 방법을 시도할 때 필요한 준비",
+  "keyJudgment": "태어난 달의 풀이는 뜻밖의 요구를 맡는 일, 태어난 해의 풀이는 필요한 자원을 구하는 일에 초점을 둡니다.",
+  "bodyLabels": [
+   "새 아이디어에 필요한 준비물",
+   "뜻밖의 요구와 각자가 맡을 일"
+  ],
+  "body": [
+   "전통 사주에서 태어난 시간을 풀이할 때는 기존 방법을 바꾸자는 제안이 필요한 물건이나 재료를 마련하는 데 도움을 주는 관계로 읽습니다.\n\n예를 들어 빗물이 들어오는 창문에 덮개를 달자는 아이디어를 냈다고 해 볼까요. 어떤 모양의 덮개를 달지 구체적으로 생각해 보면 필요한 재료의 크기와 종류도 보입니다. 무엇이 필요한지 알면 어디서 재료를 구할지 알아보기 쉬워집니다. 다만 필요한 재료를 모두 구할 수 있어도 그 덮개가 실제로 빗물을 막을지는 따로 살펴야 합니다.\n\n이 사례는 전통 풀이를 설명하기 위한 가정입니다. 실제로 그러한 작업을 했거나 필요한 물건을 마련했다는 뜻은 아닙니다.",
+   "태어난 달의 풀이에는 뜻밖의 요구에 대응하는 일과 각자 맡을 일을 정하는 뜻이 함께 나옵니다. 갑작스러운 요구를 얼마나 맡아야 하느냐에 따라 각자가 담당할 수 있는 일에도 제한이 생기는 관계로 풉니다. 실제 요청이나 업무 성과를 예측한 것은 아닙니다."
+  ]
+ },
+ "stress86": {
+  "title": "정해진 일과 갑작스러운 부탁",
+  "keyJudgment": "태어난 해와 달에는 정해진 역할과 규칙을 지키는 뜻이 공통으로 나옵니다.",
+  "bodyLabels": [
+   "갑자기 부탁받은 일에 필요한 준비",
+   "정해진 역할과 함께 쓸 몫"
+  ],
+  "body": [
+   "갑자기 부탁을 받았을 때 어디까지 맡을 수 있을지는 필요한 물품을 마련할 수 있느냐에 따라서도 달라집니다. 태어난 시간의 전통 사주 풀이에서는 밖에서 필요한 자원을 구하는 일이 예상 밖의 요구에 대응하는 일을 돕는 관계로 읽습니다.\n\n예를 들어 친구가 오늘 안에 짐을 옮겨 달라고 부탁했다고 가정해 볼까요. 차나 옮기는 데 필요한 도구를 빌릴 수 있다면 어떤 짐을 맡을 수 있을지 생각하기가 수월합니다. 하지만 필요한 도구를 구하지 못하면 맡을 일을 줄이거나 다른 방법을 찾아야 할 수 있습니다. 도구를 마련했다는 이유만으로 오늘 모든 짐을 옮길 수 있는 것은 아닙니다.\n\n이 이야기는 두 출생시간 글자의 의미를 보여 주기 위한 가정입니다. 실제 부탁이나 압박을 받았다는 뜻은 아닙니다.",
+   "태어난 해를 나타내는 동물은 호랑이, 태어난 달을 나타내는 동물은 원숭이입니다. 전통 관계표에서 두 표시는 서로 마주 보는 조합으로 분류됩니다. 이 배치만으로 실제 갈등이 생기거나 어느 한쪽이 더 강하다고 보지는 않습니다.\n\n태어난 달의 풀이에서는 정해진 역할에 따라 함께 쓰는 자원을 어떻게 나눌 수 있는지에도 제한이 생기는 관계로 읽습니다. 맡기로 한 일과 같이 쓸 몫은 별개라는 뜻입니다."
+  ]
+ }
+};
 function exactFixtures(name,report){
  const expected=known[name],contract=report.meta.deliveryContract,ids=report.sections.flatMap(s=>s.bodyTopics.map(t=>s.id+'.'+t));
  assert.equal(report.sections.length,expected.chapters);assert.equal(ids.length,expected.topics);
@@ -31,7 +57,11 @@ function exactFixtures(name,report){
   assert(i>=0);const text=sec.body[i];for(const f of fragments)assert(text.includes(f),key+' fixed body changed');
   return {key,id,i,sectionIndex,label:sec.bodyLabels[i],text,fragments};
  });
- return {summary,final,fixed};
+ const core=coreViews[name]||null;
+ if(core){
+  const raw=report.sections.find(s=>s.id==='saju_core');assert.deepEqual(raw.bodyTopics,['temperament','strength']);assert.notDeepEqual(raw.body,core.body);
+ }
+ return {summary,final,fixed,core};
 }
 function renderVM(report,expectation){
  const win={};stubs(win);const target={innerHTML:'',closest(){return null},querySelector(){return null},querySelectorAll(){return []}},ctx={window:win,document:{body:{classList:{add(){}}},getElementById(){return null}},console,requestAnimationFrame:f=>f()};
@@ -41,6 +71,12 @@ function renderVM(report,expectation){
  for(const x of [target.innerHTML,html]){
   for(const s of expectation.summary)assert(x.includes(esc(s)));
   for(const f of expectation.fixed)for(const line of f.fragments)assert(x.includes(esc(line)));
+  if(expectation.core){
+   const c=expectation.core;
+   assert(x.includes(esc(c.keyJudgment)));assert(x.includes('별도 유료 가치로 보지 않음'));
+   for(const [i,text] of c.body.entries())assert(x.includes(win.REPORT_READER_EXPORT.readerParagraphHtml(text,c.bodyLabels[i],true)));
+   assert(!x.includes(report.sections.find(s=>s.id==='saju_core').body[0]));
+  }
   assert(x.includes('무료 풀이에 없는 새로운 유료 해석이 그만큼 있다는 뜻은 아닙니다.'));
  }
  return {raw,html};
@@ -53,7 +89,7 @@ function renderVM(report,expectation){
   const report=run.result.report,expectation=exactFixtures(name,report);fixtures.push({name,report,expectation,...renderVM(report,expectation)});
  }
  assert.equal(network,0);
- if(process.argv.includes('--fixture-only')){console.log(JSON.stringify({status:'fixture-only',reports:fixtures.length,newFixedBodies:2,actualProviderCalls:0,merchantCalls:0,browserVerified:false,saleApproved:false}));return;}
+ if(process.argv.includes('--fixture-only')){console.log(JSON.stringify({status:'fixture-only',reports:fixtures.length,newFixedBodies:2,newCoreViewRows:4,actualProviderCalls:0,merchantCalls:0,browserVerified:false,saleApproved:false}));return;}
  const chrome=process.env.CHROME_PATH||'/usr/bin/chromium',version=spawnSync(chrome,['--version'],{encoding:'utf8'});
  if(version.error||version.status!==0)throw Error('QA_NATIVE_RECAP_FIXED_BROWSER_UNAVAILABLE');
  const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright-core'),browser=await chromium.launch({executablePath:chrome,headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--disable-background-networking']});
@@ -96,6 +132,28 @@ function renderVM(report,expectation){
      const lists=section.locator('ul');
      assert.equal(await lists.count(),2);assert.deepEqual(await lists.nth(0).locator('li').allTextContents(),final.strengths);assert.deepEqual(await lists.nth(1).locator('li').allTextContents(),final.watchouts);
      for(const li of await section.locator('li').all())await layout(li,f.name+' '+kind+' strength/caution');
+     if(f.expectation.core){
+      const c=f.expectation.core,core=page.locator(kind==='live'?'#detail-saju_core':'#part-1');
+      assert.equal(await core.count(),1);
+      assert((await core.textContent()).includes(c.keyJudgment));
+      if(kind==='live'){
+       const title=core.locator('.detail-head h3');assert.equal(await title.textContent(),c.title);
+       await core.scrollIntoViewIfNeeded();
+      }
+      for(const [i,body] of c.body.entries()){
+       const selector=kind==='live'?'#topic-saju_core-'+i:'#part-1-topic-'+(i+1),topic=page.locator(selector);
+       if(kind==='live'&&i===1){
+        const summary=topic.locator('summary');assert.equal(await topic.evaluate(e=>e.open),false);
+        assert((await summary.textContent()).includes('별도 유료 가치로 보지 않음'));
+        await summary.scrollIntoViewIfNeeded();await summary.click();assert.equal(await topic.evaluate(e=>e.open),true);
+       }
+       const p=topic.locator('p');assert.equal(await p.count(),1);
+       assert.equal(await p.locator('strong').textContent(),c.bodyLabels[i]);
+       assert.equal(await p.textContent(),c.bodyLabels[i]+body.split('\n\n').join(''));
+       await layout(p,f.name+' '+kind+' source-owned core view');
+       if(kind==='live'&&i===1){await topic.locator('summary').scrollIntoViewIfNeeded();await topic.locator('summary').click();assert.equal(await topic.evaluate(e=>e.open),false);}
+      }
+     }
      for(const row of f.expectation.fixed){
       const selector=kind==='live'?'#topic-'+row.id+'-'+row.i:'#part-'+(row.sectionIndex+1)+'-topic-'+(row.i+1);
       const detail=page.locator(selector),p=detail.locator('p');assert.equal(await p.count(),1);

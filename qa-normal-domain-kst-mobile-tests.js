@@ -86,6 +86,8 @@ async function run(){
      const i=section.bodyTopics.indexOf(topic);assert(i>=0);assert.equal(oldSection.bodyTopics.indexOf(topic),i);
      for(const field of ['body','bodyLabels','evidence']){assert.notEqual(section[field][i],oldSection[field][i]);section[field][i]=oldSection[field][i];}
     }
+    const {prior}=require('./qa-normal-domain-kst-rehearsal').careerHeaderDelta(baseline,candidate);
+    Object.assign(restored.sections.find(x=>x.id==='career'),prior);
    }else{
     assert.equal(newReport.cover.headline,'사주와 MBTI를 함께 살펴본 풀이');
     assert.equal(newReport.finalJudgment.headline,'돈에 관한 두 선택의 판단 조건');
