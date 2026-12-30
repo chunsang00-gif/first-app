@@ -17,6 +17,8 @@ function inspect(prompt,payload,schema){
  const note=(v)=>errors.push(v);
  if(!payload||!schema||!['body','synthesis'].includes(prompt?.stage))
   return ['preflight-invalid-stage-or-payload'];
+ try{writer.moneyEarningReaderPreview(prompt);}
+ catch{return ['money-earning-v2-reader-scope-unverified'];}
  const chapters=schema.properties?.chapters;
  if(!chapters||chapters.type!=='object')return ['preflight-chapter-schema-missing'];
  if(prompt.stage==='synthesis'){
@@ -55,6 +57,8 @@ function inspect(prompt,payload,schema){
    const slot=slots[topic];
    if(!directive||!slot){note('body-topic-missing:'+id+'/'+topic);continue}
    const active=directive.mode!=='state-limits';
+   if(Object.hasOwn(directive,'qaMoneyEarningReaderV2')&&(!active||id!=='money'||topic!=='earning'||!Object.hasOwn(prompt,'qaMoneyEarningReaderPreview')))
+    note('money-earning-v2-reader-scope-unverified');
    if(!active&&topic!==task.anchor){
     if(slot.type!=='null')note('unsupported-topic-not-null:'+id+'/'+topic);
     continue;
@@ -287,7 +291,25 @@ function inspect(prompt,payload,schema){
       note('workstyle-v2-reader-source-or-enums-drift');
     }catch{note('workstyle-v2-reader-scope-unverified');}
    }
-   const expectedWireRefs=workstyle?.sourceRefs||hour?.sourceRefs||triad?.sourceRefs||career?.sourceRefs||handover?.sourceRefs||stress?.sourceRefs||storage?.sourceRefs||growth?.sourceRefs||expression?.sourceRefs||recap?.basis?.refs||[...refs];
+   let moneyEarning=null;
+   if(directive.qaMoneyEarningReaderV2||
+      (id==='money'&&topic==='earning'&&Object.hasOwn(prompt,'qaMoneyEarningReaderPreview'))){
+    try{
+     if(id!=='money'||topic!=='earning'||!writer.moneyEarningReaderPreview(prompt))
+      throw Error('moneyEarning-preview-scope');
+     moneyEarning=directive.sourceOwnedInterpretiveThesis?
+      require('./report-money-earning-reader-v2').build(prompt.facts,directive,payload.source):null;
+     const exact=(field,value)=>JSON.stringify(field?.enum)===JSON.stringify([value]);
+     if(!require('node:util').isDeepStrictEqual(moneyEarning,directive.qaMoneyEarningReaderV2??null)||
+        (moneyEarning&&(moneyEarning.sourceRefs.length!==2||!moneyEarning.sourceRefs.every(ref=>refs.has(ref))||
+         basis.refs?.minItems!==2||basis.refs?.maxItems!==2||
+         !exact(leaf.properties?.label,moneyEarning.label)||!exact(leaf.properties?.text,moneyEarning.text)||
+         !exact(basis.interpretation,moneyEarning.interpretation)||!exact(basis.condition,moneyEarning.condition)||
+         !exact(basis.limit,moneyEarning.limit))))
+      note('money-earning-v2-reader-source-or-enums-drift');
+    }catch{note('money-earning-v2-reader-scope-unverified');}
+   }
+   const expectedWireRefs=moneyEarning?.sourceRefs||workstyle?.sourceRefs||hour?.sourceRefs||triad?.sourceRefs||career?.sourceRefs||handover?.sourceRefs||stress?.sourceRefs||storage?.sourceRefs||growth?.sourceRefs||expression?.sourceRefs||recap?.basis?.refs||[...refs];
    if(hour&&(hour.kind!=='buyer-choice-hour-symbolic-extension-v1'||
       hour.distinctFromFreeVisibleNatal!==true||
       expectedWireRefs.length!==2||

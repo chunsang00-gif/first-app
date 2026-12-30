@@ -442,8 +442,29 @@ function workstyleReaderPreview(prompt){
   throw Error('QA_WORKSTYLE_READER_V2_SCOPE_UNVERIFIED');
  return true;
 }
+function moneyEarningReaderPreview(prompt){
+ if(!prompt||!('qaMoneyEarningReaderPreview' in prompt))return false;
+ if(!Object.hasOwn(prompt,'qaMoneyEarningReaderPreview')||prompt.qaMoneyEarningReaderPreview!=='money-earning-reader-v2'||
+    process.env.NODE_ENV!=='test'||Object.keys(process.env).some(key=>
+     key==='RENDER'||key.startsWith('RENDER_')||
+     /^(?:OPENAI|AZURE_OPENAI|ANTHROPIC|GOOGLE_API|GEMINI|AI_PROVIDER|LLM_PROVIDER)(?:_|$)/.test(key)||
+     /^REPORT_MODEL(?:_|$)/.test(key)||/^TOSS(?:_|$)/.test(key))||
+    prompt.stage!=='body'||!Array.isArray(prompt.requestedSections)||
+    !(prompt.requestedSections.length===1&&prompt.requestedSections[0]==='money'||
+      prompt.requestedSections.length===2&&prompt.requestedSections[0]==='money'&&prompt.requestedSections[1]==='career')||
+    ('qaWorkstyleReaderPreview' in prompt&&(!Object.hasOwn(prompt,'qaWorkstyleReaderPreview')||
+     prompt.qaWorkstyleReaderPreview!=='workstyle-reader-v2'||prompt.requestedSections.length!==2))||
+    prompt.qaPressureBuyerRoutePreview===true||prompt.paidCoreDepthV2===true||
+    prompt.qaNatalDepthPreview===true||prompt.qaAdditiveDepthPreview===true||
+    prompt.qaOfflineEditorialResearchPreview===true||
+    !prompt.facts?.calculationInput||
+    !require('./report-calculation-integrity').verify(prompt.facts).pass)
+  throw Error('QA_MONEY_EARNING_READER_V2_SCOPE_UNVERIFIED');
+ return true;
+}
 function compile(prompt){
  const workstylePreview=workstyleReaderPreview(prompt);
+ const moneyEarningPreview=moneyEarningReaderPreview(prompt);
  if(prompt?.qaPressureBuyerRoutePreview===true)
   require('./report-qa-pressure-buyer-route').enabled(prompt);
  if(prompt?.paidCoreDepthV2===true&&
@@ -813,6 +834,10 @@ function compile(prompt){
     const thesis=bridge.build({chapterId,topicId,topic,packet:prompt.facts});
     if(thesis){
      topic.sourceOwnedInterpretiveThesis=thesis;
+     if(moneyEarningPreview&&chapterId==='money'&&topicId==='earning'){
+      const candidate=require('./report-money-earning-reader-v2').build(prompt.facts,topic,source);
+      if(candidate)topic.qaMoneyEarningReaderV2=candidate;
+     }
      if(workstylePreview&&chapterId==='career'&&topicId==='workstyle'){
       const candidate=require('./report-career-workstyle-reader-v2').build(prompt.facts,topic,source);
       if(candidate)topic.qaWorkstyleReaderV2=candidate;
@@ -1807,6 +1832,21 @@ function schema(prompt,transport){
       '. 둘째 출처만 있을 때: '+earningCondition.secondOnlyMissing+
       '. 계산된 두 출생 위치와 관계 방향을 본문에 쉽게 밝힌 뒤, 하나의 가상 수입 활동에서 그 관계가 양쪽 조건을 어떻게 바꾸는지 설명한다. '+
       'basis.condition의 문장을 본문에 그대로 복사하지 말고 독자가 이해할 해석으로 구성한다. ';
+     if(task.qaMoneyEarningReaderV2){
+      const fixed=task.qaMoneyEarningReaderV2;
+      const fresh=require('./report-money-earning-reader-v2').build(prompt.facts,task,payload.source);
+      if(chapterId!=='money'||topic!=='earning'||limited||
+         !moneyEarningReaderPreview(prompt)||!require('node:util').isDeepStrictEqual(fixed,fresh)||
+         fixed.kind!=='verified-money-earning-reader-v2'||
+         fixed.condition!==earningCondition.computedCondition||
+         !fixed.sourceRefs.every(ref=>permitted.includes(ref)))
+       throw Error('QA_MONEY_EARNING_READER_V2_SCHEMA_DRIFT');
+      p.properties.label.enum=[fixed.label];p.properties.text.enum=[fixed.text];
+      basis.properties.refs.items.enum=[...fixed.sourceRefs];
+      basis.properties.refs.minItems=fixed.sourceRefs.length;
+      basis.properties.refs.maxItems=fixed.sourceRefs.length;
+      for(const k of ['interpretation','condition','limit'])basis.properties[k].enum=[fixed[k]];
+     }
     }
     const careerCondition=thesis.careerWorkstyleCondition;
     if(careerCondition){
@@ -2927,12 +2967,23 @@ function restoreEvidence(value,prompt){
         !expected.sourceRefs.every(ref=>allowed.has(ref)&&b.refs.includes(ref))||
         b.condition!==expected.computedCondition)
       throw Error('AI report service earning two-sided grounded condition missing: '+id+':'+topic);
-     const reading=require('./report-paid-domain-reader-substance')
-      .composeRecurringCostReading(owned,b.refs);
-     if(reading){
-      p.label=reading.label;
-      p.text=reading.text;
-      b.interpretation=reading.interpretation;
+     const fixed=task.qaMoneyEarningReaderV2;
+     if(fixed){
+      const fresh=require('./report-money-earning-reader-v2').build(prompt.facts,task,payload.source);
+      if(!moneyEarningReaderPreview(prompt)||!require('node:util').isDeepStrictEqual(fixed,fresh)||
+         fixed.kind!=='verified-money-earning-reader-v2'||
+         !require('node:util').isDeepStrictEqual(b.refs,fixed.sourceRefs)||
+         p.label!==fixed.label||p.text!==fixed.text||
+         b.interpretation!==fixed.interpretation||b.condition!==fixed.condition||b.limit!==fixed.limit)
+       throw Error('QA_MONEY_EARNING_READER_V2_RESPONSE_MISMATCH');
+     }else{
+      const reading=require('./report-paid-domain-reader-substance')
+       .composeRecurringCostReading(owned,b.refs);
+      if(reading){
+       p.label=reading.label;
+       p.text=reading.text;
+       b.interpretation=reading.interpretation;
+      }
      }
     }
     if(owned?.careerWorkstyleCondition){
@@ -3434,4 +3485,4 @@ function restoreEvidence(value,prompt){
  }
  return result;
 }
-module.exports={workstyleReaderPreview,policy,policyFor,editorialGoalFor,scopedAnalysisGoal,compile,schema,restoreEvidence,allowedRefs,completeRootSummaryCitation};
+module.exports={workstyleReaderPreview,moneyEarningReaderPreview,policy,policyFor,editorialGoalFor,scopedAnalysisGoal,compile,schema,restoreEvidence,allowedRefs,completeRootSummaryCitation};
