@@ -27,10 +27,12 @@ function isExactNormalReader(section,index,topic,request){
  const spec=section.id==='money'&&topic==='earning'
   ?['paidNativeEarningReader','sourceOwnedNativeEarningReader']
   :section.id==='career'&&topic==='workstyle'
-   ?['paidNativeWorkstyleReader','sourceOwnedNativeWorkstyleReader']:null;
+   ?['paidNativeWorkstyleReader','sourceOwnedNativeWorkstyleReader']
+   :section.id==='relationship'&&topic==='closeness'
+    ?['paidNativeRelationshipPairReader','sourceOwnedNativeRelationshipPairReader']:null;
  if(!spec||!request||!(spec[0] in request))return false;
  const eq=require('node:util').isDeepStrictEqual;
- const helper=require('./report-native-domain-readers');
+ const helper=section.id==='relationship'?require('./report-native-relationship-pair'):require('./report-native-domain-readers');
  if(!helper.enabled(request,section.id))throw Error('NATIVE_DOMAIN_CONCRETE_SCOPE');
  const compiled=require('./report-generation-request').compile(request);
  const task=compiled.task?.chapters?.[section.id]?.topics?.[topic];

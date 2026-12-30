@@ -65,7 +65,7 @@ async function reopen(result){
  const relationship=chapters.year_2027_relationship.topics.change.sourceOwnedAnnualRelationship;
  const expected=[
   ['relationship','conflict',require('./report-paid-natal-day-clash').canonicalReader(packet,natal),['facts.natalClashes']],
-  ['year_2027_career','change',read.canonicalCareerReader(career),career.sourceRefs],
+  ['year_2027_career','change',require('./qa-native-domain-overlap-proof').annualDomainProof(packet,'year_2027_career',x.requests.find(q=>q.stage==='body'&&q.chapters.includes('year_2027_career')).chapters),career.sourceRefs],
   ['year_2027_relationship','change',read.canonicalRelationshipReader(relationship),[relationship.sourceRef]]
  ];
  for(const [id,topic,fixed,refs] of expected){

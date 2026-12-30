@@ -94,7 +94,8 @@ async function run(){
      restored[name][k]=structuredClone(oldReport[name][k]);
     }
    }
-   const recap=candidate.requests.find(x=>x.q.stage==='synthesis').p.task.sourceOwnedBuyerSynthesis.recap;assert(recap);
+   const synthesis=candidate.requests.find(x=>x.q.stage==='synthesis').p.task.sourceOwnedBuyerSynthesis;const recap=synthesis.recap;assert(recap&&synthesis.earningRecap);
+   if(!kst){assert.deepEqual(restored.finalJudgment.body,[synthesis.earningRecap.intro+' '+oldReport.finalJudgment.body[0]]);restored.finalJudgment.body=structuredClone(oldReport.finalJudgment.body);}
   for(const field of ['strengths','watchouts']){assert.notDeepEqual(restored.finalJudgment[field],oldReport.finalJudgment[field]);assert.deepEqual(restored.finalJudgment[field],recap[field]);restored.finalJudgment[field]=structuredClone(oldReport.finalJudgment[field]);}
   assert.deepEqual(restored,oldReport);assert.deepEqual(baseline.result.qa,candidate.result.qa);
    assert.deepEqual(baseline.result.coverage,candidate.result.coverage);

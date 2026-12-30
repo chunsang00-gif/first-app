@@ -47,7 +47,8 @@ async function main(){
     const raw=structuredClone(synth.raw);mutate(raw);assert.throws(()=>decoder.decode(raw,synth.q));negative++;
    }
   }
-  const recap=now.requests.find(x=>x.q.stage==='synthesis').p.task.sourceOwnedBuyerSynthesis.recap;assert(recap);
+  const synthesis=now.requests.find(x=>x.q.stage==='synthesis').p.task.sourceOwnedBuyerSynthesis;const recap=synthesis.recap;assert(recap&&synthesis.earningRecap);
+  if(!kst){assert.deepEqual(r.finalJudgment.body,[synthesis.earningRecap.intro+' '+expected.finalJudgment.body[0]]);expected.finalJudgment.body=structuredClone(r.finalJudgment.body);}
   for(const field of ['strengths','watchouts']){assert.notDeepEqual(expected.finalJudgment[field],r.finalJudgment[field]);assert.deepEqual(r.finalJudgment[field],recap[field]);expected.finalJudgment[field]=structuredClone(recap[field]);}
   assert.deepEqual(expected,r);assert.deepEqual(cps,now.checkpoints);
   if(!reverse){const resumed=await run(reverse,kst,false,now.checkpoints.slice(0,4));assert.deepEqual(resumed.result,now.result);assert.equal(resumed.requests.length,2);assert.equal(resumed.checkpoints.length,1);assert.equal(resumed.network,0);await reopen([old.result,now.result]);}

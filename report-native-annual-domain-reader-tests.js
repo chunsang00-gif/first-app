@@ -1,0 +1,97 @@
+'use strict';
+// Independent actual ordinary compiler/schema/decoder tests. Reader copy only;
+// never replace unmarked historical output or expand real paid coverage.
+const assert=require('node:assert/strict'),eq=require('node:util').isDeepStrictEqual;
+const F=require('./report-facts-node'),G=require('./report-analysis-guidance'),W=require('./report-generation-request'),D=require('./report-response-decoder'),A=require('./report-paid-annual-reading'),H=require('./report-native-annual-reader'),N=require('./report-native-annual-domain-reader'),wire=require('./report-wire'),pre=require('./report-provider-preflight'),schema=require('./report-schema.json');
+const FLAG='paidNativeAnnualDomainReader',GENERAL='paidNativeAnnualChangeReader',KEY='sourceOwnedNativeAnnualDomainReader',GENKEY='sourceOwnedNativeAnnualChangeReader',clone=structuredClone;
+const cases={money:[['1982-10-17','08:20'],['1990-01-07','02:20'],['1990-10-07','02:20'],['1998-01-07','02:20']],
+ career:[['1982-02-05','20:20'],['1982-04-25','20:20'],['1982-08-05','20:20'],['1982-10-25','20:20'],['1982-02-07','20:20']]};
+function prompt(input,ids){
+ const p=F.build(input,2027);
+ return {stage:'body',facts:p,requestedSections:ids,...(ids.includes('year_2027')?{paidAnnualNatalRepeat:true}:{}),analysisGuidance:{...G.forRequest(ids,p.person.mbti),editorialBlueprint:G.preflight(p)}};
+}
+function compile(q){const c=W.compile(q),s=W.schema(q,wire.schemaFor(q,schema));assert.deepEqual(pre.inspect(q,c,s),[]);return {c,s};}
+function raw(id,v,refs){return {chapters:{[id]:{title:v.title,keyJudgment:v.keyJudgment,mood:'reflective',paragraphs:{change:{label:v.label,text:v.text,basis:{refs:[...refs],interpretation:v.interpretation,condition:v.condition,limit:v.limit}},action:null}}},cover:null,finalJudgment:null};}
+function bodyWithoutMeta(v){const {kind,sourceRefs,domain,chapter,topic,...reader}=v;return reader;}
+let direct=0,negative=0,helperNeg=0,scopeNeg=0;const families=new Set();
+for(const kst of [false,true])for(const domain of ['money','career'])for(const [birthDate,birthTime] of cases[domain]){
+ const id='year_2027_'+domain,q=prompt({calendar:'solar',birthDate,birthTime,gender:'male',mbti:'ISFP',...(kst?{birthCountry:'KR',birthplace:'서울'}:{})},[id]),{c,s}=compile(q);
+ const t=c.task.chapters[id].topics.change,proof=t.sourceOwnedAnnualReading,legacy=(domain==='money'?A.canonicalMoneyReader:A.canonicalCareerReader)(proof);
+ assert(legacy&&N.qualify(q));const v=N.build(q.facts,t,c.source,id);
+ assert(v&&v.kind==='verified-native-annual-domain-reader-v1');assert.deepEqual(v.sourceRefs,proof.sourceRefs);assert.equal(v.chapter,id);assert.equal(v.domain,domain);assert.equal(v.topic,'change');assert.deepEqual({...bodyWithoutMeta(v),text:legacy.text},legacy);
+ assert.notEqual(v.text,legacy.text);assert.equal(v.text.split('\n\n').length,3);assert(v.text.endsWith(v.limit));assert.equal(v.text.includes('2027년에 처음 생긴 뜻은 아닙니다'),!!proof.repeatedNatalSourceIds);
+ assert.doesNotMatch(v.text,/[甲乙丙丁戊己庚辛壬癸]|정재|편재|식신|상관|정인|편인|정관|편관/);
+ families.add(domain+':'+proof.natalSource.tenGod+'>'+proof.annualSource.tenGod);
+ const p={...q,[FLAG]:true},ns=compile(p),newTask=ns.c.task.chapters[id].topics.change;
+ assert.deepEqual(newTask[KEY],v);
+ const without=clone(ns.c);delete without.task.chapters[id].topics.change[KEY];assert.deepEqual(without,c);
+ const s0=clone(ns.s);s0.properties.chapters.properties[id].properties.paragraphs.properties.change=s.properties.chapters.properties[id].properties.paragraphs.properties.change;assert.deepEqual(s0,s);
+ const oldRaw=raw(id,legacy,proof.sourceRefs),newRaw=raw(id,v,proof.sourceRefs),old=D.decode(oldRaw,q).sections[0],fresh=D.decode(newRaw,p).sections[0];
+ assert.equal(fresh.body[0],v.text);assert.deepEqual({...fresh,body:old.body},old);
+ assert.deepEqual(require('./report-source-ledger').usedPaths(fresh,'change'),proof.sourceRefs);
+ assert.deepEqual(require('./report-annual-outcome-gate').check({sections:[fresh]}),[]);
+ for(const edit of [r=>r.text=legacy.text,r=>r.label+='변조',r=>r.basis.interpretation+='변조',r=>r.basis.condition+='변조',r=>r.basis.limit+='변조',r=>r.basis.refs=[proof.sourceRefs[0]],r=>r.basis.refs.reverse(),r=>r.text+=' 실제 수익이 늘어납니다.']){
+  const bad=clone(newRaw);edit(bad.chapters[id].paragraphs.change);assert.throws(()=>D.decode(bad,p));negative++;
+ }
+ assert.throws(()=>D.decode(newRaw,q));negative++;
+ for(const change of [(pp,tt,ss)=>pp.chart.day='甲辰',(pp,tt,ss)=>tt.sourceOwnedAnnualReading.annualSource.tenGod=proof.natalSource.tenGod,(pp,tt,ss)=>tt.citableFacts.reverse(),(pp,tt,ss)=>tt.allowedSourceRefs.push('natal.day.stem'),(pp,tt,ss)=>ss[proof.sourceRefs[0]].tenGod=proof.natalSource.tenGod,(pp,tt,ss)=>ss[proof.sourceRefs[1]].position='연간',(pp,tt,ss)=>delete ss[proof.sourceRefs[1]]]){
+  const pp=clone(q.facts),tt=clone(t),ss=clone(c.source);change(pp,tt,ss);if(eq(pp,q.facts)&&eq(tt,t)&&eq(ss,c.source))continue;assert.throws(()=>N.build(pp,tt,ss,id));helperNeg++;
+ }
+ for(const edit of [x=>x[FLAG]=false,x=>x[FLAG]=undefined,x=>x.requestedSections=['year_2027_relationship',id],x=>x.requestedSections=['year_2027',id],x=>x.stage='synthesis',x=>x.qaAnnualChangeReaderPreview='annual-change-reader-v2',x=>x.paidNativeEarningReader=true,x=>x.paidAnnualNatalRepeat=true,x=>x[GENERAL]=true]){
+  const bad=clone(p);edit(bad);assert.throws(()=>W.compile(bad));scopeNeg++;
+ }
+ assert.throws(()=>W.compile(Object.create(p)));scopeNeg++;
+ direct++;
+}
+assert.equal(direct,18);assert.equal(families.size,8);
+// Exact combined batches, independently reconstructed from actual ordinary
+// chart inputs, never opt the relationship domain into native copy.
+let combined=0;
+for(const name of ['money00','money94entp','money90']){
+ const M=require('./qa-authored-'+name+'-full-rehearsal'),ids=name==='money90'?['year_2027_career','year_2027_relationship']:['year_2027','year_2027_money'];
+ const q=prompt(M.INPUT,ids),legacy=compile(q),p={...q,[FLAG]:true};
+ assert(N.qualify(q));
+ if(name==='money90'){assert(!H.qualify(p));assert.throws(()=>W.compile({...p,[GENERAL]:true}));scopeNeg++;}
+ else{assert(!H.qualify(q));assert(H.qualify(p));p[GENERAL]=true;}
+ const next=compile(p),cmp=clone(next.c),ss=clone(next.s);
+ const id=ids.find(k=>k==='year_2027_money'||k==='year_2027_career');assert(cmp.task.chapters[id].topics.change[KEY]);
+ delete cmp.task.chapters[id].topics.change[KEY];ss.properties.chapters.properties[id].properties.paragraphs.properties.change=legacy.s.properties.chapters.properties[id].properties.paragraphs.properties.change;
+ if(name!=='money90'){
+  assert(cmp.task.chapters.year_2027.topics.change[GENKEY]);delete cmp.task.chapters.year_2027.topics.change[GENKEY];
+  ss.properties.chapters.properties.year_2027.properties.paragraphs.properties.change=legacy.s.properties.chapters.properties.year_2027.properties.paragraphs.properties.change;
+ }else assert.deepEqual(next.c.task.chapters.year_2027_relationship,legacy.c.task.chapters.year_2027_relationship);
+ assert.deepEqual(cmp,legacy.c);assert.deepEqual(ss,legacy.s);combined++;
+}
+console.log(JSON.stringify({status:'pass',direct,families:families.size,negative,helperNeg,scopeNeg,combined,actualModelCalls:0,saleApproved:false}));
+// Independently compare actual normal server whole report before/after only
+// this B qualification. Both paths still execute the real provider preflight,
+// mock transport, decoder, batch QA, checkpoints and final QA. The intentional
+// test-only qualifier override does not disable any validation or source gate.
+async function whole(){
+ assert.equal(process.env.NODE_ENV,'test');assert(!Object.keys(process.env).some(k=>/^(OPENAI|TOSS|REPORT_MODEL|RENDER)/.test(k)));
+ const expectedChanges={money:[],money00:['year_2027','year_2027_money'],money64:[],money90:['year_2027_career'],money94entp:['year_2027','year_2027_money'],pressure:[],stress86:['year_2027_career'],work62:['year_2027_career']};
+ let full=0,totalChanged=0;
+ const qualify=N.qualify;
+ for(const [name,want] of Object.entries(expectedChanges)){
+  const M=require('./qa-authored-'+name+'-full-rehearsal');let before;
+  N.qualify=()=>false;try{before=await M.rehearse();}finally{N.qualify=qualify;}
+  const after=await M.rehearse();assert.equal(before.result.status,'ready');assert.equal(after.result.status,'ready');
+  for(const r of [before,after]){assert.equal(r.actualModelCalls,0);assert.equal(r.merchantCalls,0);assert.equal(r.saleApproved,false);}
+  assert.equal(before.mockedProviderAttempts,after.mockedProviderAttempts);
+  const oldReport=clone(before.result.report),oldCp=clone(before.checkpoints),changed=[];
+  for(const id of ['year_2027','year_2027_money','year_2027_career']){
+   const a=oldReport.sections.find(s=>s.id===id),b=after.result.report.sections.find(s=>s.id===id);if(!a||!b)continue;
+   const i=a.bodyTopics.indexOf('change');if(i<0||a.body[i]===b.body[i])continue;
+   const prior=oldCp.flatMap(c=>c.sections).find(s=>s.id===id);assert(prior);
+   assert.deepEqual(require('./report-source-ledger').usedPaths(a,'change'),require('./report-source-ledger').usedPaths(b,'change'));
+   if(id!=='year_2027'){assert.deepEqual(a.bodyLabels,b.bodyLabels);assert.deepEqual(a.evidence,b.evidence);}
+   for(const s of [a,prior])for(const k of ['body','bodyLabels','evidence'])s[k][i]=b[k][i];
+   changed.push(id);totalChanged++;
+  }
+  assert.deepEqual(changed,want,name+' unexpected changed annual domains');
+  assert.deepEqual(oldReport,after.result.report);assert.deepEqual(oldCp,after.checkpoints);assert.deepEqual(before.result.qa,after.result.qa);assert.deepEqual(before.result.coverage,after.result.coverage);
+  assert.deepEqual(before.result.report.meta.deliveryContract,after.result.report.meta.deliveryContract);full++;
+ }
+ assert.equal(full,8);assert.equal(totalChanged,7);console.log(JSON.stringify({status:'pass',whole:full,totalChanged,allOtherFieldsExact:true,qaExact:true,coverageExact:true,checkpointsExactOutsideChangedRows:true,actualModelCalls:0,merchantCalls:0,saleApproved:false}));
+}
+whole().catch(e=>{console.error(e.stack);process.exitCode=1});

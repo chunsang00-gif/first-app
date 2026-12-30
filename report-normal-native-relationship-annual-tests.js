@@ -1,0 +1,63 @@
+'use strict';
+// Eight actual keyless ordinary report pairs; isolate only new source authoring
+// scopes, retaining current synthesis/recap and other normal native readers.
+const assert=require('node:assert/strict');
+const pair=require('./report-native-relationship-pair'),expression=require('./report-native-relationship-expression'),domain=require('./report-native-annual-domain-reader'),general=require('./report-native-annual-reader');
+const targets=[['relationship','closeness'],['relationship','expression'],['year_2027','change'],['year_2027_money','change'],['year_2027_career','change']];
+const original={pair:pair.qualify,expression:expression.qualify,domain:domain.qualify,general:general.qualify};
+function baseline(on){
+ pair.qualify=on?()=>false:original.pair;
+ expression.qualify=on?()=>false:original.expression;
+ domain.qualify=on?()=>false:original.domain;
+ general.qualify=on?(p)=>p.requestedSections?.length===2?false:original.general(p):original.general;
+}
+function apply(before,after){
+ const altered=[];
+ for(const [id,topic] of targets){
+  const a=before.sections.find(s=>s.id===id),b=after.sections.find(s=>s.id===id),i=a?.bodyTopics?.indexOf(topic)??-1;
+  if(i<0||a.body[i]===b?.body[i])continue;
+  assert.equal(i,b.bodyTopics.indexOf(topic));
+  for(const field of ['body','bodyLabels'])a[field][i]=b[field][i];
+  const ix=a.evidence.findIndex(e=>e.startsWith(topic+': ')),iy=b.evidence.findIndex(e=>e.startsWith(topic+': '));assert(ix>=0&&iy>=0);
+  a.evidence[ix]=b.evidence[iy];altered.push(id+'.'+topic);
+ }
+ return altered;
+}
+function compare(a,b){
+ assert.equal(a.result.status,'ready');assert.equal(b.result.status,'ready');
+ assert.deepEqual(a.result.qa,b.result.qa);assert.deepEqual(a.result.coverage,b.result.coverage);
+ const expected=structuredClone(a.result.report),changed=apply(expected,b.result.report);
+ assert.deepEqual(expected,b.result.report);
+ const cps=structuredClone(a.checkpoints);for(let i=0;i<cps.length;i++)apply(cps[i],b.checkpoints[i]);assert.deepEqual(cps,b.checkpoints);
+ assert.deepEqual(a.result.report.finalJudgment,b.result.report.finalJudgment);assert.equal(b.result.report.meta.deliveryContract.saleApproved,false);
+ return changed;
+}
+async function main(){
+ const names=['money-full','money00-full','money64-full','money90-full','money94entp-full','pressure-full','stress86-full','work62-full'];
+ const rows=[];
+ try{
+  for(const name of names){
+   const m=require('./qa-authored-'+name+'-rehearsal'),v=name==='money-full'?'all-dimensions':'authored';
+   baseline(true);const a=await m.rehearse(v);baseline(false);const b=await m.rehearse(v);
+   assert.equal(a.actualModelCalls+b.actualModelCalls,0);assert.equal(a.merchantCalls+b.merchantCalls,0);
+   const changed=compare(a,b);
+   assert.deepEqual(changed,{
+    'money-full':[], 'money00-full':['year_2027.change','year_2027_money.change'],
+    'money64-full':['relationship.closeness'], 'money90-full':['year_2027_career.change'],
+    'money94entp-full':['relationship.closeness','relationship.expression','year_2027.change','year_2027_money.change'],
+    'pressure-full':[], 'stress86-full':['year_2027_career.change'], 'work62-full':['year_2027_career.change']
+   }[name]);
+   rows.push({name,changed,warnings:b.result.qa.warnings});
+  }
+  const controls=[];
+  for(const kst of [false,true])for(const reverse of [false,true]){
+   const h=require('./qa-normal-domain-kst-rehearsal');
+   baseline(true);const a=await h.run(reverse,kst);baseline(false);const b=await h.run(reverse,kst);
+   assert.equal(a.network+b.network,0);const changed=compare(a,b);assert.deepEqual(changed,[]);
+   const resumed=await h.run(reverse,kst,false,b.checkpoints.slice(0,4));assert.deepEqual(resumed.result,b.result);assert.equal(resumed.network,0);
+   controls.push({kst,reverse,changed});
+  }
+  console.log(JSON.stringify({rows,controls,actualModelCalls:0,saleApproved:false}));
+ }finally{baseline(false);}
+}
+main().catch(e=>{console.error(e.stack);process.exitCode=1});

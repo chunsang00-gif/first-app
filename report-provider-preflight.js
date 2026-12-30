@@ -12,6 +12,12 @@ const conditions={
  'natal-month-position':ids=>[...ids].some(x=>x.startsWith('natal.month.'))
 };
 const unique=x=>new Set(x).size===x.length;
+const ordinaryExtensions=[
+ {id:'relationship',topic:'closeness',flag:'paidNativeRelationshipPairReader',key:'sourceOwnedNativeRelationshipPairReader',module:'./report-native-relationship-pair',kind:'verified-native-relationship-pair-reader-v1'},
+ {id:'relationship',topic:'expression',flag:'paidNativeRelationshipExpressionReader',key:'sourceOwnedNativeRelationshipExpressionReader',module:'./report-native-relationship-expression',kind:'verified-native-relationship-expression-reader-v1'},
+ ...['money','career'].map(domain=>({id:'year_2027_'+domain,topic:'change',flag:'paidNativeAnnualDomainReader',key:'sourceOwnedNativeAnnualDomainReader',module:'./report-native-annual-domain-reader',kind:'verified-native-annual-domain-reader-v1',annual:true}))
+];
+const eq=require('node:util').isDeepStrictEqual;
 function inspect(prompt,payload,schema){
  const errors=[];
  const note=(v)=>errors.push(v);
@@ -69,6 +75,19 @@ function inspect(prompt,payload,schema){
     return ['native-annual-canonical-task-drift'];
   }
  }catch{return ['native-annual-scope-unverified'];}
+ // Exact ordinary source-owned scopes: even when a candidate's caller
+ // supplied task and literal schema agree, rederive both from the actual chart.
+ for(const spec of ordinaryExtensions){
+  if(!(spec.flag in prompt))continue;
+  try{
+   const reader=require(spec.module);
+   if(!reader.enabled(prompt))return ['native-extension-scope-unverified:'+spec.flag];
+   if(!prompt.requestedSections?.includes(spec.id))continue;
+   const canonical=writer.compile(prompt);
+   if(!eq(canonical.task?.chapters?.[spec.id]?.topics?.[spec.topic],payload.task?.chapters?.[spec.id]?.topics?.[spec.topic]))
+    return ['native-extension-canonical-task-drift:'+spec.id+'/'+spec.topic];
+  }catch{return ['native-extension-scope-unverified:'+spec.flag];}
+ }
  try{writer.coreHourReaderPreview(prompt);}
  catch{return ['core-hour-v2-reader-scope-unverified'];}
  try{
@@ -111,6 +130,12 @@ function inspect(prompt,payload,schema){
     if(!Array.isArray(r.careerSourceRefs)||!Array.isArray(r.relationshipSourceRefs)||
        [...r.careerSourceRefs,...r.relationshipSourceRefs].some(ref=>!require('node:util').isDeepStrictEqual(payload.source?.[ref],canonical.find(row=>row.id===ref))))
      note('native-buyer-synthesis-recap-source-ledger-drift');
+   }
+   if(nativeSynthesis.earningRecap){
+    const r=nativeSynthesis.earningRecap;
+    if(!Array.isArray(r.earningSourceRefs)||r.earningSourceRefs.length!==2||!unique(r.earningSourceRefs)||
+       r.earningSourceRefs.some(ref=>!canonical.some(row=>row.id===ref)||!eq(payload.source?.[ref],canonical.find(row=>row.id===ref))))
+     note('native-buyer-synthesis-earning-recap-source-ledger-drift');
    }
    if(!require('./report-paid-native-buyer-synthesis').schemaMatches(schema,nativeSynthesis))
     note('native-buyer-synthesis-strict-fields-drift');
@@ -181,6 +206,11 @@ function inspect(prompt,payload,schema){
     if(Object.hasOwn(directive,key)&&(!active||id!==nativeId||topic!==nativeTopic||!Object.hasOwn(prompt,marker)))
      note('native-domain-scope-unverified:'+id+'/'+topic);
    }
+   for(const key of new Set(ordinaryExtensions.map(x=>x.key))){
+    const spec=ordinaryExtensions.find(x=>x.key===key&&x.id===id&&x.topic===topic);
+    if(Object.hasOwn(directive,key)&&(!active||!spec||!Object.hasOwn(prompt,spec.flag)))
+     note('native-extension-scope-unverified:'+id+'/'+topic);
+   }
    if(!active&&topic!==task.anchor){
     if(slot.type!=='null')note('unsupported-topic-not-null:'+id+'/'+topic);
     continue;
@@ -194,6 +224,27 @@ function inspect(prompt,payload,schema){
    }
    const refs=writer.allowedRefs(payload,directive,id,topic);
    const available=basis.refs?.items?.enum||[];
+   let nativeExtension=null;
+   for(const spec of ordinaryExtensions.filter(x=>x.id===id&&x.topic===topic)){
+    if(!(Object.hasOwn(directive,spec.key)||Object.hasOwn(prompt,spec.flag)))continue;
+    try{
+     const reader=require(spec.module);
+     if(!reader.enabled(prompt))throw Error('scope');
+     const rebuilt=reader.build(prompt.facts,directive,payload.source,spec.id);
+     const canonical=require('./report-fact-bindings').build(prompt.facts);
+     const exact=(field,value)=>eq(field?.enum,[value]);
+     if(!rebuilt||!eq(rebuilt,directive[spec.key])||rebuilt.kind!==spec.kind||
+        !Array.isArray(rebuilt.sourceRefs)||rebuilt.sourceRefs.length!==2||!unique(rebuilt.sourceRefs)||
+        !rebuilt.sourceRefs.every(ref=>refs.has(ref)&&canonical.some(x=>x.id===ref)&&eq(payload.source?.[ref],canonical.find(x=>x.id===ref)))||
+        (task.anchor===topic?(slot.type!=='object'||Object.hasOwn(slot,'anyOf')):
+          (!Array.isArray(slot.anyOf)||slot.anyOf.length!==2||!slot.anyOf.some(x=>x.type==='null')||!slot.anyOf.some(x=>x.type==='object')))||
+        basis.refs?.minItems!==2||basis.refs?.maxItems!==2||
+        !exact(leaf.properties?.label,rebuilt.label)||!exact(leaf.properties?.text,rebuilt.text)||
+        !exact(basis.interpretation,rebuilt.interpretation)||!exact(basis.condition,rebuilt.condition)||!exact(basis.limit,rebuilt.limit))
+      note('native-extension-source-or-enums-drift:'+id+'/'+topic);
+     nativeExtension=rebuilt;
+    }catch{note('native-extension-scope-unverified:'+id+'/'+topic);}
+   }
    // The ordinary hour-specific first chapter is deliberately NARROWER
    // than the general fact ledger. Its only independently NEW natal
    // evidence is one visible and one hidden hour source. Don't force the
@@ -242,7 +293,9 @@ function inspect(prompt,payload,schema){
     if(!verified||!require('node:util').isDeepStrictEqual(verified,directive.sourceOwnedAnnualReading)||
        verified.sourceRefs.some(x=>!refs.has(x)))
      note('annual-money-comparison-source-drift');
-    const fixed=annual.canonicalMoneyReader(verified);
+    const original=annual.canonicalMoneyReader(verified);
+    const fixed=nativeExtension||original;
+    if(nativeExtension&&(!original||!['label','title','keyJudgment','interpretation','condition','limit'].every(k=>eq(nativeExtension[k],original[k]))||!eq(nativeExtension.sourceRefs,verified?.sourceRefs)))note('annual-money-native-prior-proof-drift');
     const header=chapters.properties[id]?.properties;
     const exact=(field,value)=>JSON.stringify(field?.enum)===JSON.stringify([value]);
     if(!fixed||!exact(header?.title,fixed.title)||!exact(header?.keyJudgment,fixed.keyJudgment)||
@@ -259,7 +312,9 @@ function inspect(prompt,payload,schema){
     if(!verified||!require('node:util').isDeepStrictEqual(verified,career)||
        verified.sourceRefs.some(x=>!refs.has(x)))
      note('annual-career-comparison-source-drift');
-    const fixed=annual.canonicalCareerReader(verified);
+    const original=annual.canonicalCareerReader(verified);
+    const fixed=nativeExtension||original;
+    if(nativeExtension&&(!original||!['label','title','keyJudgment','interpretation','condition','limit'].every(k=>eq(nativeExtension[k],original[k]))||!eq(nativeExtension.sourceRefs,verified?.sourceRefs)))note('annual-career-native-prior-proof-drift');
     const header=chapters.properties[id]?.properties;
     const exact=(field,value)=>JSON.stringify(field?.enum)===JSON.stringify([value]);
     if(!fixed||!exact(header?.title,fixed.title)||!exact(header?.keyJudgment,fixed.keyJudgment)||
@@ -311,9 +366,11 @@ function inspect(prompt,payload,schema){
     const reader=require('./report-paid-relationship-expression-reader');let fresh=null;
     try{fresh=reader.build(prompt.facts,directive,payload.source);}catch{note('expression-calculation-unverified');}
     if(!require('node:util').isDeepStrictEqual(fresh,expression||null))note('expression-reader-source-drift');
-    if(expression){const exact=(field,value)=>JSON.stringify(field?.enum)===JSON.stringify([value]);
+    if(expression){const fixed=nativeExtension||expression;
+     if(nativeExtension&&(!eq({...nativeExtension,kind:expression.kind,text:expression.text},expression)))note('expression-native-prior-proof-drift');
+     const exact=(field,value)=>JSON.stringify(field?.enum)===JSON.stringify([value]);
      const header=require('./report-paid-natal-day-clash').canonicalHeader(task.topics),fields=chapters.properties[id]?.properties;
-     if(!exact(leaf.properties?.label,expression.label)||!exact(leaf.properties?.text,expression.text)||!exact(basis.interpretation,expression.interpretation)||!exact(basis.condition,expression.condition)||!exact(basis.limit,expression.limit)||
+     if(!exact(leaf.properties?.label,fixed.label)||!exact(leaf.properties?.text,fixed.text)||!exact(basis.interpretation,fixed.interpretation)||!exact(basis.condition,fixed.condition)||!exact(basis.limit,fixed.limit)||
        (header&&(!exact(fields?.title,header.title)||!exact(fields?.keyJudgment,header.keyJudgment))))note('expression-reader-enums-drift');
     }
    }
@@ -599,7 +656,7 @@ function inspect(prompt,payload,schema){
       note('native-mbti-comparison-source-or-enums-drift');
     }catch{note('native-mbti-comparison-scope-unverified');}
    }
-   const expectedWireRefs=nativeMbtiComparison?.sourceRefs||nativeAnnual?.sourceRefs||annualChange?.sourceRefs||teamwork?.sourceRefs||nativeBuyerSpending?.sourceRefs||nativeDomain?.sourceRefs||moneySpending?.sourceRefs||coreHour?.sourceRefs||moneyEarning?.sourceRefs||workstyle?.sourceRefs||hour?.sourceRefs||triad?.sourceRefs||career?.sourceRefs||handover?.sourceRefs||stress?.sourceRefs||storage?.sourceRefs||growth?.sourceRefs||expression?.sourceRefs||recap?.basis?.refs||[...refs];
+   const expectedWireRefs=nativeExtension?.sourceRefs||nativeMbtiComparison?.sourceRefs||nativeAnnual?.sourceRefs||annualChange?.sourceRefs||teamwork?.sourceRefs||nativeBuyerSpending?.sourceRefs||nativeDomain?.sourceRefs||moneySpending?.sourceRefs||coreHour?.sourceRefs||moneyEarning?.sourceRefs||workstyle?.sourceRefs||hour?.sourceRefs||triad?.sourceRefs||career?.sourceRefs||handover?.sourceRefs||stress?.sourceRefs||storage?.sourceRefs||growth?.sourceRefs||expression?.sourceRefs||recap?.basis?.refs||[...refs];
    if(hour&&(hour.kind!=='buyer-choice-hour-symbolic-extension-v1'||
       hour.distinctFromFreeVisibleNatal!==true||
       expectedWireRefs.length!==2||

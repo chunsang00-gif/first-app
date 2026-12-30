@@ -424,7 +424,8 @@ async function probe(){
        }
       }
       const excerpts=expectedReport===sfReport?[]:expectedReport===eighthReport?[
-       ['relationship','만남의 목적만 전하면 대화 방법을 바꾸자는 요청이 빠질 수 있고']
+       ['relationship','여행 이야기만 꺼내면 날짜를 함께 정하고 싶다는 말이 빠질 수 있고'],
+       ['relationship','비용을 나누기로 했다고 사용한 뒤 누가 정리할지까지 정해진 것은 아닙니다.']
       ]:expectedReport===seventhReport?[
        ['money','태어난 달의 아래 글자는 용을, 시간의 아래 글자는 개를 나타내며 전통 관계표에서는 서로 맞서는 배치입니다.'],
        ['career','처음 보는 연습 예제의 원리를 스스로 풀어 말한 뒤 교육자에게 그 이해가 맞는지 확인받을 방법이 있는지를 구별합니다.']
@@ -433,12 +434,13 @@ async function probe(){
        ['stress','반대로 계속할 경우에는 안내문을 준 사람에게 그 한 가지를 물어본 뒤 돌아온 답을 원래 내용과 비교해 이해할 수 있는지를 살핍니다.']
       ]:expectedReport===fifthReport?[
        ['relationship','태어난 날의 아래 글자는 닭을 나타냅니다. 태어난 해의 아래 글자는 용을 나타냅니다'],
-       ['year_2027_money','태어난 달의 안쪽 글자는 반복되는 비용을 꾸준히 관리하는 질문']
+       ['year_2027_money','태어난 때의 금전 풀이에서는 정기적으로 드는 비용을 관리하는 데 주목합니다.']
       ]:expectedReport===fourthReport?[
        ['relationship','태어난 날의 아래 글자는 말을 나타냅니다. 태어난 달의 아래 글자는 쥐를 나타냅니다'],
-       ['year_2027_career','태어난 해의 안쪽 글자는 예고되지 않은 요구에 대응하는 질문'],
+       ['year_2027_career','태어난 때의 직업 풀이에서는 예상하지 못한 요구가 들어올 때의 대응을 살핍니다.'],
        ['year_2027_relationship','태어난 시간의 아래 글자에도 양이 있습니다']
       ]:expectedReport===thirdReport?[
+       ['relationship','나누기로 한 시간만 정했다고 새로운 방식에 동의한 것은 아니며'],
        ['year_2027','태어난 날의 아래 글자는 돼지, 태어난 해의 아래 글자는 토끼를 나타냅니다'],
        ['year_2027','2027년의 양 글자와 태어난 달의 소 글자는 전통 관계표에서 서로 마주 보는 배치지만']
       ]:[];

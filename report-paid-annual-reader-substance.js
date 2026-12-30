@@ -37,7 +37,7 @@ const SUBTYPES=Object.freeze({
  '정인':/(?:배우|배움|학습|조언|도움|지원|가르침)/,
  '편인':/(?:낯선\s*(?:정보|내용|자료|방법)|자기\s*방식으로\s*이해|스스로\s*이해|다른\s*관점)/
 });
-function inspect(paragraph,chapterId,topicId,task){
+function inspect(paragraph,chapterId,topicId,task,verifiedNative=null){
  if(!paragraph||typeof paragraph.text!=='string')return null;
  if(['year_2027_money','year_2027_career'].includes(chapterId)&&
     topicId==='change'&&task?.sourceOwnedAnnualReading){
@@ -53,14 +53,22 @@ function inspect(paragraph,chapterId,topicId,task){
   // For the money path the decoder validates every reader field and exact
   // reference pair. Check the same directional text here instead of a
   // weaker bag of words that accepted the two roles in reverse.
-  if(chapterId==='year_2027_money'){
-   const fixed=require('./report-paid-annual-reading').canonicalMoneyReader(owned);
-   if(!fixed)throw Error('PAID_ANNUAL_MONEY_SOURCE_DRIFT');
-   return paragraph.text===fixed.text?null:'annual-money-source-direction-not-explained';
-  }
-  const fixed=require('./report-paid-annual-reading').canonicalCareerReader(owned);
-  if(!fixed)throw Error('PAID_ANNUAL_CAREER_SOURCE_DRIFT');
-  return paragraph.text===fixed.text?null:'annual-career-source-direction-not-explained';
+  const money=chapterId==='year_2027_money',reader=require('./report-paid-annual-reading');
+  const fixed=(money?reader.canonicalMoneyReader:reader.canonicalCareerReader)(owned);
+  if(!fixed)throw Error(money?'PAID_ANNUAL_MONEY_SOURCE_DRIFT':'PAID_ANNUAL_CAREER_SOURCE_DRIFT');
+  // restoreEvidence supplies this only after rebuilding the canonical
+  // native proof and verifying every response field and the ordered refs.
+  // Retain the legacy source/type/direction checks above, and require the
+  // same exact new prose here rather than silently accepting arbitrary text.
+  if(verifiedNative!==null&&(
+    verifiedNative!==task.sourceOwnedNativeAnnualDomainReader||
+    verifiedNative.kind!=='verified-native-annual-domain-reader-v1'||
+    verifiedNative.chapter!==chapterId||verifiedNative.topic!==topicId||
+    !require('node:util').isDeepStrictEqual(verifiedNative.sourceRefs,owned.sourceRefs)||
+    !['label','interpretation','condition','limit'].every(k=>verifiedNative[k]===fixed[k])))
+   throw Error('NATIVE_ANNUAL_DOMAIN_SUBSTANCE_SOURCE_DRIFT');
+  const expected=verifiedNative||fixed;
+  return paragraph.text===expected.text?null:(money?'annual-money-source-direction-not-explained':'annual-career-source-direction-not-explained');
  }
  if(chapterId!=='year_2027')return null;
  const text=paragraph.text,content=nonLimit(text);

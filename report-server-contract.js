@@ -277,6 +277,10 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
   throw Error('NATIVE_DOMAIN_WRITER_NOT_GENERATION_OPTION');
  if(options!=null&&'paidNativeMbtiComparisonReader' in Object(options))
   throw Error('NATIVE_MBTI_COMPARISON_WRITER_NOT_GENERATION_OPTION');
+ if(options!=null&&['paidNativeRelationshipPairReader','paidNativeRelationshipExpressionReader'].some(k=>k in Object(options)))
+  throw Error('NATIVE_RELATIONSHIP_WRITER_NOT_GENERATION_OPTION');
+ if(options!=null&&'paidNativeAnnualDomainReader' in Object(options))
+  throw Error('NATIVE_ANNUAL_DOMAIN_WRITER_NOT_GENERATION_OPTION');
  if(options!=null&&'paidNativeAnnualChangeReader' in Object(options))
   throw Error('NATIVE_ANNUAL_WRITER_NOT_GENERATION_OPTION');
  // Offline test-only compiler markers are not generation modes.
@@ -520,11 +524,26 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
  // packet on resume. A checkpoint with current identity must also retain
  // the exact native row when this source-owned reader is eligible.
  const annualScopeRequest=ids=>({
-  stage:'body',facts:packet,requestedSections:ids,paidAnnualNatalRepeat:true,
-  ...(coverage.omitted.some(item=>item.reason==='annual-work-comparison-in-year')?
+  stage:'body',facts:packet,requestedSections:ids,...(ids.includes('year_2027')?{paidAnnualNatalRepeat:true}:{}),
+  ...(ids.includes('year_2027')&&coverage.omitted.some(item=>item.reason==='annual-work-comparison-in-year')?
    {annualWorkInYearRef:require('./report-paid-annual-reading').workComparisonInYear(editorialBlueprint)}:{}),
   analysisGuidance:{...analysisGuidance.forRequest(ids,packet.person?.mbti),editorialBlueprint:Object.fromEntries(ids.map(id=>[id,editorialBlueprint[id]]))}
  });
+ const annualGroups=[['year_2027'],['year_2027_money'],['year_2027_career'],['year_2027','year_2027_money'],['year_2027_career','year_2027_relationship']];
+ const isNativeAnnualGroup=ids=>annualGroups.some(group=>JSON.stringify(group)===JSON.stringify(ids));
+ const qualifyNativeAnnual=(req)=>{
+  const ids=req.requestedSections;
+  if(!isNativeAnnualGroup(ids))return req;
+  // The sole annual change is still independently verified; on the exact
+  // combined group, qualify the domain proof before any general annual proof.
+  if(ids.some(id=>id==='year_2027_money'||id==='year_2027_career')&&
+     require('./report-native-annual-domain-reader').qualify(req))
+   req={...req,paidNativeAnnualDomainReader:true};
+  if((JSON.stringify(ids)==='["year_2027"]'||(JSON.stringify(ids)==='["year_2027","year_2027_money"]'&&req.paidNativeAnnualDomainReader===true))&&
+     require('./report-native-annual-reader').qualify(req))
+   req={...req,paidNativeAnnualChangeReader:true};
+  return req;
+ };
  const assertNativeAnnualRow=(req,sections)=>{
   if(!req)return;
   const helper=require('./report-native-annual-reader'),eq=require('node:util').isDeepStrictEqual;
@@ -620,6 +639,64 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
     throw Error('NATIVE_DOMAIN_CHECKPOINT_ROW_DRIFT:'+v.id+':'+v.topic);
   }
  };
+ // New exact relationship and annual-domain authoring is scoped to the
+ // actual ordinary batch. Both fresh and restored rows must retain the
+ // full canonical basis; optional null rows cannot retain stale evidence.
+ const relationshipScopeRequest=ids=>({
+  stage:'body',facts:packet,requestedSections:ids,paidCompactDomainContext:true,
+  analysisGuidance:{...analysisGuidance.forRequest(ids,packet.person?.mbti),editorialBlueprint:Object.fromEntries(ids.map(id=>[id,editorialBlueprint[id]]))}
+ });
+ const qualifyNativeRelationship=(req)=>{
+  if(JSON.stringify(req.requestedSections)!=='["relationship"]')return req;
+  if(require('./report-native-relationship-pair').qualify(req))
+   req={...req,paidNativeRelationshipPairReader:true};
+  if(require('./report-native-relationship-expression').qualify(req))
+   req={...req,paidNativeRelationshipExpressionReader:true};
+  return req;
+ };
+ const assertCanonicalAdditionalRows=(req,sections)=>{
+  if(!req)return;
+  const eq=require('node:util').isDeepStrictEqual;
+  const specs=[];
+  if(Object.hasOwn(req,'paidNativeRelationshipPairReader')){
+   const h=require('./report-native-relationship-pair');
+   if(!h.enabled(req))throw Error('NATIVE_RELATIONSHIP_CHECKPOINT_SCOPE');
+   specs.push({id:'relationship',topic:'closeness',key:'sourceOwnedNativeRelationshipPairReader',build:(task,source)=>h.build(req.facts,task,source)});
+  }
+  if(Object.hasOwn(req,'paidNativeRelationshipExpressionReader')){
+   const h=require('./report-native-relationship-expression');
+   if(!h.enabled(req))throw Error('NATIVE_RELATIONSHIP_CHECKPOINT_SCOPE');
+   specs.push({id:'relationship',topic:'expression',key:'sourceOwnedNativeRelationshipExpressionReader',build:(task,source)=>h.build(req.facts,task,source)});
+  }
+  if(Object.hasOwn(req,'paidNativeAnnualDomainReader')){
+   const h=require('./report-native-annual-domain-reader');
+   if(!h.enabled(req))throw Error('NATIVE_ANNUAL_DOMAIN_CHECKPOINT_SCOPE');
+   for(const id of req.requestedSections.filter(x=>x==='year_2027_money'||x==='year_2027_career'))
+    specs.push({id,topic:'change',key:'sourceOwnedNativeAnnualDomainReader',build:(task,source)=>h.build(req.facts,task,source,id)});
+  }
+  if(!specs.length)return;
+  const compiled=require('./report-generation-request').compile(req);
+  for(const v of specs){
+   const task=compiled.task?.chapters?.[v.id]?.topics?.[v.topic],proof=v.build(task,compiled.source);
+   if(!proof||!eq(proof,task[v.key]))throw Error('NATIVE_ADDITIONAL_CHECKPOINT_PROOF:'+v.id+':'+v.topic);
+   const section=sections.find(row=>row.id===v.id),i=section?.bodyTopics?.indexOf(v.topic)??-1;
+   const matching=section?.evidence?.filter(x=>typeof x==='string'&&x.startsWith(v.topic+': '));
+   if(i<0){
+    if(matching?.length)throw Error('NATIVE_ADDITIONAL_CHECKPOINT_ROW_DRIFT:'+v.id+':'+v.topic);
+    continue; // optional null; existing anchors enforce required rows
+   }
+   if(section.bodyTopics.filter(t=>t===v.topic).length!==1||
+      section.bodyLabels?.[i]!==proof.label||section.body?.[i]!==proof.text||
+      !eq(require('./report-source-ledger').usedPaths(section,v.topic),proof.sourceRefs))
+    throw Error('NATIVE_ADDITIONAL_CHECKPOINT_ROW_DRIFT:'+v.id+':'+v.topic);
+   const evidence=v.topic+': '+proof.sourceRefs.map(ref=>{
+    const row=compiled.source[ref];
+    if(!row)throw Error('NATIVE_ADDITIONAL_CHECKPOINT_SOURCE');
+    return row.position?ref+' ('+row.position+' '+row.stem+' '+row.tenGod+')':ref;
+   }).join('; ')+' / 해석: '+proof.interpretation+' / 조건: '+proof.condition+' / 한계: '+proof.limit;
+   if(!eq(matching,[evidence]))throw Error('NATIVE_ADDITIONAL_CHECKPOINT_ROW_DRIFT:'+v.id+':'+v.topic);
+  }
+ };
  // Resume is opt-in. Only a contiguous prefix of the current generation plan
  // may be reused; every cached section must pass the same structural checks.
  if(!Array.isArray(resumeBatches)||resumeBatches.length>groups.length)throw Error('Invalid QA resume batch count');
@@ -631,11 +708,13 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
   const verified=validateBatch({sections:batch.sections},ids);
   const factual=quality.verifyEvidenceAgainstFacts({sections:verified.sections},packet);
   if(factual.errors.length)throw Error('QA resume factual mismatch: '+factual.errors.join('; '));
-  if(wholeNatal&&JSON.stringify(ids)==='["year_2027"]'){
-   const req=annualScopeRequest(ids);
-   if(require('./report-native-annual-reader').qualify(req))
-    assertNativeAnnualRow({...req,paidNativeAnnualChangeReader:true},verified.sections);
+  if(wholeNatal&&isNativeAnnualGroup(ids)){
+   const req=qualifyNativeAnnual(annualScopeRequest(ids));
+   if(req.paidNativeAnnualChangeReader===true)assertNativeAnnualRow(req,verified.sections);
+   assertCanonicalAdditionalRows(req,verified.sections);
   }
+  if(wholeNatal&&options.enforceBuyerRoute===true&&JSON.stringify(ids)==='["relationship"]')
+   assertCanonicalAdditionalRows(qualifyNativeRelationship(relationshipScopeRequest(ids)),verified.sections);
   if(wholeNatal&&JSON.stringify(ids)==='["mbti_contradiction"]'){
    const req=mbtiScopeRequest(ids);
    if(require('./report-native-mbti-comparison').qualify(req))
@@ -840,22 +919,26 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
   // unmarked request and canonical source proof, never on a caller option.
   if(wholeNatal&&ids.some(id=>id==='money'||id==='career'))
    bodyRequest=require('./report-instruction-audit').assert(qualifyNativeDomain(bodyRequest));
-  if(wholeNatal&&JSON.stringify(ids)==='["year_2027"]'&&require('./report-native-annual-reader').qualify(bodyRequest))
-   bodyRequest=require('./report-instruction-audit').assert({...bodyRequest,paidNativeAnnualChangeReader:true});
+  if(wholeNatal&&isNativeAnnualGroup(ids))
+   bodyRequest=require('./report-instruction-audit').assert(qualifyNativeAnnual(bodyRequest));
+  if(wholeNatal&&options.enforceBuyerRoute===true&&JSON.stringify(ids)==='["relationship"]')
+   bodyRequest=require('./report-instruction-audit').assert(qualifyNativeRelationship(bodyRequest));
   if(wholeNatal&&JSON.stringify(ids)==='["mbti_contradiction"]'&&require('./report-native-mbti-comparison').qualify(bodyRequest))
    bodyRequest=require('./report-instruction-audit').assert({...bodyRequest,paidNativeMbtiComparisonReader:true});
   const nativeScope=wholeNatal&&ids.some(id=>id==="career"||id==="relationship");
   const nativeRequest=nativeScope?structuredClone(bodyRequest):null;
-  const concreteRequest=bodyRequest.paidNativeBuyerSpending===true||bodyRequest.paidNativeEarningReader===true||bodyRequest.paidNativeWorkstyleReader===true
+  const concreteRequest=bodyRequest.paidNativeBuyerSpending===true||bodyRequest.paidNativeEarningReader===true||bodyRequest.paidNativeWorkstyleReader===true||bodyRequest.paidNativeRelationshipPairReader===true
    ?structuredClone(bodyRequest):null;
   const annualRequest=bodyRequest.paidNativeAnnualChangeReader===true?structuredClone(bodyRequest):null;
   const mbtiComparisonRequest=bodyRequest.paidNativeMbtiComparisonReader===true?structuredClone(bodyRequest):null;
+  const additionalRequest=bodyRequest.paidNativeRelationshipPairReader===true||bodyRequest.paidNativeRelationshipExpressionReader===true||bodyRequest.paidNativeAnnualDomainReader===true?structuredClone(bodyRequest):null;
   const modelResult=await callModel(bodyRequest);
   let result=validateBatch(enforceAnnualEvidenceLimits(modelResult,editorialBlueprint,packet),ids);
   assertBatchFactual(result,ids);
   assertNativeAnnualRow(annualRequest,result.sections);
   assertNativeMbtiComparisonRow(mbtiComparisonRequest,result.sections);
   assertNativeDomainRows(concreteRequest,result.sections);
+  assertCanonicalAdditionalRows(additionalRequest,result.sections);
   if(wholeNatal){
    const roles=new Map(require('./report-fact-bindings').build(packet).map(row=>[row.id,row.tenGod]));
    for(const section of result.sections)require('./report-paid-concrete-readings').edit(section,roles,concreteRequest);
@@ -881,6 +964,8 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
     console.warn('[Native reader adaptation HOLD]',{requestedIds:ids,reason:'native-candidate-not-verified'});
    }
   }
+  // A later compatibility editor must never replace the newly proved row.
+  assertCanonicalAdditionalRows(additionalRequest,result.sections);
   priorSections.push(...result.sections.map(s=>({id:s.id,keyJudgment:s.keyJudgment,bodyLabels:s.bodyLabels,bodyTopics:s.bodyTopics,topicConclusions:s.body.slice(),evidence:s.evidence.slice()})));
   await onValidatedBatch({ids:ids.slice(),sections:result.sections,completedSections:priorSections.length,...(batchNativeHold?{nativeReaderAdaptation:batchNativeHold}:{})});
   onProgress({stage:'body',completed:done+=ids.length,total:plannedIds.length});return result;

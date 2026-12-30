@@ -6,7 +6,9 @@ const H=require('./report-annual-change-reader-v2'),draft=require('./report-nati
 const FLAG='paidNativeAnnualChangeReader';
 function scope(p){
  return p?.stage==='body'&&(Object.getPrototypeOf(p)===Object.prototype||Object.getPrototypeOf(p)===null)&&
- eq(p.requestedSections,['year_2027'])&&p.paidAnnualNatalRepeat===true&&
+ (eq(p.requestedSections,['year_2027'])||
+  (eq(p.requestedSections,['year_2027','year_2027_money'])&&Object.hasOwn(p,'paidNativeAnnualDomainReader')&&p.paidNativeAnnualDomainReader===true))&&p.paidAnnualNatalRepeat===true&&
+ !('paidNativeAnnualDomainReader'in p&&(!Object.hasOwn(p,'paidNativeAnnualDomainReader')||p.paidNativeAnnualDomainReader!==true||!eq(p.requestedSections,['year_2027','year_2027_money'])))&&
  !Reflect.ownKeys(p).some(k=>typeof k==='string'&&/^qa.*Preview$/.test(k))&&
  !['paidNativeBuyerSpending','paidNativeBuyerSynthesis','paidNativeMbtiDimensions','paidNativeEarningReader','paidNativeWorkstyleReader'].some(k=>k in p)&&
  !('paidCoreDepthV2'in p&&p.paidCoreDepthV2!==false)&&

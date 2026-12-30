@@ -553,6 +553,11 @@ function compile(prompt){
  const nativeDomain=require('./report-native-domain-readers');
  const nativeEarning=nativeDomain.enabled(prompt,'money'),nativeWorkstyle=nativeDomain.enabled(prompt,'career');
  const nativeBuyerSpending=require('./report-native-buyer-spending').enabled(prompt);
+ const nativeRelationshipPair='paidNativeRelationshipPairReader' in prompt?require('./report-native-relationship-pair'):null;
+ const nativeRelationshipExpression='paidNativeRelationshipExpressionReader' in prompt?require('./report-native-relationship-expression'):null;
+ const nativeAnnualDomain='paidNativeAnnualDomainReader' in prompt?require('./report-native-annual-domain-reader'):null;
+ const nativePair=nativeRelationshipPair?.enabled(prompt),nativeExpression=nativeRelationshipExpression?.enabled(prompt),
+       nativeAnnualSubtype=nativeAnnualDomain?.enabled(prompt);
  if(prompt?.qaPressureBuyerRoutePreview===true)
   require('./report-qa-pressure-buyer-route').enabled(prompt);
  if(prompt?.paidCoreDepthV2===true&&
@@ -951,6 +956,10 @@ function compile(prompt){
      if(chapterId==='relationship'&&topicId==='closeness'){
       const triad=require('./report-paid-day-closeness-reader').buildTriad(prompt.facts,topic,source);
       if(triad)topic.sourceOwnedClosenessTriad=triad;
+      if(nativePair&&!triad){
+       const candidate=nativeRelationshipPair.build(prompt.facts,topic,source);
+       if(candidate)topic.sourceOwnedNativeRelationshipPairReader=candidate;
+      }
       if(relationshipClosenessPreview){
        const candidate=require('./report-relationship-closeness-reader-v2').build(prompt.facts,topic,source);
        if(candidate)topic.qaRelationshipClosenessReaderV2=candidate;
@@ -964,6 +973,10 @@ function compile(prompt){
     if(chapterId==='relationship'&&topicId==='expression'){
      const reader=require('./report-paid-relationship-expression-reader').build(prompt.facts,topic,source);
      if(reader)topic.sourceOwnedExpressionReader=reader;
+     if(nativeExpression&&reader){
+      const candidate=nativeRelationshipExpression.build(prompt.facts,topic,source);
+      if(candidate)topic.sourceOwnedNativeRelationshipExpressionReader=candidate;
+     }
     }
     if(chapterId==='career'&&topicId==='growth'){
      const reader=require('./report-paid-career-growth-reader').build(prompt.facts,topic,source);
@@ -1119,6 +1132,10 @@ function compile(prompt){
           !require('./report-paid-annual-reading').canonicalMoneyReader(annualReading)))
        throw Error('PAID_ANNUAL_MONEY_SOURCE_DRIFT');
       topic.sourceOwnedAnnualReading=annualReading;
+      if(nativeAnnualSubtype){
+       const candidate=nativeAnnualDomain.build(prompt.facts,topic,source,chapterId);
+       if(candidate)topic.sourceOwnedNativeAnnualDomainReader=candidate;
+      }
      }
     }
     // Use the calculated day/annual-branch relation as its own distinct
@@ -1227,6 +1244,12 @@ function compile(prompt){
   if(nativeEarning&&!task.chapters.money?.topics?.earning?.sourceOwnedNativeEarningReader||
      nativeWorkstyle&&!task.chapters.career?.topics?.workstyle?.sourceOwnedNativeWorkstyleReader)
    throw Error('NATIVE_DOMAIN_READER_PROOF_REQUIRED');
+  if(nativePair&&!task.chapters.relationship?.topics?.closeness?.sourceOwnedNativeRelationshipPairReader)
+   throw Error('NATIVE_RELATIONSHIP_PAIR_READER_PROOF_REQUIRED');
+  if(nativeExpression&&!task.chapters.relationship?.topics?.expression?.sourceOwnedNativeRelationshipExpressionReader)
+   throw Error('NATIVE_RELATIONSHIP_EXPRESSION_READER_PROOF_REQUIRED');
+  if(nativeAnnualSubtype&&!['year_2027_money','year_2027_career'].some(id=>task.chapters[id]?.topics?.change?.sourceOwnedNativeAnnualDomainReader))
+   throw Error('NATIVE_ANNUAL_DOMAIN_READER_PROOF_REQUIRED');
   if(nativeBuyerSpending&&!task.chapters.money?.topics?.spending?.sourceOwnedBuyerSpendingReader)
    throw Error('NATIVE_BUYER_SPENDING_PROOF_REQUIRED');
   if(task.chapters.stress){
@@ -1268,6 +1291,29 @@ function compile(prompt){
  return payload;
 }
 const object=properties=>({type:'object',additionalProperties:false,required:Object.keys(properties),properties});
+// These fields are source-owned in ordinary generation, not a broad
+// text substitution. Rebuild from verified canonical source, require the
+// precise two refs (including order) in the eventual response.
+function nativePairOrDomain(prompt,task,source,id,topic,permitted){
+ const options=[
+  ['sourceOwnedNativeRelationshipPairReader','./report-native-relationship-pair','verified-native-relationship-pair-reader-v1','relationship','closeness'],
+  ['sourceOwnedNativeRelationshipExpressionReader','./report-native-relationship-expression','verified-native-relationship-expression-reader-v1','relationship','expression'],
+  ['sourceOwnedNativeAnnualDomainReader','./report-native-annual-domain-reader','verified-native-annual-domain-reader-v1',id,'change']
+ ].filter(([key])=>task[key]);
+ if(!options.length)return null;
+ if(options.length!==1)throw Error('NATIVE_PAIR_OR_DOMAIN_MULTIPLE_PROOFS');
+ const [key,file,kind,chapter,expectedTopic]=options[0],h=require(file),fixed=task[key];
+ const domain=key==='sourceOwnedNativeAnnualDomainReader';
+ if(id!==chapter||topic!==expectedTopic||(domain&&!['year_2027_money','year_2027_career'].includes(id))||
+    (key==='sourceOwnedNativeRelationshipPairReader'&&task.sourceOwnedClosenessTriad)||
+    !h.enabled(prompt)||fixed.kind!==kind||!require('node:util').isDeepStrictEqual(fixed,
+      domain?h.build(prompt.facts,task,source,id):h.build(prompt.facts,task,source))||
+    !Array.isArray(fixed.sourceRefs)||fixed.sourceRefs.length!==2||new Set(fixed.sourceRefs).size!==2||
+    !fixed.sourceRefs.every(ref=>permitted.includes(ref)&&Object.hasOwn(source,ref))||
+    !['label','text','interpretation','condition','limit'].every(k=>typeof fixed[k]==='string'&&fixed[k].trim()))
+  throw Error('NATIVE_PAIR_OR_DOMAIN_SOURCE_DRIFT:'+id+':'+topic);
+ return fixed;
+}
 function schema(prompt,transport){
  const payload=compile(prompt);
  if(!payload)return transport;
@@ -2818,6 +2864,13 @@ function schema(prompt,transport){
     if(fixed){p.properties.label.enum=[fixed.label];p.properties.text.enum=[fixed.text];basis.properties.refs.items.enum=[...fixed.sourceRefs];
      for(const k of ['interpretation','condition','limit'])basis.properties[k].enum=[fixed[k]];}
    }
+   const nativePairDomain=nativePairOrDomain(prompt,task,payload.source,chapterId,topic,permitted);
+   if(nativePairDomain){
+    p.properties.label.enum=[nativePairDomain.label];p.properties.text.enum=[nativePairDomain.text];
+    basis.properties.refs.items.enum=[...nativePairDomain.sourceRefs];
+    basis.properties.refs.minItems=2;basis.properties.refs.maxItems=2;
+    for(const k of ['interpretation','condition','limit'])basis.properties[k].enum=[nativePairDomain[k]];
+   }
    p.properties={basis,...p.properties};p.required=['basis',...p.required];
    // QA6 is a new, separately gated FREE research contract. It must not
    // modify the frozen QA5 request hash or the normal paid optional slot.
@@ -3173,6 +3226,11 @@ function restoreEvidence(value,prompt){
       !(id==='mbti_contradiction'&&['information','judgment','energy','planning'].includes(topic))&&!( 
      b.refs.includes('person.mbti')&&b.refs.some(ref=>ref.startsWith('natal.'))
     ))throw Error('AI report service missing dual MBTI/Saju evidence: '+id+':'+topic);
+    const nativePairDomain=nativePairOrDomain(prompt,task,payload.source,id,topic,[...allowed]);
+    if(nativePairDomain&&(!require('node:util').isDeepStrictEqual(b.refs,nativePairDomain.sourceRefs)||
+      p.label!==nativePairDomain.label||p.text!==nativePairDomain.text||
+      b.interpretation!==nativePairDomain.interpretation||b.condition!==nativePairDomain.condition||b.limit!==nativePairDomain.limit))
+     throw Error('NATIVE_PAIR_OR_DOMAIN_RESPONSE_MISMATCH:'+id+':'+topic);
     if(id==='relationship'&&topic==='closeness'&&prompt.paidCompactDomainContext===true&&
        !b.refs.includes('person.mbti')&&typeof p.text==='string'){
      // Drop a standalone optional preference aside from a natal-only paragraph.
@@ -3402,10 +3460,11 @@ function restoreEvidence(value,prompt){
     // optional topic is null, do not fabricate an extra paid paragraph.
     if(id==='relationship'&&topic==='expression'){
      const fixed=require('./report-paid-relationship-expression-reader').build(prompt.facts,task,payload.source);
+     const responseFixed=nativePairDomain||fixed;
      if(!require('node:util').isDeepStrictEqual(fixed,task.sourceOwnedExpressionReader??null)||
         (fixed&&(b.refs.length!==fixed.sourceRefs.length||new Set(b.refs).size!==fixed.sourceRefs.length||
-          !fixed.sourceRefs.every(ref=>allowed.has(ref)&&b.refs.includes(ref))||p.label!==fixed.label||p.text!==fixed.text||
-          b.interpretation!==fixed.interpretation||b.condition!==fixed.condition||b.limit!==fixed.limit)))
+          !fixed.sourceRefs.every(ref=>allowed.has(ref)&&b.refs.includes(ref))||p.label!==responseFixed.label||p.text!==responseFixed.text||
+          b.interpretation!==responseFixed.interpretation||b.condition!==responseFixed.condition||b.limit!==responseFixed.limit)))
       throw Error('AI report service relationship expression reader mismatch');
     }
     if(id==='career'&&topic==='growth'){
@@ -3541,9 +3600,10 @@ function restoreEvidence(value,prompt){
       throw Error('AI report service paid annual comparison source citation missing: '+id+':'+topic);
      if(id==='year_2027_money'){
       const fixed=require('./report-paid-annual-reading').canonicalMoneyReader(proof);
+      const responseFixed=nativePairDomain||fixed;
       if(!fixed||!require('node:util').isDeepStrictEqual(proof,require('./report-paid-annual-reading').verifiedMoneyReading(prompt.facts))||b.refs.length!==2||new Set(b.refs).size!==2||
-         p.label!==fixed.label||p.text!==fixed.text||
-         b.interpretation!==fixed.interpretation||b.condition!==fixed.condition||b.limit!==fixed.limit)
+         p.label!==responseFixed.label||p.text!==responseFixed.text||
+         b.interpretation!==responseFixed.interpretation||b.condition!==responseFixed.condition||b.limit!==responseFixed.limit)
        throw Error('AI report service annual money reader meaning mismatch');
       if(require('./report-annual-outcome-gate').check({sections:[{id,title:chapter.title,
          keyJudgment:chapter.keyJudgment,body:[p.label,p.text]}]}).length)
@@ -3552,10 +3612,11 @@ function restoreEvidence(value,prompt){
      if(id==='year_2027_career'){
       const annual=require('./report-paid-annual-reading');
       const fixed=annual.canonicalCareerReader(proof);
+      const responseFixed=nativePairDomain||fixed;
       if(!fixed||!require('node:util').isDeepStrictEqual(proof,annual.verifiedCareerReading(prompt.facts))||
          b.refs.length!==2||new Set(b.refs).size!==2||
-         p.label!==fixed.label||p.text!==fixed.text||
-         b.interpretation!==fixed.interpretation||b.condition!==fixed.condition||b.limit!==fixed.limit)
+         p.label!==responseFixed.label||p.text!==responseFixed.text||
+         b.interpretation!==responseFixed.interpretation||b.condition!==responseFixed.condition||b.limit!==responseFixed.limit)
        throw Error('AI report service annual career reader meaning mismatch');
       if(require('./report-annual-outcome-gate').check({sections:[{id,title:chapter.title,
          keyJudgment:chapter.keyJudgment,body:[p.label,p.text]}]}).length)
@@ -3584,7 +3645,7 @@ function restoreEvidence(value,prompt){
       throw Error('AI report service annual relationship outcome prediction');
     }
     const proseGap=require('./report-paid-annual-reader-substance')
-     .inspect(p,id,topic,task);
+     .inspect(p,id,topic,task,task.sourceOwnedNativeAnnualDomainReader?nativePairDomain:null);
     if(proseGap)
      throw Error('AI report service paid annual reader meaning missing: '+id+':'+topic+':'+proseGap);
     if(task.sourceOwnedAnnualRootContrast){

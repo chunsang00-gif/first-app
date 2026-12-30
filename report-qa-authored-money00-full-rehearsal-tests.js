@@ -78,7 +78,8 @@ async function reopen(result){
  assert(coordinationText.includes('닭')&&coordinationText.includes('용')&&coordinationText.includes('짝'));
  assert(!/[\u3400-\u9fff]/.test(coordinationText));
  const moneyProof=chapters.year_2027_money.topics.change.sourceOwnedAnnualReading;
- const fixed=read.canonicalMoneyReader(moneyProof);
+ const fixed=require('./qa-native-domain-overlap-proof').annualDomainProof(packet,'year_2027_money',x.requests.find(q=>q.stage==='body'&&q.chapters.includes('year_2027_money')).chapters);
+ assert.equal(fixed.label,read.canonicalMoneyReader(moneyProof).label);assert.deepEqual(fixed.sourceRefs,moneyProof.sourceRefs);
  assert(fixed);const annual=r.report.sections.find(s=>s.id==='year_2027_money'),i=annual.bodyTopics.indexOf('change');
  assert.equal(annual.body[i],fixed.text);assert.equal(annual.bodyLabels[i],fixed.label);
  assert.deepEqual(usedPaths(annual,'change'),moneyProof.sourceRefs);

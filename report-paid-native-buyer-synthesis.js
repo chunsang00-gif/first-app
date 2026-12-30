@@ -68,7 +68,8 @@ function canonical(prompt){
   closingQuestion:'두 계약의 금리, 납입·상환 일정, 중도해지 및 중도상환 조건, 남겨 둘 비상금이 있어야 구체적인 비교가 가능합니다.',
   additionalPaidTopic:false,independentPaidValueApproved:false,observedCustomerChoice:false,financialOutcomeVerified:false,saleApproved:false};
  const recap=require('./report-native-buyer-recap').qualify(prompt,candidate);
- return recap?{...candidate,recap}:candidate;
+ const earningRecap=require('./report-native-buyer-earning-recap').qualify(prompt,candidate);
+ return {...candidate,...(recap?{recap}:{}),...(earningRecap?{earningRecap,body:[earningRecap.intro+' '+candidate.body[0]]}:{})};
 }
 function qualify(prompt){
  if(prompt&&MARK in Object(prompt))return false;

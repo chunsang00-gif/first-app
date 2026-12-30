@@ -85,7 +85,7 @@ async function reopen(result){
   assert.equal(proof.actualBehaviorObserved,false);assert.equal(proof.relativeAbilityVerified,false);
   assert.equal(proof.sajuAgreementVerified,false);assert.equal(proof.customerApproved,false);
  }
- const rel=x.requests.find(a=>a.chapters.includes('relationship')),expression=rel.expressionTask.sourceOwnedExpressionReader;
+ const rel=x.requests.find(a=>a.chapters.includes('relationship')),expression=require('./qa-native-domain-overlap-proof').expressionProof(packet,rel.expressionTask);
  assert(expression);assert.deepEqual(expression.sourceRefs,['natal.year.hidden.丁','natal.day.hidden.丙']);
  const section=r.report.sections.find(s=>s.id==='relationship'),j=section.bodyTopics.indexOf('expression');
  assert(j>=0);assert.deepEqual(usedPaths(section,'expression'),expression.sourceRefs);

@@ -85,7 +85,19 @@ function omit(r,id){const {section,index}=find(r,id);section.bodyTopics.splice(i
    assert(html.includes('class="annual-repeat-note"'),'v2 export per-topic note');
    assert(!oldHtml.includes('class="annual-repeat-note"'),'legacy does not invent a repeat receipt');
    const body=find(report,annual).section.body[find(report,annual).index];
-   assert(body.includes('두 질문은 태어난 때에도 함께 나타나며, 2027년에는 그중 하나가 다시 나타납니다.'),name+' canonical repeat explanation');
+   // The actual normal native annual-domain lane has a newly reviewed
+   // literal body. Rebuild it only for the actual delivered batch; retain
+   // the exact previous interpretation and source-repetition requirement.
+   const [chapter]=annual.split('.');
+   const batch=a.requests.find(q=>q.stage==='body'&&q.chapters.includes(chapter)).chapters;
+   const native=require('./qa-native-domain-overlap-proof').annualDomainProof(packet,chapter,batch);
+   assert.equal(body,native.text,name+' exact canonical annual domain body');
+   assert.deepEqual(native.sourceRefs,['annual.stem',common]);
+   const annualReading=require('./report-paid-annual-reading'),oldProof=(chapter==='year_2027_money'?annualReading.verifiedMoneyReading:annualReading.verifiedCareerReading)(packet);
+   assert(oldProof.repeatedNatalSourceIds.includes(repeat),name+' exact traditional repeated natal source');
+   const oldBody=(chapter==='year_2027_money'?annualReading.canonicalMoneyReader:annualReading.canonicalCareerReader)(oldProof).text;
+   assert(oldBody.includes('두 질문은 태어난 때에도 함께 나타나며, 2027년에는 그중 하나가 다시 나타납니다.'),name+' historical exact repeat explanation');
+   assert(body.includes('태어난 때의 풀이에도 두 뜻이 함께 있어 2027년에 처음 생긴 뜻은 아닙니다.'),name+' native canonical repeat explanation');
    assert(!/새로운 종류의 (재물|직업|능력)|반드시|확실히 (성공|수입)/.test(body),name+' unsupported newly observed quality');
    assert.notEqual(html,oldHtml,'v2 export must expose new distinction');
    assert(!html.includes('natal.hour.hidden.丁'),'raw provenance leaked');
