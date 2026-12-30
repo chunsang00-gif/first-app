@@ -21,9 +21,32 @@ function inspect(prompt,payload,schema){
  catch{return ['core-hour-v2-reader-scope-unverified'];}
  try{writer.moneyEarningReaderPreview(prompt);}
  catch{return ['money-earning-v2-reader-scope-unverified'];}
+ try{
+  if(writer.moneySpendingReaderPreview(prompt)){
+   // Reject a forged omission of the candidate or its buyer route. A
+   // missing route in the supplied payload cannot stand in for no route.
+   const canonical=writer.compile(prompt)?.task?.chapters?.money?.topics?.spending;
+   if(!require('node:util').isDeepStrictEqual(canonical,payload.task?.chapters?.money?.topics?.spending))
+    return ['money-spending-v2-reader-canonical-task-drift'];
+  }
+ }catch{return ['money-spending-v2-reader-scope-unverified'];}
+ let summary=null;
+ try{summary=require('./report-money-spending-summary-v2').build(prompt);}
+ catch{return ['money-spending-summary-v2-scope-unverified'];}
+ if(!require('node:util').isDeepStrictEqual(summary,payload.task?.qaMoneySpendingSummaryV2??null))
+  note('money-spending-summary-v2-proof-drift');
  const chapters=schema.properties?.chapters;
  if(!chapters||chapters.type!=='object')return ['preflight-chapter-schema-missing'];
  if(prompt.stage==='synthesis'){
+  if(summary){
+   const canonical=require('./report-fact-bindings').build(prompt.facts);
+   if(summary.sourceRefs.some(ref=>!require('node:util').isDeepStrictEqual(payload.source?.[ref],canonical.find(row=>row.id===ref))))
+    note('money-spending-summary-v2-source-ledger-drift');
+   const fields=schema.properties?.finalJudgment?.properties;
+   if(!require('node:util').isDeepStrictEqual(fields?.body?.enum,[summary.body])||
+      !require('node:util').isDeepStrictEqual(fields?.closingQuestion?.enum,[summary.closingQuestion]))
+    note('money-spending-summary-v2-strict-fields-drift');
+  }
   const drafted=prompt.completedReport?.sections?.map(s=>s.id)||[];
   const covers=schema.properties?.cover?.properties?.highlights?.items?.properties?.sectionId?.enum;
   if(drafted.length<3||!unique(drafted)||JSON.stringify(drafted)!==JSON.stringify(covers))
@@ -63,6 +86,8 @@ function inspect(prompt,payload,schema){
     note('core-hour-v2-reader-scope-unverified');
    if(Object.hasOwn(directive,'qaMoneyEarningReaderV2')&&(!active||id!=='money'||topic!=='earning'||!Object.hasOwn(prompt,'qaMoneyEarningReaderPreview')))
     note('money-earning-v2-reader-scope-unverified');
+   if(Object.hasOwn(directive,'qaMoneySpendingReaderV2')&&(!active||id!=='money'||topic!=='spending'||!Object.hasOwn(prompt,'qaMoneySpendingReaderPreview')))
+    note('money-spending-v2-reader-scope-unverified');
    if(!active&&topic!==task.anchor){
     if(slot.type!=='null')note('unsupported-topic-not-null:'+id+'/'+topic);
     continue;
@@ -331,7 +356,25 @@ function inspect(prompt,payload,schema){
       note('core-hour-v2-reader-source-or-enums-drift');
     }catch{note('core-hour-v2-reader-scope-unverified');}
    }
-   const expectedWireRefs=coreHour?.sourceRefs||moneyEarning?.sourceRefs||workstyle?.sourceRefs||hour?.sourceRefs||triad?.sourceRefs||career?.sourceRefs||handover?.sourceRefs||stress?.sourceRefs||storage?.sourceRefs||growth?.sourceRefs||expression?.sourceRefs||recap?.basis?.refs||[...refs];
+   let moneySpending=null;
+   if(directive.qaMoneySpendingReaderV2||
+      (id==='money'&&topic==='spending'&&Object.hasOwn(prompt,'qaMoneySpendingReaderPreview'))){
+    try{
+     if(id!=='money'||topic!=='spending'||!writer.moneySpendingReaderPreview(prompt))
+      throw Error('moneySpending-preview-scope');
+     moneySpending=directive.sourceOwnedInterpretiveThesis&&directive.buyerCurrentQuestion?
+      require('./report-money-spending-reader-v2').build(prompt.facts,directive,payload.source):null;
+     const exact=(field,value)=>JSON.stringify(field?.enum)===JSON.stringify([value]);
+     if(!require('node:util').isDeepStrictEqual(moneySpending,directive.qaMoneySpendingReaderV2??null)||
+        (moneySpending&&(moneySpending.sourceRefs.length!==2||!moneySpending.sourceRefs.every(ref=>refs.has(ref))||
+         basis.refs?.minItems!==2||basis.refs?.maxItems!==2||
+         !exact(leaf.properties?.label,moneySpending.label)||!exact(leaf.properties?.text,moneySpending.text)||
+         !exact(basis.interpretation,moneySpending.interpretation)||!exact(basis.condition,moneySpending.condition)||
+         !exact(basis.limit,moneySpending.limit))))
+      note('money-spending-v2-reader-source-or-enums-drift');
+    }catch{note('money-spending-v2-reader-scope-unverified');}
+   }
+   const expectedWireRefs=moneySpending?.sourceRefs||coreHour?.sourceRefs||moneyEarning?.sourceRefs||workstyle?.sourceRefs||hour?.sourceRefs||triad?.sourceRefs||career?.sourceRefs||handover?.sourceRefs||stress?.sourceRefs||storage?.sourceRefs||growth?.sourceRefs||expression?.sourceRefs||recap?.basis?.refs||[...refs];
    if(hour&&(hour.kind!=='buyer-choice-hour-symbolic-extension-v1'||
       hour.distinctFromFreeVisibleNatal!==true||
       expectedWireRefs.length!==2||

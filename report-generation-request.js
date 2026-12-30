@@ -462,6 +462,27 @@ function moneyEarningReaderPreview(prompt){
   throw Error('QA_MONEY_EARNING_READER_V2_SCOPE_UNVERIFIED');
  return true;
 }
+function moneySpendingReaderPreview(prompt){
+ if(!prompt||!('qaMoneySpendingReaderPreview' in prompt))return false;
+ const combined=Array.isArray(prompt.requestedSections)&&
+  prompt.requestedSections.length===2&&prompt.requestedSections[0]==='money'&&prompt.requestedSections[1]==='career';
+ const alone=Array.isArray(prompt.requestedSections)&&prompt.requestedSections.length===1&&prompt.requestedSections[0]==='money';
+ const q=prompt.facts?.person?.readerDecision;
+ const choices=require('./report-money-spending-reader-v2');
+ if(!Object.hasOwn(prompt,'qaMoneySpendingReaderPreview')||
+    prompt.qaMoneySpendingReaderPreview!=='money-spending-reader-v2'||
+    process.env.NODE_ENV!=='test'||Object.keys(process.env).some(key=>
+     /^(?:RENDER|OPENAI|AZURE_OPENAI|ANTHROPIC|GOOGLE_API|GEMINI|AI_PROVIDER|LLM_PROVIDER|REPORT_MODEL|TOSS)(?:_|$)/.test(key))||
+    prompt.stage!=='body'||!(combined||alone)||![choices.Q1,choices.Q2].includes(q)||
+    [['qaWorkstyleReaderPreview','workstyle-reader-v2'],['qaMoneyEarningReaderPreview','money-earning-reader-v2']]
+     .some(([key,mode])=>key in prompt&&(!combined||!Object.hasOwn(prompt,key)||prompt[key]!==mode))||
+    ['qaCoreHourReaderPreview','qaMoneySpendingSummaryPreview','qaPressureBuyerRoutePreview',
+      'qaNatalDepthPreview','qaAdditiveDepthPreview','qaOfflineEditorialResearchPreview'].some(key=>key in prompt)||
+    ('paidCoreDepthV2' in prompt&&prompt.paidCoreDepthV2!==false)||
+    !prompt.facts?.calculationInput||!require('./report-calculation-integrity').verify(prompt.facts).pass)
+  throw Error('QA_MONEY_SPENDING_READER_V2_SCOPE_UNVERIFIED');
+ return true;
+}
 function coreHourReaderPreview(prompt){
  if(!prompt||!('qaCoreHourReaderPreview' in prompt))return false;
  if(!Object.hasOwn(prompt,'qaCoreHourReaderPreview')||
@@ -481,9 +502,11 @@ function coreHourReaderPreview(prompt){
  return true;
 }
 function compile(prompt){
+ const spendingSummaryPreview=require('./report-money-spending-summary-v2').enabled(prompt);
  const coreHourPreview=coreHourReaderPreview(prompt);
  const workstylePreview=workstyleReaderPreview(prompt);
  const moneyEarningPreview=moneyEarningReaderPreview(prompt);
+ const moneySpendingPreview=moneySpendingReaderPreview(prompt);
  if(prompt?.qaPressureBuyerRoutePreview===true)
   require('./report-qa-pressure-buyer-route').enabled(prompt);
  if(prompt?.paidCoreDepthV2===true&&
@@ -601,6 +624,7 @@ function compile(prompt){
   // Bring the final editorial task through the real provider boundary.
   editorialGoal:prompt.rules?.finalEditingTask||null};
  const payload={version:'evidence-first-v1',stage:prompt.stage,targetYear:prompt.facts.targetYear,source,task};
+ if(spendingSummaryPreview)task.qaMoneySpendingSummaryV2=require('./report-money-spending-summary-v2').build(prompt);
  if(prompt.stage==='body'){
   // Join each reader question to EXACT source rows permitted by the SAME
   // allowedRefs() used by the response schema. Previously each topic
@@ -1115,6 +1139,10 @@ function compile(prompt){
     const selected=task.chapters[scoped.chapterId].topics[scoped.topicId];
     if(selected.buyerCurrentQuestion)throw Error('PAID_DOMAIN_QUESTION_DUPLICATE');
     selected.buyerCurrentQuestion=scoped;
+    if(moneySpendingPreview&&scoped.chapterId==='money'&&scoped.topicId==='spending'){
+     const candidate=require('./report-money-spending-reader-v2').build(prompt.facts,selected,source);
+     if(candidate)selected.qaMoneySpendingReaderV2=candidate;
+    }
    }
   }
   if(task.chapters.stress){
@@ -1238,6 +1266,11 @@ function schema(prompt,transport){
     '실제 선택을 완료했다고 가정하거나 어느 쪽이 성공할지 예언하지 않는다.';
    final.closingQuestion.description=(final.closingQuestion.description||'')+
     ' 앞의 실제 풀이에서 확인된 내용만으로 평서형 결론을 쓰고, 고객 질문에 무리하게 정답을 붙이거나 다시 질문으로 끝내지 않는다.';
+  }
+  if(payload.task.qaMoneySpendingSummaryV2){
+   const candidate=payload.task.qaMoneySpendingSummaryV2;
+   result.properties.finalJudgment.properties.body.enum=[candidate.body];
+   result.properties.finalJudgment.properties.closingQuestion.enum=[candidate.closingQuestion];
   }
   return result;
  }
@@ -1366,6 +1399,19 @@ function schema(prompt,transport){
      '필요한 인용은 이미 허용된 원국 근거에만 한정한다.';
     basis.properties.refs.description+=' 사용자 질문은 인용 근거가 아니며, 이 장에서 확인한 전통적 분류의 정확한 출처: '+
      scoped.sourceRefs.join(' / ')+'.';
+   }
+   if(task.qaMoneySpendingReaderV2){
+    const fixed=task.qaMoneySpendingReaderV2;
+    const fresh=require('./report-money-spending-reader-v2').build(prompt.facts,task,payload.source);
+    if(chapterId!=='money'||topic!=='spending'||limited||!moneySpendingReaderPreview(prompt)||
+       !require('node:util').isDeepStrictEqual(fresh,fixed)||
+       fixed.kind!=='verified-money-spending-reader-v2'||fixed.sourceRefs.length!==2||
+       !fixed.sourceRefs.every(ref=>permitted.includes(ref)))
+     throw Error('QA_MONEY_SPENDING_READER_V2_SCHEMA_DRIFT');
+    p.properties.label.enum=[fixed.label];p.properties.text.enum=[fixed.text];
+    basis.properties.refs.items.enum=[...fixed.sourceRefs];
+    basis.properties.refs.minItems=2;basis.properties.refs.maxItems=2;
+    for(const k of ['interpretation','condition','limit'])basis.properties[k].enum=[fixed[k]];
    }
    if(task.readerDistinction){
     const brief=task.readerDistinction;
@@ -2795,6 +2841,12 @@ function completeRootSummaryCitation(payload,refs){
 function restoreEvidence(value,prompt){
  const payload=compile(prompt);
  const pressurePreview=require('./report-qa-pressure-buyer-route').enabled(prompt);
+ if(payload?.task?.qaMoneySpendingSummaryV2){
+  const candidate=payload.task.qaMoneySpendingSummaryV2;
+  if(!require('node:util').isDeepStrictEqual(value?.finalJudgment?.body,candidate.body)||
+     value?.finalJudgment?.closingQuestion!==candidate.closingQuestion)
+   throw Error('QA_SPENDING_SUMMARY_RESPONSE_DRIFT');
+ }
  if(!payload||prompt.stage!=='body')return value;
  const result=structuredClone(value);
  for(const id of prompt.requestedSections){
@@ -3121,6 +3173,17 @@ function restoreEvidence(value,prompt){
           !fixed.sourceRefs.every(ref=>allowed.has(ref)&&b.refs.includes(ref))||p.label!==fixed.label||p.text!==fixed.text||
           b.interpretation!==fixed.interpretation||b.condition!==fixed.condition||b.limit!==fixed.limit)))
       throw Error('AI report service career growth reader mismatch');
+    }
+    if(task.qaMoneySpendingReaderV2){
+     const fixed=task.qaMoneySpendingReaderV2;
+     const fresh=require('./report-money-spending-reader-v2').build(prompt.facts,task,payload.source);
+     if(id!=='money'||topic!=='spending'||!moneySpendingReaderPreview(prompt)||
+        !require('node:util').isDeepStrictEqual(fresh,fixed)||
+        fixed.kind!=='verified-money-spending-reader-v2'||
+        !require('node:util').isDeepStrictEqual(b.refs,fixed.sourceRefs)||
+        p.label!==fixed.label||p.text!==fixed.text||b.interpretation!==fixed.interpretation||
+        b.condition!==fixed.condition||b.limit!==fixed.limit)
+      throw Error('QA_MONEY_SPENDING_READER_V2_RESPONSE_MISMATCH');
     }
     if(task.buyerCurrentQuestion){
      const errors=require('./report-paid-reader-question-application')
@@ -3534,4 +3597,4 @@ function restoreEvidence(value,prompt){
  }
  return result;
 }
-module.exports={coreHourReaderPreview,workstyleReaderPreview,moneyEarningReaderPreview,policy,policyFor,editorialGoalFor,scopedAnalysisGoal,compile,schema,restoreEvidence,allowedRefs,completeRootSummaryCitation};
+module.exports={moneySpendingReaderPreview,coreHourReaderPreview,workstyleReaderPreview,moneyEarningReaderPreview,policy,policyFor,editorialGoalFor,scopedAnalysisGoal,compile,schema,restoreEvidence,allowedRefs,completeRootSummaryCitation};

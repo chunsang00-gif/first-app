@@ -39,8 +39,10 @@ function compile(prompt){
 async function rehearse(options){
  cleanEnv();
  assert(options&&typeof options==='object'&&!Array.isArray(options),'explicit private rehearsal options required');
- assert(Object.keys(options).every(k=>['version','summaryVariant','resumeBatches'].includes(k)),'unexpected rehearsal option');
- const {version,summaryVariant='all-dimensions',resumeBatches}=options;
+ assert(Object.keys(options).every(k=>['version','summaryVariant','resumeBatches','reverse'].includes(k)),'unexpected rehearsal option');
+ const {version,summaryVariant='all-dimensions',resumeBatches,reverse=false}=options;
+ assert.equal(typeof reverse,'boolean');
+ const input=reverse?{...original.INPUT,readerDecision:'대출을 상환할지 적금을 유지할지 고민입니다.'}:original.INPUT;
  assert([LEGACY,V2,DUAL].includes(version),'unknown rehearsal version');
  assert(['authored','all-dimensions'].includes(summaryVariant),'unknown rehearsal variant');
  assert(Array.isArray(resumeBatches)&&resumeBatches.length===0,'rehearsal does not resume checkpoints');
@@ -49,7 +51,7 @@ async function rehearse(options){
  const requests=[],checkpoints=[];
  global.fetch=()=>{networkAttempts++;throw Error('WORKSTYLE_FULL_QA_NETWORK_DENIED')};
  try{
-  const result=await generate(original.INPUT,async prompt=>{
+  const result=await generate(input,async prompt=>{
    assert(++mockCallbacks<=6,'unexpected callback');
    assert(!('qaWorkstyleReaderPreview' in prompt)&&!('qaMoneyEarningReaderPreview' in prompt),'unexpected upstream marker');
    const marked=version!==LEGACY&&prompt.stage==='body'&&JSON.stringify(prompt.requestedSections)==='["money","career"]';
@@ -102,12 +104,12 @@ async function rehearse(options){
    actualModelCalls:0,merchantCalls:0,providerGenerated:false,saleApproved:false,candidateProof,moneyCandidateProof,authoredSummary};
  }finally{global.fetch=previousFetch;}
 }
-async function compareVersion(summaryVariant,version){
- const baseline=await rehearse({version:LEGACY,summaryVariant,resumeBatches:[]});
- const intercepted=await original.rehearse(summaryVariant);
+async function compareVersion(summaryVariant,version,reverse=false){
+ const baseline=await rehearse({version:LEGACY,summaryVariant,resumeBatches:[],reverse});
+ const intercepted=await original.rehearse(summaryVariant,reverse);
  assert.equal(baseline.result.status,'ready');
  assert.equal(JSON.stringify(baseline.result.report),JSON.stringify(intercepted.result.report),'direct baseline differs from actual intercepted normal path');
- const candidate=await rehearse({version,summaryVariant,resumeBatches:[]});
+ const candidate=await rehearse({version,summaryVariant,resumeBatches:[],reverse});
  assert.equal(candidate.result.status,'ready');
  const changes=[['career','workstyle',candidate.candidateProof]];
  if(version===DUAL)changes.push(['money','earning',candidate.moneyCandidateProof]);
@@ -148,7 +150,7 @@ async function compareVersion(summaryVariant,version){
  return {baseline,candidate,intercepted};
 }
 const compare=(summaryVariant='all-dimensions')=>compareVersion(summaryVariant,V2);
-const compareDual=(summaryVariant='all-dimensions')=>compareVersion(summaryVariant,DUAL);
+const compareDual=(summaryVariant='all-dimensions',reverse=false)=>compareVersion(summaryVariant,DUAL,reverse);
 module.exports={rehearse,compare,compareDual};
 if(require.main===module)compare(process.argv[2]||'all-dimensions').then(({baseline,candidate})=>{
  console.log(JSON.stringify({baseline:baseline.result.status,candidate:candidate.result.status,errors:candidate.result.qa?.errors||[],callbacks:candidate.mockCallbacks,checkpoints:candidate.checkpoints.length,

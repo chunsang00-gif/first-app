@@ -66,6 +66,10 @@ function mime(file){return file.endsWith('.webp')?'image/webp':file.endsWith('.p
 function staticHeaders(type){return {'content-type':type,'x-content-type-options':'nosniff','referrer-policy':'no-referrer','x-frame-options':'DENY','permissions-policy':'geolocation=(), camera=(), microphone=()'}}
 function responseText(x){if(typeof x?.output_text==='string'&&x.output_text.trim())return x.output_text;const fragments=[];for(const item of x?.output||[])for(const c of item?.content||[])if(c?.type==='output_text'&&typeof c.text==='string')fragments.push(c.text);return fragments.join('')}
 async function callOpenAI(prompt,onProviderResponse=null){
+ if(prompt!=null&&'qaMoneySpendingReaderPreview' in Object(prompt))
+  throw Error('QA_MONEY_SPENDING_READER_PREVIEW_NEVER_BILLABLE');
+ if(prompt!=null&&'qaMoneySpendingSummaryPreview' in Object(prompt))
+  throw Error('QA_MONEY_SPENDING_SUMMARY_PREVIEW_NEVER_BILLABLE');
  if(prompt!=null&&'qaCoreHourReaderPreview' in Object(prompt))
   throw Error('QA_CORE_HOUR_READER_PREVIEW_NEVER_BILLABLE');
  if(prompt!=null&&'qaMoneyEarningReaderPreview' in Object(prompt))
@@ -119,6 +123,10 @@ try{value=JSON.parse(text)}catch{
 if(onProviderResponse)await onProviderResponse(value,{usage:x.usage||null,model});
 return require('./report-response-decoder').decode(value,prompt)}
 async function callModel(prompt,onProviderResponse=null){
+ if(prompt!=null&&'qaMoneySpendingReaderPreview' in Object(prompt))
+  throw Error('QA_MONEY_SPENDING_READER_PREVIEW_NEVER_BILLABLE');
+ if(prompt!=null&&'qaMoneySpendingSummaryPreview' in Object(prompt))
+  throw Error('QA_MONEY_SPENDING_SUMMARY_PREVIEW_NEVER_BILLABLE');
  if(prompt!=null&&'qaCoreHourReaderPreview' in Object(prompt))
   throw Error('QA_CORE_HOUR_READER_PREVIEW_NEVER_BILLABLE');
  if(prompt!=null&&'qaMoneyEarningReaderPreview' in Object(prompt))
