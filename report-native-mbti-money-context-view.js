@@ -59,13 +59,23 @@
    const money=report.sections.filter(s=>s.id==='money'),receipt=report.meta.deliveryContract.chapters.filter(s=>s.id==='money');
    if(money.length!==1||receipt.length!==1)return null;
    const m=money[0],r=receipt[0],topics=['earning','spending'];
+   const oldPair=m.body[1]===moneyBody&&exact(report.finalJudgment?.body,[row.finalText])&&report.finalJudgment.closingQuestion===row.closingQuestion;
+   const currentPair=m.body[1]===moneyBodyCurrent&&exact(report.finalJudgment?.body,currentSummary[type].body)&&report.finalJudgment.closingQuestion===currentSummary[type].closingQuestion;
    if(r.anchorTopic!=='earning'||!exact(r.allowedTopicIds,topics)||!exact(r.deliveredTopicIds,topics)||
       !exact(m.bodyTopics,topics)||!['body','bodyLabels','evidence'].every(k=>Array.isArray(m[k])&&m[k].length===2&&m[k].every(v=>typeof v==='string'&&v.trim()))||
       m.bodyLabels[1]!==moneyLabel||m.evidence[1]!==row.evidence||
-      !((m.body[1]===moneyBody&&exact(report.finalJudgment?.body,[row.finalText])&&report.finalJudgment.closingQuestion===row.closingQuestion)||
-        (m.body[1]===moneyBodyCurrent&&exact(report.finalJudgment?.body,currentSummary[type].body)&&report.finalJudgment.closingQuestion===currentSummary[type].closingQuestion)))return null;
-   return {title:'함께 쓰는 돈이라면 누구와 상의할까',keyJudgment:'돈을 비교하는 관점과 함께 부담하기로 한 비용은 따로 살펴볼 수 있습니다.',
+      !(oldPair||currentPair))return null;
+   // Historical verified view is immutable. Only the exact current paired
+   // source/summary can display the locally reviewed Korean copy.
+   if(oldPair)return {title:'함께 쓰는 돈이라면 누구와 상의할까',keyJudgment:'돈을 비교하는 관점과 함께 부담하기로 한 비용은 따로 살펴볼 수 있습니다.',
     projection:{index:0,label:'돈을 비교하는 선호와 함께 정한 몫',text:row.text}};
+   const phrases={
+    ISFP:['입력하신 ISFP의 S와 F는 구체적인 사실과 사람에게 미칠 영향을 먼저 살피는 선호를 뜻합니다.','입력하신 ISFP는 실제 조건을 먼저 확인하고, 결정이 다른 사람에게 미칠 영향도 고려하는 방식을 선호한다는 뜻입니다.'],
+    ENTP:['입력하신 ENTP의 N과 T는 정보 사이의 연결과 같은 판단 기준을 먼저 살피는 선호를 뜻합니다.','입력하신 ENTP는 여러 가능성을 연결해 떠올리고, 같은 기준으로 비교하는 방식을 선호한다는 뜻입니다.']
+   }[type];
+   if(!phrases||row.text.split(phrases[0]).length!==2)return null;
+   return {title:'함께 쓰는 돈이라면 누구와 상의할까',keyJudgment:'내 돈을 비교하는 기준과 함께 내기로 한 비용은 별개의 문제입니다.',
+    projection:{index:0,label:'내가 비교할 돈과 함께 쓰기로 한 돈',text:row.text.replace(phrases[0],phrases[1])}};
   }catch{return null;}
  }
  const api=Object.freeze({project});

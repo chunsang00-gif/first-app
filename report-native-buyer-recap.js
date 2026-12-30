@@ -26,13 +26,24 @@ function build(q,existing){
  const relationship=W.compile(bodyRequest('relationship')),rt=relationship.task.chapters.relationship.topics.closeness;
  const roles=ct.sourceOwnedInterpretiveThesis?.sourceRoles?.map(r=>r.tenGod),isfp=eq(roles,['정인','상관']),entp=eq(roles,['정인','식신']);
  if(!isfp&&!entp)return null;
- const cp=domain.build(packet,ct,career.source,'career'),rp=isfp?rel.buildCloseness(packet,rt,relationship.source):relPair.build(packet,rt,relationship.source);
+ const cp=domain.build(packet,ct,career.source,'career');let rp=isfp?rel.buildCloseness(packet,rt,relationship.source):relPair.build(packet,rt,relationship.source);
  if(!cp||!rp||cp.kind!=='verified-native-workstyle-reader-v1'||
   (isfp?rp.kind!=='verified-relationship-closeness-reader-v2':rp.kind!=='verified-native-relationship-pair-reader-v1'||!eq(rp.categories,['정재','정관'])||rp.relation!=='resource'))return null;
  const cs=sections.find(x=>x.id==='career'),rs=sections.find(x=>x.id==='relationship');
  if(!cs||!rs||!cs.bodyTopics?.includes('workstyle')||!rs.bodyTopics?.includes('closeness'))return null;
- verifyRow(cs,'workstyle',cp,career.source);verifyRow(rs,'closeness',rp,relationship.source);
- if(isfp?(rs.title!==rp.title||rs.keyJudgment!==rp.keyJudgment):(rs.title!=='가까운 관계에서 살펴볼 조건'||rs.keyJudgment!=='출생 때 계산된 관계와 가상의 대화 조건을 구별합니다.'))fail('RELATIONSHIP_HEADER');
+ verifyRow(cs,'workstyle',cp,career.source);
+ if(!isfp&&rs.body[rs.bodyTopics.indexOf('closeness')]!==rp.text){const prior=relPair.buildPrior(packet,rt,relationship.source);if(prior?.text===rs.body[rs.bodyTopics.indexOf('closeness')]&&eq({...prior,text:rp.text},rp))rp=prior;}
+ verifyRow(rs,'closeness',rp,relationship.source);
+ const oldHeader=rs.title==='가까운 관계에서 살펴볼 조건'&&rs.keyJudgment==='출생 때 계산된 관계와 가상의 대화 조건을 구별합니다.';
+ const newHeader=rs.title==="함께 정한 약속과 서로 전할 말"&&rs.keyJudgment==="함께할 일을 정했다면 그 약속을 이어 갈 방법도 의논할 필요가 있습니다.";
+ if(isfp?(rs.title!==rp.title||rs.keyJudgment!==rp.keyJudgment):!oldHeader&&!newHeader)fail('RELATIONSHIP_HEADER');
+ if(!isfp&&newHeader){
+  const rq={...bodyRequest('relationship'),paidNativeRelationshipPairReader:true,paidNativeRelationshipExpressionReader:true},rc=W.compile(rq);
+  const h=relPair.effectiveHeader(rq,rc.task.chapters.relationship,rc.source);
+  if(rs.title!==h?.title||rs.keyJudgment!==h?.keyJudgment||rp.text!==rc.task.chapters.relationship.topics.closeness.sourceOwnedNativeRelationshipPairReader.text)fail('RELATIONSHIP_CURRENT_HEADER');
+  const ex=rc.task.chapters.relationship.topics.expression.sourceOwnedNativeRelationshipExpressionReader;
+  if(rs.bodyTopics.includes('expression'))verifyRow(rs,'expression',ex,rc.source);
+ }
  const ch=require('./report-native-career-header').effective(careerRequest,career.task.chapters.career,career.source);
  if(!ch||cs.title!==ch.title||cs.keyJudgment!==ch.keyJudgment)fail('CAREER_HEADER');
  if(q.factBindings!==undefined&&(!Array.isArray(q.factBindings)||

@@ -1528,7 +1528,7 @@ function schema(prompt,transport){
   if(chapterId==='relationship'){
    const header='paidNativeRelationshipSingletonReader' in prompt?
     require('./report-native-relationship-singleton-reader').effective(prompt,payload.task.chapters[chapterId],payload.source):
-    require('./report-paid-natal-day-clash').canonicalHeader(payload.task.chapters[chapterId]?.topics);
+    require('./report-native-relationship-pair').effectiveHeader(prompt,payload.task.chapters[chapterId],payload.source);
    if(header){chapter.properties.title.enum=[header.title];chapter.properties.keyJudgment.enum=[header.keyJudgment];}
   }
   if(chapterId==='career'){
@@ -3241,7 +3241,7 @@ function restoreEvidence(value,prompt){
   if(id==='relationship'){
    const header='paidNativeRelationshipSingletonReader' in prompt?
     require('./report-native-relationship-singleton-reader').effective(prompt,payload.task.chapters[id],payload.source):
-    require('./report-paid-natal-day-clash').canonicalHeader(payload.task.chapters[id]?.topics);
+    require('./report-native-relationship-pair').effectiveHeader(prompt,payload.task.chapters[id],payload.source);
    if(header&&(prompt.facts?.calculationInput||chapter.paragraphs.conflict!=null||Object.hasOwn(chapter,'title')||Object.hasOwn(chapter,'keyJudgment'))&&
       (chapter.title!==header.title||chapter.keyJudgment!==header.keyJudgment))
     throw Error('AI report service natal day clash chapter header mismatch');

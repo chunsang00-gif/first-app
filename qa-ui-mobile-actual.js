@@ -360,6 +360,24 @@ async function probe(){
        assert(!/natal\.|겉글자|안쪽 글자|오행|[\p{Script=Han}]/u.test(await detail.textContent()));
        stage='annual-detail-content';
       }
+      // Newly reviewed work/stress core reader copies are exact view-only
+      // projections; preserve the raw archive and closed free-month recap.
+      if([sixthReport,seventhReport].includes(expectedReport)){
+       const view=expectedReport===seventhReport?{"title": "새 방법을 생각할 때 필요한 것", "keyJudgment": "방법을 바꾸자는 생각이 구체적이면 필요한 물건도 분명해집니다. 태어난 시간에 관한 사주에서는 이런 관계에 주목합니다.", "bodyLabels": ["아이디어를 구체화할 때", "출생월 풀이: 뜻밖의 요구와 내가 맡을 일"], "body": ["새 방법을 떠올렸다고 필요한 재료가 저절로 마련되는 것은 아닙니다. 태어난 시간에 관한 사주에서는 다른 방법을 구상하는 일이 필요한 돈이나 물건을 마련하는 데 도움이 된다고 봅니다.\n\n예를 들어 빗물이 들어오는 창문에 덮개를 달기로 했다면, 어떤 모양으로 바꿀지 정하는 과정에서 필요한 재료의 종류와 크기도 구체적으로 정할 수 있습니다. 무엇을 구해야 할지 알면 준비할 물건을 찾아보기 쉬워집니다.\n\n이 풀이는 실제로 아이디어가 뛰어나다거나 필요한 물건을 구할 수 있다는 뜻이 아닙니다. 새 기술을 배우는 데 어떤 도움이 필요한지는 아래 일 풀이에서 별도로 살펴봅니다.", "태어난 달에 관한 사주에서는 갑작스러운 요구를 얼마나 맡아야 하는지에 따라 각자가 할 수 있는 일의 범위도 달라진다고 봅니다. 기존 무료 풀이에 해당하며 실제 요청이나 직장 생활을 확인한 내용은 아닙니다."]}:{"title": "필요한 물건을 구할 수 있는 길", "keyJudgment": "당장 가진 물건이 없더라도 밖에서 필요한 것을 마련할 길이 있는지를 보는 풀이입니다.", "bodyLabels": ["가지고 있는 물건과 빌릴 수 있는 물건", "출생월 풀이: 맡은 역할과 함께 쓰는 물건"], "body": ["태어난 시간에 관한 사주에서는 밖에서 필요한 물건을 마련하는 일이 뜻밖의 요구에 대응하는 데 도움이 된다고 풉니다. 주목하는 것은 이미 가지고 있는 것뿐 아니라 밖에서 구할 수 있는 것까지입니다.\n\n가령 짐을 옮기는 데 필요한 도구가 집에 없더라도 빌릴 곳이 있다면 가능한 운반 방법은 달라집니다. 반대로 빌릴 곳이 없다면 같은 방법을 그대로 쓸 수는 없습니다. 이미 가진 것과 밖에서 마련할 수 있는 것이 서로 다른 이유입니다.\n\n실제로 도구를 갖고 있거나 빌릴 수 있는지, 뜻밖의 부탁을 받았는지는 알 수 없습니다.", "태어난 달에 관한 사주에서는 어떤 역할을 맡았는지에 따라 함께 쓰는 물건이나 돈을 나눌 수 있는 범위도 달라진다고 봅니다. 맡은 역할이 있다고 모든 공동 자원을 자유롭게 쓸 수 있는 것은 아닙니다.\n\n태어난 해는 호랑이, 달은 원숭이로 표시됩니다. 전통 사주표에서 두 표시는 서로 마주 보는 조합이지만 실제 갈등이나 어느 한쪽이 더 강하다는 뜻은 아닙니다. 이 내용은 기존 무료 풀이의 복습입니다."]};
+       stage='core-pair-reader-detail';const detail=page.locator('#detail-saju_core'),heading=detail.locator('.detail-head h3');
+       assert.equal(await heading.textContent(),view.title);await revealDetail(heading);assert.equal(await heading.innerText(),view.title);
+       assert.equal(await detail.locator(':scope > p').textContent(),view.keyJudgment);assert.equal(await detail.locator('.copy-block').count(),2);
+       const recap=detail.locator('#topic-saju_core-1'),summary=recap.locator('summary');assert.equal(await recap.evaluate(e=>e.open),false);assert.match(await summary.textContent(),/별도 유료 가치로 보지 않음/);
+       for(const i of [0,1]){
+        stage=i===0?'core-pair-reader-hour':'core-pair-reader-recap';if(i===1){await revealDetail(summary);await summary.click();assert.equal(await recap.evaluate(e=>e.open),true);}
+        const selector='#topic-saju_core-'+i+' p',p=page.locator(selector),label=view.bodyLabels[i],lines=view.body[i].split('\n\n');
+        assert.equal(await p.locator('strong').textContent(),label);assert.equal(await p.textContent(),label+lines.join(''));assert.equal(await p.locator('br').count(),lines.length*2);
+        await revealDetail(p);await page.waitForFunction(({selector,label,lines})=>{const e=document.querySelector(selector);if(!e)return false;const b=e.getBoundingClientRect();return b.width>0&&b.height>0&&b.top<innerHeight&&b.bottom>0&&[label,...lines].every(t=>e.innerText.includes(t));},{selector,label,lines});
+        assert.equal((await p.innerText()).replace(/\s+/g,' '),[label,...lines].join(' '));await layout(width+' exact work/stress core');
+       }
+       await revealDetail(summary);await summary.click();assert.equal(await recap.evaluate(e=>e.open),false);
+       assert(!/natal\.|겉글자|안쪽 글자|오행|[\p{Script=Han}]/u.test(await detail.textContent()));
+      }
       // A verified native anchor gets exactly one subtitle; ordinary legacy and
       // grouped paths remain on their previous generic h2. Keep all body checks.
       {
@@ -389,10 +407,10 @@ async function probe(){
          await layout(width+' verified MBTI subtitle');
         }
         if(expectedContext){
-         const expectedJudgment='돈을 비교하는 관점과 함께 부담하기로 한 비용은 따로 살펴볼 수 있습니다.',p=detail.locator('#topic-mbti_contradiction-0 p'),selector='#topic-mbti_contradiction-0 p';
+         const expectedJudgment='내 돈을 비교하는 기준과 함께 내기로 한 비용은 별개의 문제입니다.',p=detail.locator('#topic-mbti_contradiction-0 p'),selector='#topic-mbti_contradiction-0 p';
          assert.equal(moneyContext.title,'함께 쓰는 돈이라면 누구와 상의할까');assert.equal(moneyContext.keyJudgment,expectedJudgment);
          assert.equal(await detail.locator(':scope > p').textContent(),expectedJudgment);
-         const heading='돈을 비교하는 선호와 함께 정한 몫',lines=moneyContext.projection.text.split('\n\n');
+         const heading='내가 비교할 돈과 함께 쓰기로 한 돈',lines=moneyContext.projection.text.split('\n\n');
          assert.equal(moneyContext.projection.index,0);assert.equal(moneyContext.projection.label,heading);assert.equal(lines.length,3);
          assert(lines[0].startsWith('적금을 유지할지 대출을 상환할지 고민이라고 하셨지요.'));
          assert(lines[2].includes('사주와 MBTI가 실제 성격에서 일치하는지'));
@@ -419,6 +437,8 @@ async function probe(){
         }
        }
       }
+      const dimensionNotice='아래는 입력하신 MBTI 유형의 선호에 관한 설명입니다. 실제 성격이나 능력을 측정한 결과는 아닙니다.';
+      assert.equal((await page.locator('#detail-mbti_contradiction').textContent()).split(dimensionNotice).length-1,expectedReport===pressureReport?0:1);
       // Exact source-owned MBTI projections: all four dimensions are
       // checked here on actual normal, re-opened reports. Other rows stay raw.
       if([sfReport,eighthReport].includes(expectedReport)){
@@ -426,47 +446,17 @@ async function probe(){
        const type=expectedReport.meta.mbti;
        assert.equal(type,expectedReport===sfReport?'ISFP':'ENTP');
        const copy={
-        "S": [
-         "입력하신 {type}에서 S는 새 정보를 접할 때 구체적인 사실과 직접 경험부터 살피는 쪽을 뜻합니다.",
-         "어떤 장소의 안내문에 주소와 문 여는 시간은 나와 있는데 휴무일은 빠져 있다고 해봅시다. 적혀 있는 주소와 시간부터 확인하고, 휴무일은 방문 전에 따로 알아볼 수 있습니다. 전에 비슷한 장소가 문을 열었다고 해서 이번 장소도 같은 요일에 영업한다고 볼 수는 없습니다.",
-         "이 설명만으로 실제 기억력이 얼마나 좋은지, 정보를 얼마나 정확하게 판단하는지는 알 수 없습니다."
-        ],
-        "N": [
-         "입력하신 {type}에서 N은 새 정보를 읽을 때 서로 다른 자료가 어떻게 연결되는지, 어떤 해석이 가능한지부터 생각하는 쪽을 뜻합니다.",
-         "처음 가는 장소의 안내문에 건물 이름과 버스 정류장 정보가 따로 나와 있다고 해봅시다. 두 정보를 연결해 보면 몇 가지 길을 떠올릴 수 있습니다. 하지만 실제로 그 길을 이용하려면 지도에서 걸어갈 수 있는 길이 있는지, 지금 열려 있는 출입구가 어디인지 따로 확인해야 합니다. 길을 떠올리는 것과 실제로 갈 수 있는지는 별개의 문제입니다.",
-         "입력하신 유형만으로 실제로 길을 얼마나 잘 찾는지, 정보를 얼마나 정확하게 판단하는지는 알 수 없습니다."
-        ],
-        "T": [
-         "입력하신 {type}에서 T는 판단할 때 앞뒤가 맞는지, 같은 원칙을 적용할 수 있는지부터 살피는 쪽을 뜻합니다.",
-         "모임에서 두 사람의 제안서를 받아 하나를 고른다고 해봅시다. 제출된 자료를 살펴보고 두 제안이 모두 충족해야 할 조건을 먼저 정할 수 있습니다. 한쪽에만 예외를 두려면 다른 쪽에도 그 예외를 적용할 수 있는지 따져 봐야 합니다. 다만 자료가 충분하지 않다면 같은 기준을 적용해도 어느 제안이 더 적합한지는 아직 알 수 없습니다.",
-         "이 유형만으로 다른 사람보다 판단을 더 잘하는지, 공감 능력이나 지능이 어느 정도인지는 알 수 없습니다."
-        ],
-        "F": [
-         "입력하신 {type}에서 F는 결정을 내릴 때 중요하게 여기는 가치와 그 결정이 사람들에게 어떤 영향을 줄지부터 살피는 쪽을 뜻합니다.",
-         "모임 공지를 종이로 할지 화면으로 보여 줄지 고른다고 해봅시다. 화면의 작은 글씨를 읽기 어려운 사람이 있을 수 있고, 반대로 종이 안내를 받기 어려운 사람도 있을 수 있습니다. 누구도 중요한 안내를 놓치지 않는 것이 중요하다면, 각각의 방식이 참여자에게 어떤 영향을 주는지 비교해 볼 수 있습니다.",
-         "입력하신 유형만으로 실제로 얼마나 친절한지, 공감을 얼마나 잘하는지, 논리적으로 얼마나 잘 판단하는지는 알 수 없습니다."
-        ],
-        "I": [
-  "입력하신 {type}에서 I는 다른 사람과 의견을 나누기 전에 혼자 생각을 정리하는 과정이 더 편안하다는 선호를 뜻합니다.",
-  "친구들과 함께 읽은 책에 대해 이야기한다고 해봅시다. 모임 전에 인상 깊었던 부분과 궁금한 점을 짧게 적어 두면 대화를 시작하기가 한결 수월할 수 있습니다. 그렇다고 모든 답을 혼자 정해 갈 필요는 없습니다. 대화에서 생각이 달라지거나 새로운 질문이 생길 수도 있으니까요.",
-  "어떤 방식이 더 편안한지에 관한 입력이며, 친구가 많거나 적다는 뜻은 아닙니다."
-],
-        "E": [
-  "입력하신 {type}에서 E는 다른 사람과 이야기하거나 활동을 함께하면서 생각을 정리하는 쪽을 선호한다는 뜻입니다.",
-  "친구들과 같은 책을 읽고 모인다고 해봅시다. 처음부터 의견을 완성해 가기보다 서로 인상 깊었던 부분을 이야기하는 중에 궁금한 점이나 다른 해석을 발견할 수 있습니다. 하지만 대화에서 떠오른 생각을 모두 결론으로 삼기보다 필요한 내용은 책을 다시 읽으며 확인할 수 있습니다.",
-  "이 설명은 대화를 시작하는 방식의 차이를 다룹니다. 실제 말수나 사람을 사귀는 능력에 대한 평가는 아닙니다."
-],
-        "J": [
-  "입력하신 {type}에서 J는 결정할 일을 미리 정리하고 계획에 맞춰 진행하는 쪽을 선호한다는 뜻입니다.",
-  "친구와 주말에 전시를 보기로 했는데 전시 장소는 아직 공지되지 않았다고 해봅시다. 예매 마감과 만날 시간을 먼저 정해 두면 당일 서두르지 않을 수 있습니다. 장소나 이동 시간을 모르는 상태에서 모든 일정을 확정하면 다시 계획을 세워야 하므로, 확정 가능한 것과 남겨 둘 것을 나눠 놓는 방법도 있습니다.",
-  "계획을 먼저 세우려는 선호를 설명한 것이며, 성실함이나 실제 마감 준수 여부와는 별개입니다."
-],
-        "P": [
-  "입력하신 {type}에서 P는 새 정보가 들어올 때 계획을 바꿀 수 있도록 결정의 여지를 남겨 두는 쪽을 선호한다는 뜻입니다.",
-  "친구와 주말에 전시를 보기로 했지만 아직 장소가 확정되지 않았다고 해봅시다. 이동 순서를 미리 확정하지 않으면 장소 공지에 맞춰 일정을 조정하기 쉽습니다. 다만 예매 마감처럼 기다리면 선택 자체가 사라지는 일은 먼저 정해야 합니다. 바꿀 수 있는 일정과 결정해야 할 시점을 나누는 것이 도움이 됩니다.",
-  "일정을 정하는 방식에 관한 선호이며, 일을 미루거나 마감을 어긴다는 뜻은 아닙니다."
-]
-       };
+ S:['확인한 사실부터 보기','새 정보를 받아들일 때 구체적인 사실과 직접 경험부터 살피는 방식을 선호한다는 뜻입니다. 자료에 적힌 내용과 아직 확인하지 못한 부분을 나눠 두면 무엇을 더 알아야 하는지 분명해집니다. 실제 기억력이나 정보 판단의 정확성을 평가한 것은 아닙니다.'],
+ N:['정보 사이의 연결 살피기','새 정보를 받아들일 때 서로 어떻게 연결되고 어떤 가능성이 있는지를 먼저 떠올리는 방식을 선호한다는 뜻입니다. 여러 가능성을 생각하더라도 확인된 정보와 아직 가정인 부분을 나눠 볼 수 있습니다. 실제 창의력이나 판단의 정확성을 측정한 것은 아닙니다.'],
+ T:['같은 기준으로 선택하기','선택할 때 앞뒤가 맞는지, 같은 기준으로 비교할 수 있는지를 먼저 살피는 방식을 선호한다는 뜻입니다. 상황이 다르면 어느 경우에 예외를 둘 수 있는지도 따져볼 수 있습니다. 실제 지능이나 공감 능력, 판단의 우열을 평가한 것은 아닙니다.'],
+ F:['중요한 가치와 다른 사람의 입장','선택할 때 자신이 중요하게 여기는 가치와 다른 사람에게 미칠 영향을 먼저 살피는 방식을 선호한다는 뜻입니다. 선택의 영향을 받는 사람이 있다면 그 입장을 함께 고려하는 기준입니다. 실제 친절함이나 공감 능력, 논리적 판단 능력을 평가한 것은 아닙니다.'],
+ I:['혼자 생각을 정리할 시간','다른 사람과 이야기하기 전에 혼자 생각을 정리하는 편이 편안하다는 뜻입니다. 의견을 말하기 전에 궁금한 점을 적어 두는 것도 한 방법이겠지요. 말수가 적거나 사람을 사귀기 어렵다는 뜻은 아닙니다.'],
+ E:['이야기를 나누며 생각 정리하기','다른 사람과 대화하거나 같이 활동하면서 생각을 정리하는 편을 선호한다는 뜻입니다. 대화 중 새 질문이나 관점을 발견할 수도 있습니다. 실제 말수나 사회성을 평가한 것은 아닙니다.'],
+ J:['일정을 미리 정해 두기','결정할 일을 먼저 정하고 계획에 맞춰 진행하는 쪽을 선호한다는 뜻입니다. 마감이 있는 일과 미리 정하기 어려운 일을 구별해 두면 상황이 달라져도 계획을 조정할 수 있습니다. 실제 성실함이나 마감 준수 여부를 평가한 것은 아닙니다.'],
+ P:['새 상황에 맞춰 바꿀 여유','새로운 정보가 들어올 때 계획을 바꿀 여지를 남겨 두는 쪽을 선호한다는 뜻입니다. 바꿀 수 있는 일정과 기다리면 선택할 기회가 사라지는 일을 나눠 생각할 수 있습니다. 일을 미루거나 마감을 어기는 사람이라는 뜻은 아닙니다.']
+};
+       const notice='아래는 입력하신 MBTI 유형의 선호에 관한 설명입니다. 실제 성격이나 능력을 측정한 결과는 아닙니다.';
+       const firstDimension=section.bodyTopics.findIndex(t=>['information','judgment','energy','planning'].includes(t));
        for(let index=0;index<section.bodyTopics.length;index++){
         const topic=section.bodyTopics[index];
         const locator='#topic-mbti_contradiction-'+index+' p';
@@ -479,14 +469,12 @@ async function probe(){
          continue;
         }
         const code=type[{information:1,judgment:2,energy:0,planning:3}[topic]];
-        const lines=copy[code].map(p=>p.replaceAll('{type}',type));
-        const heading=section.bodyLabels[index];
+        const [heading,text]=copy[code],lines=index===firstDimension?[notice,text]:[text];
         assert.equal(await paragraph.count(),1);
         assert.equal(await paragraph.locator('strong').textContent(),heading);
         assert.equal(await paragraph.textContent(),heading+lines.join(''));
-        assert.equal(await paragraph.locator('br').count(),6);
-        if(['energy','planning'].includes(topic))assert.equal(section.body[index],lines.join(' '));
-        else assert(!(await paragraph.textContent()).includes(section.body[index]));
+        assert.equal(await paragraph.locator('br').count(),lines.length*2);
+        assert(!(await paragraph.textContent()).includes(section.body[index]));
         stage='annual-detail-visible';
         await revealDetail(paragraph);
         await page.waitForFunction(({locator,heading,lines})=>{
@@ -499,10 +487,11 @@ async function probe(){
         await layout(width+' projected MBTI detail');
         stage='annual-detail-content';
        }
+       assert.equal((await page.locator('#detail-mbti_contradiction').textContent()).split(notice).length-1,1);
       }
       const excerpts=expectedReport===sfReport?[]:expectedReport===eighthReport?[
-       ['relationship','여행 이야기만 꺼내면 날짜를 함께 정하고 싶다는 말이 빠질 수 있고'],
-       ['relationship','비용을 나누기로 했다고 사용한 뒤 누가 정리할지까지 정해진 것은 아닙니다.']
+       ['relationship','숙소 이야기만 꺼내면 날짜를 함께 정하고 싶다는 말이 빠지고'],
+       ['relationship','그렇다고 비용을 나눈 사람들 중 누가 예약하거나 정리를 맡을지까지 저절로 정해지는 것은 아닙니다.']
       ]:expectedReport===seventhReport?[
        ['money','태어난 달은 용, 시간은 개로 표시되고 전통 관계표에서는 서로 마주 보는 배치입니다.'],
        ['career','처음 보는 예제도 직접 풀어 보고, 왜 그렇게 풀었는지 설명한 뒤 가르쳐 준 사람에게 이해한 내용이 맞는지 확인받을 수 있다면 더 구체적으로 비교할 수 있습니다.']

@@ -24,7 +24,7 @@ function build(packet,task,source){
  const copy=draft[proof.annualGod];if(!copy)throw Error('NATIVE_ANNUAL_READER_ROLE_DRIFT');
  const intro=copy.opening+(proof.exactNatalRepeatRefs.length?' 태어난 때의 풀이에도 같은 의미가 있어, 올해에만 나타나는 뜻은 아닙니다.':'');
  const season=proof.verifiedKstSeason?'사주에서 2027년은 2월 4일 입춘부터 2028년 2월 4일 입춘 직전까지를 뜻합니다.':'사주에서 2027년은 입춘부터 이듬해 입춘 직전까지를 뜻합니다.';
- const text=[intro,copy.scene,season+' 이 풀이만으로 실제 새로운 역할이나 사건이 생긴다고 판단하지는 않습니다.'].join('\n\n');
+ const text=require('./report-native-annual-overview-context').copyFor(proof)||[intro,copy.scene,season+' 이 풀이만으로 실제 새로운 역할이나 사건이 생긴다고 판단하지는 않습니다.'].join('\n\n');
  // The evidence stores the actual canonical annual role explicitly; the
  // customer-facing body stays jargon-free. Never invent an element.
  return Object.freeze({...proof,kind:'verified-native-annual-change-reader-v1',label:copy.label,text,

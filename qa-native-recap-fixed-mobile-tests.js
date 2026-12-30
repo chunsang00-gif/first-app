@@ -18,49 +18,49 @@ const known={
  stress86:{chapters:8,topics:13,beforeUpper:20,fragments:['처음부터 맡기로 한 일과 새로 들어온 부탁을 구별합니다.','잠시 휴식을 취할 경우 나중에 확인할 내용을 적어 두고 결론을 미룰 수 있습니다.','계속할 경우 지금 필요한 설명을 물어볼 수 있는지 확인해 보세요.','실제 스트레스의 원인과 건강 상태를 알지 못하므로','처음부터 맡기로 한 일과 새 부탁을 나누어 보면']}
 };
 const coreViews={
-"isfp":{
+ "isfp": {
   "title": "함께 내기로 한 돈, 내가 쓸 수 있는 돈",
   "keyJudgment": "같이 내기로 한 돈이 있다면 내가 얼마를 부담할지가 중요합니다. 맡아서 관리하는 돈은 정해진 용도 안에서만 쓸 수 있습니다.",
   "bodyLabels": [
-    "같이 부담하던 돈이 달라질 때",
-    "맡아 관리하는 돈을 쓸 수 있는 범위"
+   "같이 부담하던 돈이 달라질 때",
+   "맡아 관리하는 돈을 쓸 수 있는 범위"
   ],
   "body": [
-    "수입은 그대로인데 생활비가 버거워질 때가 있습니다. 태어난 시간에 관한 사주 풀이에서는 공동으로 내는 돈 중 내 몫에 따라 매달 감당할 비용도 달라진다고 봅니다.\n\n예를 들어 가족과 반씩 부담하던 생활비를 어느 달부터 혼자 내게 되었다고 해 볼까요. 전체 생활비가 그대로여도 내 몫은 늘어납니다. 비용 자체가 늘어난 것과 내가 내기로 한 몫이 늘어난 것은 다른 문제라는 뜻입니다. 수입과 다른 지출이 그대로라면 내게 남는 돈은 줄어들겠지요.\n\n실제로 가족과 생활비를 나눠 내고 있다는 뜻은 아닙니다. 함께 내기로 한 돈이 있을 때 그중 내 몫이 매달 부담할 비용에 어떻게 연결되는지 설명하기 위한 예입니다.",
-    "태어난 달에 관한 사주 풀이에서는 맡은 일에 따라 돈이나 물건을 어디까지 쓸 수 있는지도 달라진다고 봅니다.\n\n가령 여러 사람이 공동으로 물건을 사기로 하고 필요한 돈을 한 사람에게 맡겼다고 해 봅시다. 돈이 모여 있어도 그중 정해진 물건값은 다른 용도로 마음대로 사용할 수 없습니다. 필요한 돈이나 물건을 마련할 수 있더라도 맡기로 한 일의 범위 안에서만 쓸 수 있다는 뜻입니다.\n\n앞의 풀이는 함께 내는 비용에서 내 몫을, 여기서는 맡은 돈이나 물건을 어디까지 쓸 수 있는지를 설명합니다. 이 부분은 출생월의 기존 무료 풀이이며 실제로 다른 사람의 돈을 맡았거나 어떤 일을 하고 있다는 사실을 알아낸 것은 아닙니다."
+   "수입은 그대로인데 생활비가 버거워질 때가 있습니다. 태어난 시간에 관한 사주 풀이에서는 공동으로 내는 돈 중 내 몫에 따라 매달 감당할 비용도 달라진다고 봅니다.\n\n예를 들어 가족과 반씩 부담하던 생활비를 어느 달부터 혼자 내게 되었다고 해 볼까요. 전체 생활비가 그대로여도 내 몫은 늘어납니다. 비용 자체가 늘어난 것과 내가 내기로 한 몫이 늘어난 것은 다른 문제라는 뜻입니다. 수입과 다른 지출이 그대로라면 내게 남는 돈은 줄어들겠지요.\n\n실제로 가족과 생활비를 나눠 내고 있다는 뜻은 아닙니다. 함께 내기로 한 돈이 있을 때 그중 내 몫이 매달 부담할 비용에 어떻게 연결되는지 설명하기 위한 예입니다.",
+   "태어난 달에 관한 사주 풀이에서는 맡은 일에 따라 돈이나 물건을 어디까지 쓸 수 있는지도 달라진다고 봅니다.\n\n가령 여러 사람이 공동으로 물건을 사기로 하고 필요한 돈을 한 사람에게 맡겼다고 해 봅시다. 돈이 모여 있어도 그중 정해진 물건값은 다른 용도로 마음대로 사용할 수 없습니다. 필요한 돈이나 물건을 마련할 수 있더라도 맡기로 한 일의 범위 안에서만 쓸 수 있다는 뜻입니다.\n\n앞의 풀이는 함께 내는 비용에서 내 몫을, 여기서는 맡은 돈이나 물건을 어디까지 쓸 수 있는지를 설명합니다. 이 부분은 출생월의 기존 무료 풀이이며 실제로 다른 사람의 돈을 맡았거나 어떤 일을 하고 있다는 사실을 알아낸 것은 아닙니다."
   ]
-},
+ },
  "work62": {
-  "title": "새 방법을 시도할 때 필요한 준비",
-  "keyJudgment": "태어난 달의 풀이는 뜻밖의 요구를 맡는 일, 태어난 해의 풀이는 필요한 자원을 구하는 일에 초점을 둡니다.",
+  "title": "새 방법을 생각할 때 필요한 것",
+  "keyJudgment": "방법을 바꾸자는 생각이 구체적이면 필요한 물건도 분명해집니다. 태어난 시간에 관한 사주에서는 이런 관계에 주목합니다.",
   "bodyLabels": [
-   "새 아이디어에 필요한 준비물",
-   "뜻밖의 요구와 각자가 맡을 일"
+   "아이디어를 구체화할 때",
+   "출생월 풀이: 뜻밖의 요구와 내가 맡을 일"
   ],
   "body": [
-   "전통 사주에서 태어난 시간을 풀이할 때는 기존 방법을 바꾸자는 제안이 필요한 물건이나 재료를 마련하는 데 도움을 주는 관계로 읽습니다.\n\n예를 들어 빗물이 들어오는 창문에 덮개를 달자는 아이디어를 냈다고 해 볼까요. 어떤 모양의 덮개를 달지 구체적으로 생각해 보면 필요한 재료의 크기와 종류도 보입니다. 무엇이 필요한지 알면 어디서 재료를 구할지 알아보기 쉬워집니다. 다만 필요한 재료를 모두 구할 수 있어도 그 덮개가 실제로 빗물을 막을지는 따로 살펴야 합니다.\n\n이 사례는 전통 풀이를 설명하기 위한 가정입니다. 실제로 그러한 작업을 했거나 필요한 물건을 마련했다는 뜻은 아닙니다.",
-   "태어난 달의 풀이에는 뜻밖의 요구에 대응하는 일과 각자 맡을 일을 정하는 뜻이 함께 나옵니다. 갑작스러운 요구를 얼마나 맡아야 하느냐에 따라 각자가 담당할 수 있는 일에도 제한이 생기는 관계로 풉니다. 실제 요청이나 업무 성과를 예측한 것은 아닙니다."
+   "새 방법을 떠올렸다고 필요한 재료가 저절로 마련되는 것은 아닙니다. 태어난 시간에 관한 사주에서는 다른 방법을 구상하는 일이 필요한 돈이나 물건을 마련하는 데 도움이 된다고 봅니다.\n\n예를 들어 빗물이 들어오는 창문에 덮개를 달기로 했다면, 어떤 모양으로 바꿀지 정하는 과정에서 필요한 재료의 종류와 크기도 구체적으로 정할 수 있습니다. 무엇을 구해야 할지 알면 준비할 물건을 찾아보기 쉬워집니다.\n\n이 풀이는 실제로 아이디어가 뛰어나다거나 필요한 물건을 구할 수 있다는 뜻이 아닙니다. 새 기술을 배우는 데 어떤 도움이 필요한지는 아래 일 풀이에서 별도로 살펴봅니다.",
+   "태어난 달에 관한 사주에서는 갑작스러운 요구를 얼마나 맡아야 하는지에 따라 각자가 할 수 있는 일의 범위도 달라진다고 봅니다. 기존 무료 풀이에 해당하며 실제 요청이나 직장 생활을 확인한 내용은 아닙니다."
   ]
  },
  "stress86": {
-  "title": "정해진 일과 갑작스러운 부탁",
-  "keyJudgment": "태어난 해와 달에는 정해진 역할과 규칙을 지키는 뜻이 공통으로 나옵니다.",
+  "title": "필요한 물건을 구할 수 있는 길",
+  "keyJudgment": "당장 가진 물건이 없더라도 밖에서 필요한 것을 마련할 길이 있는지를 보는 풀이입니다.",
   "bodyLabels": [
-   "갑자기 부탁받은 일에 필요한 준비",
-   "정해진 역할과 함께 쓸 몫"
+   "가지고 있는 물건과 빌릴 수 있는 물건",
+   "출생월 풀이: 맡은 역할과 함께 쓰는 물건"
   ],
   "body": [
-   "갑자기 부탁을 받았을 때 어디까지 맡을 수 있을지는 필요한 물품을 마련할 수 있느냐에 따라서도 달라집니다. 태어난 시간의 전통 사주 풀이에서는 밖에서 필요한 자원을 구하는 일이 예상 밖의 요구에 대응하는 일을 돕는 관계로 읽습니다.\n\n예를 들어 친구가 오늘 안에 짐을 옮겨 달라고 부탁했다고 가정해 볼까요. 차나 옮기는 데 필요한 도구를 빌릴 수 있다면 어떤 짐을 맡을 수 있을지 생각하기가 수월합니다. 하지만 필요한 도구를 구하지 못하면 맡을 일을 줄이거나 다른 방법을 찾아야 할 수 있습니다. 도구를 마련했다는 이유만으로 오늘 모든 짐을 옮길 수 있는 것은 아닙니다.\n\n이 이야기는 두 출생시간 글자의 의미를 보여 주기 위한 가정입니다. 실제 부탁이나 압박을 받았다는 뜻은 아닙니다.",
-   "태어난 해를 나타내는 동물은 호랑이, 태어난 달을 나타내는 동물은 원숭이입니다. 전통 관계표에서 두 표시는 서로 마주 보는 조합으로 분류됩니다. 이 배치만으로 실제 갈등이 생기거나 어느 한쪽이 더 강하다고 보지는 않습니다.\n\n태어난 달의 풀이에서는 정해진 역할에 따라 함께 쓰는 자원을 어떻게 나눌 수 있는지에도 제한이 생기는 관계로 읽습니다. 맡기로 한 일과 같이 쓸 몫은 별개라는 뜻입니다."
+   "태어난 시간에 관한 사주에서는 밖에서 필요한 물건을 마련하는 일이 뜻밖의 요구에 대응하는 데 도움이 된다고 풉니다. 주목하는 것은 이미 가지고 있는 것뿐 아니라 밖에서 구할 수 있는 것까지입니다.\n\n가령 짐을 옮기는 데 필요한 도구가 집에 없더라도 빌릴 곳이 있다면 가능한 운반 방법은 달라집니다. 반대로 빌릴 곳이 없다면 같은 방법을 그대로 쓸 수는 없습니다. 이미 가진 것과 밖에서 마련할 수 있는 것이 서로 다른 이유입니다.\n\n실제로 도구를 갖고 있거나 빌릴 수 있는지, 뜻밖의 부탁을 받았는지는 알 수 없습니다.",
+   "태어난 달에 관한 사주에서는 어떤 역할을 맡았는지에 따라 함께 쓰는 물건이나 돈을 나눌 수 있는 범위도 달라진다고 봅니다. 맡은 역할이 있다고 모든 공동 자원을 자유롭게 쓸 수 있는 것은 아닙니다.\n\n태어난 해는 호랑이, 달은 원숭이로 표시됩니다. 전통 사주표에서 두 표시는 서로 마주 보는 조합이지만 실제 갈등이나 어느 한쪽이 더 강하다는 뜻은 아닙니다. 이 내용은 기존 무료 풀이의 복습입니다."
   ]
  }
 };
 // Exact additional subheading (never the generic chapter navigation title).
 const reviewedSubtitles={
- entp:{career:'배운 방법과 완성한 결과',year_2027:'2027년 준비한 일을 마치는 조건'},
+ entp:{career:'배운 방법과 완성한 결과',relationship:'함께 정한 약속과 서로 전할 말',year_2027:'2027년에 다시 나온 주제: 일의 마무리'},
  isfp:{career:'새 방법을 제안하기 전에'},
  work62:{career:'기존 방법을 바꿔 볼 때'},
- stress86:{career:'새 방법을 제안하기 전에',year_2027:'2027년 뜻밖의 부탁을 맡는 조건'}
+ stress86:{career:'새 방법을 제안하기 전에',year_2027:'2027년에 다시 나온 주제: 뜻밖의 부탁'}
 };
 function exactFixtures(name,report){
  const expected=known[name],contract=report.meta.deliveryContract,ids=report.sections.flatMap(s=>s.bodyTopics.map(t=>s.id+'.'+t));
@@ -84,7 +84,7 @@ function exactFixtures(name,report){
  for(const [id,title] of Object.entries(subtitles))assert.equal(report.sections.find(s=>s.id===id)?.title,title);
  const section=report.sections.find(s=>s.id==='mbti_contradiction'),moneyContext=require('./report-native-mbti-money-context-view').project(section,report);
  assert.equal(Boolean(moneyContext),['entp','isfp'].includes(name),name+' exact money context scope');
- if(moneyContext){assert.equal(moneyContext.title,'함께 쓰는 돈이라면 누구와 상의할까');assert.equal(moneyContext.projection.label,'돈을 비교하는 선호와 함께 정한 몫');}
+ if(moneyContext){assert.equal(moneyContext.title,'함께 쓰는 돈이라면 누구와 상의할까');assert.equal(moneyContext.projection.label,'내가 비교할 돈과 함께 쓰기로 한 돈');assert.equal(moneyContext.keyJudgment,'내 돈을 비교하는 기준과 함께 내기로 한 비용은 별개의 문제입니다.');}
  const workContext=require('./report-native-mbti-work-context-view').project(section,report),stressContext=require('./report-native-mbti-grouped-stress-view').project(section,report);
  assert.equal(Boolean(workContext),name==='work62');assert.equal(Boolean(stressContext),name==='stress86');
  return {summary,final,fixed,core,subtitles,moneyContext,workContext,stressContext};
@@ -96,6 +96,7 @@ function renderVM(report,expectation){
  const gate=win.REPORT_RENDERER.render(report,target),html=win.REPORT_READER_EXPORT.build(report);assert(gate.pass);assert.equal(gate.scopeVerification,'verified-delivery-contract');assert.equal(gate.customerSaleApproved,false);assert.equal(JSON.stringify(report),raw);
  for(const x of [target.innerHTML,html]){
   for(const s of expectation.summary)assert(x.includes(esc(s)));
+  assert.equal(x.split("아래는 입력하신 MBTI 유형의 선호에 관한 설명입니다. 실제 성격이나 능력을 측정한 결과는 아닙니다.").length-1,1);
   assert.equal([...x.matchAll(/class="conditional-recap-note"/g)].length,1);
   assert(x.includes('<strong>살려 볼 점</strong>')&&x.includes('<strong>주의할 점</strong>'));
   for(const f of expectation.fixed)for(const line of f.fragments)assert(x.includes(esc(line)));
@@ -126,7 +127,7 @@ function renderVM(report,expectation){
   const report=run.result.report,expectation=exactFixtures(name,report);fixtures.push({name,report,expectation,...renderVM(report,expectation)});
  }
  assert.equal(network,0);
- if(process.argv.includes('--fixture-only')){console.log(JSON.stringify({status:'fixture-only',reports:fixtures.length,newFixedBodies:2,newCoreViewRows:4,reviewedChapterSubtitles:6,contextualMbtiBodies:2,actualProviderCalls:0,merchantCalls:0,browserVerified:false,saleApproved:false}));return;}
+ if(process.argv.includes('--fixture-only')){console.log(JSON.stringify({status:'fixture-only',reports:fixtures.length,newFixedBodies:2,newCoreViewRows:4,reviewedChapterSubtitles:7,contextualMbtiBodies:2,actualProviderCalls:0,merchantCalls:0,browserVerified:false,saleApproved:false}));return;}
  const chrome=process.env.CHROME_PATH||'/usr/bin/chromium',version=spawnSync(chrome,['--version'],{encoding:'utf8'});
  if(version.error||version.status!==0)throw Error('QA_NATIVE_RECAP_FIXED_BROWSER_UNAVAILABLE');
  const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright-core'),browser=await chromium.launch({executablePath:chrome,headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--disable-background-networking']});
@@ -186,7 +187,7 @@ function renderVM(report,expectation){
       assert.equal(await subtitle.count(),expected?1:0,f.name+' '+kind+' reviewed subtitle count');
       if(expected){
        const h2=chapter.locator(kind==='live'?'.detail-head h2':':scope > h2');
-       const generic=s.id==='career'?'일':'2027년 풀이';
+       const generic=s.id==='career'?'일':s.id==='relationship'?'관계':'2027년 풀이';
        assert.equal(await h2.textContent(),generic);
        if(kind==='live')await chapter.scrollIntoViewIfNeeded();
        assert.equal(await subtitle.textContent(),expected);

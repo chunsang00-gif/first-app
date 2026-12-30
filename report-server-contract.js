@@ -723,6 +723,10 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
   }
   if(!specs.length)return;
   const compiled=require('./report-generation-request').compile(req);
+  if(req.paidNativeRelationshipPairReader===true&&req.paidNativeRelationshipExpressionReader===true){
+   const h=require('./report-native-relationship-pair').effectiveHeader(req,compiled.task.chapters.relationship,compiled.source),section=sections.find(s=>s.id==='relationship');
+   if(h&&(section?.title!==h.title||section?.keyJudgment!==h.keyJudgment))throw Error('NATIVE_RELATIONSHIP_COHERENT_HEADER_DRIFT');
+  }
   for(const v of specs){
    const task=compiled.task?.chapters?.[v.id]?.topics?.[v.topic],proof=v.build(task,compiled.source);
    if(!proof||!eq(proof,task[v.key]))throw Error('NATIVE_ADDITIONAL_CHECKPOINT_PROOF:'+v.id+':'+v.topic);

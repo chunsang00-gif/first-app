@@ -19,8 +19,8 @@ const baseline={
  money90:'181b86051293cc3647751c9c73f86b342167a962f1957917467e6753347ec17d',
  money94entp:null,
  pressure:'f9ca2d91b5a8dd4cf56caa69b61b6046b353279b5159093eaba9a9afe3d08550',
- stress86:'17c590847bd293bfd38cf906f82d8340d2cdc0f88c20e744ad1e2315af0cab94',
- work62:'78009fc7fa4a9eccc789084de403e2c589fa12b44dde372426635a46de843422',
+ stress86:'132892ca773d734443e5b14c2845fc49b792b7c178cc66035347c3940a6b2ea5',
+ work62:'21af295b1c26d47e3b55f313febcc3dc5102e8b52e7b896298812b8a486c1909',
 };
 function runtime(full){
  const window={CHARACTER_ASSETS:{badge:()=>'',hero:()=>'',detail:()=>''},LIVE_REPORT_UI:{input:()=>({mbti:'ISFP'})},REPORT_SHARE:{mount(){},mountFull(){}},addEventListener(){},REPORT_VALIDATOR:{validate:()=>({pass:true,errors:[],scopeVerification:'fixture-only'})}};
@@ -100,7 +100,7 @@ async function main(){
   assert.equal(run.result.status,'ready');assert.equal(run.actualModelCalls,0);assert.equal(run.merchantCalls,0);assert.equal(run.saleApproved,false);
   const report=run.result.report,archived=JSON.stringify(report),s=core(report);const sectionsHash=hash(report.sections),receiptHash=hash(report.meta.deliveryContract);
   if(name==='money94entp'){coreNeg=verifyCore(report,q,c,raw,d);fullCore++;}
-  else {if(name==='money')assert.equal(hash(s),'67734e0010414b4fe260e4e287d3db9253cc3b3d30750e71e6082b94982035bd','ISFP raw source changed');assert.equal(hash(reader.coreReaderProjection(s,report)),baseline[name],name+' exact independently reviewed core view changed');fullOthers++;}
+  else {if(name==='work62')assert.equal(hash(s),'5adb11a4cc71d3857ac10cbedeea97e0854ad261f845d42ade021a4bbacdffd6');if(name==='stress86')assert.equal(hash(s),'7b4ec75b1d58840ab60024a3c4e115b5c3fc40f5f66b889535ee4a4547319782');if(name==='money')assert.equal(hash(s),'67734e0010414b4fe260e4e287d3db9253cc3b3d30750e71e6082b94982035bd','ISFP raw source changed');assert.equal(hash(reader.coreReaderProjection(s,report)),baseline[name],name+' exact independently reviewed core view changed');fullOthers++;}
   const a=verifyAnnual(report,M.INPUT,['money','pressure'].includes(name));if(a)fullAnnual++;
   const ids=report.sections.flatMap(s=>s.bodyTopics.map(t=>s.id+'.'+t)),value=report.meta.deliveryContract.valueDisclosure,disclosure=reader.valueDisclosureText(value,'delivered',ids.length,new Set(ids));
   assert.notEqual(disclosure,'무료 풀이와 겹치는 근거 또는 입력하신 선호에 관한 설명이 포함될 수 있습니다.');

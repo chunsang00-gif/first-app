@@ -20,7 +20,7 @@ const files=['report-native-fixed-reader.js','report-career-teamwork-reader-v2.j
  'report-native-relationship-pair.js','report-native-relationship-pair-copy.json','report-native-annual-domain-reader.js','report-native-annual-domain-reader-copy.json',
  'report-native-relationship-expression.js','report-paid-relationship-expression-reader.js','report-native-buyer-earning-recap.js','report-native-mbti-difference-omission.js',
  'report-native-work-stress-synthesis.js','report-native-fixed-reader-first.js','report-delivery-scope.js','report-release-gate.js','report-native-career-header.js','report-native-annual-header.js',
- 'report-native-mbti-header.js','report-native-mbti-reader-copy.js','report-native-stress-reader.js','report-native-nonbuyer-money-reader.js','report-native-relationship-singleton-reader.js','report-native-career-growth-reader.js','report-paid-career-growth-reader.js','report-native-annual-domain-reader-first.js'];
+ 'report-native-mbti-header.js','report-native-mbti-reader-copy.js','report-native-stress-reader.js','report-native-nonbuyer-money-reader.js','report-native-relationship-singleton-reader.js','report-native-career-growth-reader.js','report-paid-career-growth-reader.js','report-native-annual-domain-reader-first.js','report-native-annual-overview-context.js'];
 const read=fs.readFileSync;
 for(const name of files){
  try{
@@ -77,6 +77,11 @@ const previousV13='c5c079125e4bdb08648b8ace516e877f81fa000aebbf2b9162877aca582d9
 const previousV13KST='9daa801ac7254b24b18ab797676cf137e6f732de83403455bd8ca057281ae54e';
 assert.throws(()=>identity.resumeBatches({loadCheckpoint:()=>({identity:previousV13,batches:[]})},'previous-v13',input,env),/contract changed/);
 assert.throws(()=>identity.resumeBatches({loadCheckpoint:()=>({identity:previousV13KST,batches:[]})},'previous-v13-kst',{...input,birthCountry:'KR',birthplace:'서울'},env),/contract changed/);
+// Exact v14 signatures from 424ea1c before coherent annual/relationship.
+const previousV14='c3b00acb0c6a7a93f1a37d3c6d99e19a09d826d1640661d29a1301de154d6ea2';
+const previousV14KST='c73babc8b3c142b0511081a2119b62d4b500ec6a1931936f3927b1fb739b5d85';
+assert.throws(()=>identity.resumeBatches({loadCheckpoint:()=>({identity:previousV14,batches:[]})},'previous-v14',input,env),/contract changed/);
+assert.throws(()=>identity.resumeBatches({loadCheckpoint:()=>({identity:previousV14KST,batches:[]})},'previous-v14-kst',{...input,birthCountry:'KR',birthplace:'서울'},env),/contract changed/);
 const batches=[{ids:['money','career'],sections:[]}];
 const resumed=identity.resumeBatches({loadCheckpoint:()=>({identity:actual,batches})},'current',input,env);
 assert.deepEqual(resumed,batches);assert.notEqual(resumed,batches);

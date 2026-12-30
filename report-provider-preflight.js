@@ -475,7 +475,7 @@ function inspect(prompt,payload,schema){
     if(expression){const fixed=nativeExtension||expression;
      if(nativeExtension&&(!eq({...nativeExtension,kind:expression.kind,text:expression.text},expression)))note('expression-native-prior-proof-drift');
      const exact=(field,value)=>JSON.stringify(field?.enum)===JSON.stringify([value]);
-     const header=require('./report-paid-natal-day-clash').canonicalHeader(task.topics),fields=chapters.properties[id]?.properties;
+     const header=require('./report-native-relationship-pair').effectiveHeader(prompt,task,payload.source),fields=chapters.properties[id]?.properties;
      if(!exact(leaf.properties?.label,fixed.label)||!exact(leaf.properties?.text,fixed.text)||!exact(basis.interpretation,fixed.interpretation)||!exact(basis.condition,fixed.condition)||!exact(basis.limit,fixed.limit)||
        (header&&(!exact(fields?.title,header.title)||!exact(fields?.keyJudgment,header.keyJudgment))))note('expression-reader-enums-drift');
     }
@@ -532,7 +532,7 @@ function inspect(prompt,payload,schema){
    if(id==='relationship'&&topic==='coordination'){
     const harmony=require('./report-paid-natal-day-harmony'),proof=directive.sourceOwnedDayHarmony;
     const prior=harmony.canonicalReader(prompt.facts,proof),fixed=nativeExtra||prior,
-     header='paidNativeRelationshipSingletonReader' in prompt?require('./report-native-relationship-singleton-reader').effective(prompt,task,payload.source):require('./report-paid-natal-day-clash').canonicalHeader(task.topics),fields=chapters.properties[id]?.properties;
+     header='paidNativeRelationshipSingletonReader' in prompt?require('./report-native-relationship-singleton-reader').effective(prompt,task,payload.source):require('./report-native-relationship-pair').effectiveHeader(prompt,task,payload.source),fields=chapters.properties[id]?.properties;
     const exact=(field,value)=>JSON.stringify(field?.enum)===JSON.stringify([value]);
     if(!proof||!prior||!fixed||!require('node:util').isDeepStrictEqual(payload.source[harmony.SOURCE],prompt.facts.facts.natalBranchRelations)||
        !exact(leaf.properties?.label,fixed.label)||!exact(leaf.properties?.text,fixed.text)||
@@ -544,7 +544,7 @@ function inspect(prompt,payload,schema){
     const clash=require('./report-paid-natal-day-clash');
     const proof=directive.sourceOwnedNatalDayClash;
     const fixed=clash.canonicalReader(prompt.facts,proof);
-    const header=clash.canonicalHeader(task.topics),fields=chapters.properties[id]?.properties;
+    const header=require('./report-native-relationship-pair').effectiveHeader(prompt,task,payload.source),fields=chapters.properties[id]?.properties;
     const exact=(field,value)=>JSON.stringify(field?.enum)===JSON.stringify([value]);
     if(!proof||!fixed||!require('node:util').isDeepStrictEqual(payload.source[clash.REF],prompt.facts.facts.natalClashes)||
        !exact(leaf.properties?.label,fixed.label)||!exact(leaf.properties?.text,fixed.text)||

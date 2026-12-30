@@ -30,8 +30,18 @@ const names=['money','money00','money64','money90','money94entp','pressure','str
    for(const mix of [z=>{money(z).body[1]=prior.text;},z=>Object.assign(z.finalJudgment,historicSummary),z=>{z.finalJudgment.body=historicSummary.body;},z=>{z.finalJudgment.closingQuestion=historicSummary.closingQuestion;},z=>{money(z).body[1]=prior.text;z.finalJudgment.body=historicSummary.body;},z=>{money(z).body[1]=prior.text;z.finalJudgment.closingQuestion=historicSummary.closingQuestion;}]){
     const z=structuredClone(r);mix(z);const y=z.sections.find(z=>z.id==='mbti_contradiction');A.equal(D.project(y,z),null);A.equal(B.project(y,z),null);negative++;
    }
-   A.deepEqual(D.project(old.sections.find(x=>x.id==='mbti_contradiction'),old),proof);
-   A.equal(JSON.stringify(B.project(old.sections.find(x=>x.id==='mbti_contradiction'),old)),JSON.stringify(proof));archived++;
+   const archiveView=D.project(old.sections.find(x=>x.id==='mbti_contradiction'),old),phrases={
+    ISFP:['입력하신 ISFP의 S와 F는 구체적인 사실과 사람에게 미칠 영향을 먼저 살피는 선호를 뜻합니다.','입력하신 ISFP는 실제 조건을 먼저 확인하고, 결정이 다른 사람에게 미칠 영향도 고려하는 방식을 선호한다는 뜻입니다.'],
+    ENTP:['입력하신 ENTP의 N과 T는 정보 사이의 연결과 같은 판단 기준을 먼저 살피는 선호를 뜻합니다.','입력하신 ENTP는 여러 가능성을 연결해 떠올리고, 같은 기준으로 비교하는 방식을 선호한다는 뜻입니다.']
+   }[r.meta.mbti];
+   A.equal(archiveView.keyJudgment,'돈을 비교하는 관점과 함께 부담하기로 한 비용은 따로 살펴볼 수 있습니다.');
+   A.equal(archiveView.projection.label,'돈을 비교하는 선호와 함께 정한 몫');
+   A.equal(proof.keyJudgment,'내 돈을 비교하는 기준과 함께 내기로 한 비용은 별개의 문제입니다.');
+   A.equal(proof.projection.label,'내가 비교할 돈과 함께 쓰기로 한 돈');
+   A.equal(archiveView.projection.text.split(phrases[0]).length,2);
+   A.equal(proof.projection.text,archiveView.projection.text.replace(...phrases));
+   A.deepEqual({...proof,keyJudgment:archiveView.keyJudgment,projection:{...proof.projection,label:archiveView.projection.label,text:archiveView.projection.text}},archiveView);
+   A.equal(JSON.stringify(B.project(old.sections.find(x=>x.id==='mbti_contradiction'),old)),JSON.stringify(archiveView));archived++;
    const edits=[
     (r,s)=>r.meta.readerDecision='대출을 상환할지 적금을 유지할지 고민입니다.',
     (r,s)=>r.meta.chart.hour='甲子',(r,s)=>r.meta.mbti='INTP',(r,s)=>r.meta.targetYear=2026,

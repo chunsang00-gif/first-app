@@ -50,6 +50,11 @@ function build(prompt,chapter,source,id){
      chapter.topics.new_triad?.sourceOwnedAnnualTriad||chapter.topics.root_contrast?.sourceOwnedAnnualRootContrast)return null;
   if(proof.kind!=='verified-native-annual-change-reader-v1'||!eq(proof.sourceRefs,['facts.annualTenGods']))throw Error('NATIVE_ANNUAL_HEADER_GENERAL_PROOF_DRIFT');
   roleKey=proof.annualGod;header=generalCopy[roleKey];if(!header)return null;
+  const priorProof=require('./report-annual-change-reader-v2').build(prompt.facts,task,source);
+  if(require('./report-native-annual-overview-context').copyFor(priorProof)){
+   header={title:roleKey==='식신'?'2027년에 다시 나온 주제: 일의 마무리':'2027년에 다시 나온 주제: 뜻밖의 부탁',
+    keyJudgment:'태어난 때의 풀이에도 같은 의미가 나옵니다.'};
+  }
  }else{
   if(proof.kind!=='verified-native-annual-domain-reader-v1'||proof.chapter!==id||!oldHeader||!eq(oldHeader,{title:proof.title,keyJudgment:proof.keyJudgment}))
    throw Error('NATIVE_ANNUAL_HEADER_PRIOR_DOMAIN_DRIFT');

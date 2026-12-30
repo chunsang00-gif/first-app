@@ -27,11 +27,7 @@ function build(packet,task,source){
    proof.additionalPaidTopic!==false||proof.independentPaidValueApproved!==false||proof.observedCommunication!==false||proof.predictedRelationshipOutcome!==false||
    task.sourceOwnedInterpretiveThesis?.sourceElementRelation?.elementalDirection!=='same-element')
   throw Error('NATIVE_RELATIONSHIP_EXPRESSION_SOURCE_DRIFT');
- const text=[
-  '전하고 싶은 내용을 구체적으로 말하는 일과 대화 방식 자체를 바꿔 달라고 요청하는 일은 다릅니다. 전통 사주에서는 이 두 가지를 같은 성질의 표현으로 분류하지만, 한쪽이 다른 쪽을 돕거나 막는 관계는 계산되지 않았습니다.',
-  '예를 들어 친구에게 다음에 만나서 여행 계획을 이야기하자고 했다면 그건 만나서 나눌 이야기를 전한 겁니다. 그런데 친구가 늘 내 답을 듣기 전에 날짜를 정했다면 이번에는 내 일정도 듣고 날짜를 잡아 달라고 부탁할 수 있습니다. 여행 이야기만 꺼내면 날짜를 함께 정하고 싶다는 말이 빠질 수 있고, 일정부터 들어 달라는 말만 하면 무엇을 이야기하자는지 알 수 없습니다.',
-  '이 사례만으로 실제 말투나 상대방의 감정, 관계가 좋아질지 여부를 알 수는 없습니다.'
- ].join('\n\n');
+ const text="내가 원하는 일을 전하는 것과 서로 결정하는 방식을 바꿔 달라고 부탁하는 일은 다릅니다. 전통 사주에서는 두 가지를 모두 말로 뜻을 전하는 방식으로 보지만, 어느 한쪽이 다른 쪽을 돕거나 가로막는 관계로 보지는 않습니다.\n\n친구와 여행을 준비하면서 다음 모임에서 숙소를 정하자고 말하는 건 만나서 나눌 이야기를 전한 겁니다. 그런데 상대가 내 일정을 듣기 전에 모임 날짜를 정하는 경우라면, 이번에는 내 일정도 듣고 날짜를 함께 정해 달라고 부탁할 수 있습니다. 숙소 이야기만 꺼내면 날짜를 함께 정하고 싶다는 말이 빠지고, 내 일정을 먼저 들어 달라는 말만 하면 모임에서 어떤 이야기를 나누자는 건지 알 수 없습니다.\n\n실제 말투나 상대의 감정, 관계의 변화를 이 풀이로 알 수는 없습니다.";
  return Object.freeze({...proof,kind:'verified-native-relationship-expression-reader-v1',text});
 }
 function qualify(p){

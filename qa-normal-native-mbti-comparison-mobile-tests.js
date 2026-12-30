@@ -135,7 +135,7 @@ async function run(){
    assert(!legacy&&report.meta.readerDecision==='적금을 유지할지 대출을 상환할지 고민입니다.');
    assert(!actual.renderer.includes(s.body[i])&&!actual.offline.includes(s.body[i]));
    assert.equal(context.title,'함께 쓰는 돈이라면 누구와 상의할까');
-   assert.equal(context.keyJudgment,'돈을 비교하는 관점과 함께 부담하기로 한 비용은 따로 살펴볼 수 있습니다.');
+   assert.equal(context.keyJudgment,'내 돈을 비교하는 기준과 함께 내기로 한 비용은 별개의 문제입니다.');
   }else assert(actual.renderer.includes(s.body[i])&&actual.offline.includes(s.body[i]));
   const headerMarkup='<h3 class="report-chapter-subtitle">'+(context?.title||s.title)+'</h3>';
   for(const html of [actual.renderer,actual.offline]){

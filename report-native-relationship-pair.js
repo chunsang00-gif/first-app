@@ -17,7 +17,7 @@ function enabled(p){
  if(!Object.hasOwn(p,FLAG)||p[FLAG]!==true||!scope(p))throw Error('NATIVE_RELATIONSHIP_PAIR_SCOPE_UNVERIFIED');
  return true;
 }
-function build(packet,task,source){
+function buildPrior(packet,task,source){
  if(!packet?.calculationInput||packet.status!=='ready'||!task||!source)return null;
  const actual=F.build(packet.calculationInput,packet.targetYear?.year);
  if(actual.status!=='ready'||!['calculationInput','person','chart','targetYear','facts'].every(k=>eq(actual[k],packet[k])))throw Error('NATIVE_RELATIONSHIP_PAIR_CALCULATION_DRIFT');
@@ -52,9 +52,23 @@ function build(packet,task,source){
   label:variant.label,text:variant.text,interpretation:'두 출처의 전통적 의미를 구별합니다.',condition:proof.computedCondition,limit:'실제 사건을 예측하지 않습니다.',
   categories:proof.categories.slice(),relation:proof.relation,additionalPaidTopic:false,realRelationshipObserved:false,partnerMindKnown:false,relationshipOutcomePredicted:false,traditionalPrioritySelected:false});
 }
+function build(packet,task,source){
+ const old=buildPrior(packet,task,source);if(!old)return null;
+ if(!eq(old.categories,['정재','정관'])||old.relation!=='resource')return old;
+ return Object.freeze({...old,text:"함께하기로 한 일을 계속하려면 그때마다 필요한 돈이나 물건도 꾸준히 마련해야 합니다. 이 사주에서는 함께 쓰는 비용과 물품을 관리하는 일이 서로 정한 약속을 지키는 데 도움이 된다고 풀이합니다.\n\n친구들과 정기적으로 만나 여행을 준비한다고 해 볼까요. 함께 쓰는 공간의 이용료나 준비물을 누가 얼마나 부담할지 정하면 모임을 이어 가기가 쉬워집니다. 그렇다고 비용을 나눈 사람들 중 누가 예약하거나 정리를 맡을지까지 저절로 정해지는 것은 아닙니다. 반대로 예약이나 정리 담당자만 정했다면 필요한 돈이나 물품을 어떻게 마련할지도 따로 정해야 합니다.\n\n이는 함께할 일을 준비하는 가상의 상황입니다. 실제 관계나 상대의 마음을 알 수는 없습니다."});
+}
+function effectiveHeader(p,chapter,source){
+ const prior=require('./report-paid-natal-day-clash').canonicalHeader(chapter?.topics);
+ if(!enabled(p)||!require('./report-native-relationship-expression').enabled(p))return prior;
+ const pair=build(p.facts,chapter.topics.closeness,source),ex=require('./report-native-relationship-expression').build(p.facts,chapter.topics.expression,source);
+ if(!pair||!eq(pair,chapter.topics.closeness.sourceOwnedNativeRelationshipPairReader)||!ex||!eq(ex,chapter.topics.expression.sourceOwnedNativeRelationshipExpressionReader))throw Error('NATIVE_RELATIONSHIP_COHERENT_HEADER_PROOF');
+ if(!eq(pair.categories,['정재','정관'])||pair.relation!=='resource')return prior;
+ if(!eq(prior,{title:'가까운 관계에서 살펴볼 조건',keyJudgment:'출생 때 계산된 관계와 가상의 대화 조건을 구별합니다.'}))throw Error('NATIVE_RELATIONSHIP_COHERENT_PRIOR_HEADER');
+ return {"title":"함께 정한 약속과 서로 전할 말","keyJudgment":"함께할 일을 정했다면 그 약속을 이어 갈 방법도 의논할 필요가 있습니다."};
+}
 function qualify(p){
  if(!p||FLAG in p||!scope(p))return false;
  const c=require('./report-generation-request').compile(p),task=c.task?.chapters?.relationship?.topics?.closeness;
  return !!(task?.sourceOwnedInterpretiveThesis&&build(p.facts,task,c.source));
 }
-module.exports={enabled,qualify,build};
+module.exports={enabled,qualify,build,buildPrior,effectiveHeader};

@@ -34,7 +34,7 @@ async function full(name){
   const decoded=old(raw,q);if(q.stage==='body'){
    const compiled=W.compile(q);
    for(const [id,ch] of Object.entries(compiled.task.chapters||{})){
-    const h=ch.sourceOwnedNativeChapterHeader??ch.sourceOwnedNativeAnnualHeader;
+    const h=ch.sourceOwnedNativeChapterHeader??ch.sourceOwnedNativeAnnualHeader??(name==='money94entp'&&id==='relationship'&&q.paidNativeRelationshipPairReader===true&&q.paidNativeRelationshipExpressionReader===true?req('./report-native-relationship-pair').effectiveHeader(q,ch,compiled.source):null);
     if(h)captured.push({id,q:structuredClone(q),compiled:structuredClone(compiled),raw:structuredClone(raw),decoded:structuredClone(decoded),header:structuredClone(h)});
    }
   }return decoded;
@@ -50,6 +50,16 @@ async function full(name){
   const f=await full(name);all.push({name,...f});
   for(const x of f.captured){
    const {id,q,compiled,raw,decoded,header}=x,ch=compiled.task.chapters[id],topic=header.anchor;
+   if(id==='relationship'){
+    assert.deepEqual(W.compile(q),compiled);assert.deepEqual(D.decode(raw,q),decoded);
+    const s=f.report.sections.find(s=>s.id===id);assert.equal(s.title,header.title);assert.equal(s.keyJudgment,header.keyJudgment);
+    assert.equal(header.title,'함께 정한 약속과 서로 전할 말');
+    for(const [topic,key] of [['closeness','sourceOwnedNativeRelationshipPairReader'],['expression','sourceOwnedNativeRelationshipExpressionReader']]){
+     const i=s.bodyTopics.indexOf(topic),proof=ch.topics[topic][key];assert(i>=0&&proof);assert.equal(s.body[i],proof.text);assert.equal(s.bodyLabels[i],proof.label);assert.deepEqual(L.usedPaths(s,topic),proof.sourceRefs);
+     assert(s.evidence[i].includes(proof.interpretation)&&s.evidence[i].includes(proof.condition)&&s.evidence[i].includes(proof.limit));
+    }
+    reg.push({name,id,meta:metadata(f.report),ids:f.report.sections.map(s=>s.id),section:Object.fromEntries(fields.map(k=>[k,s[k]])),title:header.title,proof:header});continue;
+   }
    const helper=req(id==='career'?'./report-native-career-header':'./report-native-annual-header');
    const actual=helper.build(q,ch,compiled.source,id);assert.deepEqual(actual,header);assert.deepEqual(W.compile(q),compiled);assert.deepEqual(D.decode(raw,q),decoded);
    assert.deepEqual(helper.effective(q,ch,compiled.source,id),{title:header.title,keyJudgment:header.keyJudgment});
@@ -89,7 +99,7 @@ async function full(name){
   }
   assert.equal(JSON.stringify(r),raw);
  }
- assert.equal(all.length,9);assert.equal(reg.length,8);assert.equal(positives,8);assert.equal(actualProfiles,6);assert.equal(domainSuppressed.length,5);assert.equal(negatives,155);
+ assert.equal(all.length,9);assert.equal(reg.length,9);assert.equal(positives,9);assert.equal(actualProfiles,6);assert.equal(domainSuppressed.length,5);assert.equal(negatives,175);
  const result={wholeActualProfiles:all.length,actualProfiles,positiveSubtitles:positives,registryRows:reg.length,negativeControls:negatives,domainSuppressed,rawImmutable:true,allOtherHtmlByteIdentical:true,actualProviderCalls:0,merchantCalls:0,saleApproved:false,output};
  console.log(JSON.stringify(result));
 })().catch(e=>{console.error(e.stack);process.exitCode=1});

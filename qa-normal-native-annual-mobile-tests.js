@@ -142,7 +142,10 @@ async function run(){
  const groupLengths=[];
  for(const f of fixtures){
   if(f.legacy)continue;
-  for(const key of targetKeys){const [id,topic]=key.split('.'),s=f.report.sections.find(x=>x.id===id),i=s?.bodyTopics.indexOf(topic);if(!(i>=0))continue;const groups=s.body[i].split('\n\n');assert([3,4].includes(groups.length));
+  for(const key of targetKeys){const [id,topic]=key.split('.'),s=f.report.sections.find(x=>x.id===id),i=s?.bodyTopics.indexOf(topic);if(!(i>=0))continue;const groups=s.body[i].split('\n\n');
+  if(f.kst&&key==='year_2027.change'){
+   assert.deepEqual(groups,['2027년 사주 풀이에서 다시 나오는 주제는 익숙한 방식을 개선하자는 제안입니다. 올해 처음 생긴 뜻은 아닙니다.','사주에서 2027년은 2월 4일 입춘부터 2028년 2월 4일 입춘 직전까지를 뜻합니다. 이 풀이만으로 실제 새로운 역할이나 사건이 생긴다고 판단하지는 않습니다.']);
+  }else assert([3,4].includes(groups.length));
   assert(groups.every(g=>g.trim()&&g.length<=320),'paragraph exceeds readability bound');
   groupLengths.push({id:f.id,key,lengths:groups.map(g=>g.length)});}
  }
