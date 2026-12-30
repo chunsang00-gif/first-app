@@ -24,6 +24,7 @@ for(const row of x.sourceCatalog.topics){let topic=by(x,row.chapterId).topics.fi
 assert.equal(by(x,'year_2027_money').topics.length,2);assert.equal(by(x,'year_2027_money').topics[0].id,'change');
 for(const [packet,input,yearInput] of [[a,r,ar],[b,raw(b),br],[a,raw(a,{observedApproach:'unknown',capacity:'unknown',permission:'unknown'}),yr(a,{recurringObligationRecord:'unknown'})]]){
  const h=v5.render(packet,input,yearInput);assert(h&&h.includes('판매 승인 전'));assert(h.includes('<details>'));assert(h.includes('href="#chapter-'));assert(!/natal\.|reader_context\.|fortune\.activeDecade|<script/i.test(h));assert(!/\p{Script=Han}/u.test(h));
+ const asideMargin=h.match(/aside p\{margin-bottom:(\d+)px\}/);assert.ok(asideMargin&&Number(asideMargin[1])>=8,'question aside paragraph has insufficient bottom spacing');
  assert(h.indexOf('전체 목표 12장 35항목')>h.indexOf('이 원고에서 읽을 수 있는 내용'));assert.equal((h.match(/href="#chapter-/g)||[]).length,packet===a?6:5)
 }
 assert.equal(v5.compose(b,r,br),null);assert.equal(v5.compose(a,r,br),null);assert.equal(v5.compose(c,raw(c)),null);assert.equal(v5.compose(a,{...r,capacity:'<img>'}),null);assert.equal(v5.compose({...a,person:b.person,chart:b.chart},r),null);assert.equal(JSON.stringify([a,b,r,ar,br]),before);
