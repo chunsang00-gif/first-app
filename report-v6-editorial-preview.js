@@ -39,13 +39,15 @@ function authoredShape(x){
    x.paragraphs.every(v=>within(v,7200))&&within(x.question,2400)&&within(x.readerLimit,2400)&&
    [x.title,...x.paragraphs,x.question,x.readerLimit].every(noInternalRefs);
 }
-function compose(packet,authors){
+function compose(packet,authors,buyerContext){
  try{
   if(!Array.isArray(authors)||authors.length>35)return null;
   if(!authors.every(a=>exactKeys(a,expectedFields)&&within(a.chapter,80)&&within(a.topic,80)&&
     typeof a.taskBinding==='string'&&/^[a-f0-9]{64}$/.test(a.taskBinding)&&authoredShape(a.authored)))return null;
   if(Buffer.byteLength(JSON.stringify(authors),'utf8')>200000)return null;
   const built=registry.build(packet);if(!built)return null;
+  const buyerComparison=buyerContext===undefined?undefined:require('./report-v6-buyer-pressure-context').build(packet,buyerContext);
+  if(buyerContext!==undefined&&!buyerComparison)return null;
   const authoredByKey=new Map(),taskByKey=new Map(built.tasks.map(t=>[t.chapter+'.'+t.topic,t]));
   for(const a of authors){
    const key=a.chapter+'.'+a.topic;
@@ -89,15 +91,15 @@ function compose(packet,authors){
    statusCounts:Object.fromEntries(Object.keys(statusNames).map(s=>[s,countStatus(s)])),completedNormalTopics:0,approvedTopics:0};
   return {kind:'v6-editorial-preview',profileBinding:built.profileBinding,chapters,counts,
     editorialStatus:'awaiting-independent-semantic-language-review',saleApproved:false,verifiedDelivery:false,
-    completedNormalReport:false,additionalPaidTopicCount:0};
+    completedNormalReport:false,additionalPaidTopicCount:0,...(buyerComparison?{buyerComparison}:{})};
  }catch{return null;}
 }
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const locations={연간:'태어난 해의 겉글자',연지:'태어난 해의 안쪽 글자',월간:'태어난 달의 겉글자',월지:'태어난 달의 안쪽 글자',일간:'태어난 날의 겉글자',일지:'태어난 날의 안쪽 글자',시간:'태어난 시간의 겉글자',시지:'태어난 시간의 안쪽 글자'};
 const directionNames={'same-element':'같은 성질이며 방향은 없음',resource:'첫째가 둘째를 뒷받침하는 전통 관계',output:'둘째가 첫째를 뒷받침하는 전통 관계','control-on-day':'첫째가 둘째를 제약하는 전통 관계','day-controls':'둘째가 첫째를 제약하는 전통 관계'};
 const roleMeaning=s=>s.split('전통적으로 ').at(-1).replace(/을 살피는 항목$|를 살피는 항목$/,'');
-function render(packet,authors){
- const preview=compose(packet,authors);if(!preview)return null;
+function render(packet,authors,buyerContext){
+ const preview=compose(packet,authors,buyerContext);if(!preview)return null;
  const {counts,chapters}=preview;
  const written=chapters.filter(c=>c.rows.some(r=>r.authored));
  const roleNote=s=>escape(s.position)+': '+escape(s.meaning);
@@ -117,6 +119,7 @@ function render(packet,authors){
  '<p>작성 가능한 근거 확인 '+counts.supportedTasks+'항목 · 원고 미작성 '+counts.notAuthoredTopics+'항목 · 편집 합격 '+counts.approvedTopics+'항목</p></header>'+
  (written.length?'<nav aria-label="작성된 초안 목차"><h2>작성된 초안 목차</h2><ul>'+written.map(c=>'<li><a href="#reader-'+escape(c.chapter)+'">'+escape(c.title)+'</a></li>').join('')+'</ul></nav>':'<p>작성된 초안이 없습니다.</p>')+
  written.map(c=>'<section id="reader-'+escape(c.chapter)+'"><h2>'+escape(c.title)+'</h2>'+c.rows.filter(r=>r.authored).map(renderRow).join('')+'</section>').join('')+
+ (preview.buyerComparison?'<section id="buyer-pressure-comparison"><h2>'+escape(preview.buyerComparison.title)+'</h2>'+preview.buyerComparison.sections.map(s=>'<article><h3>'+escape(s.title)+'</h3>'+s.paragraphs.map(p=>'<p>'+escape(p)+'</p>').join('')+'</article>').join('')+'</section>':'')+
  '<details id="catalog-status"><summary>전체 구성과 작성 상태 '+counts.catalogChapters+'장 · '+counts.catalogTopics+'항목</summary>'+
  chapters.map(c=>'<section><h2>'+escape(c.title)+'</h2>'+c.rows.map(r=>'<article><h3>'+escape(r.title)+'</h3><p class="state">'+escape(r.reason)+'</p></article>').join('')+'</section>').join('')+'</details>'+
  '</main></body></html>';

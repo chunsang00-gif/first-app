@@ -249,7 +249,7 @@ async function v6PreviewHandler(req,res){
  let value;
  try{value=await readV6PreviewBody(req)}
  catch(code){return json(res,code==='too-large'?413:400,{status:'blocked',code:code==='too-large'?'PREVIEW_TOO_LARGE':'INVALID_JSON'})}
- if(!v6Plain(value)||Object.keys(value).length!==2||!Object.hasOwn(value,'analysisInput')||!Object.hasOwn(value,'authors')||
+ if(!v6Plain(value)||Object.keys(value).some(k=>!['analysisInput','authors','buyerContext'].includes(k))||!Object.hasOwn(value,'analysisInput')||!Object.hasOwn(value,'authors')||
     !v6Plain(value.analysisInput)||!Array.isArray(value.authors)||value.authors.length>35||
     Object.keys(value.analysisInput).some(k=>!V6_INPUT_FIELDS.has(k))||
     (Object.hasOwn(value.analysisInput,'mbti')&&typeof value.analysisInput.mbti!=='string'))
@@ -260,11 +260,11 @@ async function v6PreviewHandler(req,res){
   if(input.unknownBirthTime)input.birthTime='12:00';
   const packet=facts.build(input,2027);
   if(packet.status!=='ready')return json(res,422,{status:'blocked',code:'CALCULATION_UNAVAILABLE'});
-  const preview=require('./report-v6-editorial-preview'),candidate=preview.compose(packet,value.authors);
+  const preview=require('./report-v6-editorial-preview'),candidate=preview.compose(packet,value.authors,value.buyerContext);
   if(!candidate||candidate.saleApproved!==false||candidate.verifiedDelivery!==false||
      candidate.completedNormalReport!==false||candidate.additionalPaidTopicCount!==0)
    return json(res,422,{status:'blocked',code:'EDITORIAL_PREVIEW_UNAVAILABLE'});
-  const html=preview.render(packet,value.authors);
+  const html=preview.render(packet,value.authors,value.buyerContext);
   if(typeof html!=='string')return json(res,422,{status:'blocked',code:'EDITORIAL_PREVIEW_UNAVAILABLE'});
   // No input, source packet, customer record, payment/job IDs or raw draft
   // JSON in the reply. Only escaped editorial HTML and non-sale metadata.
