@@ -85,7 +85,7 @@ async function reopen(result){
  }
  const view=require('./report-full-manuscript-human-review').inspect(r);
  assert.equal(view.chapterCount,7);assert.equal(view.topicCount,14);assert.equal(view.saleApproved,false);
- const report=await reopen(r);
+ const report=await reopen(r),storedBefore=JSON.stringify(report);
  const window={CHARACTER_ASSETS:{badge:()=>'',hero:()=>'',detail:()=>''},LIVE_REPORT_UI:{input:()=>({})},REPORT_SHARE:{mount(){},mountFull(){}},addEventListener(){}};
  const document={body:{classList:{add(){}}},getElementById(){return null}};
  const target={innerHTML:'',closest(){return null},querySelector(){return null},querySelectorAll(){return []}};
@@ -94,7 +94,17 @@ async function reopen(result){
  const gate=window.REPORT_RENDERER.render(report,target);assert(gate.pass,JSON.stringify(gate.errors));
  assert.equal(gate.scopeVerification,'verified-delivery-contract');
  for(const output of [target.innerHTML,window.REPORT_READER_EXPORT.build(report)]){
-  assert(output.includes('7개 장 · 세부 풀이 14개'));assert(output.includes(expression.text));assert(output.includes(mbti.body[1]));assert(output.includes(mbti.body[2]));
+  assert(output.includes('7개 장 · 세부 풀이 14개'));assert(output.includes(expression.text));
+  const revised={"N":["입력하신 ENTP에서 N은 새 정보를 읽을 때 서로 다른 자료가 어떻게 연결되는지, 어떤 해석이 가능한지부터 생각하는 쪽을 뜻합니다.","처음 가는 장소의 안내문에 건물 이름과 버스 정류장 정보가 따로 나와 있다고 해봅시다. 두 정보를 연결해 보면 몇 가지 길을 떠올릴 수 있습니다. 하지만 실제로 그 길을 이용하려면 지도에서 걸어갈 수 있는 길이 있는지, 지금 열려 있는 출입구가 어디인지 따로 확인해야 합니다. 길을 떠올리는 것과 실제로 갈 수 있는지는 별개의 문제입니다.","입력하신 유형만으로 실제로 길을 얼마나 잘 찾는지, 정보를 얼마나 정확하게 판단하는지는 알 수 없습니다."],"T":["입력하신 ENTP에서 T는 판단할 때 앞뒤가 맞는지, 같은 원칙을 적용할 수 있는지부터 살피는 쪽을 뜻합니다.","모임에서 두 사람의 제안서를 받아 하나를 고른다고 해봅시다. 제출된 자료를 살펴보고 두 제안이 모두 충족해야 할 조건을 먼저 정할 수 있습니다. 한쪽에만 예외를 두려면 다른 쪽에도 그 예외를 적용할 수 있는지 따져 봐야 합니다. 다만 자료가 충분하지 않다면 같은 기준을 적용해도 어느 제안이 더 적합한지는 아직 알 수 없습니다.","이 유형만으로 다른 사람보다 판단을 더 잘하는지, 공감 능력이나 지능이 어느 정도인지는 알 수 없습니다."]};
+  for(const [i,code] of [[1,'N'],[2,'T']]){
+   assert(output.includes(revised[code].join('<br><br>')),'reviewed reader display missing '+code);
+   assert(!output.includes(mbti.body[i]),'old text leaked into visible reader '+code);
+   const rawSection=report.sections.find(s=>s.id==='mbti_contradiction');
+   assert.equal(rawSection.body[i],mbti.body[i]);
+   assert.equal(rawSection.evidence[i],mbti.evidence[i]);
+  }
+  for(const i of [0,3,4])assert(output.includes(mbti.body[i]),'unaffected companion missing');
  }
+ assert.equal(JSON.stringify(report),storedBefore,'stored report mutated during presentation');
  console.log('PASS eighth normal authored full report: 7 chapters/14 delivered of 19; expression and standalone N/T retained, owner 200/other 403, client/UI/export render, provider 0; sale HOLD');
 })().catch(e=>{console.error(e);process.exitCode=1});

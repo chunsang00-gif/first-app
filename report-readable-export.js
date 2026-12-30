@@ -204,6 +204,107 @@ function annualDayReaderProjection(section,report){
   section.bodyLabels[index]===r.label&&section.body[index]===r.body&&section.evidence[index]===r.evidence);
  return match?{index,label:match.view.label,text:match.view.text}:null;
 }
+// Presentation-only compatibility snapshot of the four server-owned S/N/T/F
+// rows and two condition templates. The actual normal compiler, strict schema,
+// and decoder remain the authority; tests compare every one of the 32 rows
+// against them. No server source helper, checkpoint, or stored text is changed.
+// Snapshot divergence fails closed to the stored row, never an approximate match.
+const legacyMbtiRows={
+ "S": [
+  "확인한 사실과 아직 모르는 사실",
+  "직접 입력한 {type}의 S는 정보를 접할 때 구체적인 사실과 실제 경험을 먼저 살피는 선호입니다.",
+  "가령 방문 안내문에 주소와 개장 시각은 적혀 있지만 휴무일 안내가 없다고 해봅시다. 적혀 있는 두 사항을 먼저 대조하고, 휴무일처럼 빠진 항목은 방문 전에 따로 알아볼 수 있습니다. 이전에 비슷한 장소가 문을 열었던 경험이 있어도 이번 장소의 휴무일이 같다는 자료가 되지는 않습니다.",
+  "이 선호는 실제 기억력이나 정보 판단의 정확도를 측정한 결과가 아닙니다.",
+  "구체적으로 확인한 사실과 이전 경험을 먼저 살피는 정보 선호"
+ ],
+ "N": [
+  "연결해 읽은 자료와 실제 경로",
+  "직접 입력한 {type}의 N은 정보를 읽을 때 자료 사이의 연결과 가능한 해석을 먼저 떠올리는 선호입니다.",
+  "가령 처음 가는 장소의 안내문에 건물 이름과 버스 정류장 안내가 따로 적혀 있다고 해봅시다. 두 자료를 연결하면 몇 가지 이동 경로를 생각해 볼 수 있습니다. 그중 실제로 갈 수 있는 길을 고르려면 지도에 표시된 보행로와 현재 이용 가능한 출입구를 따로 알아봐야 합니다. 가능한 경로를 떠올리는 일과 그 경로가 실제로 열려 있는지를 알아보는 일은 다릅니다.",
+  "입력한 선호는 실제 길 찾기 능력이나 정보 판단의 정확도를 측정한 결과가 아닙니다.",
+  "자료 사이의 연결과 가능한 해석을 먼저 살피는 정보 선호"
+ ],
+ "T": [
+  "두 제안서에 같은 필수 조건 적용",
+  "직접 입력한 {type}의 T는 판단할 때 논리적 일관성과 같은 원칙을 먼저 살피는 선호입니다.",
+  "가령 모임에서 서로 다른 두 사람의 제안서를 받아 결정해야 한다고 해봅시다. 제출된 사실 자료를 모은 뒤, 두 제안 모두에 적용할 필수 조건을 먼저 정합니다. 한 제안에만 예외를 허용하려면 그 예외를 다른 제안에도 적용할 수 있는지 따져 봅니다. 다만 자료가 부족하다면 같은 기준을 쓰더라도 어느 제안이 적합한지는 아직 알 수 없습니다.",
+  "이 선호로 실제 판단의 우열이나 공감 능력, 지능을 판정하지 않습니다.",
+  "논리적 일관성과 같은 기준의 적용을 먼저 살피는 판단 선호"
+ ],
+ "F": [
+  "공지 방식이 독자에게 미칠 영향",
+  "직접 입력한 {type}의 F는 판단할 때 중요하게 여기는 가치와 사람에게 미칠 영향을 먼저 살피는 선호입니다.",
+  "가령 모임 공지를 종이와 화면 중 어느 방식으로 전달할지 고른다고 해봅시다. 공지를 받아야 할 사람이 화면의 작은 글씨를 읽기 어려운지, 종이 안내를 받기 어려운 참여자도 있는지 각 방식의 영향을 살펴볼 수 있습니다. 필요한 안내를 누구도 놓치지 않는 것이 중요한 가치라면, 그 영향에 따라 두 전달 방법을 비교하는 질문입니다.",
+  "이 선호가 실제 친절함이나 공감 능력, 논리적 판단 능력을 증명하는 자료는 아닙니다.",
+  "중요하게 여기는 가치와 사람에게 미치는 영향을 먼저 살피는 판단 선호"
+ ]
+};
+const legacyMbtiSpecs={
+ "information": [
+  1,
+  "정보를 접할 때 구체적인 사실을 우선할지 가능한 연결을 우선할지",
+  "새 자료가 도착했을 때 무엇을 먼저 확인하고 어떤 정보를 보완할 것인가",
+  "실제 판단 정확도·상상력·창의력·업무 능력은 측정하지 않았다"
+ ],
+ "judgment": [
+  2,
+  "선택할 때 일관된 기준을 우선할지 사람에게 미치는 영향을 우선할지",
+  "두 제안에서 충족해야 할 조건과 사람에게 미칠 영향을 비교할 때 무엇을 먼저 확인할 것인가",
+  "지능·공감 능력·실제 결단력이나 어느 판단이 더 옳은지는 측정하지 않았다"
+ ]
+};
+const reviewedMbtiText={
+ "S": [
+  "입력하신 {type}에서 S는 새 정보를 접할 때 구체적인 사실과 직접 경험부터 살피는 쪽을 뜻합니다.",
+  "어떤 장소의 안내문에 주소와 문 여는 시간은 나와 있는데 휴무일은 빠져 있다고 해봅시다. 적혀 있는 주소와 시간부터 확인하고, 휴무일은 방문 전에 따로 알아볼 수 있습니다. 전에 비슷한 장소가 문을 열었다고 해서 이번 장소도 같은 요일에 영업한다고 볼 수는 없습니다.",
+  "이 설명만으로 실제 기억력이 얼마나 좋은지, 정보를 얼마나 정확하게 판단하는지는 알 수 없습니다."
+ ],
+ "N": [
+  "입력하신 {type}에서 N은 새 정보를 읽을 때 서로 다른 자료가 어떻게 연결되는지, 어떤 해석이 가능한지부터 생각하는 쪽을 뜻합니다.",
+  "처음 가는 장소의 안내문에 건물 이름과 버스 정류장 정보가 따로 나와 있다고 해봅시다. 두 정보를 연결해 보면 몇 가지 길을 떠올릴 수 있습니다. 하지만 실제로 그 길을 이용하려면 지도에서 걸어갈 수 있는 길이 있는지, 지금 열려 있는 출입구가 어디인지 따로 확인해야 합니다. 길을 떠올리는 것과 실제로 갈 수 있는지는 별개의 문제입니다.",
+  "입력하신 유형만으로 실제로 길을 얼마나 잘 찾는지, 정보를 얼마나 정확하게 판단하는지는 알 수 없습니다."
+ ],
+ "T": [
+  "입력하신 {type}에서 T는 판단할 때 앞뒤가 맞는지, 같은 원칙을 적용할 수 있는지부터 살피는 쪽을 뜻합니다.",
+  "모임에서 두 사람의 제안서를 받아 하나를 고른다고 해봅시다. 제출된 자료를 살펴보고 두 제안이 모두 충족해야 할 조건을 먼저 정할 수 있습니다. 한쪽에만 예외를 두려면 다른 쪽에도 그 예외를 적용할 수 있는지 따져 봐야 합니다. 다만 자료가 충분하지 않다면 같은 기준을 적용해도 어느 제안이 더 적합한지는 아직 알 수 없습니다.",
+  "이 유형만으로 다른 사람보다 판단을 더 잘하는지, 공감 능력이나 지능이 어느 정도인지는 알 수 없습니다."
+ ],
+ "F": [
+  "입력하신 {type}에서 F는 결정을 내릴 때 중요하게 여기는 가치와 그 결정이 사람들에게 어떤 영향을 줄지부터 살피는 쪽을 뜻합니다.",
+  "모임 공지를 종이로 할지 화면으로 보여 줄지 고른다고 해봅시다. 화면의 작은 글씨를 읽기 어려운 사람이 있을 수 있고, 반대로 종이 안내를 받기 어려운 사람도 있을 수 있습니다. 누구도 중요한 안내를 놓치지 않는 것이 중요하다면, 각각의 방식이 참여자에게 어떤 영향을 주는지 비교해 볼 수 있습니다.",
+  "입력하신 유형만으로 실제로 얼마나 친절한지, 공감을 얼마나 잘하는지, 논리적으로 얼마나 잘 판단하는지는 알 수 없습니다."
+ ]
+};
+function mbtiReaderProjections(section,report){
+ const type=report?.meta?.mbti;
+ if(typeof type!=='string'||!/^[EI][SN][TF][JP]$/.test(type)||
+    section?.id!=='mbti_contradiction'||
+    section.title!=='입력한 성격 유형과 출생 풀이'||
+    section.keyJudgment!=='직접 입력한 선호와 출생 풀이의 전통적인 뜻은 별개의 자료입니다.')return [];
+ const keys=['bodyTopics','bodyLabels','body','evidence'];
+ const topics=section.bodyTopics,order=['agreement','difference','information','judgment','energy','planning'];
+ if(!Array.isArray(topics)||!topics.length||
+    keys.some(k=>!Array.isArray(section[k])||section[k].length!==topics.length||
+       new Set(section[k]).size!==topics.length||Array.from(section[k]).some(v=>typeof v!=='string'||!v.trim()))||
+    !topics.every((t,i)=>order.includes(t)&&(i===0||order.indexOf(t)>order.indexOf(topics[i-1])))||
+    !section.evidence.every((v,i)=>v.startsWith(topics[i]+': ')))return [];
+ const result=[];
+ for(const topic of ['information','judgment']){
+  const index=topics.indexOf(topic);
+  if(index<0)continue;
+  const [offset,question,before,boundary]=legacyMbtiSpecs[topic],code=type[offset];
+  const [label,template,application,limit,meaning]=legacyMbtiRows[code];
+  const interpretation=template.replace('{type}',type);
+  const body=interpretation+' '+application+' '+limit;
+  const condition='사용자가 입력한 MBTI '+type+'의 '+code+' 선호를 '+question+'라는 질문으로만 풀이한다. '+meaning+
+    '를 선호한다는 입력의 뜻은 '+before+'의 한쪽 출발점일 뿐이다. '+boundary+
+    '. 사주 계산이 이 선호를 증명하거나 반박한 것은 아니다.';
+  const evidence=topic+': person.mbti / 해석: '+interpretation+' / 조건: '+condition+' / 한계: '+limit;
+  if(section.bodyLabels[index]!==label||section.body[index]!==body||section.evidence[index]!==evidence)continue;
+  result.push({index,label,text:reviewedMbtiText[code].map(t=>t.replace('{type}',type)).join('\n\n')});
+ }
+ return result;
+}
 // Only a verified presentation passes projected=true. All text is
 // escaped before inserting visual line breaks; counts still reflect two topics.
 function readerParagraphHtml(text,label,projected){
@@ -305,7 +406,7 @@ function build(report){
      s.body.some(t=>typeof t!=='string'||!t.trim()))
    throw Error('READABLE_EXPORT_INVALID_COMPLETED_CHAPTER:'+(i+1));
   const projected=coreReaderProjection(s);
-  return {...projected,position:i+1,readerProjected:projected!==s,annualProjection:annualDayReaderProjection(s,report)};
+  return {...projected,position:i+1,readerProjected:projected!==s,annualProjection:annualDayReaderProjection(s,report),mbtiProjections:mbtiReaderProjections(s,report)};
  });
  if(new Set(sections.map(s=>s.id)).size!==sections.length)
   throw Error('READABLE_EXPORT_DUPLICATE_CHAPTER');
@@ -375,10 +476,11 @@ function build(report){
    esc(report.meta.readerDecision.trim())+'</p><small>사용자가 입력한 문장이며 출생정보로 확인된 사실은 아닙니다.</small></div>':'';
   const paragraphs=s.body.map((text,i)=>{
    const recap=freeMonthRecap(s,i),repeat=annualRepeatNote(report,s.id,s.bodyTopics?.[i]);
+   const projection=s.annualProjection?.index===i?s.annualProjection:s.mbtiProjections.find(p=>p.index===i);
    return '<section class="topic'+(recap?' free-month-recap':'')+'" id="part-'+s.position+'-topic-'+(i+1)+'">'+
     (recap?'<div class="recap-notice">기존 무료 설계의 출생월 설명 · 별도 유료 가치로 보지 않음</div>':'')+
     (repeat?'<small class="annual-repeat-note">'+esc(repeat)+'</small>':'')+
-    readerParagraphHtml(s.annualProjection?.index===i?s.annualProjection.text:text,s.annualProjection?.index===i?s.annualProjection.label:s.bodyLabels?.[i],s.readerProjected||s.annualProjection?.index===i)+'</section>';
+    readerParagraphHtml(projection?projection.text:text,projection?projection.label:s.bodyLabels?.[i],s.readerProjected||!!projection)+'</section>';
   }).join('');
   return '<article id="part-'+s.position+'"><h2>'+esc(chapterLabel(s.id))+'</h2>'+
    (s.readerProjected?'<h3>'+esc(s.title)+'</h3>':'')+
@@ -434,5 +536,5 @@ function save(report){
  anchor.click();
  setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
-root.REPORT_READER_EXPORT={build,save,valueDisclosureText,annualRepeatNote,coreReaderProjection,annualDayReaderProjection,readerParagraphHtml};
+root.REPORT_READER_EXPORT={build,save,valueDisclosureText,annualRepeatNote,coreReaderProjection,annualDayReaderProjection,mbtiReaderProjections,readerParagraphHtml};
 })(window);

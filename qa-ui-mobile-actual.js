@@ -291,12 +291,66 @@ async function probe(){
        assert.equal((await annual.innerText()).replace(/\s+/g,' '),[heading,...lines].join(' '));
        await layout(width+' projected annual detail');
       }
-      const excerpts=expectedReport===sfReport?[
-       ['mbti_contradiction','휴무일처럼 빠진 항목은 방문 전에 따로 알아볼 수 있습니다.'],
-       ['mbti_contradiction','그 영향에 따라 두 전달 방법을 비교하는 질문입니다.']
-      ]:expectedReport===eighthReport?[
-       ['mbti_contradiction','가능한 경로를 떠올리는 일과 그 경로가 실제로 열려 있는지를 알아보는 일은 다릅니다.'],
-       ['mbti_contradiction','한 제안에만 예외를 허용하려면 그 예외를 다른 제안에도 적용할 수 있는지 따져 봅니다.'],
+      // Exact source-owned MBTI projection: all four reviewed variants are
+      // checked here on actual normal, re-opened reports. Other MBTI rows
+      // (including energy/planning for the all-dimensions report) stay raw.
+      if([sfReport,eighthReport].includes(expectedReport)){
+       const section=expectedReport.sections.find(s=>s.id==='mbti_contradiction');
+       const type=expectedReport.meta.mbti;
+       assert.equal(type,expectedReport===sfReport?'ISFP':'ENTP');
+       const copy={
+        "S": [
+         "입력하신 {type}에서 S는 새 정보를 접할 때 구체적인 사실과 직접 경험부터 살피는 쪽을 뜻합니다.",
+         "어떤 장소의 안내문에 주소와 문 여는 시간은 나와 있는데 휴무일은 빠져 있다고 해봅시다. 적혀 있는 주소와 시간부터 확인하고, 휴무일은 방문 전에 따로 알아볼 수 있습니다. 전에 비슷한 장소가 문을 열었다고 해서 이번 장소도 같은 요일에 영업한다고 볼 수는 없습니다.",
+         "이 설명만으로 실제 기억력이 얼마나 좋은지, 정보를 얼마나 정확하게 판단하는지는 알 수 없습니다."
+        ],
+        "N": [
+         "입력하신 {type}에서 N은 새 정보를 읽을 때 서로 다른 자료가 어떻게 연결되는지, 어떤 해석이 가능한지부터 생각하는 쪽을 뜻합니다.",
+         "처음 가는 장소의 안내문에 건물 이름과 버스 정류장 정보가 따로 나와 있다고 해봅시다. 두 정보를 연결해 보면 몇 가지 길을 떠올릴 수 있습니다. 하지만 실제로 그 길을 이용하려면 지도에서 걸어갈 수 있는 길이 있는지, 지금 열려 있는 출입구가 어디인지 따로 확인해야 합니다. 길을 떠올리는 것과 실제로 갈 수 있는지는 별개의 문제입니다.",
+         "입력하신 유형만으로 실제로 길을 얼마나 잘 찾는지, 정보를 얼마나 정확하게 판단하는지는 알 수 없습니다."
+        ],
+        "T": [
+         "입력하신 {type}에서 T는 판단할 때 앞뒤가 맞는지, 같은 원칙을 적용할 수 있는지부터 살피는 쪽을 뜻합니다.",
+         "모임에서 두 사람의 제안서를 받아 하나를 고른다고 해봅시다. 제출된 자료를 살펴보고 두 제안이 모두 충족해야 할 조건을 먼저 정할 수 있습니다. 한쪽에만 예외를 두려면 다른 쪽에도 그 예외를 적용할 수 있는지 따져 봐야 합니다. 다만 자료가 충분하지 않다면 같은 기준을 적용해도 어느 제안이 더 적합한지는 아직 알 수 없습니다.",
+         "이 유형만으로 다른 사람보다 판단을 더 잘하는지, 공감 능력이나 지능이 어느 정도인지는 알 수 없습니다."
+        ],
+        "F": [
+         "입력하신 {type}에서 F는 결정을 내릴 때 중요하게 여기는 가치와 그 결정이 사람들에게 어떤 영향을 줄지부터 살피는 쪽을 뜻합니다.",
+         "모임 공지를 종이로 할지 화면으로 보여 줄지 고른다고 해봅시다. 화면의 작은 글씨를 읽기 어려운 사람이 있을 수 있고, 반대로 종이 안내를 받기 어려운 사람도 있을 수 있습니다. 누구도 중요한 안내를 놓치지 않는 것이 중요하다면, 각각의 방식이 참여자에게 어떤 영향을 주는지 비교해 볼 수 있습니다.",
+         "입력하신 유형만으로 실제로 얼마나 친절한지, 공감을 얼마나 잘하는지, 논리적으로 얼마나 잘 판단하는지는 알 수 없습니다."
+        ]
+       };
+       for(let index=0;index<section.bodyTopics.length;index++){
+        const topic=section.bodyTopics[index];
+        const locator='#topic-mbti_contradiction-'+index+' p';
+        const paragraph=page.locator(locator);
+        if(!['information','judgment'].includes(topic)){
+         assert.equal(await paragraph.textContent(),section.body[index]);
+         continue;
+        }
+        const code=type[topic==='information'?1:2];
+        const lines=copy[code].map(p=>p.replaceAll('{type}',type));
+        const heading=section.bodyLabels[index];
+        assert.equal(await paragraph.count(),1);
+        assert.equal(await paragraph.locator('strong').textContent(),heading);
+        assert.equal(await paragraph.textContent(),heading+lines.join(''));
+        assert.equal(await paragraph.locator('br').count(),6);
+        assert(!(await paragraph.textContent()).includes(section.body[index]));
+        stage='annual-detail-visible';
+        await paragraph.scrollIntoViewIfNeeded();
+        await paragraph.waitFor({state:'visible'});
+        await page.waitForFunction(({locator,heading,lines})=>{
+         const e=document.querySelector(locator);
+         if(!e)return false;
+         const b=e.getBoundingClientRect();
+         return b.width>0&&b.height>0&&b.top<innerHeight&&b.bottom>0&&[heading,...lines].every(t=>e.innerText.includes(t));
+        },{locator,heading,lines});
+        assert.equal((await paragraph.innerText()).replace(/\s+/g,' '),[heading,...lines].join(' '));
+        await layout(width+' projected MBTI detail');
+        stage='annual-detail-content';
+       }
+      }
+      const excerpts=expectedReport===sfReport?[]:expectedReport===eighthReport?[
        ['relationship','만남의 목적만 전하면 대화 방법을 바꾸자는 요청이 빠질 수 있고']
       ]:expectedReport===seventhReport?[
        ['money','태어난 달의 아래 글자는 용을, 시간의 아래 글자는 개를 나타내며 전통 관계표에서는 서로 맞서는 배치입니다.'],
@@ -315,7 +369,7 @@ async function probe(){
        ['year_2027','태어난 날의 아래 글자는 돼지, 태어난 해의 아래 글자는 토끼를 나타냅니다'],
        ['year_2027','2027년의 양 글자와 태어난 달의 소 글자는 전통 관계표에서 서로 마주 보는 배치지만']
       ]:[];
-      assert(excerpts.length||[report,pressureReport].includes(expectedReport));
+      assert(excerpts.length||[report,pressureReport,sfReport].includes(expectedReport));
       for(const [sectionId,expected] of excerpts){
       stage='annual-detail-content';
       const selector='#detail-'+sectionId+' .copy-block p';
