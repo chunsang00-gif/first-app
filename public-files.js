@@ -13,7 +13,8 @@ const files=new Set(['index.html','character-assets.css','result-dashboard.css',
  'report-work-skill-decision-workbook-ui.js',
  'report-work-skill-decision-private-export.js',
  'report-work-skill-decision-private-export-ui.js',
- 'report-work-skill-decision-workbook.css']);
+ 'report-work-skill-decision-workbook.css','report-money-decision-context.js',
+ 'report-money-decision-context-ui.js','report-money-decision-context.css']);
 function resolvePublic(root,url){
  let pathname;try{pathname=decodeURIComponent(url.split('?')[0]);}catch{return null;}
  if(pathname==='/')pathname='/index.html';

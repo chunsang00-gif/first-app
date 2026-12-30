@@ -1,0 +1,10 @@
+.money-decision [hidden]{display:none!important}
+.money-decision h3{overflow-wrap:anywhere}
+.money-decision #moneyDecisionPanel>p{font-size:13px;line-height:1.7;color:#586371;margin:14px 0}
+.money-local-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.money-local-button{font:inherit;font-size:14px;min-height:44px;border:1px solid #325d50;border-radius:10px;padding:10px 14px;background:#325d50;color:white;cursor:pointer}
+.money-secondary{background:white;color:#325d50}
+.money-local-button:focus-visible,.money-decision input:focus-visible{outline:3px solid #325d50;outline-offset:2px}
+.money-decision input[aria-invalid=true]{border:2px solid #b03737}
+.money-decision .money-consent{margin-top:15px;font-size:13px;line-height:1.6}
+.money-decision .money-result{border:1px solid #c6d8d2;border-radius:12px;padding:14px;background:#fff;white-space:pre-line;overflow-wrap:anywhere;font-size:14px;line-height:1.8;color:#263a38}

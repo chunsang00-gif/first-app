@@ -7,7 +7,7 @@ const {pathToFileURL}=require('node:url');
 const {spawnSync}=require('node:child_process');
 const htmlPath=path.join(__dirname,'qa-money-decision-context-v1-preview.html');
 const html=fs.readFileSync(htmlPath,'utf8');
-const source=fs.readFileSync(path.join(__dirname,'qa-money-decision-context-v1.js'),'utf8');
+const source=fs.readFileSync(path.join(__dirname,'report-money-decision-context.js'),'utf8');
 assert.ok(html.includes(source),'Exact calculator source missing from preview');
 assert.match(html,/connect-src 'none'; form-action 'none'/);
 assert.ok(!/<script[^>]+src=/i.test(html));

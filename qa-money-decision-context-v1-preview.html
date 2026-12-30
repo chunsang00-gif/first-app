@@ -93,10 +93,12 @@ footer{font-size:12px;color:#436357;padding:8px}
 <footer>사주 앱 개선용 체험 · 계정 정보나 결제 없이 작동합니다.</footer>
 </main>
 <script id="calculator-source">
-(function(){
-const module={exports:{}};
+(function(root,factory){
+  if(typeof module==='object'&&module.exports)module.exports=factory();
+  else root.REPORT_MONEY_DECISION_CONTEXT=factory();
+})(typeof globalThis==='object'?globalThis:this,function(){
 'use strict';
-// QA-only factual calculator. No chart, model, provider, bank, payment or
+// Local factual calculator. No chart, model, provider, bank, payment or
 // checkout input/output; this is an optional preview, not financial advice.
 const METHOD = 'fixed-simple-interest-static-debt-locked-savings';
 const SOURCE = 'self-reported-factual-inputs-only';
@@ -175,9 +177,9 @@ function previewMoneyDecision(raw) {
     limitations:[...limits]
   };
 }
-module.exports={previewMoneyDecision};
-window.QA_MONEY_DECISION_CONTEXT_V1=module.exports;
-})();
+return {previewMoneyDecision};
+});
+window.QA_MONEY_DECISION_CONTEXT_V1=window.REPORT_MONEY_DECISION_CONTEXT;
 </script>
 <script>
 (function(){
