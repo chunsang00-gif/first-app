@@ -462,6 +462,17 @@ function moneyEarningReaderPreview(prompt){
   throw Error('QA_MONEY_EARNING_READER_V2_SCOPE_UNVERIFIED');
  return true;
 }
+function annualChangeReaderPreview(prompt){
+ if(!prompt||!('qaAnnualChangeReaderPreview' in prompt))return false;
+ if(!Object.hasOwn(prompt,'qaAnnualChangeReaderPreview')||prompt.qaAnnualChangeReaderPreview!=='annual-change-reader-v2'||
+    process.env.NODE_ENV!=='test'||Object.keys(process.env).some(key=>/^(?:RENDER|OPENAI|AZURE_OPENAI|ANTHROPIC|GOOGLE_API|GEMINI|AI_PROVIDER|LLM_PROVIDER|REPORT_MODEL|TOSS)(?:_|$)/.test(key))||
+    prompt.stage!=='body'||!Array.isArray(prompt.requestedSections)||prompt.requestedSections.length!==1||prompt.requestedSections[0]!=='year_2027'||
+    prompt.paidAnnualNatalRepeat!==true||
+    ['qaRelationshipClosenessReaderPreview','qaTeamworkReaderPreview','qaWorkstyleReaderPreview','qaMoneyEarningReaderPreview','qaMoneySpendingReaderPreview','qaCoreHourReaderPreview','qaMoneySpendingSummaryPreview','qaPressureBuyerRoutePreview','qaNatalDepthPreview','qaAdditiveDepthPreview','qaOfflineEditorialResearchPreview'].some(key=>key in prompt)||
+    ('paidCoreDepthV2' in prompt&&prompt.paidCoreDepthV2!==false)||!prompt.facts?.calculationInput||!require('./report-calculation-integrity').verify(prompt.facts).pass)
+  throw Error('QA_ANNUAL_CHANGE_READER_V2_SCOPE_UNVERIFIED');
+ return true;
+}
 function moneySpendingReaderPreview(prompt){
  if(!prompt||!('qaMoneySpendingReaderPreview' in prompt))return false;
  const combined=Array.isArray(prompt.requestedSections)&&
@@ -514,11 +525,25 @@ function teamworkReaderPreview(prompt){
   throw Error('QA_TEAMWORK_READER_V2_SCOPE_UNVERIFIED');
  return true;
 }
+function relationshipClosenessReaderPreview(prompt){
+ if(!prompt||!('qaRelationshipClosenessReaderPreview' in prompt))return false;
+ const ids=prompt.requestedSections;
+ if(!Object.hasOwn(prompt,'qaRelationshipClosenessReaderPreview')||
+    prompt.qaRelationshipClosenessReaderPreview!=='relationship-closeness-reader-v2'||
+    process.env.NODE_ENV!=='test'||Object.keys(process.env).some(key=>/^(?:RENDER|OPENAI|AZURE_OPENAI|ANTHROPIC|GOOGLE_API|GEMINI|AI_PROVIDER|LLM_PROVIDER|REPORT_MODEL|TOSS)(?:_|$)/.test(key))||
+    prompt.stage!=='body'||!Array.isArray(ids)||ids.length!==1||ids[0]!=='relationship'||
+    ['qaAnnualChangeReaderPreview','qaTeamworkReaderPreview','qaWorkstyleReaderPreview','qaMoneyEarningReaderPreview','qaMoneySpendingReaderPreview','qaCoreHourReaderPreview','qaMoneySpendingSummaryPreview','qaPressureBuyerRoutePreview','qaNatalDepthPreview','qaAdditiveDepthPreview','qaOfflineEditorialResearchPreview'].some(key=>key in prompt)||
+    ('paidCoreDepthV2' in prompt&&prompt.paidCoreDepthV2!==false)||!prompt.facts?.calculationInput||!require('./report-calculation-integrity').verify(prompt.facts).pass)
+  throw Error('QA_RELATIONSHIP_CLOSENESS_READER_V2_SCOPE_UNVERIFIED');
+ return true;
+}
 function compile(prompt){
+ const relationshipClosenessPreview=relationshipClosenessReaderPreview(prompt);
  const teamworkPreview=teamworkReaderPreview(prompt);
  const spendingSummaryPreview=require('./report-money-spending-summary-v2').enabled(prompt);
  const coreHourPreview=coreHourReaderPreview(prompt);
  const workstylePreview=workstyleReaderPreview(prompt);
+ const annualChangePreview=annualChangeReaderPreview(prompt);
  const moneyEarningPreview=moneyEarningReaderPreview(prompt);
  const moneySpendingPreview=moneySpendingReaderPreview(prompt);
  if(prompt?.qaPressureBuyerRoutePreview===true)
@@ -914,6 +939,10 @@ function compile(prompt){
      if(chapterId==='relationship'&&topicId==='closeness'){
       const triad=require('./report-paid-day-closeness-reader').buildTriad(prompt.facts,topic,source);
       if(triad)topic.sourceOwnedClosenessTriad=triad;
+      if(relationshipClosenessPreview){
+       const candidate=require('./report-relationship-closeness-reader-v2').build(prompt.facts,topic,source);
+       if(candidate)topic.qaRelationshipClosenessReaderV2=candidate;
+      }
      }
     }
     else{
@@ -1044,6 +1073,10 @@ function compile(prompt){
          source[integrated.sourceRef].stemTenGod!==integrated.annualGod)
        throw Error('PAID_ANNUAL_INTEGRATED_SCOPE_UNVERIFIED');
       topic.sourceOwnedAnnualIntegratedScope=integrated;
+      if(annualChangePreview){
+       const candidate=require('./report-annual-change-reader-v2').build(prompt.facts,topic,source);
+       if(candidate)topic.qaAnnualChangeReaderV2=candidate;
+      }
      }
     }
     // Only annual money/career CHANGE topics with an exact verified pair
@@ -2035,6 +2068,20 @@ function schema(prompt,transport){
       basis.properties.refs.items.enum=[...triad.sourceRefs];
       basis.properties.interpretation.enum=[triad.interpretation];
       basis.properties.limit.enum=[triad.limit];
+      if(task.qaRelationshipClosenessReaderV2){
+       const candidate=task.qaRelationshipClosenessReaderV2;
+       const rebuilt=require('./report-relationship-closeness-reader-v2').build(prompt.facts,task,payload.source);
+       if(!relationshipClosenessReaderPreview(prompt)||!require('node:util').isDeepStrictEqual(candidate,rebuilt)||
+         candidate.title!==triad.title||candidate.keyJudgment!==triad.keyJudgment||candidate.condition!==triad.condition)
+        throw Error('QA_RELATIONSHIP_CLOSENESS_READER_V2_SCHEMA_DRIFT');
+       p.properties.label.enum=[candidate.label];
+       p.properties.text.enum=[candidate.text];
+       basis.properties.refs.items.enum=[...candidate.sourceRefs];
+       basis.properties.refs.minItems=3;
+       basis.properties.refs.maxItems=3;
+       basis.properties.interpretation.enum=[candidate.interpretation];
+       basis.properties.limit.enum=[candidate.limit];
+      }
      }
      basis.properties.condition.description=
       '계산된 출생일의 서로 다른 두 숨은 글자와 오행 관계를 바탕으로 한 가상 대화 조건. '+
@@ -2403,6 +2450,17 @@ function schema(prompt,transport){
      '이 명식의 한정된 작성 경계: '+proof.writerBoundary+
      ' 금전·직업의 별도 장이 누락되더라도 자원을 모으거나 일이 잘 풀리는 사건을 창작하지 않는다. '+
      '새 소제목이나 추가 유료 문단을 만들지 않고 이 change 문단의 원래 목적에 맞게 설명한다.';
+    if(task.qaAnnualChangeReaderV2){
+     const fixed=task.qaAnnualChangeReaderV2;
+     const fresh=require('./report-annual-change-reader-v2').build(prompt.facts,task,payload.source);
+     if(!annualChangeReaderPreview(prompt)||!require('node:util').isDeepStrictEqual(fixed,fresh)||
+        fixed.kind!=='verified-annual-change-reader-v2'||JSON.stringify(fixed.sourceRefs)!=='["facts.annualTenGods"]')
+      throw Error('QA_ANNUAL_CHANGE_READER_V2_SCHEMA_DRIFT');
+     p.properties.label.enum=[fixed.label];p.properties.text.enum=[fixed.text];
+     basis.properties.refs.items.enum=[...fixed.sourceRefs];
+     basis.properties.refs.minItems=1;basis.properties.refs.maxItems=1;
+     for(const k of ['interpretation','condition','limit'])basis.properties[k].enum=[fixed[k]];
+    }
    }
    if(task.sourceOwnedAnnualReading){
     const reading=task.sourceOwnedAnnualReading;
@@ -3164,12 +3222,24 @@ function restoreEvidence(value,prompt){
       const fresh=require('./report-paid-day-closeness-reader').buildTriad(prompt.facts,task,payload.source);
       if(chapter.title!==triad.title||chapter.keyJudgment!==triad.keyJudgment)
        throw Error('AI report service day-closeness triad chapter header mismatch');
+      const candidate=task.qaRelationshipClosenessReaderV2;
+      if(candidate){
+       const rebuilt=require('./report-relationship-closeness-reader-v2').build(prompt.facts,task,payload.source);
+       if(!relationshipClosenessReaderPreview(prompt)||!require('node:util').isDeepStrictEqual(triad,fresh)||
+         !require('node:util').isDeepStrictEqual(candidate,rebuilt)||candidate.title!==triad.title||candidate.keyJudgment!==triad.keyJudgment||candidate.condition!==triad.condition||
+         !require('node:util').isDeepStrictEqual(b.refs,candidate.sourceRefs)||
+         !candidate.sourceRefs.every(ref=>allowed.has(ref))||
+         p.label!==candidate.label||p.text!==candidate.text||
+         b.interpretation!==candidate.interpretation||b.condition!==candidate.condition||b.limit!==candidate.limit)
+        throw Error('QA_RELATIONSHIP_CLOSENESS_READER_V2_RESPONSE_DRIFT');
+      }else{
       if(!require('node:util').isDeepStrictEqual(triad,fresh)||
          b.refs.length!==3||new Set(b.refs).size!==3||
          !triad.sourceRefs.every(ref=>allowed.has(ref)&&b.refs.includes(ref))||
          p.label!==triad.label||p.text!==triad.text||
          b.interpretation!==triad.interpretation||b.condition!==triad.condition||b.limit!==triad.limit)
        throw Error('AI report service day-closeness triad reader mismatch: '+id+':'+topic);
+      }
      }
     }
     if(task.sourceOwnedStressReading){
@@ -3274,6 +3344,14 @@ function restoreEvidence(value,prompt){
         JSON.stringify(task.sourceOwnedAnnualIntegratedScope)!==JSON.stringify(actual)||
         !b.refs.includes(actual.sourceRef))
       throw Error('AI report service general annual meaning lacks original yearly source: '+id+':'+topic);
+     if(task.qaAnnualChangeReaderV2){
+      const fixed=task.qaAnnualChangeReaderV2;
+      const fresh=require('./report-annual-change-reader-v2').build(prompt.facts,task,payload.source);
+      if(!annualChangeReaderPreview(prompt)||!require('node:util').isDeepStrictEqual(fixed,fresh)||
+         fixed.kind!=='verified-annual-change-reader-v2'||!require('node:util').isDeepStrictEqual(b.refs,fixed.sourceRefs)||
+         p.label!==fixed.label||p.text!==fixed.text||b.interpretation!==fixed.interpretation||b.condition!==fixed.condition||b.limit!==fixed.limit)
+       throw Error('QA_ANNUAL_CHANGE_READER_V2_RESPONSE_MISMATCH');
+     }
      if(task.annualWorkInYearRef){
       const ref=task.annualWorkInYearRef;
       if(!allowed.has(ref)||payload.source[ref]?.tenGod!=='정관'||actual.annualGod!=='편관')
@@ -3636,4 +3714,4 @@ function restoreEvidence(value,prompt){
  }
  return result;
 }
-module.exports={teamworkReaderPreview,moneySpendingReaderPreview,coreHourReaderPreview,workstyleReaderPreview,moneyEarningReaderPreview,policy,policyFor,editorialGoalFor,scopedAnalysisGoal,compile,schema,restoreEvidence,allowedRefs,completeRootSummaryCitation};
+module.exports={annualChangeReaderPreview,relationshipClosenessReaderPreview,teamworkReaderPreview,moneySpendingReaderPreview,coreHourReaderPreview,workstyleReaderPreview,moneyEarningReaderPreview,policy,policyFor,editorialGoalFor,scopedAnalysisGoal,compile,schema,restoreEvidence,allowedRefs,completeRootSummaryCitation};

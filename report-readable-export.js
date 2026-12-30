@@ -311,6 +311,21 @@ function readerParagraphHtml(text,label,projected){
  return '<p>'+(projected?'<strong>'+esc(label)+'</strong><br><br>'+
   String(text).split('\n\n').map(esc).join('<br><br>'):esc(text))+'</p>';
 }
+// Display existing canonical topic labels only for a report whose delivered
+// scope has actually been validated. Historical/unverified labels stay hidden.
+// Projected reader text already includes a heading and must not duplicate it.
+function verifiedTopicHeadingHtml(section,index,report,gate){
+ const contract=report?.meta?.deliveryContract;
+ if(gate?.pass!==true||gate.structuralPass!==true||
+    gate.scopeVerification!=='verified-delivery-contract'||
+    contract?.kind!=='verified-adaptive-delivery-v1'||
+    !Array.isArray(section?.bodyLabels)||!Array.isArray(section.bodyTopics)||
+    section.bodyLabels.length!==section.body.length||
+    section.bodyTopics.length!==section.body.length)return '';
+ const label=section.bodyLabels[index];
+ return typeof label==='string'&&label.trim()?
+  '<h3 class="report-topic-heading">'+esc(label)+'</h3>':'';
+}
 // Counts classify overlapping sources, not an independently valuable remainder.
 const valueLabels=[
  ['knownPublicSourceOverlap','무료 해석 근거와 겹침',['saju_core.strength','year_2027.change','money.earning','career.workstyle']],
@@ -400,6 +415,8 @@ const style=[
 function build(report){
  const raw=array(report?.sections);
  if(!raw.length)throw Error('READABLE_EXPORT_NO_COMPLETED_CHAPTERS');
+ const headingGate=report?.meta?.deliveryContract&&root.REPORT_VALIDATOR?.validate?
+  root.REPORT_VALIDATOR.validate(report):null;
  const sections=raw.map((s,i)=>{
   if(!s||typeof s.id!=='string'||!Object.hasOwn(named,s.id)||
      !Array.isArray(s.body)||!s.body.length||
@@ -480,6 +497,7 @@ function build(report){
    return '<section class="topic'+(recap?' free-month-recap':'')+'" id="part-'+s.position+'-topic-'+(i+1)+'">'+
     (recap?'<div class="recap-notice">기존 무료 설계의 출생월 설명 · 별도 유료 가치로 보지 않음</div>':'')+
     (repeat?'<small class="annual-repeat-note">'+esc(repeat)+'</small>':'')+
+    (s.readerProjected||projection?'':verifiedTopicHeadingHtml(s,i,report,headingGate))+
     readerParagraphHtml(projection?projection.text:text,projection?projection.label:s.bodyLabels?.[i],s.readerProjected||!!projection)+'</section>';
   }).join('');
   return '<article id="part-'+s.position+'"><h2>'+esc(chapterLabel(s.id))+'</h2>'+
@@ -536,5 +554,5 @@ function save(report){
  anchor.click();
  setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
-root.REPORT_READER_EXPORT={build,save,valueDisclosureText,annualRepeatNote,coreReaderProjection,annualDayReaderProjection,mbtiReaderProjections,readerParagraphHtml};
+root.REPORT_READER_EXPORT={build,save,valueDisclosureText,annualRepeatNote,coreReaderProjection,annualDayReaderProjection,mbtiReaderProjections,readerParagraphHtml,verifiedTopicHeadingHtml};
 })(window);

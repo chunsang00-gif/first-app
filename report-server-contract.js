@@ -271,6 +271,10 @@ function enforceAnnualEvidenceLimits(result,plans,packet){
 async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{},resumeBatches=[],options={}){
  // Offline test-only compiler markers are not generation modes.
  // Refuse them before reading checkpoints, calculating a chart or calling any callback.
+ if(options!=null&&'qaRelationshipClosenessReaderPreview' in Object(options))
+  throw Error('QA_RELATIONSHIP_CLOSENESS_READER_PREVIEW_NOT_GENERATION_OPTION');
+ if(options!=null&&'qaAnnualChangeReaderPreview' in Object(options))
+  throw Error('QA_ANNUAL_CHANGE_READER_PREVIEW_NOT_GENERATION_OPTION');
  if(options!=null&&'qaTeamworkReaderPreview' in Object(options))
   throw Error('QA_TEAMWORK_READER_PREVIEW_NOT_GENERATION_OPTION');
  if(options!=null&&'qaMoneySpendingReaderPreview' in Object(options))
