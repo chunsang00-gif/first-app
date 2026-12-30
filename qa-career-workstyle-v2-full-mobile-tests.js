@@ -20,7 +20,33 @@ function vmOutput(report){
  const target={innerHTML:'',closest(){return null},querySelector(){return null},querySelectorAll(){return []}};
  const before=JSON.stringify(report),gate=win.REPORT_RENDERER.render(report,target),html=win.REPORT_READER_EXPORT.build(report);
  assert.equal(JSON.stringify(report),before);
- return {renderer:target.innerHTML,offline:html,gate};
+ const expectations={};
+ const exp=win.REPORT_READER_EXPORT;
+ const escapeHtml=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const assertParagraph=(markup,id,expected)=>{
+  const offset=markup.indexOf('id="'+id+'"');
+  assert(offset>=0,id+' missing from HTML');
+  // Every generated topic uses a single reader paragraph. Bound extraction
+  // to that first <p> before the next topic, not a global string match.
+  const tail=markup.slice(offset+('id="'+id+'"').length),next=tail.search(/id="(?:topic-|part-\d+-topic-)/);
+  const match=(next<0?tail:tail.slice(0,next)).match(/^[\s\S]*?<p>([\s\S]*?)<\/p>/);
+  assert(match,id+' missing paragraph');
+  assert.equal(match[1],expected,id+' exact paragraph markup differs');
+ };
+ for(const [sectionIndex,section] of report.sections.entries()){
+  const core=exp.coreReaderProjection(section), projected=core!==section;
+  const annual=exp.annualDayReaderProjection(section,report),mbti=exp.mbtiReaderProjections(section,report);
+  for(const [i,topic] of section.bodyTopics.entries()){
+   const row=annual?.index===i?annual:mbti.find(p=>p.index===i);
+   const label=row?.label||(projected?core.bodyLabels[i]:null);
+   const text=row?.text||(projected?core.body[i]:section.body[i]);
+   expectations[section.id+'.'+topic]={raw:label?label+text.split('\n\n').join(''):text,visible:label?label+' '+text:text};
+   const expectedMarkup=label?'<strong>'+escapeHtml(label)+'</strong><br><br>'+text.split('\n\n').map(escapeHtml).join('<br><br>'):escapeHtml(text);
+   if(gate.pass)assertParagraph(target.innerHTML,'topic-'+section.id+'-'+i,expectedMarkup);
+   assertParagraph(html,'part-'+(sectionIndex+1)+'-topic-'+(i+1),expectedMarkup);
+  }
+ }
+ return {renderer:target.innerHTML,offline:html,gate,expectations};
 }
 const digest=x=>createHash('sha256').update(x).digest('hex');
 const noSaleBanner='<aside role="note" style="padding:16px;background:#fff2ca;color:#312000;border:2px solid #925c00;font:700 16px/1.6 sans-serif;margin:12px">가상 입력값·모의 응답으로 정상 생성 흐름을 검수한 전체 보고서입니다. 실제 유료 분석 또는 판매용이 아닙니다.</aside>';
@@ -89,12 +115,32 @@ async function run(){
       return {pass:gate.pass,scope:gate.scopeVerification,sale:gate.customerSaleApproved,rawUnchanged:raw===JSON.stringify(report),html:window.REPORT_READER_EXPORT.build(report)};
      },f.report);
      assert(result.pass&&result.rawUnchanged);assert.equal(result.scope,'verified-delivery-contract');assert.equal(result.sale,false);assert.equal(result.html,f.actual.offline);
+     await page.waitForFunction(count=>{
+      const sections=[...document.querySelectorAll('.detail-section')];
+      return sections.length===count&&sections.every(s=>s.classList.contains('ui-ready')&&getComputedStyle(s).contentVisibility==='auto');
+     },f.report.sections.length);
      assert.match(await page.locator('.report-delivered-scope').innerText(),new RegExp(f.report.sections.length+'개 장 · 세부 풀이 '+f.total+'개'));
      const snapshots={normal:{},offline:{}};
-     async function inspect(topic,kind,body,target){
-      assert(await topic.isVisible());
+     async function inspect(topic,selector,key,kind,body,target){
+      const expected=f.actual.expectations[key];assert(expected);
+      const normalized=s=>s.replace(/\s+/g,' ').trim();
       const p=topic.locator('p'); assert.equal(await p.count(),1);
+      assert.equal(await p.textContent(),expected.raw,key+' DOM text differs');
+      // Normal detail sections use content-visibility:auto after ui-ready.
+      // A skipped offscreen subtree can have an empty innerText even though
+      // its DOM text exists. Scroll the section first, then the actual topic,
+      // and wait for paint and viewport intersection; do not disable CSS.
+      if(kind==='normal')await topic.locator('xpath=ancestor::section[contains(@class,"detail-section")]').scrollIntoViewIfNeeded();
+      await p.scrollIntoViewIfNeeded();await p.waitFor({state:'visible'});
+      await page.waitForFunction(({selector,expected,strict})=>{
+       const e=document.querySelector(selector+' p');if(!e)return false;
+       const b=e.getBoundingClientRect(),text=e.innerText.trim();
+       return b.width>0&&b.height>0&&b.top<innerHeight&&b.bottom>0&&!!text&&
+        (strict?text===expected.trim():text.replace(/\s+/g,' ')===expected.replace(/\s+/g,' ').trim());
+      },{selector,expected:expected.visible,strict:target&&f.id==='marked'});
       const text=await p.innerText();
+      assert(text.trim(),key+' visible text is empty');
+      assert.equal(normalized(text),normalized(expected.visible),key+' rendered text differs');
       const metrics=await p.evaluate(el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return {width:r.width,left:r.left,right:r.right,font:parseFloat(s.fontSize),line:parseFloat(s.lineHeight),whiteSpace:s.whiteSpace,lines:Math.round(r.height/parseFloat(s.lineHeight)),scroll:el.scrollWidth,client:el.clientWidth};});
       assert(metrics.font>=14&&metrics.line>=metrics.font*1.5,JSON.stringify(metrics));
       assert(metrics.width>0&&metrics.left>=0&&metrics.right<=width+1&&metrics.scroll<=metrics.client+1,JSON.stringify(metrics));
@@ -109,9 +155,9 @@ async function run(){
      for(const s of f.report.sections){
       assert.equal(await page.locator('#detail-'+s.id+' .copy-block').count(),s.body.length);
       for(const [j,body] of s.body.entries()){
-       const topic=page.locator('#topic-'+s.id+'-'+j),key=s.id+'.'+s.bodyTopics[j],target=key==='career.workstyle';
+       const selector='#topic-'+s.id+'-'+j,topic=page.locator(selector),key=s.id+'.'+s.bodyTopics[j],target=key==='career.workstyle';
        if(await topic.evaluate(el=>el.tagName==='DETAILS'))await topic.evaluate(el=>el.open=true);
-       const info=await inspect(topic,'normal',body,target);snapshots.normal[key]=info.text;if(target)normalLines=info.lines;
+       const info=await inspect(topic,selector,key,'normal',body,target);snapshots.normal[key]=info.text;if(target)normalLines=info.lines;
       }
      }
      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
@@ -119,8 +165,8 @@ async function run(){
      for(const [k,s] of f.report.sections.entries()){
       assert.equal(await page.locator('article#part-'+(k+1)+' section.topic').count(),s.body.length);
       for(const [j,body] of s.body.entries()){
-       const topic=page.locator('#part-'+(k+1)+'-topic-'+(j+1)),key=s.id+'.'+s.bodyTopics[j],target=key==='career.workstyle';
-       const info=await inspect(topic,'offline',body,target);snapshots.offline[key]=info.text;if(target)offlineLines=info.lines;
+       const selector='#part-'+(k+1)+'-topic-'+(j+1),topic=page.locator(selector),key=s.id+'.'+s.bodyTopics[j],target=key==='career.workstyle';
+       const info=await inspect(topic,selector,key,'offline',body,target);snapshots.offline[key]=info.text;if(target)offlineLines=info.lines;
       }
      }
      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
