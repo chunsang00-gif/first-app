@@ -449,7 +449,8 @@ function inspect(prompt,payload,schema){
     if(native&&(slot.type!=='object'||Object.hasOwn(slot,'anyOf')||basis.refs.minItems!==2||basis.refs.maxItems!==2||!eq(basis.refs.items.enum,native.sourceRefs)))note('native-stress-required-refs-drift');
     if(stress){
      const fixed=native||stress,exact=(field,value)=>JSON.stringify(field?.enum)===JSON.stringify([value]);
-     const header=reader.header(task.topics),fields=chapters.properties[id]?.properties;
+     let header=null;try{header=nativeReader.effectiveHeader(prompt,task,payload.source);}catch{note('native-stress-header-unverified');}
+     const fields=chapters.properties[id]?.properties;
      if(!exact(leaf.properties?.label,fixed.label)||!exact(leaf.properties?.text,fixed.text)||
        !exact(basis.interpretation,fixed.interpretation)||!exact(basis.condition,fixed.condition)||!exact(basis.limit,fixed.limit)||
        (header&&(!exact(fields?.title,header.title)||!exact(fields?.keyJudgment,header.keyJudgment))))note('stress-conditional-writer-enums-drift');

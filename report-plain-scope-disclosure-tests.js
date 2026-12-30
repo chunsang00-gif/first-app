@@ -4,7 +4,7 @@ const assert=require('node:assert/strict'),fs=require('fs'),vm=require('vm'),pat
 const root=__dirname,read=f=>fs.readFileSync(path.join(root,f),'utf8');
 const req=f=>require(path.join(root,f));
 const copy=[
- ['작성 수는 기존 무료 설계와 비교한 새 유료 가치의 검증 결과가 아닙니다.','위 숫자는 실제 작성된 항목 수입니다. 무료 풀이에 없는 새로운 유료 해석이 그만큼 있다는 뜻은 아닙니다.'],
+ ['작성 수는 기존 무료 설계와 비교한 새 유료 가치의 검증 결과가 아닙니다.','위 숫자는 전체 풀이 항목 수입니다. 무료 풀이와 일부 내용이 겹치므로 모두 새로운 유료 해석이라는 뜻은 아닙니다.'],
  ['무료 해석 근거와 겹침','무료 풀이와 근거 일부가 겹치는 항목'],
  ['직접 입력한 MBTI 선호만 설명','입력하신 MBTI 선호만 설명한 항목'],
  ['사주와 입력 MBTI 비교','사주와 입력하신 MBTI를 비교한 항목'],

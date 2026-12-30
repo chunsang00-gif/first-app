@@ -4,6 +4,7 @@
 // Historical writers/checkpoints cannot silently opt into this new copy.
 const eq=require('node:util').isDeepStrictEqual;
 const A=require('./report-paid-annual-reading'),copy=require('./report-native-annual-domain-reader-copy.json'),F=require('./report-facts-node'),B=require('./report-fact-bindings');
+const readerFirst=require('./report-native-annual-domain-reader-first');
 const FLAG='paidNativeAnnualDomainReader',GENERAL='paidNativeAnnualChangeReader';
 const MONEY='year_2027_money',CAREER='year_2027_career';
 const GROUPS=[[MONEY],[CAREER],['year_2027',MONEY],[CAREER,'year_2027_relationship']];
@@ -51,7 +52,8 @@ function build(packet,task,source,chapterId){
  if(!old||!row||row.length!==2||row.some(v=>typeof v!=='string'||!v.trim()))throw Error('NATIVE_ANNUAL_DOMAIN_READER_ROLE_DRIFT');
  const repeat=expected.repeatedNatalSourceIds?.length?' 태어난 때의 풀이에도 두 뜻이 함께 있어 2027년에 처음 생긴 뜻은 아닙니다.':'';
  const text=[row[0]+repeat,row[1],old.limit].join('\n\n');
- return Object.freeze({...old,text,kind:'verified-native-annual-domain-reader-v1',sourceRefs:Object.freeze([...expected.sourceRefs]),domain,chapter:chapterId,topic:'change'});
+ const proof=Object.freeze({...old,text,kind:'verified-native-annual-domain-reader-v1',sourceRefs:Object.freeze([...expected.sourceRefs]),domain,chapter:chapterId,topic:'change'});
+ return readerFirst.read(packet,task,source,chapterId,proof);
 }
 function qualify(p){
  if(!p||FLAG in p||!scope(p))return false;

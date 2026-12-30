@@ -116,6 +116,7 @@ jobs:
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-core-annual-display-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-relationship-pair-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-annual-domain-reader-tests.js
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-annual-domain-reader-first-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-relationship-annual-preflight-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-normal-native-relationship-annual-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-relationship-annual-server-guard-tests.js
@@ -134,6 +135,8 @@ jobs:
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-reviewed-subtitle-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-stress-reader-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-nonbuyer-money-reader-tests.js
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-career-growth-tests.js
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-career-growth-server-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-relationship-singleton-reader-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-normal-native-nonbuyer-singleton-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-nonbuyer-singleton-server-tests.js

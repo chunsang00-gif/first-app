@@ -93,8 +93,8 @@ async function whole(){
   assert.equal(before.result.status,'ready');assert.equal(after.result.status,'ready');
   if(name==='stress86'){
    assert.equal(before.requests[1].stressFlag,undefined);assert.equal(after.requests[1].stressFlag,undefined);
-   const D=require('./report-response-decoder'),W=require('./report-generation-request'),decode=D.decode,batches=[];
-   D.decode=(raw,q)=>{const out=decode(raw,q);if(q.stage==='body'&&q.requestedSections.some(id=>id==='stress'||id==='year_2027_career'))batches.push({q:clone(q),sections:clone(out.sections)});return out;};
+   const D=require('./report-response-decoder'),W=require('./report-generation-request'),decode=D.decode,batches=[];let synthesis;
+   D.decode=(raw,q)=>{const out=decode(raw,q);if(q.stage==='body'&&q.requestedSections.some(id=>id==='stress'||id==='year_2027_career'))batches.push({q:clone(q),sections:clone(out.sections)});if(q.stage==='synthesis')synthesis=clone(q);return out;};
    let current;try{current=await M.rehearse();}finally{D.decode=decode;}
    assert.equal(current.result.status,'ready');assert.equal(current.actualModelCalls+current.merchantCalls,0);assert.equal(current.saleApproved,false);
    assert.equal(current.requests[1].stressFlag,true);
@@ -107,8 +107,20 @@ async function whole(){
     assert.notEqual(ss.body[i],cs.body[i]);assert.equal(cs.body[i],proof.text);ss.body[i]=proof.text;
     cp.flatMap(b=>b.sections).find(s=>s.id==='stress').body[i]=proof.text;
    }
+   const compiled=W.compile(s.q),header=stress.effectiveHeader(s.q,compiled.task.chapters.stress,compiled.source),oldHeader={title:'기존 약속과 새 요청을 구별하는 기준',keyJudgment:'이미 맡은 책임과 새로 생긴 요구는 따로 살필 조건입니다.'};
+   assert.deepEqual(header,{title:'이미 맡은 일과 뒤늦은 부탁',keyJudgment:'이미 하기로 한 일에 새 부탁까지 포함되는 것은 아닙니다.'});
+   const saved=cp.flatMap(b=>b.sections).find(s=>s.id==='stress');
+   for(const k of ['title','keyJudgment']){assert.equal(ss[k],oldHeader[k]);assert.equal(saved[k],oldHeader[k]);assert.equal(cs[k],header[k]);ss[k]=header[k];saved[k]=header[k];}
+   const oldClosing='부담이 늘어난 때의 상황과 지금 맡아야 할 일을 구별해 보면 어느 선택을 검토할지에 필요한 실제 조건을 더 알 수 있습니다.',newClosing='부담이 늘기 시작한 때에 무슨 일이 있었는지, 지금 맡고 있는 일은 무엇인지부터 나눠 생각해 보세요. 쉬는 것과 계속하는 것 중 어느 쪽을 검토할지 판단할 때 도움이 될 수 있습니다.';
+   assert.equal(expected.finalJudgment.closingQuestion,oldClosing);
+   assert.equal(require('./report-native-work-stress-synthesis').build(synthesis).closingQuestion,newClosing);assert.equal(current.result.report.finalJudgment.closingQuestion,newClosing);
+   expected.finalJudgment.closingQuestion=newClosing;
    assert.deepEqual(expected,current.result.report);assert.deepEqual(cp,current.checkpoints);
-   assert.deepEqual(after.result.qa,current.result.qa);assert.deepEqual(after.result.coverage,current.result.coverage);
+   // The new annual body no longer repeats the old duty proposition,
+   // even with the deliberately historical stress writer. Actual current
+   // stress and annual copy therefore both have zero advisory.
+   assert.deepEqual(after.result.qa.warnings,[]);
+   assert.deepEqual(current.result.qa,after.result.qa);assert.deepEqual(after.result.coverage,current.result.coverage);
   }
   for(const r of [before,after]){assert.equal(r.actualModelCalls,0);assert.equal(r.merchantCalls,0);assert.equal(r.saleApproved,false);}
   assert.equal(before.mockedProviderAttempts,after.mockedProviderAttempts);
@@ -132,10 +144,15 @@ async function whole(){
    assert.deepEqual(beforeQa.warnings,['cross-chapter motif review (logic-and-proof): saju_core / mbti_contradiction / career / year_2027_money']);
    assert.deepEqual(after.result.qa.warnings,[]);
    beforeQa.warnings=[];assert.deepEqual(beforeQa,after.result.qa);
+  }else if(name==='stress86'){
+   const beforeQa=clone(before.result.qa);
+   assert.deepEqual(beforeQa.warnings,['cross-chapter motif review (responsibility-and-rules): saju_core / career / stress / year_2027_career']);
+   assert.deepEqual(after.result.qa.warnings,[]);
+   beforeQa.warnings=[];assert.deepEqual(beforeQa,after.result.qa);
   }else assert.deepEqual(before.result.qa,after.result.qa);
   assert.deepEqual(before.result.coverage,after.result.coverage);
   assert.deepEqual(before.result.report.meta.deliveryContract,after.result.report.meta.deliveryContract);full++;
  }
- assert.equal(full,8);assert.equal(totalChanged,7);console.log(JSON.stringify({status:'pass',whole:full,totalChanged,allOtherFieldsExact:true,qaExactExceptOneRemovedEntpAdvisory:true,coverageExact:true,checkpointsExactOutsideChangedRows:true,actualModelCalls:0,merchantCalls:0,saleApproved:false}));
+ assert.equal(full,8);assert.equal(totalChanged,7);console.log(JSON.stringify({status:'pass',whole:full,totalChanged,allOtherFieldsExact:true,qaExactExceptRemovedEntpAndStressAdvisories:true,coverageExact:true,checkpointsExactOutsideChangedRows:true,actualModelCalls:0,merchantCalls:0,saleApproved:false}));
 }
 whole().catch(e=>{console.error(e.stack);process.exitCode=1});

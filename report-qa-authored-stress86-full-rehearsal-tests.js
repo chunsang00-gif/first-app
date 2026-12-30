@@ -32,7 +32,7 @@ async function reopen(result){
  const x=await rehearse(),r=x.result,packet=facts.build(INPUT,2027);
  assert.equal(r.status,'ready');assert.equal(r.qa.pass,true);
  require('./qa-native-domain-overlap-proof').assertCareerHeader(packet,x,'기존 지침과 새 작업 방법','정인|상관');
- assert(r.qa.warnings.every(w=>w.startsWith('cross-chapter motif review (responsibility-and-rules)')));assert.equal(x.mockedProviderAttempts,7);
+ assert.deepEqual(r.qa.warnings,[]);assert.equal(x.mockedProviderAttempts,7);
  assert.equal(x.checkpoints.length,6);assert.equal(x.actualModelCalls,0);assert.equal(x.merchantCalls,0);
  assert.equal(x.providerGenerated,false);assert.equal(x.saleApproved,false);
  assert.equal(r.qa.releaseGate.releaseVerdict,'not-approved');
@@ -53,6 +53,8 @@ async function reopen(result){
  assert.deepEqual(usedPaths(core,'temperament'),['natal.hour.stem','natal.hour.hidden.丁']);
  assert(!/휴식|계속할지|스트레스/.test(hour));assert(hour.includes('운반에 필요한 도구'));
  const stress=r.report.sections.find(s=>s.id==='stress');
+ assert.deepEqual({title:stress.title,keyJudgment:stress.keyJudgment},{title:'이미 맡은 일과 뒤늦은 부탁',keyJudgment:'이미 하기로 한 일에 새 부탁까지 포함되는 것은 아닙니다.'});
+ assert.equal(r.report.finalJudgment.closingQuestion,'부담이 늘기 시작한 때에 무슨 일이 있었는지, 지금 맡고 있는 일은 무엇인지부터 나눠 생각해 보세요. 쉬는 것과 계속하는 것 중 어느 쪽을 검토할지 판단할 때 도움이 될 수 있습니다.');
  assert.deepEqual(stress.bodyTopics,['trigger','response']);
  assert.deepEqual(usedPaths(stress,'trigger'),['natal.year.stem','natal.hour.hidden.丁']);
  assert.deepEqual(usedPaths(stress,'response'),['natal.year.hidden.戊','natal.hour.hidden.己']);

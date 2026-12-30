@@ -55,9 +55,20 @@ function qualify(p){
  const c=req('./report-generation-request').compile(p),tasks=c.task?.chapters?.stress?.topics;
  return ['trigger','response'].every(topic=>tasks?.[topic]?.sourceOwnedStressConditionalReader&&build(p,topic,tasks[topic],c.source));
 }
+const NEW_HEADER=Object.freeze({"title":"이미 맡은 일과 뒤늦은 부탁","keyJudgment":"이미 하기로 한 일에 새 부탁까지 포함되는 것은 아닙니다."});
+function effectiveHeader(p,chapter,source){
+ const prior=old.header(chapter?.topics);
+ if(!enabled(p))return prior;
+ if(!eq(prior,{"title":"기존 약속과 새 요청을 구별하는 기준","keyJudgment":"이미 맡은 책임과 새로 생긴 요구는 따로 살필 조건입니다."})||!['trigger','response'].every(topic=>{
+  const t=chapter?.topics?.[topic],proof=build(p,topic,t,source);
+  return !!proof&&eq(proof,t?.[KEY]);
+ }))throw Error('NATIVE_STRESS_HEADER_PROOF_DRIFT');
+ return NEW_HEADER;
+}
 function assertRows(p,compiled,sections){
  if(!enabled(p))return;
- const s=sections.find(row=>row.id==='stress'),tasks=compiled.task.chapters.stress.topics;
+ const s=sections.find(row=>row.id==='stress'),chapter=compiled.task.chapters.stress,tasks=chapter.topics,header=effectiveHeader(p,chapter,compiled.source);
+ if(s?.title!==header.title||s?.keyJudgment!==header.keyJudgment)throw Error('NATIVE_STRESS_HEADER_DRIFT');
  for(const topic of ['trigger','response']){
   const proof=build(p,topic,tasks[topic],compiled.source),i=s?.bodyTopics?.indexOf(topic)??-1;
   if(!proof||!eq(proof,tasks[topic][KEY])||i<0||s.bodyTopics.filter(t=>t===topic).length!==1||s.body[i]!==proof.text||s.bodyLabels[i]!==proof.label||!eq(req('./report-source-ledger').usedPaths(s,topic),proof.sourceRefs))throw Error('NATIVE_STRESS_ROW_DRIFT');
@@ -65,4 +76,4 @@ function assertRows(p,compiled,sections){
   if(!eq(s.evidence.filter(e=>e.startsWith(topic+': ')),[ev]))throw Error('NATIVE_STRESS_BASIS_DRIFT');
  }
 }
-module.exports={FLAG,KEY,enabled,build,qualify,assertRows};
+module.exports={FLAG,KEY,enabled,build,qualify,assertRows,effectiveHeader};

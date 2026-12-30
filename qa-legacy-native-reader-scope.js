@@ -15,6 +15,7 @@ async function historical(fn){
  const annualDomain=require('./report-native-annual-domain-reader'),priorAnnualDomain=annualDomain.qualify;
  const nonbuyerMoney=require('./report-native-nonbuyer-money-reader'),priorNonbuyerMoney=nonbuyerMoney.qualify;
  const singletonRelationship=require('./report-native-relationship-singleton-reader'),priorSingletonRelationship=singletonRelationship.qualify;
+ const growth=require('./report-native-career-growth-reader'),priorGrowth=growth.qualify;
  const stress=require('./report-native-stress-reader'),priorStress=stress.qualify;
  const mbtiOmission=require('./report-native-mbti-difference-omission'),priorOmission=mbtiOmission.ordinaryPlan;
  m.adapt=(_request,result)=>({result,changed:[]});
@@ -30,8 +31,9 @@ async function historical(fn){
  annualDomain.qualify=()=>false;
  nonbuyerMoney.qualify=()=>false;
  singletonRelationship.qualify=()=>false;
+ growth.qualify=()=>false;
  stress.qualify=()=>false;
  mbtiOmission.ordinaryPlan=(_packet,plan)=>plan;
- try{return await fn();}finally{m.adapt=previous;spending.qualify=priorSpending;summary.qualify=priorSummary;domains.qualify=priorDomains;annual.qualify=priorAnnual;comparison.qualify=priorComparison;relationship.qualify=priorRelationship;expression.qualify=priorExpression;annualDomain.qualify=priorAnnualDomain;stress.qualify=priorStress;nonbuyerMoney.qualify=priorNonbuyerMoney;singletonRelationship.qualify=priorSingletonRelationship;mbtiOmission.ordinaryPlan=priorOmission;}
+ try{return await fn();}finally{m.adapt=previous;spending.qualify=priorSpending;summary.qualify=priorSummary;domains.qualify=priorDomains;annual.qualify=priorAnnual;comparison.qualify=priorComparison;relationship.qualify=priorRelationship;expression.qualify=priorExpression;annualDomain.qualify=priorAnnualDomain;stress.qualify=priorStress;growth.qualify=priorGrowth;nonbuyerMoney.qualify=priorNonbuyerMoney;singletonRelationship.qualify=priorSingletonRelationship;mbtiOmission.ordinaryPlan=priorOmission;}
 }
 module.exports={historical};

@@ -93,7 +93,7 @@ async function rehearse(summaryVariant='authored'){
      priorRiskLock:p.task.chapters.money.topics.risk.sourceOwnedStorageWealthReader??null,nativeSpending:p.task.chapters.money.topics.spending.sourceOwnedNativeNonbuyerSpendingReader??null,
      nativeMoneyRequest:structuredClone(moneyPrompt),
      riskTextLock:s.properties.chapters.properties.money.properties.paragraphs.properties.risk.anyOf?.[0]?.properties?.text?.enum?.[0]??null}:{}),
-    ...(p.task.chapters?.career?{growthLock:p.task.chapters.career.topics.growth.sourceOwnedCareerGrowth??null}:{} )});
+    ...(p.task.chapters?.career?{growthLock:p.task.chapters.career.topics.growth.sourceOwnedNativeCareerGrowthReader??p.task.chapters.career.topics.growth.sourceOwnedCareerGrowth??null,priorGrowthLock:p.task.chapters.career.topics.growth.sourceOwnedCareerGrowth??null}:{} )});
    const response=responseFor(p,s,summaryVariant);
    if(p.stage==='synthesis')authoredSummary=structuredClone(response.finalJudgment);
    return {ok:true,json:async()=>({output_text:JSON.stringify(response)})};

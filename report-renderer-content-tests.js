@@ -106,7 +106,7 @@ const question='현재 일을 유지할지 새로운 기술을 배울지 고민 
 const personalized=run('ISFP',question);
 assert(personalized.html.includes('<small>내가 직접 입력한 고민</small>'));
 assert(personalized.html.includes(question));
-assert(personalized.html.includes('사주로 알아낸 사실은 아닙니다.'));
+assert(personalized.html.includes('직접 적어 주신 고민입니다. 사주로 알아낸 내용은 아닙니다.'));
 assert(personalized.html.includes('직접 입력한 고민도 포함됩니다.'),
  'full sharing must disclose the additional personal context');
 assert.equal(personalized.html.split(question).length-1,1,
@@ -156,7 +156,7 @@ assert(recap.html.includes('새 출생시간의 독립적인 의미'));
 assert(recap.html.includes('무료 공개된 출생월의 전통적인 기질 풀이'));
 assert(recap.html.includes('실제로 작성된 분석: 6개 장 · 세부 풀이 7개 · 그중 출생월 복습 1개'));
 assert(recap.html.includes('작성 2개 · 출생월 복습 1개'));
-assert(recap.html.includes('위 숫자는 실제 작성된 항목 수입니다. 무료 풀이에 없는 새로운 유료 해석이 그만큼 있다는 뜻은 아닙니다.'));
+assert(recap.html.includes('위 숫자는 전체 풀이 항목 수입니다. 무료 풀이와 일부 내용이 겹치므로 모두 새로운 유료 해석이라는 뜻은 아닙니다.'));
 assert(!recap.html.includes('추가 세부 풀이'));
 const disclosure={kind:'report-value-disclosure-v1',scope:'delivered',topicCount:7,independentPaidValueApproved:false};
 for(const [key,ids] of Object.entries({
@@ -190,13 +190,13 @@ const moneyOnly=run('ISFP',moneyQuestion,false,true,true,moneyHourText);
 assert(moneyOnly.html.includes('href="#topic-saju_core-0"'),
  'real reader must find the actual extra hour paragraph in core-only adaptive output');
 assert(moneyOnly.html.includes('id="topic-saju_core-0"'));
-assert(moneyOnly.html.includes('>출생시간에서 추가된 선택 풀이</a>'));
+assert(moneyOnly.html.includes('>태어난 시간으로 더 살펴본 선택</a>'));
 assert(!moneyOnly.html.includes('href="#topic-saju_core-1"'),
  'never navigate to the FREE month recap as a premium buyer answer');
 assert.equal(moneyOnly.html.split(moneyQuestion).length-1,1,
  'the buyer question belongs in one core answer, not copied to every chapter');
 assert(moneyOnly.html.includes('<small>내가 직접 입력한 고민</small>'));
-assert(moneyOnly.html.includes('사주로 알아낸 사실은 아닙니다.'));
+assert(moneyOnly.html.includes('직접 적어 주신 고민입니다. 사주로 알아낸 내용은 아닙니다.'));
 assert(!moneyOnly.html.includes('href="#detail-decision"'));
 const genericCore=run('ISFP',moneyQuestion,false,true,true,
  '태어난 시간의 뜻도 살펴볼 수 있습니다. 적금과 대출은 신중하게 검토해야 합니다.');

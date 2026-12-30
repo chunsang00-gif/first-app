@@ -12,7 +12,7 @@ const copies=Object.freeze({
 function scope(p){
  return p?.stage==='body'&&[Object.prototype,null].includes(Object.getPrototypeOf(p))&&
  (eq(p.requestedSections,['money'])||eq(p.requestedSections,['money','career']))&&QUESTIONS.has(p.facts?.person?.readerDecision)&&
- !Reflect.ownKeys(p).some(k=>typeof k==='string'&&(/^qa.*Preview$/.test(k)||/^paidNative/.test(k)&&![FLAG,'paidNativeEarningReader','paidNativeWorkstyleReader'].includes(k)))&&
+ !Reflect.ownKeys(p).some(k=>typeof k==='string'&&(/^qa.*Preview$/.test(k)||/^paidNative/.test(k)&&![FLAG,'paidNativeEarningReader','paidNativeWorkstyleReader','paidNativeCareerGrowthReader'].includes(k)))&&
  !('paidCoreDepthV2'in p&&p.paidCoreDepthV2!==false)&&!!p.facts?.calculationInput&&R('report-calculation-integrity').verify(p.facts).pass;
 }
 function enabled(p){

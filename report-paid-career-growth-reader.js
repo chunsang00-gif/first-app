@@ -73,7 +73,7 @@ function routeFor(packet,blueprint){
 function delivered(packet,sections,blueprint){
  const proof=routeFor(packet,blueprint);if(!proof)return null;
  const career=sections?.find(s=>s.id==='career'),i=career?.bodyTopics?.indexOf('growth')??-1;
- if(i<0||career.body?.[i]!==proof.text||career.bodyLabels?.[i]!==proof.label)return false;
+ if(i<0||career.body?.[i]!==proof.text||career.bodyLabels?.[i]!==proof.label)return require('./report-native-career-growth-reader').delivered(packet,sections,blueprint);
  const refs=require('./report-source-ledger').usedPaths(career,'growth');
  return refs.length===proof.sourceRefs.length&&proof.sourceRefs.every(ref=>refs.includes(ref));
 }

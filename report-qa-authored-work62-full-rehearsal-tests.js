@@ -67,7 +67,12 @@ async function reopen(result){
  }
  assert.deepEqual(risk.sourceRefs,['natal.month.hidden.癸','facts.natalClashes']);
  assert.deepEqual(growth.sourceRefs,['natal.hour.hidden.丁','natal.year.hidden.丙']);
- assert(growth.text.includes('유지할')&&growth.text.includes('새로운 기술을 배우'));
+ const growthNative=require('./report-native-career-growth-reader'),legacyGrowth=wire.priorGrowthLock;
+ assert.equal(q[growthNative.FLAG],true);
+ assert.deepEqual(growthNative.build(q,compiled.task.chapters.career.topics.growth,compiled.source),growth);
+ assert.deepEqual({...growth,kind:legacyGrowth.kind,text:legacyGrowth.text},legacyGrowth);
+ assert.notEqual(growth.text,legacyGrowth.text);
+ assert(growth.text.includes('기존 일을 유지한다면')&&growth.text.includes('새로운 기술을 배울 경우'));
  assert(!career.bodyTopics.includes('teamwork'));
  assert(r.report.finalJudgment.body[0].includes('기존 일을 유지')&&r.report.finalJudgment.body[0].includes('새로운 기술을 배울'));
  for(const variant of ['one-sided','generic-both','generic-long','closing-repair']){
@@ -95,7 +100,7 @@ async function reopen(result){
  const gate=window.REPORT_RENDERER.render(report,target);assert(gate.pass,JSON.stringify(gate.errors));
  assert.equal(gate.scopeVerification,'verified-delivery-contract');
  for(const output of [target.innerHTML,window.REPORT_READER_EXPORT.build(report)]){
-  assert(output.includes('7개 장 · 세부 풀이 13개'));for(const paragraph of risk.text.split('\n\n'))assert(output.includes(paragraph));assert(output.includes(growth.text));
+  assert(output.includes('7개 장 · 세부 풀이 13개'));for(const paragraph of risk.text.split('\n\n'))assert(output.includes(paragraph));for(const paragraph of growth.text.split("\n\n"))assert(output.includes(paragraph));
  }
  console.log('PASS seventh normal authored full report: 7 chapters/13 delivered of 18; money risk and career growth retained, owner 200/other 403, client/UI/export render, provider 0; sale HOLD');
 })().catch(e=>{console.error(e);process.exitCode=1});

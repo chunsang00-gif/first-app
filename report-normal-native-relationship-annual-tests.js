@@ -68,6 +68,12 @@ function compare(a,b,name){
   assert.deepEqual(expectedQa.warnings,['cross-chapter motif review (logic-and-proof): saju_core / mbti_contradiction / career / year_2027_money']);
   assert.deepEqual(b.result.qa.warnings,[]);expectedQa.warnings=[];
  }
+ if(name==='stress86-full'){
+  // Current annual reader now avoids the old repeated duty interpretation
+  // even with the preserved historical stress writer.
+  assert.deepEqual(expectedQa.warnings,['cross-chapter motif review (responsibility-and-rules): saju_core / career / stress / year_2027_career']);
+  assert.deepEqual(b.result.qa.warnings,[]);expectedQa.warnings=[];
+ }
  assert.deepEqual(expectedQa,b.result.qa);assert.deepEqual(a.result.coverage,b.result.coverage);
  const expected=structuredClone(a.result.report),changed=apply(expected,b.result.report),headers=annualHeaders[name]||{};
  if(Object.keys(headers).length)verifyHeaders(b,headers);applyHeaders(expected,b.result.report,headers);
@@ -124,7 +130,18 @@ async function main(){
      assert.notEqual(old.body[i],now.body[i]);assert.equal(now.body[i],proof.text);old.body[i]=proof.text;
      cp.flatMap(b=>b.sections).find(s=>s.id==='stress').body[i]=proof.text;
     }
-    assert.deepEqual(expected,current.result.report);assert.deepEqual(cp,current.checkpoints);assert.deepEqual(current.result.qa,b.result.qa);assert.deepEqual(current.result.coverage,b.result.coverage);
+    const W=require('./report-generation-request'),G=require('./report-analysis-guidance'),req={stage:'body',facts:packet,requestedSections:['mbti_contradiction','stress'],[stress.FLAG]:true,analysisGuidance:{...G.forRequest(['mbti_contradiction','stress'],packet.person.mbti),editorialBlueprint:G.preflight(packet)}},compiled=W.compile(req);
+    const header=stress.effectiveHeader(req,compiled.task.chapters.stress,compiled.source),oldHeader={title:'기존 약속과 새 요청을 구별하는 기준',keyJudgment:'이미 맡은 책임과 새로 생긴 요구는 따로 살필 조건입니다.'};
+    assert.deepEqual(header,{title:'이미 맡은 일과 뒤늦은 부탁',keyJudgment:'이미 하기로 한 일에 새 부탁까지 포함되는 것은 아닙니다.'});
+    const saved=cp.flatMap(b=>b.sections).find(s=>s.id==='stress');
+    for(const k of ['title','keyJudgment']){assert.equal(old[k],oldHeader[k]);assert.equal(saved[k],oldHeader[k]);assert.equal(now[k],header[k]);old[k]=header[k];saved[k]=header[k];}
+    const priorClosing='부담이 늘어난 때의 상황과 지금 맡아야 할 일을 구별해 보면 어느 선택을 검토할지에 필요한 실제 조건을 더 알 수 있습니다.',newClosing='부담이 늘기 시작한 때에 무슨 일이 있었는지, 지금 맡고 있는 일은 무엇인지부터 나눠 생각해 보세요. 쉬는 것과 계속하는 것 중 어느 쪽을 검토할지 판단할 때 도움이 될 수 있습니다.';
+    const synthesis={stage:'synthesis',includeFinal:true,includeCover:true,requestedSections:[],facts:packet,completedReport:current.result.report,factBindings:require('./report-fact-bindings').build(packet)};
+    assert.equal(require('./report-native-work-stress-synthesis').build(synthesis).closingQuestion,newClosing);
+    assert.equal(expected.finalJudgment.closingQuestion,priorClosing);assert.equal(current.result.report.finalJudgment.closingQuestion,newClosing);expected.finalJudgment.closingQuestion=newClosing;
+    assert.deepEqual(expected,current.result.report);assert.deepEqual(cp,current.checkpoints);
+    assert.deepEqual(b.result.qa.warnings,[]);
+    assert.deepEqual(current.result.qa,b.result.qa);assert.deepEqual(current.result.coverage,b.result.coverage);
    }
    assert.equal(a.actualModelCalls+b.actualModelCalls,0);assert.equal(a.merchantCalls+b.merchantCalls,0);
    const changed=compare(a,b,name);

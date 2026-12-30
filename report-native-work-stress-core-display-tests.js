@@ -115,6 +115,10 @@ async function full(name){
   const packet=F.build(r.input,2027),a=Q.validate(report,packet),b=Q.validate(copy,packet),dupA=Server.preSynthesisDuplicateErrors(report.sections),dupB=Server.preSynthesisDuplicateErrors(copy.sections),adviceA=Server.findRepeatedAdvice(report.sections),adviceB=Server.findRepeatedAdvice(copy.sections);
   const quality={name:r.name,oldWarnings:a.warnings,newWarnings:b.warnings,oldErrors:a.errors,newErrors:b.errors,oldDuplicate:dupA,newDuplicate:dupB,oldAdvice:adviceA,newAdvice:adviceB};
   comparisons.push(quality);console.log(JSON.stringify(quality));
+  // New native stress headline removes the former raw responsibility
+  // advisory. The display projection must no longer be credited for that
+  // removal, and both raw and visible reports must remain free of warnings.
+  assert.deepEqual(a.warnings,[]);assert.deepEqual(b.warnings,[]);
   if(!eq(a,b)||!eq(dupA,dupB)||!eq(adviceA,adviceB))projectionQualityDrift++;
   assert(b.errors.every(x=>a.errors.includes(x))&&b.warnings.every(x=>a.warnings.includes(x))&&dupB.every(x=>dupA.includes(x))&&adviceB.every(x=>adviceA.includes(x)),'new visible quality problems');
   for(const mutate of [x=>x.meta.chart.year=x.meta.chart.year==='甲子'?'乙丑':'甲子',x=>x.meta.chart.month='甲子',x=>x.meta.chart.day='甲子',x=>x.meta.chart.hour='甲子',x=>x.meta.chart.extra='x',x=>delete x.meta.chart.hour,x=>x.meta.targetYear=2026,x=>x.meta.targetYear='2027',x=>x.meta.mbti='INTJ',x=>x.meta.readerDecision='다른 질문',
@@ -130,7 +134,8 @@ async function full(name){
   'money00-full':'c2b74bbe843e2d8df696e048ca7016af61c323a7139f32e4e4090b30062517ce',
   'money64-full':'2359d241e07c875753863c64d206f2164a918b2bd4a8c754e7de64c9059e0f32',
   'money90-full':'181b86051293cc3647751c9c73f86b342167a962f1957917467e6753347ec17d',
-  'money94entp-full':'d33c4e5d55ac573a970548501e7349933ea68f0c16d79debcf07f89e6f1909fe',
+  // ENTP separately re-reviewed in 08:00; maintain exact latest independent view.
+  'money94entp-full':'0b25dd6ff80cfa9842e098ca9d3148532d6a42a73229b108608cef3262d2bbe6',
   'pressure-full':'f9ca2d91b5a8dd4cf56caa69b61b6046b353279b5159093eaba9a9afe3d08550'
  };
  for(const [name,expected] of Object.entries(previousCoreHashes)){

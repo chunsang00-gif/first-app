@@ -46,9 +46,12 @@ function verifyCore(report,q,c,raw,decoded){
  const s=core(report);assert.deepEqual(s,decoded.sections[0]);
  assert.deepEqual(L.usedPaths(s,'temperament'),pair.sourceRefs);assert.deepEqual(L.usedPaths(s,'strength'),plan.refs);
  const view=reader.coreReaderProjection(s,report);assert.notEqual(view,s);assert.deepEqual(view.evidence,s.evidence);assert.deepEqual(view.bodyTopics,s.bodyTopics);
- assert.equal(view.title,'낯선 자료를 이해하기 위한 준비');assert.deepEqual(Array.from(view.bodyLabels),['오래된 사진을 정리하려면','내가 맡을 일과 배움의 도움']);
- for(const term of ['필요한 도구나 자료를 구할 수 없다면','스캐너를 빌리거나','장소와 날짜까지 저절로','실제로 사진을 보관한 경험'])assert(view.body[0].includes(term));
- for(const term of ['각자 맡을 일','도움을 받아 배우는','힘을 보탠다는','실제로 도움을 받았거나'])assert(view.body[1].includes(term));
+ assert.equal(view.title,"방법을 아는 것과 해 볼 수 있는 것");
+ assert.equal(view.keyJudgment,"필요한 자료나 도구가 없으면 낯선 내용을 이해하는 데 써 볼 수 있는 방법도 제한됩니다. 태어난 시간에 따른 사주 풀이에서는 이 점에 주목합니다.");
+ assert.deepEqual(Array.from(view.bodyLabels),["오래된 사진을 파일로 정리하려면", "맡은 일에 도움이 되는 배움"]);
+ assert.deepEqual(Array.from(view.body),["생각해 낸 방법이 많다고 모두 해 볼 수 있는 것은 아닙니다. 태어난 시간에 따른 전통 사주 풀이에서는 필요한 자료나 도구를 구할 수 있는 범위에 따라 낯선 내용을 이해하는 방법도 제한된다고 봅니다.\n\n예를 들어 필름으로만 남은 오래된 사진을 파일로 정리하고 싶다고 가정해 봅시다. 필름을 읽을 수 있는 스캐너가 없다면 스캐너를 빌리거나 사진을 파일로 바꿔 주는 곳을 찾아야 합니다. 정리 방법을 여러 가지 알아도 장비를 구하지 못하면 그중 일부는 써 볼 수 없습니다. 반대로 사진을 파일로 옮겼다고 찍은 날짜와 장소까지 저절로 알게 되는 것은 아닙니다.\n\n이럴 때 자료를 이해하려다 막혔다면 무엇이 문제였는지 나눠 생각해 볼 수 있습니다. 방법을 몰랐던 건지, 써 볼 자료나 도구가 없었던 건지 말이죠. 사진 이야기는 가정한 사례이며 실제로 사진을 보관한 경험이나 자료를 이해하는 능력을 알아낸 것은 아닙니다.", "혼자 맡은 일이라고 해서 모든 것을 혼자 알아내야 하는 것은 아닙니다. 태어난 달의 전통 사주 풀이에서는 필요한 설명을 듣고 배운 것이 각자 맡은 일을 하는 데 힘을 보탠다고 봅니다. 실제로 도움을 받았는지, 어떤 성과를 냈는지는 이 풀이로 알 수 없습니다."]);
+ for(const term of ['필요한 자료나 도구를 구할 수 있는 범위','스캐너를 빌리거나','찍은 날짜와 장소까지 저절로','실제로 사진을 보관한 경험'])assert(view.body[0].includes(term));
+ for(const term of ['혼자 맡은 일','설명을 듣고 배운 것','각자 맡은 일을 하는 데 힘을 보탠다','실제로 도움을 받았는지'])assert(view.body[1].includes(term));
  assert.doesNotMatch(view.body.join(' '),/[甲乙丙丁戊己庚辛壬癸]|편인|편재|정인|비견/);
  const newRaw=clone(raw);newRaw.chapters.saju_core.paragraphs.temperament.text=view.body[0];assert.throws(()=>D.decode(newRaw,q),/dropped the verified first-chapter comparison/);
  const [live,html]=actual.render(report);

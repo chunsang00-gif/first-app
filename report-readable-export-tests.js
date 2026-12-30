@@ -103,7 +103,7 @@ coreRecap.sections[0].bodyTopics=['temperament','strength'];
 coreRecap.sections[0].bodyLabels=['추가 출생시간 풀이','출생월 기본 복습'];
 const recapHtml=exp.build(coreRecap);
 assert(recapHtml.includes('실제로 작성된 내용: 9개 장 · 세부 풀이 18개 · 그중 출생월 복습 1개'));
-assert(recapHtml.includes('위 숫자는 실제 작성된 항목 수입니다. 무료 풀이에 없는 새로운 유료 해석이 그만큼 있다는 뜻은 아닙니다.'));
+assert(recapHtml.includes('위 숫자는 전체 풀이 항목 수입니다. 무료 풀이와 일부 내용이 겹치므로 모두 새로운 유료 해석이라는 뜻은 아닙니다.'));
 assert(!recapHtml.includes('추가 세부 풀이'));
 const disclosed=structuredClone(coreRecap);
 disclosed.sections.find(s=>s.id==='year_2027').bodyTopics=['change','impact'];
@@ -198,7 +198,7 @@ onlyHourReport.sections=[{
 }];
 const firstOnlyHtml=exp.build(onlyHourReport);
 assert(firstOnlyHtml.includes('href="#part-1-topic-1"'));
-assert(firstOnlyHtml.includes('>출생시간에서 추가된 선택 풀이</a>'));
+assert(firstOnlyHtml.includes('>태어난 시간으로 더 살펴본 선택</a>'));
 assert(firstOnlyHtml.includes('id="part-1-topic-1"'));
 assert(!firstOnlyHtml.includes('href="#part-1-topic-2"'));
 assert(firstOnlyHtml.includes('기존 무료 설계의 출생월 설명 · 별도 유료 가치로 보지 않음'));

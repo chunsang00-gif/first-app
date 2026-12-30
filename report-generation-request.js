@@ -557,6 +557,7 @@ function compile(prompt){
  const nonbuyer='paidNativeNonbuyerMoneyReader' in prompt?require('./report-native-nonbuyer-money-reader'):null;
  const singleton='paidNativeRelationshipSingletonReader' in prompt?require('./report-native-relationship-singleton-reader'):null;
  const nativeNonbuyer=nonbuyer?.enabled(prompt),nativeSingleton=singleton?.enabled(prompt);
+ const growthNative=require("./report-native-career-growth-reader"),nativeGrowth=growthNative.enabled(prompt);
  require('./report-paid-mbti-information-judgment-reader').nativeScope(prompt);
  const nativeMbtiComparison=require('./report-native-mbti-comparison'),mbtiComparison=nativeMbtiComparison.enabled(prompt);
  const mbtiDifferenceOmitted=ordinaryMbtiDifferenceOmitted(prompt);
@@ -1269,6 +1270,11 @@ function compile(prompt){
   }
   // Canonical buyer assignment and prior source-owned proofs are complete.
   // Nonbuyer money and singleton relationships keep existing topic scope.
+  if(nativeGrowth){
+   const t=task.chapters.career?.topics?.growth,fresh=growthNative.build(prompt,t,source);
+   if(!fresh)throw Error("NATIVE_CAREER_GROWTH_PROOF_REQUIRED");
+   t[growthNative.KEY]=fresh;
+  }
   if(nativeNonbuyer){
    const topics=task.chapters.money?.topics;
    for(const id of ['spending','risk']){
@@ -1382,6 +1388,12 @@ function nativePairOrDomain(prompt,task,source,id,topic,permitted){
 function nativeAdditionalRow(prompt,payload,id,topic,permitted){
  const chapter=payload.task.chapters?.[id],task=chapter?.topics?.[topic];
  let row=null;
+ if(id==='career'&&topic==='growth'&&('paidNativeCareerGrowthReader' in prompt||task?.sourceOwnedNativeCareerGrowthReader)){
+  const h=require('./report-native-career-growth-reader');
+  if(!h.enabled(prompt))throw Error('NATIVE_CAREER_GROWTH_SCOPE');
+  row=h.build(prompt,task,payload.source);
+  if(!row||!require('node:util').isDeepStrictEqual(row,task[h.KEY]))throw Error('NATIVE_CAREER_GROWTH_PROOF_DRIFT');
+ }
  if(id==='money'&&['spending','risk'].includes(topic)&&('paidNativeNonbuyerMoneyReader' in prompt||task?.sourceOwnedNativeNonbuyerSpendingReader||task?.sourceOwnedNativeStorageRiskReader)){
   const h=require('./report-native-nonbuyer-money-reader');
   if(!h.enabled(prompt))throw Error('NATIVE_NONBUYER_MONEY_SCOPE');
@@ -1510,7 +1522,7 @@ function schema(prompt,transport){
    if(header){chapter.properties.title.enum=[header.title];chapter.properties.keyJudgment.enum=[header.keyJudgment];}
   }
   if(chapterId==='stress'){
-   const header=require('./report-paid-stress-reader').header(payload.task.chapters.stress?.topics);
+   const header=require('./report-native-stress-reader').effectiveHeader(prompt,payload.task.chapters.stress,payload.source);
    if(header){chapter.properties.title.enum=[header.title];chapter.properties.keyJudgment.enum=[header.keyJudgment];}
   }
   if(chapterId==='relationship'){
@@ -3222,7 +3234,7 @@ function restoreEvidence(value,prompt){
    if(header&&(chapter.title!==header.title||chapter.keyJudgment!==header.keyJudgment))throw Error('AI report service money storage chapter header mismatch');
   }
   if(id==='stress'){
-   const header=require('./report-paid-stress-reader').header(payload.task.chapters.stress?.topics);
+   const header=require('./report-native-stress-reader').effectiveHeader(prompt,payload.task.chapters.stress,payload.source);
    if(header&&(chapter.title!==header.title||chapter.keyJudgment!==header.keyJudgment))
     throw Error('AI report service stress chapter header mismatch');
   }
@@ -3592,10 +3604,11 @@ function restoreEvidence(value,prompt){
     }
     if(id==='career'&&topic==='growth'){
      const fixed=require('./report-paid-career-growth-reader').build(prompt.facts,task,payload.source);
+     const responseFixed=nativeExtra||fixed;
      if(!require('node:util').isDeepStrictEqual(fixed,task.sourceOwnedCareerGrowth??null)||
         (fixed&&(b.refs.length!==fixed.sourceRefs.length||new Set(b.refs).size!==fixed.sourceRefs.length||
-          !fixed.sourceRefs.every(ref=>allowed.has(ref)&&b.refs.includes(ref))||p.label!==fixed.label||p.text!==fixed.text||
-          b.interpretation!==fixed.interpretation||b.condition!==fixed.condition||b.limit!==fixed.limit)))
+          !fixed.sourceRefs.every(ref=>allowed.has(ref)&&b.refs.includes(ref))||p.label!==responseFixed.label||p.text!==responseFixed.text||
+          b.interpretation!==responseFixed.interpretation||b.condition!==responseFixed.condition||b.limit!==responseFixed.limit)))
       throw Error('AI report service career growth reader mismatch');
     }
     if(task.qaMoneySpendingReaderV2){

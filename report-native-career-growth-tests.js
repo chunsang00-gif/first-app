@@ -1,0 +1,41 @@
+'use strict';
+const A=require('node:assert/strict'),R=x=>require('./'+x),eq=require('node:util').isDeepStrictEqual;
+const h=R('report-native-career-growth-reader'),W=R('report-generation-request'),F=R('report-facts-node'),G=R('report-analysis-guidance'),P=R('report-provider-preflight'),Wire=R('report-wire'),schema=R('report-schema.json'),fix=R('qa-authored-work62-full-rehearsal');
+const setup=(input,ids)=>{const p=F.build(input,2027);return {stage:'body',facts:p,requestedSections:ids,paidCompactDomainContext:true,analysisGuidance:{...G.forRequest(ids,p.person.mbti),editorialBlueprint:G.preflight(p)}}};
+let pos=0,neg=0;
+for(const birthDate of ['1962-04-10','1962-04-20'])for(const place of [{birthCountry:'KR',birthplace:'서울'},{birthCountry:undefined,birthplace:''}])for(const ids of [['career'],['money','career']]){
+ const p=setup({...fix.INPUT,birthDate,...place},ids);A(h.qualify(p));const old=W.compile(p),legacy=old.task.chapters.career.topics.growth.sourceOwnedCareerGrowth;
+ const q={...p,[h.FLAG]:true},c=W.compile(q),t=c.task.chapters.career.topics.growth,proof=t[h.KEY],s=W.schema(q,Wire.schemaFor(q,schema));
+ A.deepEqual({...proof,kind:legacy.kind,text:legacy.text},legacy);A.deepEqual(t.sourceOwnedCareerGrowth,legacy);A.deepEqual(P.inspect(q,c,s),[]);
+ const props=s.properties.chapters.properties.career.properties,leaf=props.paragraphs.properties.growth.anyOf.find(x=>x.type==='object');A.deepEqual(leaf.properties.text.enum,[h.TEXT]);A.deepEqual(leaf.properties.basis.properties.refs.items.enum,proof.sourceRefs);
+ const para={label:proof.label,text:proof.text,basis:{refs:[...proof.sourceRefs],interpretation:proof.interpretation,condition:proof.condition,limit:proof.limit}};
+ const raw={chapters:{career:{title:props.title.enum[0],keyJudgment:props.keyJudgment.enum[0],paragraphs:{growth:para}}}};
+ if(ids.length===1){
+  A.doesNotThrow(()=>W.restoreEvidence(raw,q));A.throws(()=>W.restoreEvidence(raw,p));
+  const archive=structuredClone(raw),a=archive.chapters.career.paragraphs.growth;
+  a.text=legacy.text;A.doesNotThrow(()=>W.restoreEvidence(archive,p));
+  a.basis.refs.reverse();A.doesNotThrow(()=>W.restoreEvidence(archive,p));
+  A.throws(()=>W.restoreEvidence(archive,q));
+ }pos++;
+ for(const mutate of [x=>x.text=legacy.text,x=>x.text=x.text.replace('기존 일을 유지한다면','새로운 기술을 배울 경우'),x=>x.text=x.text.split('\n\n').reverse().join('\n\n'),x=>x.text+=' 반드시 승진합니다.',x=>x.label+='!',x=>x.basis.refs.reverse(),x=>x.basis.refs.pop(),x=>x.basis.refs[0]='person.mbti',x=>x.basis.refs.push(x.basis.refs[0]),x=>x.basis.interpretation+='!',x=>x.basis.condition+='!',x=>x.basis.limit+='!']){
+  if(ids.length===1){const bad=structuredClone(raw);mutate(bad.chapters.career.paragraphs.growth);A.throws(()=>W.restoreEvidence(bad,q));neg++;}
+ }
+ for(const mutate of [x=>delete x.task.chapters.career.topics.growth[h.KEY],x=>x.task.chapters.career.topics.growth[h.KEY].text='가짜',x=>x.task.chapters.career.topics.growth.sourceOwnedCareerGrowth.text='가짜',x=>x.source[proof.sourceRefs[0]].traditionalMeaning+='!',x=>x.source[proof.sourceRefs[1]].tenGod='정재']){
+  const bad=structuredClone(c);mutate(bad);A(P.inspect(q,bad,s).length);neg++;
+ }
+ for(const v of [false,1,null]){A.throws(()=>W.compile({...q,[h.FLAG]:v}));neg++;}
+ A(!h.qualify({...p,qaCoreReaderPreview:true}));A.throws(()=>W.compile({...q,qaCoreReaderPreview:true}));neg++;
+}
+for(const question of ['적금을 유지할지 대출을 상환할지 고민입니다.','새로운 기술을 배울지 기존 일을 유지할지 고민입니다.']){
+ const p=setup({...fix.INPUT,readerDecision:question},['career']);
+ A(!h.qualify(p));A.throws(()=>W.compile({...p,[h.FLAG]:true}));neg++;
+}
+(async()=>{
+ const qual=h.qualify;h.qualify=()=>false;let old;try{old=await fix.rehearse();}finally{h.qualify=qual;}const cur=await fix.rehearse();
+ const O=structuredClone(old.result.report),C=structuredClone(cur.result.report),oc=O.sections.find(x=>x.id==='career'),cc=C.sections.find(x=>x.id==='career'),i=cc.bodyTopics.indexOf('growth');
+ A.notEqual(cc.body[i],oc.body[i]);A.deepEqual(cc.evidence,oc.evidence);cc.body[i]=oc.body[i];A.deepEqual(C,O);A.deepEqual(cur.result.qa,old.result.qa);
+ let count=0;for(let j=0;j<cur.checkpoints.length;j++){const a=structuredClone(old.checkpoints[j]),b=structuredClone(cur.checkpoints[j]);const ac=a.sections.find(s=>s.id==='career'),bc=b.sections.find(s=>s.id==='career');if(bc){bc.body[bc.bodyTopics.indexOf('growth')]=ac.body[ac.bodyTopics.indexOf('growth')];count++;}A.deepEqual(b,a);}A.equal(count,1);
+ A.equal(cur.actualModelCalls,0);A.equal(cur.merchantCalls,0);A.equal(cur.result.status,'ready');A.deepEqual(cur.result.qa.warnings,[]);A.deepEqual(cur.result.report.finalJudgment,old.result.report.finalJudgment);
+ const oldResume=old.checkpoints.slice(0,3);let calls=0;await A.rejects(()=>R('report-server-contract').generate(cur.fixture,async()=>{calls++;throw Error('never')},()=>{},()=>{},oldResume,{paidWholeNatalContext:true,enforceBuyerRoute:true}),/NATIVE_CAREER_GROWTH_ROW_DRIFT/);A.equal(calls,0);
+ console.log('PASS',pos,'strict rows',neg,'negative scope/source/wire/schema', 'actual whole only growth body and 1 checkpoint', 'exact QA/summary/coverage, stale resume rejected no callback');
+})().catch(e=>{console.error(e);process.exitCode=1});

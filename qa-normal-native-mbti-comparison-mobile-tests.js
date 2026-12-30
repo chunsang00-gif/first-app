@@ -71,7 +71,7 @@ function vmOutput(report,standalone=false){
    assert(html.slice(html.indexOf('id="final"')).includes('<p>'+escapeHtml(line)+'</p>'));
   }
  }
- const countLine='위 숫자는 실제 작성된 항목 수입니다. 무료 풀이에 없는 새로운 유료 해석이 그만큼 있다는 뜻은 아닙니다.';
+ const countLine='위 숫자는 전체 풀이 항목 수입니다. 무료 풀이와 일부 내용이 겹치므로 모두 새로운 유료 해석이라는 뜻은 아닙니다.';
  const match=markup=>markup.match(/<p class="[^"]*report-value-disclosure[^"]*">([^<]*)<\/p>/)?.[1];
  const disclosure=match(html);assert(disclosure);if(gate.pass)assert.equal(match(target.innerHTML),disclosure);
  assert(html.includes(countLine));if(gate.pass)assert(target.innerHTML.includes(countLine));

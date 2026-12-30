@@ -4,7 +4,8 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {createHash}=require('node:crypto'),{spawnSync}=require('node:child_process');
 const repo=__dirname;
 const checks=[
- {id:'offline-suite',command:'npm',args:['test']},
+ // CI's real 298-command run exceeded 10min; keep a bounded 20min budget
+ {id:'offline-suite',command:'npm',args:['test'],timeout:1200000},
  {id:'app-http-smoke',command:'npm',args:['run','smoke']}
 ];
 const browserId='app-chromium-emulation';
@@ -68,7 +69,7 @@ function run(){
   if(item.hold){rows.push({id:item.id,status:'hold',reason:item.hold});continue;}
   const log=path.join(dir,item.id+'.log'),fd=fs.openSync(log,'wx',0o600);
   let done;
-  try{done=spawnSync(item.command,item.args,{cwd:repo,env:item.env||env,stdio:['ignore',fd,fd],timeout:600000});}
+  try{done=spawnSync(item.command,item.args,{cwd:repo,env:item.env||env,stdio:['ignore',fd,fd],timeout:item.timeout??600000});}
   finally{fs.closeSync(fd);}
   rows.push({id:item.id,status:done.status===0?'pass':'fail',
    exitCode:done.status,signal:done.signal||null,executionError:done.error?.code||null,log:path.basename(log)});
@@ -85,6 +86,8 @@ function run(){
 }
 function selfTest(){
  const assert=require('node:assert/strict');
+ assert.equal(checks.find(c=>c.id==='offline-suite').timeout,1200000,'large checked-in npm suite needs bounded 20-minute budget');
+ assert.equal(checks.find(c=>c.id==='app-http-smoke').timeout,undefined,'HTTP timeout stays unchanged');
  const env=isolatedEnv({PATH:'/bin',OPENAI_API_KEY:'x',REPORT_MODEL_URL:'x',TOSS_SECRET_KEY:'x',RENDER_API_KEY:'x',NODE_OPTIONS:'x',NPM_TOKEN:'x'},'/tmp/fake');
  for(const k of ['OPENAI_API_KEY','REPORT_MODEL_URL','TOSS_SECRET_KEY','RENDER_API_KEY','NODE_OPTIONS','NPM_TOKEN'])
   assert(!Object.hasOwn(env,k));

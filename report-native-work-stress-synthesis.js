@@ -22,13 +22,30 @@ function build(q){
  const id=work?'career':'stress',plan=G.preflight(p),body={stage:'body',facts:p,requestedSections:[id],analysisGuidance:{...G.forRequest([id],p.person.mbti),editorialBlueprint:{[id]:plan[id]}}};
  let c=W.compile(body),tasks=c.task.chapters[id].topics;
  let proofs=work?{growth:tasks.growth.sourceOwnedCareerGrowth}:{trigger:tasks.trigger.sourceOwnedStressConditionalReader,response:tasks.response.sourceOwnedStressConditionalReader};
+ let currentNativeStressHeader=false;
  // Accept the complete exact old or complete exact native delivered pair,
  // never a mixture. Legacy exact summary behavior is preserved.
+ if(work){
+  const helper=R('report-native-career-growth-reader'),req={...body,paidCompactDomainContext:true};
+  if(helper.qualify(req)){
+   const native=W.compile({...req,[helper.FLAG]:true}),nt=native.task.chapters.career.topics,np={growth:nt.growth[helper.KEY]};
+   if(np.growth&&exactDelivered(q,id,'growth',np.growth,native.source)){c=native;tasks=nt;proofs=np;}
+  }
+ }
  if(!work&&R('report-native-stress-reader').qualify(body)){
   const native=W.compile({...body,paidNativeStressReader:true}),nt=native.task.chapters.stress.topics,np={trigger:nt.trigger.sourceOwnedNativeStressReader,response:nt.response.sourceOwnedNativeStressReader};
-  if(Object.entries(np).every(([t,x])=>x&&exactDelivered(q,id,t,x,native.source))){c=native;tasks=nt;proofs=np;}
+  if(Object.entries(np).every(([t,x])=>x&&exactDelivered(q,id,t,x,native.source))){
+   const h=R('report-native-stress-reader').effectiveHeader({...body,paidNativeStressReader:true},native.task.chapters.stress,native.source),delivered=sections.find(s=>s.id==='stress'),legacy=R('report-paid-stress-reader').header(nt);
+   if(delivered?.title===h.title&&delivered?.keyJudgment===h.keyJudgment)currentNativeStressHeader=true;
+   else if(delivered?.title!==legacy?.title||delivered?.keyJudgment!==legacy?.keyJudgment)return null;
+   c=native;tasks=nt;proofs=np;
+  }
  }
  if(Object.entries(proofs).some(([t,x])=>!x||!exactDelivered(q,id,t,x,c.source)))return null;
+ if(!work&&!currentNativeStressHeader){
+  const h=R('report-paid-stress-reader').header(tasks),delivered=sections.find(s=>s.id==='stress');
+  if(delivered?.title!==h?.title||delivered?.keyJudgment!==h?.keyJudgment)return null;
+ }
  const related=R('report-paid-reader-question-domain').locateDelivered(q.completedReport)?.related;
  if(related?.chapterId!==id||related?.topicId!==(work?'growth':'response'))return null;
  if(work){if(!R('report-paid-career-growth-reader').delivered(p,sections,plan)||!eq(proofs.growth.sourceRefs,['natal.hour.hidden.丁','natal.year.hidden.丙'])||proofs.growth.observedLearningOutcome!==false||proofs.growth.observedWorkOutcome!==false)return null;}
@@ -44,7 +61,7 @@ function build(q){
  return {kind:'source-owned-native-work-stress-synthesis-v1',question,domain:id,sourceRefs:Object.values(proofs).flatMap(x=>x.sourceRefs),...(kst?{kstHeadlines:kst}:{}),
  coverHeadline:kst?.coverHeadline??(work?'지금 일과 새 기술을 살펴볼 조건':'휴식과 계속하기를 살펴볼 조건'),coverDescription:work?'지금 하는 일과 새 기술을 배우는 방법을 구별해 읽은 사주 풀이입니다. 실제 직무와 학습 조건에 따라 선택은 달라질 수 있습니다.':'처음 맡은 일과 새로 더해진 요구, 이해하기 어려운 내용을 구별해 읽은 사주 풀이입니다. 실제 스트레스 정도와 원인은 따로 살펴야 합니다.',
  finalHeadline:kst?.finalHeadline??(work?'지금 일과 새 기술의 배움 조건':'부담이 어디에서 늘었는지 살펴볼 때'),body:[text],
- closingQuestion:work?'실제로 어떤 업무를 하고 있고 어떤 기술을 새로 배우려는지, 배울 시간과 도움을 받을 수 있는지를 확인하면 두 선택을 더 구체적으로 비교할 수 있습니다.':'부담이 늘어난 때의 상황과 지금 맡아야 할 일을 구별해 보면 어느 선택을 검토할지에 필요한 실제 조건을 더 알 수 있습니다.',
+ closingQuestion:work?'실제로 어떤 업무를 하고 있고 어떤 기술을 새로 배우려는지, 배울 시간과 도움을 받을 수 있는지를 확인하면 두 선택을 더 구체적으로 비교할 수 있습니다.':currentNativeStressHeader?'부담이 늘기 시작한 때에 무슨 일이 있었는지, 지금 맡고 있는 일은 무엇인지부터 나눠 생각해 보세요. 쉬는 것과 계속하는 것 중 어느 쪽을 검토할지 판단할 때 도움이 될 수 있습니다.':'부담이 늘어난 때의 상황과 지금 맡아야 할 일을 구별해 보면 어느 선택을 검토할지에 필요한 실제 조건을 더 알 수 있습니다.',
  strengths:work?['받은 설명과 실제 작업 결과를 대조하면 배울 부분을 구체적으로 찾는 데 도움이 됩니다.']:['처음부터 맡기로 한 일과 새 부탁을 나누어 보면 무엇부터 확인할지 분명해질 수 있습니다.'],
  watchouts:work?['시범을 따라 할 수 있다고 처음 접하는 예제까지 이해했다고 볼 수는 없습니다.']:['부담의 원인을 알지 못한 채 새로 들어온 모든 요구까지 맡기로 했다고 가정하지 않는 편이 좋습니다.'],
  additionalPaidTopic:false,independentPaidValueApproved:false,observedCustomerChoice:false,actualWorkOutcomeVerified:false,actualHealthStateVerified:false,saleApproved:false};

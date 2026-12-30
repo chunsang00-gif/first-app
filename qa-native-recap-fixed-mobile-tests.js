@@ -99,7 +99,7 @@ function renderVM(report,expectation){
    for(const [i,text] of c.body.entries())assert(x.includes(win.REPORT_READER_EXPORT.readerParagraphHtml(text,c.bodyLabels[i],true)));
    assert(!x.includes(report.sections.find(s=>s.id==='saju_core').body[0]));
   }
-  assert(x.includes('무료 풀이에 없는 새로운 유료 해석이 그만큼 있다는 뜻은 아닙니다.'));
+  assert(x.includes('위 숫자는 전체 풀이 항목 수입니다. 무료 풀이와 일부 내용이 겹치므로 모두 새로운 유료 해석이라는 뜻은 아닙니다.'));
  }
  return {raw,html};
 }

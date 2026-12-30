@@ -47,7 +47,7 @@ function section(s,hasMbti,report,choiceLinks,gate){
  const selfReportedQuestion=questionOwner&&typeof report?.meta?.readerDecision==='string'
   ?report.meta.readerDecision.trim():'';
  const customerQuestionHtml=selfReportedQuestion?
-  `<div class="reader-decision-note"><small>내가 직접 입력한 고민</small><p>${esc(selfReportedQuestion)}</p><small>직접 작성한 질문이며, 사주로 알아낸 사실은 아닙니다.</small></div>`:'';
+  `<div class="reader-decision-note"><small>내가 직접 입력한 고민</small><p>${esc(selfReportedQuestion)}</p><small>직접 적어 주신 고민입니다. 사주로 알아낸 내용은 아닙니다.</small></div>`:'';
 
  return `<section class="section detail-section ${theme[2]}" id="detail-${esc(s.id)}" data-report-id="${esc(s.id)}"><header class="detail-head"><div><h2>${esc(chapterTitle)}</h2>${readerProjected?`<h3>${esc(s.title)}</h3>`:chapterSubtitle}</div>${character?`<div class="detail-symbol" aria-hidden="true">${character}</div>`:''}</header>${customerQuestionHtml}${judgment?paragraph(judgment):''}<div class="detail-copy">${blocks.map(({text,index,freeRecap,repeat})=>freeRecap?`<details class="copy-block free-month-recap" id="topic-${esc(s.id)}-${index}"><summary>기존 무료 설계의 출생월 설명 · 별도 유료 가치로 보지 않음</summary>${topicParagraph(text,index)}</details>`:`<div class="copy-block" id="topic-${esc(s.id)}-${index}">${repeat?`<small class="meta annual-repeat-note">${esc(repeat)}</small>`:''}${topicParagraph(text,index)}</div>`).join('')}</div></section>`;
 }
@@ -92,7 +92,7 @@ function render(report,target){
  const chapters=(report.sections||[]).filter(s=>s?.id&&Array.isArray(s.body)&&s.body.some(x=>typeof x==='string'&&x.trim()));
  const choiceLinks=window.REPORT_BUYER_QUESTION_LINKS?.locateDelivered(report)||null;
  const choiceShortcut=choiceLinks?
-  `<aside class="report-question-guide" data-share-exclude><strong>내가 적은 고민, 관련 풀이 바로가기</strong><p>입력한 고민과 실제 문장의 조건이 연결된 경우에만 관련 분야 바로가기를 표시합니다.</p><div class="report-question-guide-links">${choiceLinks.coreAnswer?`<a href="#topic-saju_core-${choiceLinks.coreAnswer.topicIndex}">출생시간에서 추가된 선택 풀이</a>`:''}${choiceLinks.decisionChapterId?'<a href="#detail-decision">선택·결정 풀이</a>':''}${choiceLinks.related?`<a href="#topic-${esc(choiceLinks.related.chapterId)}-${choiceLinks.related.topicIndex}">관련 분야의 세부 풀이</a>`:''}</div><small>내가 입력한 질문은 출생자료가 아니며, 이동한 풀이가 어느 선택의 성공을 보장한다는 뜻도 아닙니다.</small></aside>`:'';
+  `<aside class="report-question-guide" data-share-exclude><strong>내 고민과 관련된 풀이</strong><p>아래에서 고민과 관련된 풀이를 바로 읽을 수 있습니다.</p><div class="report-question-guide-links">${choiceLinks.coreAnswer?`<a href="#topic-saju_core-${choiceLinks.coreAnswer.topicIndex}">태어난 시간으로 더 살펴본 선택</a>`:''}${choiceLinks.decisionChapterId?'<a href="#detail-decision">선택·결정 풀이</a>':''}${choiceLinks.related?`<a href="#topic-${esc(choiceLinks.related.chapterId)}-${choiceLinks.related.topicIndex}">고민에 대한 자세한 풀이</a>`:''}</div><small>직접 적어 주신 고민입니다. 사주만으로 어느 선택이 잘될지 알 수는 없습니다.</small></aside>`:'';
  const quickLinks=[['saju_core','⌂','기본'],['mbti_contradiction','♙','성격'],['relationship','♡','관계'],['career','▣','일·직업'],['money','◎','재물'],['stress','◇','스트레스'],['year_2027','▥','2027년']]
   .filter(([id])=>chapters.some(s=>s.id===id));
  const integrated=(report.sections||[]).find(s=>s.id==='integrated_judgment');
@@ -105,7 +105,7 @@ function render(report,target){
 <h1 class="hero-name">${esc(name||'당신')}<small>님</small></h1>
 <div class="hero-badges">${hasMbti?`<span class="mbti-badge">${esc(mbti)}</span>`:''}<span class="zodiac-badge">${window.CHARACTER_ASSETS.badge(report,input)}${esc(animal)}</span></div>
 <h2 class="hero-quote">${esc(cover.headline||integrated?.title||first?.title||integrated?.keyJudgment||'')}</h2><p class="hero-description">${esc(cover.description||integrated?.keyJudgment||first?.keyJudgment||'')}</p>
-${deliveredTopics===null?'':`<p class="meta report-delivered-scope">실제로 작성된 분석: ${deliveredChapters}개 장 · 세부 풀이 ${deliveredTopics}개${alreadyFreeTopics?' · 그중 출생월 복습 '+alreadyFreeTopics+'개':''}</p><p class="meta">위 숫자는 실제 작성된 항목 수입니다. 무료 풀이에 없는 새로운 유료 해석이 그만큼 있다는 뜻은 아닙니다.</p><p class="meta report-value-disclosure">${esc(disclosure)}</p>`}
+${deliveredTopics===null?'':`<p class="meta report-delivered-scope">실제로 작성된 분석: ${deliveredChapters}개 장 · 세부 풀이 ${deliveredTopics}개${alreadyFreeTopics?' · 그중 출생월 복습 '+alreadyFreeTopics+'개':''}</p><p class="meta">위 숫자는 전체 풀이 항목 수입니다. 무료 풀이와 일부 내용이 겹치므로 모두 새로운 유료 해석이라는 뜻은 아닙니다.</p><p class="meta report-value-disclosure">${esc(disclosure)}</p>`}
 </div>
 <div class="hero-character" aria-label="사주 결과 캐릭터">${window.CHARACTER_ASSETS.hero(report,input)}</div>
 </div>

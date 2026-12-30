@@ -275,6 +275,7 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
   throw Error('NATIVE_BUYER_WRITER_NOT_GENERATION_OPTION');
  if(options!=null&&['paidNativeEarningReader','paidNativeWorkstyleReader'].some(k=>k in Object(options)))
   throw Error('NATIVE_DOMAIN_WRITER_NOT_GENERATION_OPTION');
+ if(options!=null&&'paidNativeCareerGrowthReader' in Object(options))throw Error('NATIVE_CAREER_GROWTH_NOT_GENERATION_OPTION');
  if(options!=null&&'paidNativeNonbuyerMoneyReader' in Object(options))
   throw Error('NATIVE_NONBUYER_MONEY_WRITER_NOT_GENERATION_OPTION');
  if(options!=null&&'paidNativeRelationshipSingletonReader' in Object(options))
@@ -644,6 +645,7 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
   if(options.enforceBuyerRoute===true&&req.requestedSections.includes('money')&&
      require('./report-native-nonbuyer-money-reader').qualify(req))
    req={...req,paidNativeNonbuyerMoneyReader:true};
+  if(options.enforceBuyerRoute===true&&req.requestedSections.includes("career")&&require("./report-native-career-growth-reader").qualify(req))req={...req,paidNativeCareerGrowthReader:true};
   return req;
  };
  const assertNativeDomainRows=(req,sections)=>{
@@ -806,7 +808,7 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
  // before the next callback and when a current checkpoint is read.
  const assertNativeNewRows=(req,sections)=>{
   if(!req)return;
-  const readers=[['paidNativeNonbuyerMoneyReader','./report-native-nonbuyer-money-reader'],['paidNativeRelationshipSingletonReader','./report-native-relationship-singleton-reader']]
+  const readers=[['paidNativeNonbuyerMoneyReader','./report-native-nonbuyer-money-reader'],['paidNativeRelationshipSingletonReader','./report-native-relationship-singleton-reader'],['paidNativeCareerGrowthReader','./report-native-career-growth-reader']]
    .filter(([flag])=>Object.hasOwn(req,flag));
   if(!readers.length)return;
   const c=require('./report-generation-request').compile(req);
@@ -1071,7 +1073,7 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
   const mbtiOmissionRequest=ordinaryMbtiOmission&&ids.includes('mbti_contradiction')?structuredClone(bodyRequest):null;
   const additionalRequest=bodyRequest.paidNativeRelationshipPairReader===true||bodyRequest.paidNativeRelationshipExpressionReader===true||bodyRequest.paidNativeAnnualDomainReader===true?structuredClone(bodyRequest):null;
   const stressRequest=bodyRequest.paidNativeStressReader===true?structuredClone(bodyRequest):null;
-  const newRowsRequest=bodyRequest.paidNativeNonbuyerMoneyReader===true||bodyRequest.paidNativeRelationshipSingletonReader===true?structuredClone(bodyRequest):null;
+  const newRowsRequest=bodyRequest.paidNativeCareerGrowthReader===true||bodyRequest.paidNativeNonbuyerMoneyReader===true||bodyRequest.paidNativeRelationshipSingletonReader===true?structuredClone(bodyRequest):null;
   const modelResult=await callModel(bodyRequest);
   let result=validateBatch(enforceAnnualEvidenceLimits(modelResult,editorialBlueprint,packet),ids);
   assertBatchFactual(result,ids);
