@@ -1,7 +1,7 @@
 'use strict';
 // Operator-only, keyless editorial preview. No payment, provider, job,
 // persistence, publication, production report, or customer entitlement.
-const domain=require('./report-v6-domain-writer-task');
+const registry=require('./report-v6-typed-writer-task');
 const {topics}=require('./report-outline');
 const chapterNames={
  saju_core:'기본 기질',mbti_contradiction:'성격 유형과 사주',decision:'선택과 결정',
@@ -21,7 +21,7 @@ const labels={
 };
 const statusNames={
  'authored-pending':'초안 작성 · 편집 검수 대기',
- 'supported-unwritten':'계산 근거 확인 · 원고 미작성',
+ 'supported-unwritten':'풀이 근거 확인 · 원고 미작성',
  'normal-state-limits':'일반 생성 범위 제한',
  'normal-topic-without-two-source-thesis':'일반 후보 · 두 출처 원고 대상 아님',
  'outside-v6-domain-registry':'이번 원고 작업 범위 밖',
@@ -33,7 +33,7 @@ const authorFields=['title','paragraphs','question','readerLimit'];
 const plain=x=>!!x&&typeof x==='object'&&!Array.isArray(x)&&[Object.prototype,null].includes(Object.getPrototypeOf(x));
 const exactKeys=(x,keys)=>plain(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
 const within=(s,max)=>typeof s==='string'&&s.trim().length>0&&Buffer.byteLength(s,'utf8')<=max&&!/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(s);
-const noInternalRefs=s=>!/(?:natal\.|fortune\.|person\.mbti|sourceOwnedInterpretiveThesis|sourceElementRelation|sourceDecisionContrast|sourceRefs|taskBinding|proofBinding)/i.test(s);
+const noInternalRefs=s=>!/(?:natal\.|fortune\.|facts\.|person\.mbti|sourceOwned[A-Za-z]*|sourceElementRelation|sourceDecisionContrast|sourceRefs|taskBinding|proofBinding|sourceProofSha256|bodySha256|proofKind|profileBinding)/i.test(s);
 function authoredShape(x){
  return exactKeys(x,authorFields)&&within(x.title,360)&&Array.isArray(x.paragraphs)&&x.paragraphs.length>=1&&x.paragraphs.length<=8&&
    x.paragraphs.every(v=>within(v,7200))&&within(x.question,2400)&&within(x.readerLimit,2400)&&
@@ -45,14 +45,14 @@ function compose(packet,authors){
   if(!authors.every(a=>exactKeys(a,expectedFields)&&within(a.chapter,80)&&within(a.topic,80)&&
     typeof a.taskBinding==='string'&&/^[a-f0-9]{64}$/.test(a.taskBinding)&&authoredShape(a.authored)))return null;
   if(Buffer.byteLength(JSON.stringify(authors),'utf8')>200000)return null;
-  const built=domain.build(packet);if(!built)return null;
+  const built=registry.build(packet);if(!built)return null;
   const authoredByKey=new Map(),taskByKey=new Map(built.tasks.map(t=>[t.chapter+'.'+t.topic,t]));
   for(const a of authors){
    const key=a.chapter+'.'+a.topic;
    if(authoredByKey.has(key))return null;
    const task=taskByKey.get(key);
    if(!task||task.taskBinding!==a.taskBinding)return null;
-   const candidate=domain.validateCandidate(packet,domain.candidateFor(task,a.authored));
+   const candidate=registry.validateCandidate(packet,registry.candidateFor(task,a.authored));
    if(!candidate||candidate.editorialStatus!=='awaiting-independent-semantic-language-review'||candidate.saleApproved!==false)return null;
    authoredByKey.set(key,candidate);
   }
@@ -71,7 +71,7 @@ function compose(packet,authors){
      row.authored=structuredClone(candidate.authored);
      row.candidateBinding=candidate.candidateBinding;
      const proof=candidate.task.proof;
-     row.sourceNotes={sources:proof.sourceRoles.map(s=>({position:locations[s.position]??'출생 위치',
+     row.sourceNotes=candidate.task.sourceNotes?structuredClone(candidate.task.sourceNotes):{sources:proof.sourceRoles.map(s=>({position:locations[s.position]??'출생 위치',
       meaning:roleMeaning(s.traditionalMeaning)})),relationship:directionNames[proof.relation.elementalDirection],
       priorityAssessed:false,strengthAssessed:false,observedBehavior:false,realizedOutcome:false};
      row.editorialStatus=candidate.editorialStatus;
@@ -107,7 +107,7 @@ function render(packet,authors){
   return '<article class="draft"><h3>'+escape(r.authored.title)+'</h3>'+status+
    r.authored.paragraphs.map(p=>'<p>'+escape(p)+'</p>').join('')+
    '<h4>스스로 확인해 볼 질문</h4><p>'+escape(r.authored.question)+'</p><h4>풀이의 한계</h4><p>'+escape(r.authored.readerLimit)+'</p>'+
-   '<details><summary>계산 근거와 해석 범위</summary><ol>'+r.sourceNotes.sources.map(s=>'<li>'+roleNote(s)+'</li>').join('')+
+   '<details><summary>풀이 근거와 해석 범위</summary><ol>'+r.sourceNotes.sources.map(s=>'<li>'+roleNote(s)+'</li>').join('')+
    '</ol><p>'+escape(r.sourceNotes.relationship)+'</p><p>강약·우선순위·실제 경험과 결과는 확인하지 않았습니다.</p></details></article>';
  };
  return '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; style-src &apos;unsafe-inline&apos;; base-uri &apos;none&apos;; form-action &apos;none&apos;"><meta name="viewport" content="width=device-width, initial-scale=1"><title>사주 × MBTI 원고 검수용</title>'+
