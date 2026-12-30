@@ -249,17 +249,30 @@ async function v6PreviewHandler(req,res){
  let value;
  try{value=await readV6PreviewBody(req)}
  catch(code){return json(res,code==='too-large'?413:400,{status:'blocked',code:code==='too-large'?'PREVIEW_TOO_LARGE':'INVALID_JSON'})}
- if(!v6Plain(value)||Object.keys(value).some(k=>!['analysisInput','authors','buyerContext'].includes(k))||!Object.hasOwn(value,'analysisInput')||!Object.hasOwn(value,'authors')||
-    !v6Plain(value.analysisInput)||!Array.isArray(value.authors)||value.authors.length>35||
+ const fixtureMode=v6Plain(value)&&Object.hasOwn(value,'reviewedFixture');
+ const fixture=fixtureMode?require('./report-v6-coherent-fixture'):null;
+ if(!v6Plain(value)||!Object.hasOwn(value,'analysisInput')||
+    (fixtureMode?(Object.keys(value).length!==2||value.reviewedFixture!==fixture.fixtureId||!fixture.shape(value.analysisInput)):
+      (Object.keys(value).some(k=>!['analysisInput','authors','buyerContext'].includes(k))||!Object.hasOwn(value,'authors')||
+       !Array.isArray(value.authors)||value.authors.length>35))||
+    !v6Plain(value.analysisInput)||
     Object.keys(value.analysisInput).some(k=>!V6_INPUT_FIELDS.has(k))||
     (Object.hasOwn(value.analysisInput,'mbti')&&typeof value.analysisInput.mbti!=='string'))
   return json(res,400,{status:'blocked',code:'INVALID_PREVIEW_REQUEST'});
  try{
   const input={...value.analysisInput};
   if(validateInput(input).length)return json(res,422,{status:'blocked',code:'INVALID_CALCULATION_INPUT'});
+  if(fixtureMode&&!fixture.exactInput(input))return json(res,422,{status:'blocked',code:'EDITORIAL_PREVIEW_UNAVAILABLE'});
   if(input.unknownBirthTime)input.birthTime='12:00';
   const packet=facts.build(input,2027);
   if(packet.status!=='ready')return json(res,422,{status:'blocked',code:'CALCULATION_UNAVAILABLE'});
+  if(fixtureMode){
+   const candidate=fixture.prepare(packet);
+   if(!candidate)return json(res,422,{status:'blocked',code:'EDITORIAL_PREVIEW_UNAVAILABLE'});
+   return json(res,200,{status:'editorial-preview',kind:candidate.kind,counts:candidate.counts,
+    editorialStatus:candidate.editorialStatus,saleApproved:false,verifiedDelivery:false,
+    completedNormalReport:false,additionalPaidTopicCount:0,html:candidate.html});
+  }
   const preview=require('./report-v6-editorial-preview'),candidate=preview.compose(packet,value.authors,value.buyerContext);
   if(!candidate||candidate.saleApproved!==false||candidate.verifiedDelivery!==false||
      candidate.completedNormalReport!==false||candidate.additionalPaidTopicCount!==0)
