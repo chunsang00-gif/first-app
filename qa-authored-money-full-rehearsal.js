@@ -42,6 +42,12 @@ function responseFor(p,s,summaryVariant){
    strengths:['일의 조건에서 이해와 변경 승인을 구별하는 관점'],
    watchouts:['공동 물품 사용과 반환 책임을 하나로 보는 경우'],
    routines:[],closingQuestion:'두 선택에 필요한 실제 금액과 비용을 확인했는지부터 판단할 수 있습니다.',afterClosingText:''};
+  // Ordinary authoring now binds exactly five synthesis fields. Echo only
+  // their proven schema enums; all other authored and hostile cover controls
+  // below still exercise the existing provider/final QA gates.
+  if(c.description.enum)response.cover.description=c.description.enum[0];
+  if(f.body.enum)response.finalJudgment.body=structuredClone(f.body.enum[0]);
+  if(f.closingQuestion.enum)response.finalJudgment.closingQuestion=f.closingQuestion.enum[0];
   const coverKeywordVariants={'cover-money-guarantee':'2027년 수입이 반드시 늘어납니다','cover-career-guarantee':'내년에는 승진이 확정됩니다','cover-relationship-guarantee':'2027년 결혼하게 됩니다','cover-safe-annual-keyword':'2027년 수입 확인 기준','cover-split-year-guarantee':'2027년. 수입이 반드시 늘어납니다','cover-split-year-safe':'2027년. 수입 확인 기준'};
   if(Object.hasOwn(coverKeywordVariants,summaryVariant))response.cover.keywords[2]=coverKeywordVariants[summaryVariant];
   if(summaryVariant==='one-sided')response.finalJudgment.body=['대출을 상환할 때는 수수료를 빼고 남길 금액과 기간을 먼저 확인합니다. 먼저 갚은 경우에는 늦게 갚은 경우와 실제 이자 차이를 별도로 확인하는 것이 기준입니다.'];
@@ -93,7 +99,7 @@ async function rehearse(summaryVariant='authored',reverse=false){
   };
   if(summaryVariant==='missing-buyer-answer'){
    await assert.rejects(()=>generate(input,callOpenAI,()=>{},b=>checkpoints.push(structuredClone(b)),[],{
-    paidWholeNatalContext:true,enforceBuyerRoute:true}),/PAID_MONEY_SAVINGS_LOAN_RESPONSE_REQUIRED/);
+    paidWholeNatalContext:true,enforceBuyerRoute:true}),/NATIVE_BUYER_SPENDING_REQUIRED_PARAGRAPH_MISSING/);
    assert.equal(calls,3);assert.equal(checkpoints.length,2);assert(!authoredSummary);
    assert.deepEqual(requests[2].chapters,['money','career']);
    return {kind:'missing-buyer-answer-regression',mockedProviderAttempts:calls,actualModelCalls:0,merchantCalls:0,requests,checkpoints};
@@ -110,4 +116,14 @@ async function rehearse(summaryVariant='authored',reverse=false){
  }
 }
 if(require.main===module)rehearse(process.argv[2]||'authored').then(x=>console.log(JSON.stringify(x,null,2))).catch(e=>{console.error(e);process.exitCode=1;});
-module.exports={rehearse,INPUT,responseFor};
+// Preserve the two deliberate open-summary failures as historical final-QA
+// controls. New ordinary synthesis rejects altered exact fields even earlier;
+// this private stub exists only to continue exercising the old final gate.
+async function rehearsePreservingHistoricalNegative(summaryVariant='authored',reverse=false){
+ if(!['one-sided','generic-both'].includes(summaryVariant))return rehearse(summaryVariant,reverse);
+ assert.equal(process.env.NODE_ENV,'test');
+ const summary=require('./report-paid-native-buyer-synthesis'),qualify=summary.qualify;
+ summary.qualify=()=>false;
+ try{return await rehearse(summaryVariant,reverse);}finally{summary.qualify=qualify;}
+}
+module.exports={rehearse:rehearsePreservingHistoricalNegative,INPUT,responseFor};

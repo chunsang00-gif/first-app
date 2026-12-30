@@ -108,4 +108,4 @@ if(require.main===module)(async()=>{
  console.log(JSON.stringify({ordinaryReports:4,questionOrders:2,originalFailures:2,postGateFallbacks:2,resumed:2,reopened:2,exactFields:true,actualModelCalls:0,saleApproved:false}));
 })().catch(e=>{console.error(e);process.exitCode=1});
 
-module.exports={run};
+module.exports={run,reopen};

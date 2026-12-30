@@ -5,7 +5,13 @@
 async function historical(fn){
  if(process.env.NODE_ENV!=='test'||Object.keys(process.env).some(k=>/^RENDER(?:_|$)|^(?:OPENAI|AZURE_OPENAI|ANTHROPIC|GOOGLE_API|GEMINI|AI_PROVIDER|LLM_PROVIDER|TOSS|REPORT_MODEL)(?:_|$)/.test(k)))throw Error('keyless environment required');
  const m=require('./report-native-fixed-reader'),previous=m.adapt;
+ const spending=require('./report-native-buyer-spending'),priorSpending=spending.qualify;
+ const summary=require('./report-paid-native-buyer-synthesis'),priorSummary=summary.qualify;
  m.adapt=(_request,result)=>({result,changed:[]});
- try{return await fn();}finally{m.adapt=previous;}
+ // The historical preview intentionally measures its pre-promotion baseline;
+ // its explicit preview scope must never be combined with ordinary authoring.
+ spending.qualify=()=>false;
+ summary.qualify=()=>false;
+ try{return await fn();}finally{m.adapt=previous;spending.qualify=priorSpending;summary.qualify=priorSummary;}
 }
 module.exports={historical};

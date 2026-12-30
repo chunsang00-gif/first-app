@@ -9,7 +9,10 @@ const files=['report-native-fixed-reader.js','report-career-teamwork-reader-v2.j
  'report-paid-career-decade-reading.js',
  'report-paid-interpretive-bridge.js','report-fact-bindings.js','report-calculation-integrity.js',
  'report-seasonal-evidence.js','report-stem-connections.js','report-branch-relations.js','report-reading-sample.js',
- 'report-paid-mbti-information-judgment-reader.js','report-paid-mbti-dimension.js'];
+ 'report-paid-mbti-information-judgment-reader.js','report-paid-mbti-dimension.js',
+ 'report-native-buyer-spending.js','report-paid-native-buyer-synthesis.js',
+ 'report-money-spending-reader-v2.js','report-paid-reader-question-domain.js',
+ 'report-paid-core-two-choice-value.js','report-paid-final-choice-application.js','report-kst-synthesis-headlines.js'];
 const read=fs.readFileSync;
 for(const name of files){
  try{

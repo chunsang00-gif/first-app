@@ -45,8 +45,17 @@ async function reopen(result){
  const money=r.report.sections.find(s=>s.id==='money');
  assert.deepEqual(usedPaths(money,'spending'),['natal.year.hidden.戊','natal.hour.hidden.己']);
  const spending=money.body[money.bodyTopics.indexOf('spending')];
- assert(spending.includes('적금을 유지하려면')&&spending.includes('긴급 지출'));
- assert(spending.includes('대출을 상환하려면')&&spending.includes('절약 이자')&&spending.includes('상환 뒤 남는 돈'));
+ // Ordinary source-owned native spending now uses exact canonical text;
+ // verify actual chart-derived ordered source proof rather than old free prose.
+ const spendingPrompt={stage:'body',facts:packet,requestedSections:['money'],
+  analysisGuidance:{editorialBlueprint:{money:require('./report-analysis-guidance').preflight(packet).money}}};
+ const compiledSpending=require('./report-generation-request').compile(spendingPrompt);
+ const spendingProof=require('./report-native-buyer-spending').build(packet,compiledSpending.task.chapters.money.topics.spending,compiledSpending.source);
+ assert(spendingProof);assert.equal(spending,spendingProof.text);
+ assert.equal(money.bodyLabels[money.bodyTopics.indexOf('spending')],spendingProof.label);
+ assert.deepEqual(usedPaths(money,'spending'),spendingProof.sourceRefs);
+ assert(spending.includes('적금을 유지하는 경우에는')&&spending.includes('생활비와 비상금'));
+ assert(spending.includes('대출을 상환하는 경우에는')&&spending.includes('중도상환 수수료')&&spending.includes('이자 절감액')&&spending.includes('생활에 필요한 현금'));
  assert(r.report.finalJudgment.body[0].includes('적금을 유지하려면')&&r.report.finalJudgment.body[0].includes('대출을 상환할 경우'));
  assert.deepEqual(r.qa.buyerChoiceFinalReview.blockingCodes,[]);
  assert.equal(r.qa.buyerChoiceFinalReview.semanticApproval,'not-assessed');

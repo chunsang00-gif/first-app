@@ -542,11 +542,13 @@ function compile(prompt){
  const relationshipClosenessPreview=relationshipClosenessReaderPreview(prompt);
  const teamworkPreview=teamworkReaderPreview(prompt);
  const spendingSummaryPreview=require('./report-money-spending-summary-v2').enabled(prompt);
+ const nativeBuyerSynthesis=require('./report-paid-native-buyer-synthesis').build(prompt);
  const coreHourPreview=coreHourReaderPreview(prompt);
  const workstylePreview=workstyleReaderPreview(prompt);
  const annualChangePreview=annualChangeReaderPreview(prompt);
  const moneyEarningPreview=moneyEarningReaderPreview(prompt);
  const moneySpendingPreview=moneySpendingReaderPreview(prompt);
+ const nativeBuyerSpending=require('./report-native-buyer-spending').enabled(prompt);
  if(prompt?.qaPressureBuyerRoutePreview===true)
   require('./report-qa-pressure-buyer-route').enabled(prompt);
  if(prompt?.paidCoreDepthV2===true&&
@@ -665,6 +667,7 @@ function compile(prompt){
   editorialGoal:prompt.rules?.finalEditingTask||null};
  const payload={version:'evidence-first-v1',stage:prompt.stage,targetYear:prompt.facts.targetYear,source,task};
  if(spendingSummaryPreview)task.qaMoneySpendingSummaryV2=require('./report-money-spending-summary-v2').build(prompt);
+ if(nativeBuyerSynthesis)task.sourceOwnedBuyerSynthesis=nativeBuyerSynthesis;
  if(prompt.stage==='body'){
   // Join each reader question to EXACT source rows permitted by the SAME
   // allowedRefs() used by the response schema. Previously each topic
@@ -1195,8 +1198,14 @@ function compile(prompt){
      const candidate=require('./report-money-spending-reader-v2').build(prompt.facts,selected,source);
      if(candidate)selected.qaMoneySpendingReaderV2=candidate;
     }
+    if(nativeBuyerSpending&&scoped.chapterId==='money'&&scoped.topicId==='spending'){
+     const candidate=require('./report-native-buyer-spending').build(prompt.facts,selected,source);
+     if(candidate)selected.sourceOwnedBuyerSpendingReader=candidate;
+    }
    }
   }
+  if(nativeBuyerSpending&&!task.chapters.money?.topics?.spending?.sourceOwnedBuyerSpendingReader)
+   throw Error('NATIVE_BUYER_SPENDING_PROOF_REQUIRED');
   if(task.chapters.stress){
    const stressReader=require('./report-paid-stress-reader');
    for(const [id,topic] of Object.entries(task.chapters.stress.topics)){
@@ -1324,6 +1333,8 @@ function schema(prompt,transport){
    result.properties.finalJudgment.properties.body.enum=[candidate.body];
    result.properties.finalJudgment.properties.closingQuestion.enum=[candidate.closingQuestion];
   }
+  if(payload.task.sourceOwnedBuyerSynthesis)
+   require('./report-paid-native-buyer-synthesis').bindSchema(result,payload.task.sourceOwnedBuyerSynthesis);
   return result;
  }
  const result=structuredClone(transport),ids=Object.keys(payload.source);
@@ -1460,6 +1471,24 @@ function schema(prompt,transport){
        fixed.kind!=='verified-money-spending-reader-v2'||fixed.sourceRefs.length!==2||
        !fixed.sourceRefs.every(ref=>permitted.includes(ref)))
      throw Error('QA_MONEY_SPENDING_READER_V2_SCHEMA_DRIFT');
+    p.properties.label.enum=[fixed.label];p.properties.text.enum=[fixed.text];
+    basis.properties.refs.items.enum=[...fixed.sourceRefs];
+    basis.properties.refs.minItems=2;basis.properties.refs.maxItems=2;
+    for(const k of ['interpretation','condition','limit'])basis.properties[k].enum=[fixed[k]];
+   }
+   if(task.sourceOwnedBuyerSpendingReader){
+    const fixed=task.sourceOwnedBuyerSpendingReader;
+    const fresh=require('./report-native-buyer-spending').build(prompt.facts,task,payload.source);
+    if(chapterId!=='money'||topic!=='spending'||limited||!require('./report-native-buyer-spending').enabled(prompt)||
+       !require('node:util').isDeepStrictEqual(fresh,fixed)||
+       fixed.kind!=='verified-native-buyer-spending-v1'||fixed.sourceRefs.length!==2||
+       !fixed.sourceRefs.every(ref=>permitted.includes(ref)))
+     throw Error('NATIVE_BUYER_SPENDING_SCHEMA_DRIFT');
+    if(Array.isArray(slot.anyOf)){
+     if(slot.anyOf.length!==2||!slot.anyOf.some(x=>x.type==='null'))
+      throw Error('NATIVE_BUYER_SPENDING_EXPECTED_OPTIONAL_SLOT');
+     slot.anyOf=[p];
+    }
     p.properties.label.enum=[fixed.label];p.properties.text.enum=[fixed.text];
     basis.properties.refs.items.enum=[...fixed.sourceRefs];
     basis.properties.refs.minItems=2;basis.properties.refs.maxItems=2;
@@ -2935,6 +2964,8 @@ function restoreEvidence(value,prompt){
      value?.finalJudgment?.closingQuestion!==candidate.closingQuestion)
    throw Error('QA_SPENDING_SUMMARY_RESPONSE_DRIFT');
  }
+ if(payload?.task?.sourceOwnedBuyerSynthesis)
+  require('./report-paid-native-buyer-synthesis').assertResponse(value,payload.task.sourceOwnedBuyerSynthesis);
  if(!payload||prompt.stage!=='body')return value;
  const result=structuredClone(value);
  for(const id of prompt.requestedSections){
@@ -2995,6 +3026,9 @@ function restoreEvidence(value,prompt){
     throw Error('AI report service annual secondary day chapter header source mismatch');
   }
   chapter.evidence=[];
+  if(id==='money'&&payload.task.chapters.money?.topics?.spending?.sourceOwnedBuyerSpendingReader&&
+     chapter.paragraphs.spending==null)
+   throw Error('NATIVE_BUYER_SPENDING_REQUIRED_PARAGRAPH_MISSING');
   for(const [topic,p] of Object.entries(chapter.paragraphs)){
    // Prevent clearly invented adult history from a younger reader's draft
    // BEFORE paying for another batch or final synthesis.
@@ -3294,6 +3328,17 @@ function restoreEvidence(value,prompt){
         p.label!==fixed.label||p.text!==fixed.text||b.interpretation!==fixed.interpretation||
         b.condition!==fixed.condition||b.limit!==fixed.limit)
       throw Error('QA_MONEY_SPENDING_READER_V2_RESPONSE_MISMATCH');
+    }
+    if(task.sourceOwnedBuyerSpendingReader){
+     const fixed=task.sourceOwnedBuyerSpendingReader;
+     const fresh=require('./report-native-buyer-spending').build(prompt.facts,task,payload.source);
+     if(id!=='money'||topic!=='spending'||!require('./report-native-buyer-spending').enabled(prompt)||
+        !require('node:util').isDeepStrictEqual(fresh,fixed)||
+        fixed.kind!=='verified-native-buyer-spending-v1'||
+        !require('node:util').isDeepStrictEqual(b.refs,fixed.sourceRefs)||
+        p.label!==fixed.label||p.text!==fixed.text||b.interpretation!==fixed.interpretation||
+        b.condition!==fixed.condition||b.limit!==fixed.limit)
+      throw Error('NATIVE_BUYER_SPENDING_RESPONSE_MISMATCH');
     }
     if(task.buyerCurrentQuestion){
      const errors=require('./report-paid-reader-question-application')

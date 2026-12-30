@@ -22,7 +22,11 @@ const files=[
  'report-paid-interpretive-bridge.js','report-fact-bindings.js','report-calculation-integrity.js',
  'report-seasonal-evidence.js','report-stem-connections.js','report-branch-relations.js',
  'report-reading-sample.js',
- 'report-paid-mbti-information-judgment-reader.js','report-paid-mbti-dimension.js'
+ 'report-paid-mbti-information-judgment-reader.js','report-paid-mbti-dimension.js',
+ 'report-native-buyer-spending.js','report-paid-native-buyer-synthesis.js',
+ 'report-money-spending-reader-v2.js','report-paid-reader-question-domain.js',
+ 'report-paid-core-two-choice-value.js','report-paid-final-choice-application.js',
+ 'report-kst-synthesis-headlines.js'
 ];
 const sha=x=>crypto.createHash('sha256').update(x).digest('hex');
 function signature(input,env=process.env){
@@ -38,7 +42,7 @@ function signature(input,env=process.env){
    material.push([f,sha(fs.readFileSync(path.join(__dirname,f)))]);
  const model=String(env.REPORT_MODEL_URL||'').trim()?
   'external:'+String(env.REPORT_MODEL_URL).trim():'openai:'+String(env.REPORT_MODEL||'');
- return sha(JSON.stringify({format:'validated-body-v2-native-fixed-reader',input,model,material,targetYear:2027}));
+ return sha(JSON.stringify({format:'validated-body-v3-native-buyer-authoring',input,model,material,targetYear:2027}));
 }
 function resumeBatches(store,jobId,input,env=process.env){
  const record=store.loadCheckpoint(jobId);

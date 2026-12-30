@@ -269,6 +269,10 @@ function enforceAnnualEvidenceLimits(result,plans,packet){
  })};
 }
 async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{},resumeBatches=[],options={}){
+ // Native buyer wording is a derived internal request semantic, not a
+ // customer-supplied generation mode (including inherited/false values).
+ if(options!=null&&['paidNativeBuyerSpending','paidNativeBuyerSynthesis'].some(k=>k in Object(options)))
+  throw Error('NATIVE_BUYER_WRITER_NOT_GENERATION_OPTION');
  // Offline test-only compiler markers are not generation modes.
  // Refuse them before reading checkpoints, calculating a chart or calling any callback.
  if(options!=null&&'qaRelationshipClosenessReaderPreview' in Object(options))
@@ -695,7 +699,7 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
   requireSavingsLoanAnswer(ids,result.sections);
  };
  const drafts=[...restored,...await mapLimited(groups.slice(restored.length),async ids=>{
-  const bodyRequest=request(ids,{
+  let bodyRequest=request(ids,{
    stage:'body',priorSections:priorSections.slice(),
    priorChapterConclusions:priorSections.map(s=>({chapterId:s.id,judgment:s.keyJudgment,topicConclusions:s.topicConclusions})),
    crossChapterNoveltyRule:'rules.reusedEvidenceWithPriorConclusions에는 이 장에서 다시 사용하려는 계산 근거와 이전 장의 실제 설명이 있다. 같은 계산값을 재사용할 때 이전 결론을 분야 이름만 바꿔 반복하지 말고 해당 질문에서 새롭게 설명할 수 있는 한계 또는 별도 근거를 구분한다. rules.alreadyRepeatedNarrativeMotifs에 표시된 논지가 이전 두 장 이상에서 반복되었다면 이번 장에서는 같은 원인-행동 결론을 쓰지 않는다. 별도 계산 근거가 없으면 예측을 만들어내지 말고 해당 장의 판단 한계를 짧게 밝힌다. 아래 priorChapterConclusions는 이미 고객에게 제공될 해석이다. 이번 장의 핵심 판단과 각 문단의 행동 결론을 이전 장과 하나씩 대조하라. 논리·근거를 확인한다, 기준·책임을 정리한다 같은 결론을 금전·직업·관계에 반복해서 쓰지 마라. 동일한 결론만 도출되면 근거가 허용하는 범위를 설명하고, 새로운 성격이나 사건을 꾸며내지 마라.',
@@ -703,6 +707,11 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
    planningInstruction:'각 장에서 editorialBlueprint[id].anchorTopic을 반드시 완결된 문장으로 작성한다. activeTopicKeys에 없는 항목은 근거를 새로 만들어 채우지 않는다. use-primary 또는 use-verified-fallback으로 검증된 세부 항목 중 최소 하나를 반드시 완결된 문장으로 설명한다. 근거 없는 다른 세부 항목은 null로 생략한다. 장 전체를 null로 반환하지 않는다. 본문의 실제 근거를 확인할 수 없는 경우 독자의 성격이나 사건을 만들어내지 않는다. 각 장은 editorialBlueprint의 서로 다른 질문을 먼저 해결한다. 특히 editorialBlueprint[id].topicTasks의 세부 항목마다 서로 다른 질문·primaryEvidencePath·mode를 먼저 확인한다. mode가 use-verified-fallback이면 verifiedFallbackPaths의 실제 계산 근거만 제한적으로 해석한다. mode가 state-limits인 세부 항목은 출력 JSON에서 반드시 null로 비운다. 근거 부족 안내를 별도 문단으로 만들어 채우지 않는다. 단, 근거가 있는 필수 anchorTopic 문단은 빠뜨리지 않는다. 2027년 금전·일·관계 장은 editorialBlueprint[id].annualDomainEvidence.relevant를 반드시 확인한다. generationMode가 evidence-limit-only인 장은 생성 목록에서 제외된다. 제외된 장이나 항목을 대신 작성하거나 다른 장에 보충 설명으로 넣지 않는다. annualDomainEvidence.relevant가 false인 2027년 분야별 장은 출력 대상으로 선택하지 않는다. 없는 근거를 다른 장의 예언으로 대체하지 않는다. 같은 명리 계산값을 여러 항목에서 사용해도 같은 행동 결론을 재생산하면 안 된다. 근거가 약해서 state-limits로 지정된 세부 항목은 null로 생략한다. 그 한계를 별도 풀이 문단으로 반복하지 않는다. use-verified-fallback으로 확정된 항목에 한해서 verifiedFallbackPaths의 실제 존재하는 계산값만 사용한다. state-limits 항목은 보충 설명 없이 null로 비운다. negativeEvidence는 해당 충 관계가 계산되지 않았다는 뜻이지 모든 인간관계·연운의 변화가 없다는 뜻이 아니다. 대체 근거도 없으면 해당 세부 항목을 null로 두며 다른 항목에서 없는 근거를 보충하지 않는다. 근거가 없다고 성격이나 사건을 꾸며내지 않는다. 다른 장의 질문을 답하거나 논리·근거·책임 같은 표현을 분야만 바꾸어 반복하지 않는다.',
    editorialTask:'이 응답은 결제 고객에게 제공할 최종 본문 원고다. 각 topicPlan 질문에 계산된 근거가 실제로 답할 수 있는 부분을 먼저 선정하고, 해석의 이유·서로 다른 근거가 답하는 질문·해석에 도움이 되는 조건과 빠뜨리면 불리한 조건을 읽는 사람이 이해할 수 있도록 완결된 문장으로 설명한다. 계산되지 않은 갈등이나 상반된 성격은 만들어내지 않는다. 기본 성향 장에서는 계산값과 위치를 내부 evidence에 남기고 본문은 전문용어 없이 뜻과 이유를 충분히 설명한다. MBTI 장에서는 정보를 받아들이는 선호와 판단 선호가 만나는 조건을 분석하고 실제 성격을 측정했다고 주장하지 않는다. 돈은 수입·지출·위험, 직업은 역할·학습·조직, 관계는 친밀감·표현·갈등으로 서로 다른 질문에 답한다. 2027년은 계산된 세운과 대운을 해당 분야에 연결할 수 있을 때만 평소와 다른 점을 밝힌다. priorSections와 같은 반응이나 조언을 직업·돈·관계라는 명사만 바꾸어 반복하지 않는다. 유효한 새 해석이 없으면 지어내지 말고 그 질문에 답할 수 있는 근거만 정확히 제시한다. 일반적 계약서 확인이나 소통하라는 상투적 조언, 사용자 과거 경험의 창작은 금지한다. 선택된 bodyTopics의 원래 순서를 지키되 새 근거가 없는 질문을 억지로 채우지 않고 한 줄짜리 요약으로 분석을 대체하지 않고 한국어 문맥과 조사·서술어 호응을 점검한다. 별도 유료 재작성 호출은 하지 않는다.'
   });
+  // Internal ordinary spending writer selection is based on the exact
+  // unmarked request and canonical source proof, never on a caller option.
+  if(wholeNatal&&(JSON.stringify(ids)==='["money"]'||JSON.stringify(ids)==='["money","career"]')&&
+     require('./report-native-buyer-spending').qualify(bodyRequest))
+   bodyRequest=require('./report-instruction-audit').assert({...bodyRequest,paidNativeBuyerSpending:true});
   const nativeScope=wholeNatal&&ids.some(id=>id==="career"||id==="relationship");
   const nativeRequest=nativeScope?structuredClone(bodyRequest):null;
   const modelResult=await callModel(bodyRequest);
@@ -762,6 +771,10 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
  }
  const summaryPrompt={...base,stage:'synthesis',requestedSections:[],includeFinal:true,includeCover:true,completedReport:{meta,sections},rules:{...summaryRules,sections:[],returnOnlyRequestedSections:true,finalEditingTask:'완성된 장에서 가장 중요한 장점과 손해를 줄 수 있는 행동을 연결해 총평을 쓴다. 새로운 성격을 만들어내거나 장별 요약을 나열하지 않는다. 한계 안내는 총평 본문에 한 번만 쓴다.'+(wholeNatal?' ':' closingQuestion은 반드시 사람에 대한 결론으로 끝낸다. ')+' 같은 결론으로 도입·요약·마지막 문장을 세 번 쓰지 않는다. 실질적인 새 조언이 없으면 routines는 빈 배열로 반환한다. 억지로 교훈을 붙이지 않는다.'+(wholeNatal?' 고객이 두 선택을 적었고 본문에 각각 근거가 있다면 각 선택의 판단 기준을 한 가지씩 쓴다. 두 선택에 같은 기준을 붙이지 말고 본문에서 각 선택을 가르는 조건을 하나씩 대비한다. 총평 본문에서 쓴 기준을 마지막 문장이나 장점·주의점 목록에 되풀이하지 않는다. 마지막 문장은 판단 조건으로 끝내고 독자의 성격이나 능력이 확인된 것처럼 단정하지 않는다.':'')},output:{...base.output,requestedSections:[],cover:'required',finalJudgment:'required'}};
  onProgress({stage:'synthesis',completed:0,total:1});
+ // Only the actual delivered native spending row can authorize this
+ // deterministic summary wording; otherwise preserve the ordinary schema.
+ if(wholeNatal&&require('./report-paid-native-buyer-synthesis').qualify(summaryPrompt))
+  summaryPrompt.paidNativeBuyerSynthesis=true;
  require('./report-instruction-audit').assert(summaryPrompt);
  let summary=await callModel(summaryPrompt);
  const finalJudgment=wholeNatal?require('./report-paid-final-choice-application')
