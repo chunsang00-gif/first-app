@@ -77,6 +77,10 @@ jobs:
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-money-spending-preview-guard-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-money-spending-summary-v2-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-money-spending-v2-full-rehearsal-tests.js
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-career-teamwork-reader-v2-source-tests.js
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-career-teamwork-reader-v2-compiler-tests.js
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-teamwork-preview-guard-tests.js
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-career-teamwork-v2-full-rehearsal-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-v6-editorial-preview-http-tests.js
           CHROME_BIN="$(PLAYWRIGHT_BROWSERS_PATH=0 node -p "require('playwright').chromium.executablePath()")"
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test PLAYWRIGHT_MODULE=playwright CHROME_PATH="$CHROME_BIN" node qa-money-decision-context-v1-browser-tests.js
@@ -99,6 +103,8 @@ jobs:
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test PLAYWRIGHT_MODULE=playwright CHROME_PATH="$CHROME_BIN" node qa-core-hour-reader-v2-mobile-tests.js --full
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test PLAYWRIGHT_MODULE=playwright CHROME_PATH="$CHROME_BIN" node qa-money-spending-reader-v2-mobile-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test PLAYWRIGHT_MODULE=playwright CHROME_PATH="$CHROME_BIN" node qa-money-spending-reader-v2-mobile-tests.js --full
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test PLAYWRIGHT_MODULE=playwright CHROME_PATH="$CHROME_BIN" node qa-career-teamwork-reader-v2-mobile-tests.js
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test PLAYWRIGHT_MODULE=playwright CHROME_PATH="$CHROME_BIN" node qa-career-teamwork-reader-v2-mobile-tests.js --full
       - name: Offline suite and evidence status
         run: |
           node qa-ui-mobile-route-policy-tests.js

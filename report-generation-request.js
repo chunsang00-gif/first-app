@@ -501,7 +501,21 @@ function coreHourReaderPreview(prompt){
   throw Error('QA_CORE_HOUR_READER_V2_SCOPE_UNVERIFIED');
  return true;
 }
+function teamworkReaderPreview(prompt){
+ if(!prompt||!('qaTeamworkReaderPreview' in prompt))return false;
+ const ids=prompt.requestedSections,combined=Array.isArray(ids)&&ids.length===2&&ids[0]==='money'&&ids[1]==='career';
+ const alone=Array.isArray(ids)&&ids.length===1&&ids[0]==='career';
+ if(!Object.hasOwn(prompt,'qaTeamworkReaderPreview')||prompt.qaTeamworkReaderPreview!=='teamwork-reader-v2'||
+    process.env.NODE_ENV!=='test'||Object.keys(process.env).some(key=>/^(?:RENDER|OPENAI|AZURE_OPENAI|ANTHROPIC|GOOGLE_API|GEMINI|AI_PROVIDER|LLM_PROVIDER|REPORT_MODEL|TOSS)(?:_|$)/.test(key))||
+    prompt.stage!=='body'||!(alone||combined)||
+    [['qaWorkstyleReaderPreview','workstyle-reader-v2'],['qaMoneyEarningReaderPreview','money-earning-reader-v2'],['qaMoneySpendingReaderPreview','money-spending-reader-v2']].some(([key,mode])=>key in prompt&&(!combined||!Object.hasOwn(prompt,key)||prompt[key]!==mode))||
+    ['qaCoreHourReaderPreview','qaMoneySpendingSummaryPreview','qaPressureBuyerRoutePreview','qaNatalDepthPreview','qaAdditiveDepthPreview','qaOfflineEditorialResearchPreview'].some(key=>key in prompt)||
+    ('paidCoreDepthV2' in prompt&&prompt.paidCoreDepthV2!==false)||!prompt.facts?.calculationInput||!require('./report-calculation-integrity').verify(prompt.facts).pass)
+  throw Error('QA_TEAMWORK_READER_V2_SCOPE_UNVERIFIED');
+ return true;
+}
 function compile(prompt){
+ const teamworkPreview=teamworkReaderPreview(prompt);
  const spendingSummaryPreview=require('./report-money-spending-summary-v2').enabled(prompt);
  const coreHourPreview=coreHourReaderPreview(prompt);
  const workstylePreview=workstyleReaderPreview(prompt);
@@ -892,6 +906,10 @@ function compile(prompt){
      if(chapterId==='career'&&topicId==='teamwork'){
       const handover=require('./report-paid-career-teamwork-reader').build(prompt.facts,topic,source);
       if(handover)topic.sourceOwnedTeamworkHandover=handover;
+      if(teamworkPreview){
+       const candidate=require('./report-career-teamwork-reader-v2').build(prompt.facts,topic,source);
+       if(candidate)topic.qaTeamworkReaderV2=candidate;
+      }
      }
      if(chapterId==='relationship'&&topicId==='closeness'){
       const triad=require('./report-paid-day-closeness-reader').buildTriad(prompt.facts,topic,source);
@@ -1839,7 +1857,18 @@ function schema(prompt,transport){
     const rebuilt=require('./report-paid-career-teamwork-reader').build(prompt.facts,task,payload.source);
     if(!require('node:util').isDeepStrictEqual(handover??null,rebuilt))
      throw Error('PAID_TEAMWORK_HANDOVER_SCHEMA_DRIFT');
-    if(handover){
+    const candidate=task.qaTeamworkReaderV2;
+    if(candidate){
+     const fresh=require('./report-career-teamwork-reader-v2').build(prompt.facts,task,payload.source);
+     if(!teamworkReaderPreview(prompt)||!require('node:util').isDeepStrictEqual(candidate,fresh)||
+        candidate.kind!=='verified-career-teamwork-reader-v2'||candidate.sourceRefs.length!==2||
+        !candidate.sourceRefs.every(ref=>permitted.includes(ref)))
+      throw Error('QA_TEAMWORK_READER_V2_SCHEMA_DRIFT');
+     p.properties.label.enum=[candidate.label];p.properties.text.enum=[candidate.text];
+     basis.properties.refs.items.enum=[...candidate.sourceRefs];
+     basis.properties.refs.minItems=2;basis.properties.refs.maxItems=2;
+     for(const k of ['interpretation','condition','limit'])basis.properties[k].enum=[candidate[k]];
+    }else if(handover){
      p.properties.label.enum=[handover.label];p.properties.text.enum=[handover.text];
      basis.properties.refs.items.enum=[...handover.sourceRefs];
      for(const k of ['interpretation','condition','limit'])basis.properties[k].enum=[handover[k]];
@@ -3054,11 +3083,21 @@ function restoreEvidence(value,prompt){
     if(id==='career'&&topic==='teamwork'){
      const handover=task.sourceOwnedTeamworkHandover;
      const rebuilt=require('./report-paid-career-teamwork-reader').build(prompt.facts,task,payload.source);
-     if(!require('node:util').isDeepStrictEqual(handover??null,rebuilt)||
-        (handover&&(b.refs.length!==2||new Set(b.refs).size!==2||
+     const candidate=task.qaTeamworkReaderV2;
+     if(!require('node:util').isDeepStrictEqual(handover??null,rebuilt))
+      throw Error('AI report service teamwork reader meaning mismatch');
+     if(candidate){
+      const fresh=require('./report-career-teamwork-reader-v2').build(prompt.facts,task,payload.source);
+      if(!teamworkReaderPreview(prompt)||!require('node:util').isDeepStrictEqual(candidate,fresh)||
+         candidate.kind!=='verified-career-teamwork-reader-v2'||
+         !require('node:util').isDeepStrictEqual(b.refs,candidate.sourceRefs)||
+         p.label!==candidate.label||p.text!==candidate.text||
+         b.interpretation!==candidate.interpretation||b.condition!==candidate.condition||b.limit!==candidate.limit)
+       throw Error('QA_TEAMWORK_READER_V2_RESPONSE_MISMATCH');
+     }else if(handover&&(b.refs.length!==2||new Set(b.refs).size!==2||
          !handover.sourceRefs.every(ref=>b.refs.includes(ref)&&allowed.has(ref))||
          p.label!==handover.label||p.text!==handover.text||
-         b.interpretation!==handover.interpretation||b.condition!==handover.condition||b.limit!==handover.limit)))
+         b.interpretation!==handover.interpretation||b.condition!==handover.condition||b.limit!==handover.limit))
       throw Error('AI report service teamwork reader meaning mismatch');
     }
     if(owned?.earnedValueConditionalReading){
@@ -3597,4 +3636,4 @@ function restoreEvidence(value,prompt){
  }
  return result;
 }
-module.exports={moneySpendingReaderPreview,coreHourReaderPreview,workstyleReaderPreview,moneyEarningReaderPreview,policy,policyFor,editorialGoalFor,scopedAnalysisGoal,compile,schema,restoreEvidence,allowedRefs,completeRootSummaryCitation};
+module.exports={teamworkReaderPreview,moneySpendingReaderPreview,coreHourReaderPreview,workstyleReaderPreview,moneyEarningReaderPreview,policy,policyFor,editorialGoalFor,scopedAnalysisGoal,compile,schema,restoreEvidence,allowedRefs,completeRootSummaryCitation};
