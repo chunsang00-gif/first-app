@@ -1,0 +1,30 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const identity=require('./report-checkpoint-identity');
+const input={calendar:'solar',birthDate:'1990-06-15',birthTime:'12:00',gender:'male',mbti:'INFP',name:'offline-check'};
+const env={REPORT_MODEL:'mock-restart'};
+const actual=identity.signature(input,env);
+const files=['report-native-fixed-reader.js','report-career-teamwork-reader-v2.js','report-relationship-closeness-reader-v2.js',
+ 'report-paid-career-teamwork-reader.js','report-paid-day-closeness-reader.js','report-paid-concrete-readings.js',
+ 'report-paid-career-decade-reading.js',
+ 'report-paid-interpretive-bridge.js','report-fact-bindings.js','report-calculation-integrity.js',
+ 'report-seasonal-evidence.js','report-stem-connections.js','report-branch-relations.js','report-reading-sample.js',
+ 'report-paid-mbti-information-judgment-reader.js','report-paid-mbti-dimension.js'];
+const read=fs.readFileSync;
+for(const name of files){
+ try{
+  fs.readFileSync=function(file,...args){
+   const result=read.call(this,file,...args);
+   if(typeof file==='string'&&path.resolve(file)===path.join(__dirname,name))
+    return Buffer.isBuffer(result)?Buffer.concat([result,Buffer.from('\n// changed material')]):result+'\n// changed material';
+   return result;
+  };
+  assert.notEqual(identity.signature(input,env),actual,name+' was not included in resume identity');
+ }finally{fs.readFileSync=read}
+}
+const historical='027a08fb4df7413a17b8cb859be1605842df9bb98e51dd170e5730323686a75b';
+assert.throws(()=>identity.resumeBatches({loadCheckpoint:()=>({identity:historical,batches:[]})},'old',input,env),/contract changed/);
+const batches=[{ids:['money','career'],sections:[]}];
+const resumed=identity.resumeBatches({loadCheckpoint:()=>({identity:actual,batches})},'current',input,env);
+assert.deepEqual(resumed,batches);assert.notEqual(resumed,batches);
+console.log(JSON.stringify({materialFiles:files.length,oldBlocked:true,currentReadable:true,providerCalls:0}));

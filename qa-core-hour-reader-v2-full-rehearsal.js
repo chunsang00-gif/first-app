@@ -114,7 +114,7 @@ async function compare(){
  assert.deepEqual(baseline.result.report.meta.deliveryContract,candidate.result.report.meta.deliveryContract);
  return {baseline,candidate,intercepted};
 }
-module.exports={rehearse,compare};
+module.exports={rehearse,compare:(...args)=>require('./qa-legacy-native-reader-scope').historical(()=>compare(...args))};
 if(require.main===module)compare().then(({baseline,candidate})=>{
  console.log(JSON.stringify({baseline:baseline.result.status,candidate:candidate.result.status,callbacks:candidate.mockCallbacks,checkpoints:candidate.checkpoints.length,
  chapters:candidate.result.report?.sections.length,topics:candidate.result.report?.sections.flatMap(c=>c.body).length,networkAttempts:candidate.networkAttempts,actualModelCalls:0,saleApproved:false}));

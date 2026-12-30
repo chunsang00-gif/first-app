@@ -538,6 +538,7 @@ function relationshipClosenessReaderPreview(prompt){
  return true;
 }
 function compile(prompt){
+ require('./report-paid-mbti-information-judgment-reader').nativeScope(prompt);
  const relationshipClosenessPreview=relationshipClosenessReaderPreview(prompt);
  const teamworkPreview=teamworkReaderPreview(prompt);
  const spendingSummaryPreview=require('./report-money-spending-summary-v2').enabled(prompt);
@@ -992,7 +993,7 @@ function compile(prompt){
         !Object.hasOwn(source,'person.mbti'))
       throw Error('PAID_MBTI_DIMENSION_SOURCE_NOT_GROUNDED:'+topicId);
      topic.sourceOwnedMbtiDimension=actual;
-     const reader=require('./report-paid-mbti-information-judgment-reader').build(prompt.facts,topic,source,topicId);
+     const reader=require('./report-paid-mbti-information-judgment-reader').build(prompt.facts,topic,source,topicId,require('./report-paid-mbti-information-judgment-reader').nativeScope(prompt));
      if(reader)topic.sourceOwnedMbtiAppliedReader=require('./report-paid-mbti-information-judgment-reader').marker(reader);
     }
     if(chapterId==='money'&&topicId==='risk'&&topic.mode!=='state-limits'){
@@ -1791,7 +1792,7 @@ function schema(prompt,transport){
        proof.actualBehaviorObserved!==false||
        proof.sajuAgreementVerified!==false)
      throw Error('PAID_MBTI_DIMENSION_WRITING_SOURCE_DRIFT:'+topic);
-    const fixed=require('./report-paid-mbti-information-judgment-reader').build(prompt.facts,task,payload.source,topic);
+    const fixed=require('./report-paid-mbti-information-judgment-reader').build(prompt.facts,task,payload.source,topic,require('./report-paid-mbti-information-judgment-reader').nativeScope(prompt));
     if(!require('node:util').isDeepStrictEqual(require('./report-paid-mbti-information-judgment-reader').marker(fixed),task.sourceOwnedMbtiAppliedReader??null))throw Error('PAID_MBTI_APPLIED_SCHEMA_DRIFT');
     if(fixed){p.properties.label.enum=[fixed.label];p.properties.text.enum=[fixed.text];
      for(const k of ['interpretation','limit'])basis.properties[k].enum=[fixed[k]];}
@@ -3315,7 +3316,7 @@ function restoreEvidence(value,prompt){
       throw Error('AI report service entered MBTI dimension evidence missing: '+id+':'+topic);
      const attribution=[p.label,p.text].flatMap(value=>require('./report-paid-mbti-reader-substance').explicitAttributionErrors(value,prompt.facts.person?.mbti,topic));
      if(attribution.length)throw Error('AI report service MBTI explicit preference attribution mismatch: '+topic);
-     const fixed=require('./report-paid-mbti-information-judgment-reader').build(prompt.facts,task,payload.source,topic);
+     const fixed=require('./report-paid-mbti-information-judgment-reader').build(prompt.facts,task,payload.source,topic,require('./report-paid-mbti-information-judgment-reader').nativeScope(prompt));
      if(!require('node:util').isDeepStrictEqual(require('./report-paid-mbti-information-judgment-reader').marker(fixed),task.sourceOwnedMbtiAppliedReader??null)||
         (fixed&&(p.label!==fixed.label||p.text!==fixed.text||b.interpretation!==fixed.interpretation||b.condition!==fixed.condition||b.limit!==fixed.limit)))
       throw Error('AI report service MBTI applied reader mismatch');

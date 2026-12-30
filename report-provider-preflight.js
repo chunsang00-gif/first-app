@@ -17,6 +17,7 @@ function inspect(prompt,payload,schema){
  const note=(v)=>errors.push(v);
  if(!payload||!schema||!['body','synthesis'].includes(prompt?.stage))
   return ['preflight-invalid-stage-or-payload'];
+ try{require('./report-paid-mbti-information-judgment-reader').nativeScope(prompt);}catch{return ['paid-native-mbti-dimensions-scope-mismatch'];}
  try{
   if(writer.relationshipClosenessReaderPreview(prompt)){
    const canonical=writer.compile(prompt)?.task?.chapters?.relationship?.topics?.closeness;
@@ -229,9 +230,9 @@ function inspect(prompt,payload,schema){
        (header&&(!exact(fields?.title,header.title)||!exact(fields?.keyJudgment,header.keyJudgment))))note('stress-conditional-writer-enums-drift');
     }
    }
-   if(id==='mbti_contradiction'&&['information','judgment'].includes(topic)){
+   if(id==='mbti_contradiction'&&['information','judgment','energy','planning'].includes(topic)){
     const reader=require('./report-paid-mbti-information-judgment-reader');let fresh=null;
-    try{fresh=reader.build(prompt.facts,directive,payload.source,topic);}catch{note('mbti-applied-proof-unverified');}
+    try{fresh=reader.build(prompt.facts,directive,payload.source,topic,reader.nativeScope(prompt));}catch{note('mbti-applied-proof-unverified');}
     const fixed=fresh;
     if(!require('node:util').isDeepStrictEqual(reader.marker(fresh),directive.sourceOwnedMbtiAppliedReader||null))note('mbti-applied-source-drift');
     if(fixed){const exact=(field,value)=>JSON.stringify(field?.enum)===JSON.stringify([value]);

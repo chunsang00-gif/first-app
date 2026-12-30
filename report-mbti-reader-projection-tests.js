@@ -23,16 +23,40 @@ function runtime(full=false){
 }
 const {reader,view}=runtime();
 assert.equal(typeof reader.mbtiReaderProjections,'function','new normal MBTI family missing');
-const records=fixture.build(),types=[...'EI'].flatMap(e=>[...'SN'].flatMap(s=>[...'TF'].flatMap(t=>[...'JP'].map(j=>e+s+t+j))));
+const records=fixture.buildAll(),types=[...'EI'].flatMap(e=>[...'SN'].flatMap(s=>[...'TF'].flatMap(t=>[...'JP'].map(j=>e+s+t+j))));
 assert.deepEqual(records.map(rec=>rec.type).sort(),types.sort());
-const clone=structuredClone,ids=['information','judgment'];
+const clone=structuredClone,ids=['information','judgment','energy','planning'];
 const terms={
+ I:['혼자 생각','책','대화','친구가 많거나 적'],
+ E:['다른 사람','책','대화','사귀는 능력'],
+ J:['계획','전시','예매 마감','성실함'],
+ P:['계획','전시','예매 마감','마감을 어긴'],
  S:['구체적인 사실','경험','주소','휴무일','기억력','알 수 없'],
  N:['연결','해석','정류장','출입구','길을 얼마나 잘 찾는지','알 수 없'],
  T:['원칙','제안서','예외','자료','공감 능력','알 수 없'],
  F:['가치','영향','작은 글씨','종이','친절','알 수 없']
 };
 const reviewedCopy={
+ "I": [
+  "입력하신 {type}에서 I는 다른 사람과 의견을 나누기 전에 혼자 생각을 정리하는 과정이 더 편안하다는 선호를 뜻합니다.",
+  "친구들과 함께 읽은 책에 대해 이야기한다고 해봅시다. 모임 전에 인상 깊었던 부분과 궁금한 점을 짧게 적어 두면 대화를 시작하기가 한결 수월할 수 있습니다. 그렇다고 모든 답을 혼자 정해 갈 필요는 없습니다. 대화에서 생각이 달라지거나 새로운 질문이 생길 수도 있으니까요.",
+  "어떤 방식이 더 편안한지에 관한 입력이며, 친구가 많거나 적다는 뜻은 아닙니다."
+ ],
+ "E": [
+  "입력하신 {type}에서 E는 다른 사람과 이야기하거나 활동을 함께하면서 생각을 정리하는 쪽을 선호한다는 뜻입니다.",
+  "친구들과 같은 책을 읽고 모인다고 해봅시다. 처음부터 의견을 완성해 가기보다 서로 인상 깊었던 부분을 이야기하는 중에 궁금한 점이나 다른 해석을 발견할 수 있습니다. 하지만 대화에서 떠오른 생각을 모두 결론으로 삼기보다 필요한 내용은 책을 다시 읽으며 확인할 수 있습니다.",
+  "이 설명은 대화를 시작하는 방식의 차이를 다룹니다. 실제 말수나 사람을 사귀는 능력에 대한 평가는 아닙니다."
+ ],
+ "J": [
+  "입력하신 {type}에서 J는 결정할 일을 미리 정리하고 계획에 맞춰 진행하는 쪽을 선호한다는 뜻입니다.",
+  "친구와 주말에 전시를 보기로 했는데 전시 장소는 아직 공지되지 않았다고 해봅시다. 예매 마감과 만날 시간을 먼저 정해 두면 당일 서두르지 않을 수 있습니다. 장소나 이동 시간을 모르는 상태에서 모든 일정을 확정하면 다시 계획을 세워야 하므로, 확정 가능한 것과 남겨 둘 것을 나눠 놓는 방법도 있습니다.",
+  "계획을 먼저 세우려는 선호를 설명한 것이며, 성실함이나 실제 마감 준수 여부와는 별개입니다."
+ ],
+ "P": [
+  "입력하신 {type}에서 P는 새 정보가 들어올 때 계획을 바꿀 수 있도록 결정의 여지를 남겨 두는 쪽을 선호한다는 뜻입니다.",
+  "친구와 주말에 전시를 보기로 했지만 아직 장소가 확정되지 않았다고 해봅시다. 이동 순서를 미리 확정하지 않으면 장소 공지에 맞춰 일정을 조정하기 쉽습니다. 다만 예매 마감처럼 기다리면 선택 자체가 사라지는 일은 먼저 정해야 합니다. 바꿀 수 있는 일정과 결정해야 할 시점을 나누는 것이 도움이 됩니다.",
+  "일정을 정하는 방식에 관한 선호이며, 일을 미루거나 마감을 어긴다는 뜻은 아닙니다."
+ ],
   "S": [
     "입력하신 {type}에서 S는 새 정보를 접할 때 구체적인 사실과 직접 경험부터 살피는 쪽을 뜻합니다.",
     "어떤 장소의 안내문에 주소와 문 여는 시간은 나와 있는데 휴무일은 빠져 있다고 해봅시다. 적혀 있는 주소와 시간부터 확인하고, 휴무일은 방문 전에 따로 알아볼 수 있습니다. 전에 비슷한 장소가 문을 열었다고 해서 이번 장소도 같은 요일에 영업한다고 볼 수는 없습니다.",
@@ -59,8 +83,8 @@ const projected=(s,r)=>Array.from(reader.mbtiReaderProjections(s,r));
 function verify(r,{proofs,fullRuntime}={}){
  const s=r.sections.find(s=>s.id==='mbti_contradiction'),rt=fullRuntime||{reader,view};
  const raw=JSON.stringify(r),p=Array.from(rt.reader.mbtiReaderProjections(s,r));
- assert.equal(p.length,2,r.meta.mbti);
- for(const [key,position] of [['information',1],['judgment',2]]){
+ assert.equal(p.length,4,r.meta.mbti);
+ for(const [key,position] of [['information',1],['judgment',2],['energy',0],['planning',3]]){
   const index=s.bodyTopics.indexOf(key),x=p.find(row=>row.index===index);
   assert(index>=0);assert(x);assert.notEqual(x.text,s.body[index]);
   assert.equal(typeof x.label,'string');assert(x.label.length>0);
@@ -89,7 +113,7 @@ function verify(r,{proofs,fullRuntime}={}){
 }
 for(const rec of records){
  const {type}=rec,r=clone(rec.report),s=r.sections[0];r.finalJudgment={closingQuestion:'검사용 외곽 문장'};
- assert.equal(r.meta.mbti,type);verify(r,{proofs:rec.proofs});positive+=2;
+ assert.equal(r.meta.mbti,type);verify(r,{proofs:rec.proofs});positive+=4;
  const globalControls=[
   (r,s)=>delete r.meta.mbti,(r,s)=>r.meta.mbti='모름',(r,s)=>r.meta.mbti='isfp',(r,s)=>r.meta.mbti=123,
   (r,s)=>r.meta.mbti=type.replace(/^[EI]/,type[0]==='E'?'I':'E'),
@@ -128,7 +152,7 @@ for(const rec of records){
  for(const omit of [['judgment'],['information'],ids]){
   const partial=clone(r),x=partial.sections[0],keep=x.bodyTopics.map((t,i)=>omit.includes(t)?-1:i).filter(i=>i>=0);
   for(const k of ['bodyTopics','bodyLabels','body','evidence'])x[k]=keep.map(i=>x[k][i]);
-  const p=projected(x,partial);assert.equal(p.length,2-omit.length);
+  const p=projected(x,partial);assert.equal(p.length,4-omit.length);
   for(const row of p)assert(ids.includes(x.bodyTopics[row.index]));
   assert(x.bodyTopics.every(t=>!omit.includes(t)));
  }
@@ -143,7 +167,7 @@ for(const rec of records){
   assert.equal(projected(bad.sections[0],bad).length,0,type+' cross-type accepted '+other.type);negative++;
  }
 }
-assert.equal(positive,32);
+assert.equal(positive,64);
 async function main(){
  const fullRuntime=runtime(true),rehearsals=[
   ['ISFP',()=>require('./qa-authored-money-full-rehearsal').rehearse('all-dimensions')],

@@ -291,9 +291,8 @@ async function probe(){
        assert.equal((await annual.innerText()).replace(/\s+/g,' '),[heading,...lines].join(' '));
        await layout(width+' projected annual detail');
       }
-      // Exact source-owned MBTI projection: all four reviewed variants are
-      // checked here on actual normal, re-opened reports. Other MBTI rows
-      // (including energy/planning for the all-dimensions report) stay raw.
+      // Exact source-owned MBTI projections: all four dimensions are
+      // checked here on actual normal, re-opened reports. Other rows stay raw.
       if([sfReport,eighthReport].includes(expectedReport)){
        const section=expectedReport.sections.find(s=>s.id==='mbti_contradiction');
        const type=expectedReport.meta.mbti;
@@ -318,24 +317,45 @@ async function probe(){
          "입력하신 {type}에서 F는 결정을 내릴 때 중요하게 여기는 가치와 그 결정이 사람들에게 어떤 영향을 줄지부터 살피는 쪽을 뜻합니다.",
          "모임 공지를 종이로 할지 화면으로 보여 줄지 고른다고 해봅시다. 화면의 작은 글씨를 읽기 어려운 사람이 있을 수 있고, 반대로 종이 안내를 받기 어려운 사람도 있을 수 있습니다. 누구도 중요한 안내를 놓치지 않는 것이 중요하다면, 각각의 방식이 참여자에게 어떤 영향을 주는지 비교해 볼 수 있습니다.",
          "입력하신 유형만으로 실제로 얼마나 친절한지, 공감을 얼마나 잘하는지, 논리적으로 얼마나 잘 판단하는지는 알 수 없습니다."
-        ]
+        ],
+        "I": [
+  "입력하신 {type}에서 I는 다른 사람과 의견을 나누기 전에 혼자 생각을 정리하는 과정이 더 편안하다는 선호를 뜻합니다.",
+  "친구들과 함께 읽은 책에 대해 이야기한다고 해봅시다. 모임 전에 인상 깊었던 부분과 궁금한 점을 짧게 적어 두면 대화를 시작하기가 한결 수월할 수 있습니다. 그렇다고 모든 답을 혼자 정해 갈 필요는 없습니다. 대화에서 생각이 달라지거나 새로운 질문이 생길 수도 있으니까요.",
+  "어떤 방식이 더 편안한지에 관한 입력이며, 친구가 많거나 적다는 뜻은 아닙니다."
+],
+        "E": [
+  "입력하신 {type}에서 E는 다른 사람과 이야기하거나 활동을 함께하면서 생각을 정리하는 쪽을 선호한다는 뜻입니다.",
+  "친구들과 같은 책을 읽고 모인다고 해봅시다. 처음부터 의견을 완성해 가기보다 서로 인상 깊었던 부분을 이야기하는 중에 궁금한 점이나 다른 해석을 발견할 수 있습니다. 하지만 대화에서 떠오른 생각을 모두 결론으로 삼기보다 필요한 내용은 책을 다시 읽으며 확인할 수 있습니다.",
+  "이 설명은 대화를 시작하는 방식의 차이를 다룹니다. 실제 말수나 사람을 사귀는 능력에 대한 평가는 아닙니다."
+],
+        "J": [
+  "입력하신 {type}에서 J는 결정할 일을 미리 정리하고 계획에 맞춰 진행하는 쪽을 선호한다는 뜻입니다.",
+  "친구와 주말에 전시를 보기로 했는데 전시 장소는 아직 공지되지 않았다고 해봅시다. 예매 마감과 만날 시간을 먼저 정해 두면 당일 서두르지 않을 수 있습니다. 장소나 이동 시간을 모르는 상태에서 모든 일정을 확정하면 다시 계획을 세워야 하므로, 확정 가능한 것과 남겨 둘 것을 나눠 놓는 방법도 있습니다.",
+  "계획을 먼저 세우려는 선호를 설명한 것이며, 성실함이나 실제 마감 준수 여부와는 별개입니다."
+],
+        "P": [
+  "입력하신 {type}에서 P는 새 정보가 들어올 때 계획을 바꿀 수 있도록 결정의 여지를 남겨 두는 쪽을 선호한다는 뜻입니다.",
+  "친구와 주말에 전시를 보기로 했지만 아직 장소가 확정되지 않았다고 해봅시다. 이동 순서를 미리 확정하지 않으면 장소 공지에 맞춰 일정을 조정하기 쉽습니다. 다만 예매 마감처럼 기다리면 선택 자체가 사라지는 일은 먼저 정해야 합니다. 바꿀 수 있는 일정과 결정해야 할 시점을 나누는 것이 도움이 됩니다.",
+  "일정을 정하는 방식에 관한 선호이며, 일을 미루거나 마감을 어긴다는 뜻은 아닙니다."
+]
        };
        for(let index=0;index<section.bodyTopics.length;index++){
         const topic=section.bodyTopics[index];
         const locator='#topic-mbti_contradiction-'+index+' p';
         const paragraph=page.locator(locator);
-        if(!['information','judgment'].includes(topic)){
+        if(!['information','judgment','energy','planning'].includes(topic)){
          assert.equal(await paragraph.textContent(),section.body[index]);
          continue;
         }
-        const code=type[topic==='information'?1:2];
+        const code=type[{information:1,judgment:2,energy:0,planning:3}[topic]];
         const lines=copy[code].map(p=>p.replaceAll('{type}',type));
         const heading=section.bodyLabels[index];
         assert.equal(await paragraph.count(),1);
         assert.equal(await paragraph.locator('strong').textContent(),heading);
         assert.equal(await paragraph.textContent(),heading+lines.join(''));
         assert.equal(await paragraph.locator('br').count(),6);
-        assert(!(await paragraph.textContent()).includes(section.body[index]));
+        if(['energy','planning'].includes(topic))assert.equal(section.body[index],lines.join(' '));
+        else assert(!(await paragraph.textContent()).includes(section.body[index]));
         stage='annual-detail-visible';
         await paragraph.scrollIntoViewIfNeeded();
         await paragraph.waitFor({state:'visible'});

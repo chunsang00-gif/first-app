@@ -102,8 +102,9 @@ function clientRender(report){
  assert.deepEqual(a.result.qa.warnings,[]);
  const career=a.result.report.sections.find(s=>s.id==='career');
  const teamwork=career.body[career.bodyTopics.indexOf('teamwork')];
- assert.match(teamwork,/정해진 책임이 동료 사이의 몫을 정하는 질문을 제약/);
- assert.match(teamwork,/인계하는 책임까지 저절로 옮겨지는 것은 아닙니다/);
+ assert.match(teamwork,/미리 정해 놓은 책임 범위 안에서 서로 작업을 나눌 수 있다/);
+ assert.match(teamwork,/최종 확인 책임까지 자동으로 넘어가지는 않습니다/);
+ assert.match(teamwork,/결과를 확인할 책임을 바꾸는 합의는 별개/);
  assert.deepEqual(require('./report-source-ledger').usedPaths(career,'teamwork'),['natal.year.stem','natal.year.hidden.辛']);
  const delivered=a.result.qa.releaseGate.deliveryScope;
  assert.equal(delivered.actualDeliveredChapters,6);
@@ -176,7 +177,7 @@ function clientRender(report){
   assert(output.includes('어느 관계가 더 강한지, 실제 갈등이나 만남·이별이 생길지는 이 계산만으로 알 수 없습니다.'));
   assert(!output.includes(annual.body[impactIndex]));
   assert(output.includes(annual.body[companionIndex]));
-  assert(output.includes('반환 책임을 옮기려면 상대와 다시 합의해야 합니다.'));
+  assert(output.includes('반환일을 늦추거나 반환할 사람을 바꾸려면 서로 다시 이야기를 나눠야 합니다.'));
  }
 
  console.log('PASS authored normal full rehearsal: 6 chapters, 12 delivered paragraphs, positive/one-sided/generic synthesis, owner-only mock HTTP reopen 200/403, real renderer DOM VM, no paid calls or sale approval');

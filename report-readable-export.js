@@ -204,12 +204,40 @@ function annualDayReaderProjection(section,report){
   section.bodyLabels[index]===r.label&&section.body[index]===r.body&&section.evidence[index]===r.evidence);
  return match?{index,label:match.view.label,text:match.view.text}:null;
 }
-// Presentation-only compatibility snapshot of the four server-owned S/N/T/F
-// rows and two condition templates. The actual normal compiler, strict schema,
-// and decoder remain the authority; tests compare every one of the 32 rows
-// against them. No server source helper, checkpoint, or stored text is changed.
+// Presentation-only compatibility snapshot of the eight server-owned MBTI
+// rows and four condition templates. The actual normal compiler, strict schema,
+// and decoder remain the authority; tests compare every one of the 64 rows
+// against them. No stored text is changed by this presentation.
 // Snapshot divergence fails closed to the stored row, never an approximate match.
 const legacyMbtiRows={
+ "I": [
+  "의견을 말하기 전 생각 정리",
+  "입력하신 {type}에서 I는 다른 사람과 의견을 나누기 전에 혼자 생각을 정리하는 과정이 더 편안하다는 선호를 뜻합니다.",
+  "친구들과 함께 읽은 책에 대해 이야기한다고 해봅시다. 모임 전에 인상 깊었던 부분과 궁금한 점을 짧게 적어 두면 대화를 시작하기가 한결 수월할 수 있습니다. 그렇다고 모든 답을 혼자 정해 갈 필요는 없습니다. 대화에서 생각이 달라지거나 새로운 질문이 생길 수도 있으니까요.",
+  "어떤 방식이 더 편안한지에 관한 입력이며, 친구가 많거나 적다는 뜻은 아닙니다.",
+  "혼자 생각을 정리하는 과정을 더 편안하게 여기는 선호"
+ ],
+ "E": [
+  "이야기를 주고받으며 생각 정리",
+  "입력하신 {type}에서 E는 다른 사람과 이야기하거나 활동을 함께하면서 생각을 정리하는 쪽을 선호한다는 뜻입니다.",
+  "친구들과 같은 책을 읽고 모인다고 해봅시다. 처음부터 의견을 완성해 가기보다 서로 인상 깊었던 부분을 이야기하는 중에 궁금한 점이나 다른 해석을 발견할 수 있습니다. 하지만 대화에서 떠오른 생각을 모두 결론으로 삼기보다 필요한 내용은 책을 다시 읽으며 확인할 수 있습니다.",
+  "이 설명은 대화를 시작하는 방식의 차이를 다룹니다. 실제 말수나 사람을 사귀는 능력에 대한 평가는 아닙니다.",
+  "사람이나 외부 활동과 상호작용하며 생각을 정리하는 선호"
+ ],
+ "J": [
+  "미리 정한 일정과 남은 정보",
+  "입력하신 {type}에서 J는 결정할 일을 미리 정리하고 계획에 맞춰 진행하는 쪽을 선호한다는 뜻입니다.",
+  "친구와 주말에 전시를 보기로 했는데 전시 장소는 아직 공지되지 않았다고 해봅시다. 예매 마감과 만날 시간을 먼저 정해 두면 당일 서두르지 않을 수 있습니다. 장소나 이동 시간을 모르는 상태에서 모든 일정을 확정하면 다시 계획을 세워야 하므로, 확정 가능한 것과 남겨 둘 것을 나눠 놓는 방법도 있습니다.",
+  "계획을 먼저 세우려는 선호를 설명한 것이며, 성실함이나 실제 마감 준수 여부와는 별개입니다.",
+  "결정과 일정을 미리 정리하고 진행하는 쪽을 선호"
+ ],
+ "P": [
+  "새로운 정보에 맞춰 바꿀 여유",
+  "입력하신 {type}에서 P는 새 정보가 들어올 때 계획을 바꿀 수 있도록 결정의 여지를 남겨 두는 쪽을 선호한다는 뜻입니다.",
+  "친구와 주말에 전시를 보기로 했지만 아직 장소가 확정되지 않았다고 해봅시다. 이동 순서를 미리 확정하지 않으면 장소 공지에 맞춰 일정을 조정하기 쉽습니다. 다만 예매 마감처럼 기다리면 선택 자체가 사라지는 일은 먼저 정해야 합니다. 바꿀 수 있는 일정과 결정해야 할 시점을 나누는 것이 도움이 됩니다.",
+  "일정을 정하는 방식에 관한 선호이며, 일을 미루거나 마감을 어긴다는 뜻은 아닙니다.",
+  "정보와 선택의 여지를 열어 두며 상황에 맞춰 조정하는 쪽을 선호"
+ ],
  "S": [
   "확인한 사실과 아직 모르는 사실",
   "직접 입력한 {type}의 S는 정보를 접할 때 구체적인 사실과 실제 경험을 먼저 살피는 선호입니다.",
@@ -240,6 +268,18 @@ const legacyMbtiRows={
  ]
 };
 const legacyMbtiSpecs={
+ "energy": [
+  0,
+  "생각을 정리할 때 혼자 숙고할지 외부 상호작용을 거칠지",
+  "의견을 나누기 전 혼자 정리할 시간과 대화할 기회 중 무엇을 먼저 둘 것인가",
+  "말수·사회성·대인 능력과 실제 행동 빈도는 확인하지 않았다"
+ ],
+ "planning": [
+  3,
+  "일정과 결정을 일찍 닫을지 상황을 보며 선택의 여지를 유지할지",
+  "남아 있는 정보를 기다릴 때 마감 시점을 미리 정할지 수정 여지를 남길 것인가",
+  "성실함·미루는 습관·실행 성과나 마감 준수 여부는 측정하지 않았다"
+ ],
  "information": [
   1,
   "정보를 접할 때 구체적인 사실을 우선할지 가능한 연결을 우선할지",
@@ -254,6 +294,26 @@ const legacyMbtiSpecs={
  ]
 };
 const reviewedMbtiText={
+ "I": [
+  "입력하신 {type}에서 I는 다른 사람과 의견을 나누기 전에 혼자 생각을 정리하는 과정이 더 편안하다는 선호를 뜻합니다.",
+  "친구들과 함께 읽은 책에 대해 이야기한다고 해봅시다. 모임 전에 인상 깊었던 부분과 궁금한 점을 짧게 적어 두면 대화를 시작하기가 한결 수월할 수 있습니다. 그렇다고 모든 답을 혼자 정해 갈 필요는 없습니다. 대화에서 생각이 달라지거나 새로운 질문이 생길 수도 있으니까요.",
+  "어떤 방식이 더 편안한지에 관한 입력이며, 친구가 많거나 적다는 뜻은 아닙니다."
+ ],
+ "E": [
+  "입력하신 {type}에서 E는 다른 사람과 이야기하거나 활동을 함께하면서 생각을 정리하는 쪽을 선호한다는 뜻입니다.",
+  "친구들과 같은 책을 읽고 모인다고 해봅시다. 처음부터 의견을 완성해 가기보다 서로 인상 깊었던 부분을 이야기하는 중에 궁금한 점이나 다른 해석을 발견할 수 있습니다. 하지만 대화에서 떠오른 생각을 모두 결론으로 삼기보다 필요한 내용은 책을 다시 읽으며 확인할 수 있습니다.",
+  "이 설명은 대화를 시작하는 방식의 차이를 다룹니다. 실제 말수나 사람을 사귀는 능력에 대한 평가는 아닙니다."
+ ],
+ "J": [
+  "입력하신 {type}에서 J는 결정할 일을 미리 정리하고 계획에 맞춰 진행하는 쪽을 선호한다는 뜻입니다.",
+  "친구와 주말에 전시를 보기로 했는데 전시 장소는 아직 공지되지 않았다고 해봅시다. 예매 마감과 만날 시간을 먼저 정해 두면 당일 서두르지 않을 수 있습니다. 장소나 이동 시간을 모르는 상태에서 모든 일정을 확정하면 다시 계획을 세워야 하므로, 확정 가능한 것과 남겨 둘 것을 나눠 놓는 방법도 있습니다.",
+  "계획을 먼저 세우려는 선호를 설명한 것이며, 성실함이나 실제 마감 준수 여부와는 별개입니다."
+ ],
+ "P": [
+  "입력하신 {type}에서 P는 새 정보가 들어올 때 계획을 바꿀 수 있도록 결정의 여지를 남겨 두는 쪽을 선호한다는 뜻입니다.",
+  "친구와 주말에 전시를 보기로 했지만 아직 장소가 확정되지 않았다고 해봅시다. 이동 순서를 미리 확정하지 않으면 장소 공지에 맞춰 일정을 조정하기 쉽습니다. 다만 예매 마감처럼 기다리면 선택 자체가 사라지는 일은 먼저 정해야 합니다. 바꿀 수 있는 일정과 결정해야 할 시점을 나누는 것이 도움이 됩니다.",
+  "일정을 정하는 방식에 관한 선호이며, 일을 미루거나 마감을 어긴다는 뜻은 아닙니다."
+ ],
  "S": [
   "입력하신 {type}에서 S는 새 정보를 접할 때 구체적인 사실과 직접 경험부터 살피는 쪽을 뜻합니다.",
   "어떤 장소의 안내문에 주소와 문 여는 시간은 나와 있는데 휴무일은 빠져 있다고 해봅시다. 적혀 있는 주소와 시간부터 확인하고, 휴무일은 방문 전에 따로 알아볼 수 있습니다. 전에 비슷한 장소가 문을 열었다고 해서 이번 장소도 같은 요일에 영업한다고 볼 수는 없습니다.",
@@ -289,7 +349,7 @@ function mbtiReaderProjections(section,report){
     !topics.every((t,i)=>order.includes(t)&&(i===0||order.indexOf(t)>order.indexOf(topics[i-1])))||
     !section.evidence.every((v,i)=>v.startsWith(topics[i]+': ')))return [];
  const result=[];
- for(const topic of ['information','judgment']){
+ for(const topic of ['information','judgment','energy','planning']){
   const index=topics.indexOf(topic);
   if(index<0)continue;
   const [offset,question,before,boundary]=legacyMbtiSpecs[topic],code=type[offset];

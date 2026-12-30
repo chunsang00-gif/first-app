@@ -24,7 +24,12 @@ const priorSignature=d=>{
 };
 const previousKst=priorSignature(kstCheckpoint);
 const {birthplace,birthCountry,...legacyCheckpoint}=kstCheckpoint;
-assert.equal(check.signature(legacyCheckpoint,{REPORT_MODEL:'mock-restart'}),priorSignature(legacyCheckpoint));
+// The native fixed-reader material changes the validated body contract for
+// both clocks. Neither old identity is eligible for paid resume.
+const previousLegacy=priorSignature(legacyCheckpoint);
+assert.notEqual(check.signature(legacyCheckpoint,{REPORT_MODEL:'mock-restart'}),previousLegacy);
+assert.throws(()=>check.resumeBatches({loadCheckpoint:()=>({identity:previousLegacy,batches:[]})},
+ 'old-legacy',legacyCheckpoint,{REPORT_MODEL:'mock-restart'}),/contract changed/);
 assert.notEqual(check.signature(kstCheckpoint,{REPORT_MODEL:'mock-restart'}),previousKst);
 assert.throws(()=>check.resumeBatches({loadCheckpoint:()=>({identity:previousKst,batches:[]})},
  'old-kst',kstCheckpoint,{REPORT_MODEL:'mock-restart'}),/contract changed/);

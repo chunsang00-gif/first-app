@@ -16,11 +16,11 @@ const descriptions={
  S:'확인된 사실과 실제 경험을 먼저 살피는',N:'자료 사이의 연결과 가능한 해석을 먼저 살피는',
  T:'같은 원칙과 논리적 일관성을 먼저 살피는',F:'가치와 사람에게 미칠 영향을 먼저 살피는'
 };
-function make(type){
+function make(type,allDimensions=false){
  assert(types.includes(type));
  const input={...base,mbti:type};
  const packet=facts.build(input,2027),plan=guidance.preflight(packet),id='mbti_contradiction';
- const prompt={stage:'body',facts:packet,requestedSections:[id],
+ const prompt={stage:'body',...(allDimensions?{paidNativeMbtiDimensions:true}:{}),facts:packet,requestedSections:[id],
   analysisGuidance:{...guidance.forRequest([id],packet.person.mbti),editorialBlueprint:plan},
   rules:{sectionGoals:require('./report-prompt').sectionGoals},priorSections:[]};
  const compiled=writer.compile(prompt),task=compiled.task.chapters[id].topics;
@@ -35,9 +35,9 @@ function make(type){
  const paragraphs=Object.fromEntries(Object.keys(fields.paragraphs.properties).map(k=>[k,null]));
  paragraphs.agreement=companion;
  const proofs={};
- for(const topic of ['information','judgment']){
-  const proof=reader.build(packet,task[topic],compiled.source,topic);
-  assert(proof);assert.equal(proof.selectedCode,type[topic==='information'?1:2]);
+ for(const topic of allDimensions?['information','judgment','energy','planning']:['information','judgment']){
+  const proof=reader.build(packet,task[topic],compiled.source,topic,allDimensions);
+  assert(proof);assert.equal(proof.selectedCode,type[{information:1,judgment:2,energy:0,planning:3}[topic]]);
   assert.equal(proof.natalEvidenceUsed,false);assert.equal(proof.independentPaidValueApproved,false);
   const slot=fields.paragraphs.properties[topic],leaf=(slot.anyOf?.find(x=>x.type==='object')||slot).properties,b=leaf.basis.properties;
   assert.deepEqual(leaf.label.enum,[proof.label]);assert.deepEqual(leaf.text.enum,[proof.text]);
@@ -51,15 +51,16 @@ function make(type){
  const decoded=wire.decode(writer.restoreEvidence(response,prompt),prompt);
  const report={meta:{chart:packet.chart,targetYear:2027,mbti:type},sections:decoded.sections};
  const section=report.sections[0];
- assert.deepEqual(section.bodyTopics,['agreement','information','judgment']);
- for(const topic of ['information','judgment']){
+ assert.deepEqual(section.bodyTopics,allDimensions?['agreement','information','judgment','energy','planning']:['agreement','information','judgment']);
+ for(const topic of allDimensions?['information','judgment','energy','planning']:['information','judgment']){
   const i=section.bodyTopics.indexOf(topic),proof=proofs[topic];
   assert.equal(section.body[i],proof.text);assert.equal(section.bodyLabels[i],proof.label);
   assert.equal(section.evidence[i],topic+': person.mbti / 해석: '+proof.interpretation+' / 조건: '+proof.condition+' / 한계: '+proof.limit);
  }
  return {id:type,type,input,report,proofs};
 }
-function build(){return types.map(make)}
+function build(){return types.map(type=>make(type))}
+function buildAll(){return types.map(type=>make(type,true))}
 async function full(){
  assert.equal(process.env.NODE_ENV,'test');
  const sf=await require('./qa-authored-money-full-rehearsal').rehearse('all-dimensions');
@@ -70,4 +71,4 @@ async function full(){
  return [sf,nt].map(run=>({id:run.fixture.mbti,type:run.fixture.mbti,report:run.result.report,run}));
 }
 if(require.main===module)console.log(JSON.stringify({decoded:build().length,topicRows:32,actualModelCalls:0}));
-module.exports={types,make,build,full};
+module.exports={types,make,build,buildAll,full};

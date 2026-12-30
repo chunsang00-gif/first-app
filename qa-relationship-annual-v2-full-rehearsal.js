@@ -161,4 +161,4 @@ async function compare(reverse=false,summaryVariant='all-dimensions',includeRela
  assert.deepEqual(candidate.result.report.meta.deliveryContract,baseline.result.report.meta.deliveryContract);
  return {baseline,candidate,intercepted,legacy};
 }
-module.exports={rehearse,compare};
+module.exports={rehearse,compare:(...args)=>require('./qa-legacy-native-reader-scope').historical(()=>compare(...args))};

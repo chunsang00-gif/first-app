@@ -151,7 +151,7 @@ async function compareVersion(summaryVariant,version,reverse=false){
 }
 const compare=(summaryVariant='all-dimensions')=>compareVersion(summaryVariant,V2);
 const compareDual=(summaryVariant='all-dimensions',reverse=false)=>compareVersion(summaryVariant,DUAL,reverse);
-module.exports={rehearse,compare,compareDual};
+module.exports={rehearse,compare:(...args)=>require('./qa-legacy-native-reader-scope').historical(()=>compare(...args)),compareDual:(...args)=>require('./qa-legacy-native-reader-scope').historical(()=>compareDual(...args))};
 if(require.main===module)compare(process.argv[2]||'all-dimensions').then(({baseline,candidate})=>{
  console.log(JSON.stringify({baseline:baseline.result.status,candidate:candidate.result.status,errors:candidate.result.qa?.errors||[],callbacks:candidate.mockCallbacks,checkpoints:candidate.checkpoints.length,
   chapters:candidate.result.report?.sections.length,topics:candidate.result.report?.sections.flatMap(c=>c.body).length,networkAttempts:candidate.networkAttempts,actualModelCalls:0,saleApproved:false}));

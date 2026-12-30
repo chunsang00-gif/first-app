@@ -38,11 +38,11 @@ async function audit(){
  assert.equal(x.result.qa.releaseGate.deliveryScope.actualAdditionalDeliveredTopics,11);
  assert.equal(x.result.qa.releaseGate.deliveryScope.saleApproved,false);
  assert.match(row('year_2027.impact').text,/개, 2027년의 아래 글자는 양/);
- assert.match(row('career.teamwork').text,/인계하는 책임까지 저절로 옮겨지는 것은 아닙니다/);
- assert.match(row('career.teamwork').text,/확인 책임을 넘기려면 그 사람과도 따로 합의했는지/);
+ assert.match(row('career.teamwork').text,/최종 확인 책임까지 자동으로 넘어가지는 않습니다/);
+ assert.match(row('career.teamwork').text,/결과를 확인할 책임을 바꾸는 합의는 별개/);
  assert.deepEqual(row('career.teamwork').refs,['natal.year.stem','natal.year.hidden.辛']);
  assert.deepEqual(row('relationship.closeness').refs,['natal.day.hidden.戊','natal.day.hidden.辛','natal.day.hidden.丁']);
- assert.match(row('relationship.closeness').text,/상대와 다시 합의해야/);
+ assert.match(row('relationship.closeness').text,/서로 다시 이야기를 나눠야/);
  return {kind:'exact-synthetic-editorial-review-only',actualDeliveredTopics:12,priorFreeMeaningOverlap:overlapped.length,selfReportedFramework:self.length,unapprovedApplicationCandidates:candidates.length,overlapped,self,candidates,priorDesignTextExposedByPurchasePreview:false,editorialApproved:false,saleApproved:false,actualModelCalls:0,merchantCalls:0};
 }
 if(require.main===module)audit().then(x=>console.log(JSON.stringify(process.argv.includes('--summary')?{actualDeliveredTopics:x.actualDeliveredTopics,priorFreeMeaningOverlap:x.priorFreeMeaningOverlap,selfReportedFramework:x.selfReportedFramework,unapprovedApplicationCandidates:x.unapprovedApplicationCandidates,editorialApproved:x.editorialApproved,saleApproved:x.saleApproved,actualModelCalls:x.actualModelCalls}:x,null,2))).catch(e=>{console.error(e);process.exitCode=1;});
