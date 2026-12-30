@@ -44,6 +44,9 @@ function responseFor(p,s,summaryVariant){
    strengths:['배워 익힌 작업 방법과 완성품을 구별하는 관점'],
    watchouts:['공동 비용을 정하고 맡을 일을 정하지 않는 경우'],
    routines:[],closingQuestion:'두 선택에 필요한 실제 금액과 비용을 확인했는지부터 판단할 수 있습니다.',afterClosingText:''};
+  if(c.description.enum)response.cover.description=c.description.enum[0];
+  if(f.body.enum)response.finalJudgment.body=structuredClone(f.body.enum[0]);
+  if(f.closingQuestion.enum)response.finalJudgment.closingQuestion=f.closingQuestion.enum[0];
   if(summaryVariant==='one-sided')response.finalJudgment.body=['대출을 상환할 때는 수수료를 빼고 남길 금액과 기간을 먼저 확인합니다. 먼저 갚은 경우에는 늦게 갚은 경우와 실제 이자 차이를 별도로 확인하는 것이 기준입니다.'];
   if(summaryVariant==='generic-both')response.finalJudgment.body=['적금을 유지할 때는 적금 조건을 비교하고 필요한 사항을 먼저 확인합니다. 대출을 상환할 때는 대출 조건을 비교하고 필요한 사항을 먼저 확인합니다.'];
   return response;
@@ -76,7 +79,7 @@ async function rehearse(summaryVariant='authored'){
    assert.equal(u,'https://api.openai.com/v1/responses');
    const q=JSON.parse(o.body),p=JSON.parse(q.input[1].content),s=q.text.format.schema;
    calls++;assert(calls<=8,'Unexpected extra provider attempt in exact fixture');
-   requests.push({stage:p.stage,chapters:Object.keys(p.task.chapters||{}),buyerQuestionInWire:o.body.includes(INPUT.readerDecision),
+   requests.push({...(p.task.sourceOwnedBuyerSynthesis?{nativeKstSynthesis:structuredClone(p.task.sourceOwnedBuyerSynthesis)}:{}),stage:p.stage,chapters:Object.keys(p.task.chapters||{}),buyerQuestionInWire:o.body.includes(INPUT.readerDecision),
     buyerQuestionChapters:Object.entries(p.task.chapters||{}).filter(([,c])=>JSON.stringify(c).includes(INPUT.readerDecision)).map(([id])=>id),
     ...(p.task.chapters?.relationship?{expressionTask:p.task.chapters.relationship.topics.expression,expressionSchema:s.properties.chapters.properties.relationship.properties.paragraphs.properties.expression}:{}),
     ...(p.task.chapters?.mbti_contradiction?{mbtiTasks:Object.fromEntries(['information','judgment'].map(id=>[id,p.task.chapters.mbti_contradiction.topics[id]])),mbtiSlots:Object.fromEntries(['information','judgment'].map(id=>[id,s.properties.chapters.properties.mbti_contradiction.properties.paragraphs.properties[id]]))}:{} )});
@@ -96,4 +99,13 @@ async function rehearse(summaryVariant='authored'){
  }
 }
 if(require.main===module)rehearse(process.argv[2]||'authored').then(x=>console.log(JSON.stringify(x,null,2))).catch(e=>{console.error(e);process.exitCode=1;});
-module.exports={rehearse,INPUT};
+// Retain original final-QA negative controls under their deliberate legacy
+// open-synthesis contract; new exact candidate rejects mutations earlier.
+async function rehearsePreservingHistoricalNegative(summaryVariant='authored'){
+ if(!['one-sided','generic-both'].includes(summaryVariant))return rehearse(summaryVariant);
+ assert.equal(process.env.NODE_ENV,'test');
+ const summary=require('./report-paid-native-buyer-synthesis'),qualify=summary.qualify;
+ summary.qualify=()=>false;
+ try{return await rehearse(summaryVariant);}finally{summary.qualify=qualify;}
+}
+module.exports={rehearse:rehearsePreservingHistoricalNegative,INPUT};

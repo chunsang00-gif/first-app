@@ -25,6 +25,22 @@ function inspect(prompt,payload,schema){
     return ['native-buyer-spending-canonical-task-drift'];
   }
  }catch{return ['native-buyer-spending-scope-unverified'];}
+ // The normal native domain authoring scopes are independently rebound
+ // to the canonical ordinary task. A forged omission or a citation-narrowing
+ // task supplied by the caller cannot stand in for a verified source.
+ const nativeDomains=[
+  ['money','earning','paidNativeEarningReader','sourceOwnedNativeEarningReader'],
+  ['career','workstyle','paidNativeWorkstyleReader','sourceOwnedNativeWorkstyleReader']
+ ];
+ try{
+  const reader=require('./report-native-domain-readers');
+  for(const [id,topic] of nativeDomains){
+   if(!reader.enabled(prompt,id))continue;
+   const canonical=writer.compile(prompt);
+   if(!require('node:util').isDeepStrictEqual(canonical.task?.chapters?.[id]?.topics?.[topic],payload.task?.chapters?.[id]?.topics?.[topic]))
+    return ['native-domain-canonical-task-drift:'+id+'/'+topic];
+  }
+ }catch{return ['native-domain-scope-unverified'];}
  try{
   if(writer.relationshipClosenessReaderPreview(prompt)){
    const canonical=writer.compile(prompt)?.task?.chapters?.relationship?.topics?.closeness;
@@ -137,6 +153,10 @@ function inspect(prompt,payload,schema){
     note('money-spending-v2-reader-scope-unverified');
    if(Object.hasOwn(directive,'sourceOwnedBuyerSpendingReader')&&(!active||id!=='money'||topic!=='spending'||!Object.hasOwn(prompt,'paidNativeBuyerSpending')))
     note('native-buyer-spending-scope-unverified');
+   for(const [nativeId,nativeTopic,marker,key] of nativeDomains){
+    if(Object.hasOwn(directive,key)&&(!active||id!==nativeId||topic!==nativeTopic||!Object.hasOwn(prompt,marker)))
+     note('native-domain-scope-unverified:'+id+'/'+topic);
+   }
    if(!active&&topic!==task.anchor){
     if(slot.type!=='null')note('unsupported-topic-not-null:'+id+'/'+topic);
     continue;
@@ -471,6 +491,30 @@ function inspect(prompt,payload,schema){
       note('native-buyer-spending-source-or-enums-drift');
     }catch{note('native-buyer-spending-scope-unverified');}
    }
+   let nativeDomain=null;
+   for(const [nativeId,nativeTopic,marker,key] of nativeDomains){
+    if(!(Object.hasOwn(directive,key)||(id===nativeId&&topic===nativeTopic&&Object.hasOwn(prompt,marker))))continue;
+    try{
+     const reader=require('./report-native-domain-readers');
+     if(id!==nativeId||topic!==nativeTopic||!reader.enabled(prompt,nativeId))
+      throw Error('native-domain-scope');
+     nativeDomain=directive.sourceOwnedInterpretiveThesis?
+      reader.build(prompt.facts,directive,payload.source,nativeId):null;
+     const exact=(field,value)=>require('node:util').isDeepStrictEqual(field?.enum,[value]);
+     if(!nativeDomain||!require('node:util').isDeepStrictEqual(nativeDomain,directive[key])||
+        nativeDomain.kind!==(nativeId==='money'?'verified-native-earning-reader-v1':'verified-native-workstyle-reader-v1')||
+        nativeDomain.sourceRefs.length!==2||!unique(nativeDomain.sourceRefs)||
+        !nativeDomain.sourceRefs.every(ref=>refs.has(ref))||
+        (task.anchor===topic?(slot.type!=='object'||Object.hasOwn(slot,'anyOf')):
+         (!Array.isArray(slot.anyOf)||slot.anyOf.length!==2||
+          !slot.anyOf.some(x=>x.type==='null')||!slot.anyOf.some(x=>x.type==='object')))||
+        basis.refs?.minItems!==2||basis.refs?.maxItems!==2||
+        !exact(leaf.properties?.label,nativeDomain.label)||!exact(leaf.properties?.text,nativeDomain.text)||
+        !exact(basis.interpretation,nativeDomain.interpretation)||!exact(basis.condition,nativeDomain.condition)||
+        !exact(basis.limit,nativeDomain.limit))
+      note('native-domain-source-or-enums-drift:'+id+'/'+topic);
+    }catch{note('native-domain-scope-unverified:'+id+'/'+topic);}
+   }
    let annualChange=null;
    if(directive.qaAnnualChangeReaderV2||(id==='year_2027'&&topic==='change'&&Object.hasOwn(prompt,'qaAnnualChangeReaderPreview'))){
     try{
@@ -485,7 +529,7 @@ function inspect(prompt,payload,schema){
       note('annual-change-v2-source-or-enums-drift');
     }catch{note('annual-change-v2-source-unverified');}
    }
-   const expectedWireRefs=annualChange?.sourceRefs||teamwork?.sourceRefs||nativeBuyerSpending?.sourceRefs||moneySpending?.sourceRefs||coreHour?.sourceRefs||moneyEarning?.sourceRefs||workstyle?.sourceRefs||hour?.sourceRefs||triad?.sourceRefs||career?.sourceRefs||handover?.sourceRefs||stress?.sourceRefs||storage?.sourceRefs||growth?.sourceRefs||expression?.sourceRefs||recap?.basis?.refs||[...refs];
+   const expectedWireRefs=annualChange?.sourceRefs||teamwork?.sourceRefs||nativeBuyerSpending?.sourceRefs||nativeDomain?.sourceRefs||moneySpending?.sourceRefs||coreHour?.sourceRefs||moneyEarning?.sourceRefs||workstyle?.sourceRefs||hour?.sourceRefs||triad?.sourceRefs||career?.sourceRefs||handover?.sourceRefs||stress?.sourceRefs||storage?.sourceRefs||growth?.sourceRefs||expression?.sourceRefs||recap?.basis?.refs||[...refs];
    if(hour&&(hour.kind!=='buyer-choice-hour-symbolic-extension-v1'||
       hour.distinctFromFreeVisibleNatal!==true||
       expectedWireRefs.length!==2||

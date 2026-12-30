@@ -18,7 +18,7 @@ function block(html,id){
 }
 (async()=>{
  assert.equal(process.env.NODE_ENV,'test');
- const full=(await require('./qa-career-teamwork-v2-full-rehearsal').rehearse({reverse:false,summaryVariant:'all-dimensions',resumeBatches:[]})).result.report;
+ const full=(await require('./qa-legacy-native-reader-scope').historical(()=>require('./qa-career-teamwork-v2-full-rehearsal').rehearse({reverse:false,summaryVariant:'all-dimensions',resumeBatches:[]}))).result.report;
  const {gate,online,offline,exp}=render(full);
  assert.equal(gate.pass,true);assert.equal(gate.scopeVerification,'verified-delivery-contract');assert.equal(gate.customerSaleApproved,false);
  let headings=0,projected=0;

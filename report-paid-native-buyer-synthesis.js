@@ -29,9 +29,8 @@ function canonical(prompt){
  const packet=prompt.facts,question=packet?.person?.readerDecision;
  if(![helper.Q1,helper.Q2].includes(question))return null;
  if(!packet?.calculationInput||!require('./report-calculation-integrity').verify(packet).pass)fail('PACKET');
- // Preserve the existing independent KST headline guarantee. This narrow
- // candidate does not replace it with a different enum.
- if(require('./report-kst-synthesis-headlines').canonicalHeadlines(prompt))return null;
+ // Reuse existing verified KST headings, not a new interpretation.
+ const kstHeadlines=require('./report-kst-synthesis-headlines').canonicalHeadlines(prompt);
  const completed=prompt.completedReport,meta=completed?.meta,s=completed?.sections;
  if(!meta||!eq(meta.chart,packet.chart)||!eq(meta.profileBalance,packet.profileBalance)||
     meta.readerDecision!==question||meta.mbti!==(packet.person.mbti||'모름')||
@@ -61,9 +60,10 @@ function canonical(prompt){
   return ref+' ('+row.position+' '+row.stem+' '+row.tenGod+')';}).join('; ')+' / 해석: '+proof.interpretation+' / 조건: '+proof.condition+' / 한계: '+proof.limit;
  if(!eq(money.evidence?.filter(e=>typeof e==='string'&&e.startsWith('spending: ')),[evidence]))fail('BASIS');
  return {kind:'source-owned-native-buyer-synthesis-v1',question,sourceRefs:[...proof.sourceRefs],
-  coverHeadline:question===helper.Q1?'적금을 유지할까, 대출을 먼저 갚을까':'대출을 먼저 갚을까, 적금을 유지할까',
+   ...(kstHeadlines?{kstHeadlines}:{}),
+  coverHeadline:kstHeadlines?.coverHeadline??(question===helper.Q1?'적금을 유지할까, 대출을 먼저 갚을까':'대출을 먼저 갚을까, 적금을 유지할까'),
   coverDescription:'직접 입력하신 고민을 중심으로 사주 풀이에서 살펴볼 부분을 정리했습니다. 실제 선택은 적금과 대출의 조건을 비교한 뒤 판단할 수 있습니다.',
-  finalHeadline:'이자 차이와 생활비를 함께 봐야 합니다',
+  finalHeadline:kstHeadlines?.finalHeadline??'이자 차이와 생활비를 함께 봐야 합니다',
   body:[(question===helper.Q1?save+' '+loan:loan+' '+save)+' '+compare],
   closingQuestion:'두 계약의 금리, 납입·상환 일정, 중도해지 및 중도상환 조건, 남겨 둘 비상금이 있어야 구체적인 비교가 가능합니다.',
   additionalPaidTopic:false,independentPaidValueApproved:false,observedCustomerChoice:false,financialOutcomeVerified:false,saleApproved:false};
@@ -76,8 +76,15 @@ function build(prompt){return scope(prompt)?canonical(prompt):null;}
 function bindSchema(schema,candidate){
  const c=schema.properties?.cover?.properties,f=schema.properties?.finalJudgment?.properties;
  if(!c?.headline||!c.description||!f?.headline||!f.body||!f.closingQuestion)fail('SCHEMA_MISSING');
- c.headline.enum=[candidate.coverHeadline];c.description.enum=[candidate.coverDescription];
- f.headline.enum=[candidate.finalHeadline];f.body.enum=[candidate.body];
+ if(candidate.kstHeadlines){
+  if(!eq(c.headline.enum,[candidate.kstHeadlines.coverHeadline])||
+     !eq(f.headline.enum,[candidate.kstHeadlines.finalHeadline])||
+     candidate.coverHeadline!==candidate.kstHeadlines.coverHeadline||
+     candidate.finalHeadline!==candidate.kstHeadlines.finalHeadline)fail('KST_HEADLINE_DRIFT');
+ }else{
+  c.headline.enum=[candidate.coverHeadline];f.headline.enum=[candidate.finalHeadline];
+ }
+ c.description.enum=[candidate.coverDescription];f.body.enum=[candidate.body];
  f.closingQuestion.enum=[candidate.closingQuestion];
 }
 function schemaMatches(schema,candidate){

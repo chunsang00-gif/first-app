@@ -16,7 +16,7 @@ async function audit(){
   assert(refs.every(ref=>row.refs.includes(ref)));
   if(old.sourceRefs)assert.deepEqual(old.sourceRefs,refs);
   for(const word of before)assert(old.text.includes(word));
-  for(const word of after)assert(row.text.includes(word));
+  require('./qa-native-domain-overlap-proof').assertDelivered(packet,id,row,after);
   return {id,refs:row.refs,priorRefs:refs,classification:'prior-free-meaning-overlap',priorText:old.text,deliveredText:row.text};
  }
  const overlaps=[

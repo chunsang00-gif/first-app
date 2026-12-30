@@ -273,6 +273,8 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
  // customer-supplied generation mode (including inherited/false values).
  if(options!=null&&['paidNativeBuyerSpending','paidNativeBuyerSynthesis'].some(k=>k in Object(options)))
   throw Error('NATIVE_BUYER_WRITER_NOT_GENERATION_OPTION');
+ if(options!=null&&['paidNativeEarningReader','paidNativeWorkstyleReader'].some(k=>k in Object(options)))
+  throw Error('NATIVE_DOMAIN_WRITER_NOT_GENERATION_OPTION');
  // Offline test-only compiler markers are not generation modes.
  // Refuse them before reading checkpoints, calculating a chart or calling any callback.
  if(options!=null&&'qaRelationshipClosenessReaderPreview' in Object(options))
@@ -712,14 +714,22 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
   if(wholeNatal&&(JSON.stringify(ids)==='["money"]'||JSON.stringify(ids)==='["money","career"]')&&
      require('./report-native-buyer-spending').qualify(bodyRequest))
    bodyRequest=require('./report-instruction-audit').assert({...bodyRequest,paidNativeBuyerSpending:true});
+  if(wholeNatal){
+   const readers=require('./report-native-domain-readers');
+   for(const [id,flag] of [['money','paidNativeEarningReader'],['career','paidNativeWorkstyleReader']])
+    if(ids.includes(id)&&readers.qualify(bodyRequest,id))
+     bodyRequest=require('./report-instruction-audit').assert({...bodyRequest,[flag]:true});
+  }
   const nativeScope=wholeNatal&&ids.some(id=>id==="career"||id==="relationship");
   const nativeRequest=nativeScope?structuredClone(bodyRequest):null;
+  const concreteRequest=bodyRequest.paidNativeEarningReader===true||bodyRequest.paidNativeWorkstyleReader===true
+   ?structuredClone(bodyRequest):null;
   const modelResult=await callModel(bodyRequest);
   let result=validateBatch(enforceAnnualEvidenceLimits(modelResult,editorialBlueprint,packet),ids);
   assertBatchFactual(result,ids);
   if(wholeNatal){
    const roles=new Map(require('./report-fact-bindings').build(packet).map(row=>[row.id,row.tenGod]));
-   for(const section of result.sections)require('./report-paid-concrete-readings').edit(section,roles);
+   for(const section of result.sections)require('./report-paid-concrete-readings').edit(section,roles,concreteRequest);
   }
   assertBatchReaderQuality(result,ids);
   // Only an already-accepted ordinary report may be rewritten locally. The

@@ -1,0 +1,45 @@
+'use strict';
+const assert=require('node:assert/strict');
+const F=require('./report-facts-node'),G=require('./report-analysis-guidance'),W=require('./report-generation-request'),wire=require('./report-wire');
+const helper=require('./report-native-domain-readers'),decoder=require('./report-response-decoder');
+const {edit}=require('./report-paid-concrete-readings');
+const base={calendar:'solar',birthCountry:'KR',birthplace:'서울',gender:'male',mbti:'ISFP',birthTime:'02:20'};
+const cases=[['money','1990-02-15'],['career','1986-02-25']];
+let negatives=0;
+for(const [id,birthDate] of cases){
+ const facts=F.build({...base,birthDate},2027),spec=helper.specs[id],topic=spec.topic;
+ const previous={stage:'body',facts,requestedSections:[id],analysisGuidance:{...G.forRequest([id],facts.person.mbti),editorialBlueprint:G.preflight(facts)},rules:{sectionGoals:require('./report-prompt').sectionGoals},priorSections:[]};
+ assert(helper.qualify(previous,id));
+ const prompt={...previous,[spec.flag]:true},compiled=W.compile(prompt),task=compiled.task.chapters[id].topics[topic],proof=helper.build(facts,task,compiled.source,id);
+ assert.deepEqual(task[spec.key],proof);
+ const strict=W.schema(prompt,wire.schemaFor(prompt,require('./report-schema.json')));
+ const props=strict.properties.chapters.properties[id].properties;
+ const paragraphs=Object.fromEntries(Object.keys(props.paragraphs.properties).map(k=>[k,null]));
+ paragraphs[topic]={label:proof.label,text:proof.text,basis:{refs:[...proof.sourceRefs],interpretation:proof.interpretation,condition:proof.condition,limit:proof.limit}};
+ const raw={chapters:{[id]:{title:props.title.enum?.[0]||'돈의 흐름',keyJudgment:props.keyJudgment.enum?.[0]||'수입을 만드는 조건',mood:'reflective',paragraphs}},finalJudgment:null,cover:null};
+ const section=decoder.decode(raw,prompt).sections[0];
+ const roles=new Map(require('./report-fact-bindings').build(facts).map(r=>[r.id,r.tenGod]));
+ // Both actual rows match legacy concrete overrides. With no protected
+ // contract they still receive the prior exact legacy behavior.
+ const historical=structuredClone(section);assert.deepEqual(edit(historical,roles),[topic]);assert.notEqual(historical.body[0],section.body[0]);
+ const verified=structuredClone(section);assert.deepEqual(edit(verified,roles,prompt),[]);assert.deepEqual(verified,section);
+ for(const mutate of [
+  s=>s.body[0]+=' 다른 문장',
+  s=>s.bodyLabels[0]+=' 다른 제목',
+  s=>s.evidence[0]+=' 다른 근거',
+  s=>s.evidence.push(s.evidence[0])
+ ]){
+  const bad=structuredClone(section);mutate(bad);assert.throws(()=>edit(bad,roles,prompt),/NATIVE_DOMAIN_CONCRETE_ROW_DRIFT/);negatives++;
+ }
+}
+(async()=>{
+ let reads=0,calls=0;
+ const poison=new Proxy({},{get(){reads++;throw Error('input access denied')}});
+ for(const key of ['paidNativeEarningReader','paidNativeWorkstyleReader'])for(const options of [
+  {[key]:false},{[key]:undefined},Object.create({[key]:true}),Object.defineProperty({},key,{get(){throw Error('getter must not run')}})
+ ]){
+  await assert.rejects(require('./report-server-contract').generate(poison,()=>{calls++},()=>{calls++},()=>{calls++},poison,options),/NATIVE_DOMAIN_WRITER_NOT_GENERATION_OPTION/);negatives++;
+ }
+ assert.equal(reads,0);assert.equal(calls,0);
+ console.log(JSON.stringify({status:'PASS',actualLegacyOverrideCases:cases.length,negative:negatives,actualProviderCalls:0,saleApproved:false}));
+})().catch(e=>{console.error(e);process.exitCode=1});

@@ -39,6 +39,12 @@ async function reopen(result){
  const contract=r.report.meta.deliveryContract;
  assert.equal(contract.actualChapterCount,7);assert.equal(contract.actualTopicCount,14);assert.equal(contract.evidenceEligibleTopicUpperBound,19);
  assert.deepEqual(r.report.finalJudgment,x.authoredSummary);
+ const kst=x.requests.find(q=>q.stage==='synthesis').nativeKstSynthesis;
+ assert(kst?.kstHeadlines);assert.equal(r.report.cover.headline,kst.kstHeadlines.coverHeadline);
+ assert.equal(r.report.finalJudgment.headline,kst.kstHeadlines.finalHeadline);
+ assert.equal(r.report.cover.description,kst.coverDescription);
+ assert.deepEqual(r.report.finalJudgment.body,kst.body);
+ assert.equal(r.report.finalJudgment.closingQuestion,kst.closingQuestion);
  assert.equal(x.requests[0].buyerQuestionInWire,false);
  assert.deepEqual(x.requests[0].buyerQuestionChapters,[]);assert.equal(x.requests[1].buyerQuestionInWire,false);
  const moneyWire=x.requests.find(a=>a.chapters.includes('money'));assert(moneyWire.buyerQuestionInWire);assert.deepEqual(moneyWire.buyerQuestionChapters,['money']);
@@ -56,7 +62,7 @@ async function reopen(result){
  assert.deepEqual(usedPaths(money,'spending'),spendingProof.sourceRefs);
  assert(spending.includes('적금을 유지하는 경우에는')&&spending.includes('생활비와 비상금'));
  assert(spending.includes('대출을 상환하는 경우에는')&&spending.includes('중도상환 수수료')&&spending.includes('이자 절감액')&&spending.includes('생활에 필요한 현금'));
- assert(r.report.finalJudgment.body[0].includes('적금을 유지하려면')&&r.report.finalJudgment.body[0].includes('대출을 상환할 경우'));
+ assert(r.report.finalJudgment.body[0].includes('적금을 계속 납입할 경우')&&r.report.finalJudgment.body[0].includes('대출을 먼저 상환할 경우')&&r.report.finalJudgment.body[0].includes('세후 이자')&&r.report.finalJudgment.body[0].includes('중도상환 수수료')&&r.report.finalJudgment.body[0].includes('생활비·비상금'));
  assert.deepEqual(r.qa.buyerChoiceFinalReview.blockingCodes,[]);
  assert.equal(r.qa.buyerChoiceFinalReview.semanticApproval,'not-assessed');
  assert.deepEqual(r.report.sections.map(s=>s.id),['saju_core','mbti_contradiction','money','career','relationship','year_2027','year_2027_money']);

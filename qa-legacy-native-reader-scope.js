@@ -7,11 +7,13 @@ async function historical(fn){
  const m=require('./report-native-fixed-reader'),previous=m.adapt;
  const spending=require('./report-native-buyer-spending'),priorSpending=spending.qualify;
  const summary=require('./report-paid-native-buyer-synthesis'),priorSummary=summary.qualify;
+ const domains=require('./report-native-domain-readers'),priorDomains=domains.qualify;
  m.adapt=(_request,result)=>({result,changed:[]});
  // The historical preview intentionally measures its pre-promotion baseline;
  // its explicit preview scope must never be combined with ordinary authoring.
  spending.qualify=()=>false;
  summary.qualify=()=>false;
- try{return await fn();}finally{m.adapt=previous;spending.qualify=priorSpending;summary.qualify=priorSummary;}
+ domains.qualify=()=>false;
+ try{return await fn();}finally{m.adapt=previous;spending.qualify=priorSpending;summary.qualify=priorSummary;domains.qualify=priorDomains;}
 }
 module.exports={historical};

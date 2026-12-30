@@ -548,6 +548,8 @@ function compile(prompt){
  const annualChangePreview=annualChangeReaderPreview(prompt);
  const moneyEarningPreview=moneyEarningReaderPreview(prompt);
  const moneySpendingPreview=moneySpendingReaderPreview(prompt);
+ const nativeDomain=require('./report-native-domain-readers');
+ const nativeEarning=nativeDomain.enabled(prompt,'money'),nativeWorkstyle=nativeDomain.enabled(prompt,'career');
  const nativeBuyerSpending=require('./report-native-buyer-spending').enabled(prompt);
  if(prompt?.qaPressureBuyerRoutePreview===true)
   require('./report-qa-pressure-buyer-route').enabled(prompt);
@@ -924,6 +926,10 @@ function compile(prompt){
     const thesis=bridge.build({chapterId,topicId,topic,packet:prompt.facts});
     if(thesis){
      topic.sourceOwnedInterpretiveThesis=thesis;
+     if((nativeEarning&&chapterId==='money'&&topicId==='earning')||(nativeWorkstyle&&chapterId==='career'&&topicId==='workstyle')){
+      const candidate=nativeDomain.build(prompt.facts,topic,source,chapterId);
+      if(candidate)topic[nativeDomain.specs[chapterId].key]=candidate;
+     }
      if(moneyEarningPreview&&chapterId==='money'&&topicId==='earning'){
       const candidate=require('./report-money-earning-reader-v2').build(prompt.facts,topic,source);
       if(candidate)topic.qaMoneyEarningReaderV2=candidate;
@@ -1204,6 +1210,9 @@ function compile(prompt){
     }
    }
   }
+  if(nativeEarning&&!task.chapters.money?.topics?.earning?.sourceOwnedNativeEarningReader||
+     nativeWorkstyle&&!task.chapters.career?.topics?.workstyle?.sourceOwnedNativeWorkstyleReader)
+   throw Error('NATIVE_DOMAIN_READER_PROOF_REQUIRED');
   if(nativeBuyerSpending&&!task.chapters.money?.topics?.spending?.sourceOwnedBuyerSpendingReader)
    throw Error('NATIVE_BUYER_SPENDING_PROOF_REQUIRED');
   if(task.chapters.stress){
@@ -2006,6 +2015,19 @@ function schema(prompt,transport){
       '. 둘째 출처만 있을 때: '+earningCondition.secondOnlyMissing+
       '. 계산된 두 출생 위치와 관계 방향을 본문에 쉽게 밝힌 뒤, 하나의 가상 수입 활동에서 그 관계가 양쪽 조건을 어떻게 바꾸는지 설명한다. '+
       'basis.condition의 문장을 본문에 그대로 복사하지 말고 독자가 이해할 해석으로 구성한다. ';
+     if(task.sourceOwnedNativeEarningReader){
+      const h=require('./report-native-domain-readers'),fixed=task.sourceOwnedNativeEarningReader;
+      const fresh=h.build(prompt.facts,task,payload.source,'money');
+      if(chapterId!=='money'||topic!=='earning'||limited||!h.enabled(prompt,'money')||
+         !require('node:util').isDeepStrictEqual(fixed,fresh)||
+         fixed.kind!==h.specs['money'].kind||fixed.condition!==earningCondition.computedCondition||
+         fixed.sourceRefs.length!==2||!fixed.sourceRefs.every(ref=>permitted.includes(ref)))
+       throw Error('NATIVE_DOMAIN_READER_SCHEMA_DRIFT');
+      p.properties.label.enum=[fixed.label];p.properties.text.enum=[fixed.text];
+      basis.properties.refs.items.enum=[...fixed.sourceRefs];
+      basis.properties.refs.minItems=2;basis.properties.refs.maxItems=2;
+      for(const k of ['interpretation','condition','limit'])basis.properties[k].enum=[fixed[k]];
+     }
      if(task.qaMoneyEarningReaderV2){
       const fixed=task.qaMoneyEarningReaderV2;
       const fresh=require('./report-money-earning-reader-v2').build(prompt.facts,task,payload.source);
@@ -2051,6 +2073,19 @@ function schema(prompt,transport){
       '선택이 되는 이유를 짧고 자연스러운 하나의 해석으로 설명한다. '+
       '같은 금전/보상 장면을 복사하거나 실제 직무 능력을 추정하지 않는다. '+
       'basis.condition은 원래 계산 근거로 남기되 긴 고정 문자열을 본문에 복사하지 않는다.';
+     if(task.sourceOwnedNativeWorkstyleReader){
+      const h=require('./report-native-domain-readers'),fixed=task.sourceOwnedNativeWorkstyleReader;
+      const fresh=h.build(prompt.facts,task,payload.source,'career');
+      if(chapterId!=='career'||topic!=='workstyle'||limited||!h.enabled(prompt,'career')||
+         !require('node:util').isDeepStrictEqual(fixed,fresh)||
+         fixed.kind!==h.specs['career'].kind||fixed.condition!==careerCondition.computedCondition||
+         fixed.sourceRefs.length!==2||!fixed.sourceRefs.every(ref=>permitted.includes(ref)))
+       throw Error('NATIVE_DOMAIN_READER_SCHEMA_DRIFT');
+      p.properties.label.enum=[fixed.label];p.properties.text.enum=[fixed.text];
+      basis.properties.refs.items.enum=[...fixed.sourceRefs];
+      basis.properties.refs.minItems=2;basis.properties.refs.maxItems=2;
+      for(const k of ['interpretation','condition','limit'])basis.properties[k].enum=[fixed[k]];
+     }
      if(task.qaWorkstyleReaderV2){
       const fixed=task.qaWorkstyleReaderV2;
       const fresh=require('./report-career-workstyle-reader-v2').build(prompt.facts,task,payload.source);
@@ -3201,7 +3236,15 @@ function restoreEvidence(value,prompt){
         b.condition!==expected.computedCondition)
       throw Error('AI report service earning two-sided grounded condition missing: '+id+':'+topic);
      const fixed=task.qaMoneyEarningReaderV2;
-     if(fixed){
+     const native=task.sourceOwnedNativeEarningReader;
+     if(native){
+      const h=require('./report-native-domain-readers'),fresh=h.build(prompt.facts,task,payload.source,'money');
+      if(!h.enabled(prompt,'money')||!require('node:util').isDeepStrictEqual(native,fresh)||
+         native.kind!==h.specs['money'].kind||!require('node:util').isDeepStrictEqual(b.refs,native.sourceRefs)||
+         p.label!==native.label||p.text!==native.text||
+         b.interpretation!==native.interpretation||b.condition!==native.condition||b.limit!==native.limit)
+       throw Error('NATIVE_DOMAIN_READER_RESPONSE_MISMATCH');
+     }else if(fixed){
       const fresh=require('./report-money-earning-reader-v2').build(prompt.facts,task,payload.source);
       if(!moneyEarningReaderPreview(prompt)||!require('node:util').isDeepStrictEqual(fixed,fresh)||
          fixed.kind!=='verified-money-earning-reader-v2'||
@@ -3227,7 +3270,15 @@ function restoreEvidence(value,prompt){
         b.condition!==expected.computedCondition)
       throw Error('AI report service workstyle source-specific condition missing: '+id+':'+topic);
      const fixed=task.qaWorkstyleReaderV2;
-     if(fixed){
+     const native=task.sourceOwnedNativeWorkstyleReader;
+     if(native){
+      const h=require('./report-native-domain-readers'),fresh=h.build(prompt.facts,task,payload.source,'career');
+      if(!h.enabled(prompt,'career')||!require('node:util').isDeepStrictEqual(native,fresh)||
+         native.kind!==h.specs['career'].kind||!require('node:util').isDeepStrictEqual(b.refs,native.sourceRefs)||
+         p.label!==native.label||p.text!==native.text||
+         b.interpretation!==native.interpretation||b.condition!==native.condition||b.limit!==native.limit)
+       throw Error('NATIVE_DOMAIN_READER_RESPONSE_MISMATCH');
+     }else if(fixed){
       const fresh=require('./report-career-workstyle-reader-v2').build(prompt.facts,task,payload.source);
       if(!workstyleReaderPreview(prompt)||!require('node:util').isDeepStrictEqual(fixed,fresh)||
          fixed.kind!=='verified-career-workstyle-reader-v2'||

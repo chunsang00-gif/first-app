@@ -20,7 +20,35 @@ const readings={
   '자주 만나자는 말에 두 사람이 동의해도 매번 드는 수고까지 나누기로 한 건 아닙니다.',
   '태어난 날에는 약속을 바꾸자는 표현이 함께 쓸 돈과 수고를 조율하는 데 힘을 보태는 관계가 있습니다. 한 달에 한 번 만나던 사이에 매주 보자는 말이 나왔다고 해보죠. 늘 같은 사람이 먼 길을 온다면 그 사람의 교통비와 이동 시간만 늘어납니다. “이번엔 내가 갈게”라는 한마디가 만나자는 말을 한 번 더 하는 것보다 구체적입니다.']
 };
-function edit(section,roles){
+// Normal authored rows may overlap a legacy positional pair below. Preserve
+// them only after independently recompiling the original request and
+// verifying the complete decoded row; a caller-supplied skip list is unsafe.
+function isExactNormalReader(section,index,topic,request){
+ const spec=section.id==='money'&&topic==='earning'
+  ?['paidNativeEarningReader','sourceOwnedNativeEarningReader']
+  :section.id==='career'&&topic==='workstyle'
+   ?['paidNativeWorkstyleReader','sourceOwnedNativeWorkstyleReader']:null;
+ if(!spec||!request||!(spec[0] in request))return false;
+ const eq=require('node:util').isDeepStrictEqual;
+ const helper=require('./report-native-domain-readers');
+ if(!helper.enabled(request,section.id))throw Error('NATIVE_DOMAIN_CONCRETE_SCOPE');
+ const compiled=require('./report-generation-request').compile(request);
+ const task=compiled.task?.chapters?.[section.id]?.topics?.[topic];
+ const proof=helper.build(request.facts,task,compiled.source,section.id);
+ if(!proof||!eq(task?.[spec[1]],proof))throw Error('NATIVE_DOMAIN_CONCRETE_PROOF');
+ const refs=usedPaths(section,topic);
+ const evidence=topic+': '+proof.sourceRefs.map(ref=>{
+  const row=compiled.source[ref];
+  if(!row)throw Error('NATIVE_DOMAIN_CONCRETE_SOURCE');
+  return row.position?ref+' ('+row.position+' '+row.stem+' '+row.tenGod+')':ref;
+ }).join('; ')+' / 해석: '+proof.interpretation+' / 조건: '+proof.condition+' / 한계: '+proof.limit;
+ if(!eq(refs,proof.sourceRefs)||section.bodyTopics.filter(x=>x===topic).length!==1||
+    !eq(section.evidence?.filter(x=>typeof x==='string'&&x.startsWith(topic+': ')),[evidence])||
+    section.bodyLabels?.[index]!==proof.label||section.body[index]!==proof.text)
+  throw Error('NATIVE_DOMAIN_CONCRETE_ROW_DRIFT');
+ return true;
+}
+function edit(section,roles,request){
  const changed=[];
  for(const [i,topic] of (section.bodyTopics||[]).entries()){
   const row=readings[section.id+'.'+topic];
@@ -28,6 +56,7 @@ function edit(section,roles){
   const paths=usedPaths(section,topic);
   const keys=paths.map(ref=>ref.replace(/^natal\./,'').replace(/hidden\..+$/,'hidden')+'.'+roles.get(ref));
   if(keys.length!==2||!row[0].every(k=>keys.includes(k)))continue;
+  if(isExactNormalReader(section,i,topic,request))continue;
   if(row[1]&&i===0){section.title=row[1];section.keyJudgment=row[2];}
   section.body[i]=row[3];
   changed.push(topic);

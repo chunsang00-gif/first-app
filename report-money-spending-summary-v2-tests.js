@@ -71,4 +71,4 @@ async function main(){
  assert.equal(calls,0);
  console.log(JSON.stringify({status:'pass',actualFullKeyless:2,strictSynthesis:2,negative,providerCalls:0,saleApproved:false}));
 }
-main().catch(e=>{console.error(e);process.exitCode=1});
+require('./qa-legacy-native-reader-scope').historical(main).catch(e=>{console.error(e);process.exitCode=1});
