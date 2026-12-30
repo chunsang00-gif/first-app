@@ -252,6 +252,45 @@ async function probe(){
       // DOM content is checked first, then actual viewport presentation.
       // An offscreen ancestor's innerText is not a reliable rendered-text test.
       stage='annual-detail-content';
+      // The reviewed reader projection deliberately replaces the annual
+      // impact wording for these three exact rehearsals only. Assert the
+      // independent reviewed copy at its exact topic, not a dynamic expected
+      // string returned by the renderer (which could mask a regression).
+      if([report,pressureReport,sfReport].includes(expectedReport)){
+       const section=expectedReport.sections.find(s=>s.id==='year_2027');
+       const impactIndex=section.bodyTopics.indexOf('impact');
+       assert(impactIndex>=0);
+       const annual=page.locator('#topic-year_2027-'+impactIndex+' p');
+       const heading='태어난 날과 2027년의 관계';
+       const lines=[
+        '태어난 날과 2027년을 전통 사주 풀이에서 비교하면 서로 다른 두 가지 관계가 확인됩니다. 다만 직접 맞서거나 짝을 이루는 관계는 아닙니다.',
+        expectedReport===pressureReport?
+         '태어난 날과 출생 당시의 해·달·시간 사이에도 별개의 관계가 나타납니다. 태어난 날과 출생 당시의 시간 사이에는 같은 두 가지 관계가 이미 나타납니다. 2027년에 새로 생긴 관계의 종류는 아닙니다.':
+         '태어난 날과 출생 당시의 시간 사이에도 별개의 관계가 나타납니다.',
+        '어느 관계가 더 강한지, 실제 갈등이나 만남·이별이 생길지는 이 계산만으로 알 수 없습니다.'
+       ];
+       assert.equal(await annual.count(),1);
+       assert.equal(await annual.locator('strong').textContent(),heading);
+       assert.equal(await annual.textContent(),heading+lines.join(''));
+       assert.equal(await annual.locator('br').count(),6);
+       assert(!((await page.locator('#detail-year_2027 .copy-block').allTextContents()).join('')).includes('태어난 날의 아래 글자는 개, 2027년의 아래 글자는 양'));
+       // Preserve the exact unprojected companion and its topic identity.
+       for(let i=0;i<section.body.length;i++)if(i!==impactIndex)
+        assert.equal(await page.locator('#topic-year_2027-'+i+' p').textContent(),section.body[i]);
+       stage='annual-detail-visible';
+       await annual.scrollIntoViewIfNeeded();
+       await annual.waitFor({state:'visible'});
+       const selector='#topic-year_2027-'+impactIndex+' p';
+       await page.waitForFunction(({selector,heading,lines})=>{
+        const e=document.querySelector(selector);
+        if(!e)return false;
+        const b=e.getBoundingClientRect();
+        return b.width>0&&b.height>0&&b.top<innerHeight&&b.bottom>0&&
+         [heading,...lines].every(t=>e.innerText.includes(t));
+       },{selector,heading,lines});
+       assert.equal((await annual.innerText()).replace(/\s+/g,' '),[heading,...lines].join(' '));
+       await layout(width+' projected annual detail');
+      }
       const excerpts=expectedReport===sfReport?[
        ['mbti_contradiction','휴무일처럼 빠진 항목은 방문 전에 따로 알아볼 수 있습니다.'],
        ['mbti_contradiction','그 영향에 따라 두 전달 방법을 비교하는 질문입니다.']
@@ -275,8 +314,10 @@ async function probe(){
       ]:expectedReport===thirdReport?[
        ['year_2027','태어난 날의 아래 글자는 돼지, 태어난 해의 아래 글자는 토끼를 나타냅니다'],
        ['year_2027','2027년의 양 글자와 태어난 달의 소 글자는 전통 관계표에서 서로 마주 보는 배치지만']
-      ]:[['year_2027','태어난 날의 아래 글자는 개, 2027년의 아래 글자는 양']];
+      ]:[];
+      assert(excerpts.length||[report,pressureReport].includes(expectedReport));
       for(const [sectionId,expected] of excerpts){
+      stage='annual-detail-content';
       const selector='#detail-'+sectionId+' .copy-block p';
       const annual=page.locator(selector).filter({hasText:expected});
       assert.equal(await annual.count(),1);

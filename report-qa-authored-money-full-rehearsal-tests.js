@@ -48,7 +48,7 @@ function clientRender(report){
  const target={innerHTML:'',closest(){return null},querySelector(){return null},querySelectorAll(){return []}};
  const warnings=[];
  const sandbox={window,document,console:{warn:(...x)=>warnings.push(x)},requestAnimationFrame:fn=>fn()};
- for(const filename of ['report-paid-reader-question-domain.js','report-validator.js','report-renderer.js'])
+ for(const filename of ['report-paid-reader-question-domain.js','report-readable-export.js','report-validator.js','report-renderer.js'])
   vm.runInNewContext(fs.readFileSync(path.join(__dirname,filename),'utf8'),sandbox,{filename});
  const gate=window.REPORT_RENDERER.render(report,target);
  for(const s of report.sections)assert(target.innerHTML.includes('id="detail-'+s.id+'"'));
@@ -150,7 +150,7 @@ function clientRender(report){
  assert.equal(view.chapterCount,6);assert.equal(view.topicCount,12);
  assert(!view.saleApproved&&!view.providerProvenanceVerified);
  assert(html.includes(a.authoredSummary.headline));
- const report=await reopen(a.result),client=clientRender(report);
+ const report=await reopen(a.result),storedBefore=JSON.stringify(report),client=clientRender(report);
  // Actual client renderer must agree with the exact verified server scope.
  assert(client.gate.pass,JSON.stringify(client.gate.errors));
  assert.equal(client.gate.scopeVerification,'verified-delivery-contract');
@@ -160,12 +160,22 @@ function clientRender(report){
  const exportContext={window:{},console};
  for(const file of ['report-paid-reader-question-domain.js','report-readable-export.js'])
   vm.runInNewContext(fs.readFileSync(path.join(__dirname,file),'utf8'),exportContext,{filename:file});
+ const annual=report.sections.find(s=>s.id==='year_2027');
+ const impactIndex=annual.bodyTopics.indexOf('impact');
+ const companionIndex=annual.bodyTopics.indexOf('change');
+ assert(impactIndex>=0&&companionIndex>=0&&impactIndex!==companionIndex);
+ assert(annual.body[impactIndex].startsWith('태어난 날의 아래 글자는 개, 2027년의 아래 글자는 양'));
  const exported=exportContext.window.REPORT_READER_EXPORT.build(report);
+ assert.equal(JSON.stringify(report),storedBefore,'the stored report must remain unchanged');
  for(const output of [client.html,exported]){
   assert(output.includes('6개 장 · 세부 풀이 12개 · 그중 출생월 복습 1개'));
   assert(!output.includes('추가 세부 풀이'));
   assert(output.includes('새 유료 가치의 검증 결과가 아닙니다.'));
-  assert(output.includes('태어난 날의 아래 글자는 개, 2027년의 아래 글자는 양'));
+  assert(output.includes('태어난 날과 2027년을 전통 사주 풀이에서 비교하면 서로 다른 두 가지 관계가 확인됩니다. 다만 직접 맞서거나 짝을 이루는 관계는 아닙니다.'));
+  assert(output.includes('태어난 날과 출생 당시의 시간 사이에도 별개의 관계가 나타납니다.'));
+  assert(output.includes('어느 관계가 더 강한지, 실제 갈등이나 만남·이별이 생길지는 이 계산만으로 알 수 없습니다.'));
+  assert(!output.includes(annual.body[impactIndex]));
+  assert(output.includes(annual.body[companionIndex]));
   assert(output.includes('반환 책임을 옮기려면 상대와 다시 합의해야 합니다.'));
  }
 
