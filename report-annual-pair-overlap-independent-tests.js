@@ -97,7 +97,9 @@ function omit(r,id){const {section,index}=find(r,id);section.bodyTopics.splice(i
    assert(oldProof.repeatedNatalSourceIds.includes(repeat),name+' exact traditional repeated natal source');
    const oldBody=(chapter==='year_2027_money'?annualReading.canonicalMoneyReader:annualReading.canonicalCareerReader)(oldProof).text;
    assert(oldBody.includes('두 질문은 태어난 때에도 함께 나타나며, 2027년에는 그중 하나가 다시 나타납니다.'),name+' historical exact repeat explanation');
-   assert(body.includes('태어난 때의 풀이에도 두 뜻이 함께 있어 2027년에 처음 생긴 뜻은 아닙니다.'),name+' native canonical repeat explanation');
+   const reviewed=require('./report-native-annual-domain-reader-first'),key=chapter+':'+oldProof.natalSource.tenGod+'|'+oldProof.annualSource.tenGod;
+   const repeatSentence=Object.hasOwn(reviewed.reviewed,key)&&oldProof.repeatedNatalSourceIds.length?reviewed.repeated.trim():'태어난 때의 풀이에도 두 뜻이 함께 있어 2027년에 처음 생긴 뜻은 아닙니다.';
+   assert(body.includes(repeatSentence),name+' exact native canonical repeat explanation');
    assert(!/새로운 종류의 (재물|직업|능력)|반드시|확실히 (성공|수입)/.test(body),name+' unsupported newly observed quality');
    assert.notEqual(html,oldHtml,'v2 export must expose new distinction');
    assert(!html.includes('natal.hour.hidden.丁'),'raw provenance leaked');
