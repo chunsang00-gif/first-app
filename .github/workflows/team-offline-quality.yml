@@ -43,12 +43,17 @@ jobs:
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-v5-annual-other-actions-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-v6-native-reader-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-v6-writer-task-tests.js
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-v6-domain-writer-task-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-v6-relationship-authored-tests.js
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-v6-mbti-authored-tests.js
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-v6-money-overlap-review-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-v6-expanded-reader-tests.js
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-v6-combined-reader-tests.js
           CHROME_BIN="$(PLAYWRIGHT_BROWSERS_PATH=0 node -p "require('playwright').chromium.executablePath()")"
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test PLAYWRIGHT_MODULE=playwright CHROME_PATH="$CHROME_BIN" node qa-money-decision-context-v1-browser-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test PLAYWRIGHT_MODULE=playwright CHROME_PATH="$CHROME_BIN" node qa-money-decision-app-browser-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test PLAYWRIGHT_MODULE=playwright CHROME_PATH="$CHROME_BIN" node qa-v5-reader-mobile-tests.js
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test PLAYWRIGHT_MODULE=playwright CHROME_PATH="$CHROME_BIN" node qa-v6-expanded-reader-mobile-tests.js
       - name: Offline suite and evidence status
         run: |
           node qa-ui-mobile-route-policy-tests.js
