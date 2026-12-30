@@ -46,6 +46,49 @@ function lockedNotes(p,x){
  if(!safe(meaning)||!safe(x.limit))return null;
  return {sources:[{position,meaning}],relationship:x.limit,...flags};
 }
+// The general annual topic is a normal compiler source-owned scope, not a
+// fixed prose lock. Recompile the actual selected batch and independently
+// rebuild the role proof. Existing pair/lock bindings are not changed.
+function annualTask(p,base){
+ const chapter='year_2027',topic='change',ref='facts.annualTenGods';
+ const group=base.normalSelection.groups.find(g=>g.includes(chapter));
+ if(!group)return undefined;
+ const guide=require('./report-analysis-guidance'),writer=require('./report-generation-request');
+ const wire=require('./report-wire'),schema=require('./report-schema.json');
+ const {sectionGoals}=require('./report-prompt');
+ const prompt={stage:'body',facts:p,requestedSections:group,analysisGuidance:{...guide.forRequest(group,p.person.mbti),editorialBlueprint:guide.preflight(p)},rules:{sectionGoals}};
+ const c=writer.compile(prompt),strict=writer.schema(prompt,wire.schemaFor(prompt,schema));
+ const t=c.task.chapters[chapter].topics[topic];
+ if(t.mode!=='use-primary'||!t.sourceOwnedAnnualIntegratedScope)return undefined;
+ const proof=require('./report-paid-annual-integrated-scope').build(p);
+ const row=c.source[ref];
+ const field=strict.properties.chapters.properties[chapter].properties.paragraphs.properties[topic];
+ const props=field?.properties??field?.anyOf?.find(x=>x.type==='object')?.properties;
+ const refs=props?.basis?.properties?.refs?.items?.enum;
+ if(!proof||!eq(t.sourceOwnedAnnualIntegratedScope,proof)||!eq(refs,[ref])||
+    t.sourcePath!==ref||!(t.allowedSourceRefs===null||eq(t.allowedSourceRefs,[ref]))||
+    !eq(row,p.facts.annualTenGods)||row.stem!==proof.annualStem||row.stemTenGod!==proof.annualGod||
+    !eq(t.citableFacts,[{id:ref,stem:row.stem}])||
+    proof.chapter!==chapter||proof.topic!==topic||proof.sourceRef!==ref||
+    proof.annualPillar!==p.targetYear.pillar||proof.annualStem!==p.targetYear.pillar[0]||
+    proof.exactBirthMonthPillarRepeated!==(p.targetYear.pillar===p.chart.month)||
+    proof.annualSourceIsNewCalendarPositionNotNewStem!==proof.exactBirthMonthPillarRepeated||
+    !['predictedIncome','predictedPromotion','predictedMarriage','personalHistoryObserved','additionalPaidTopic'].every(k=>proof[k]===false))
+  return null;
+ const meaning=proof.traditionalMeaning.match(/전통적으로 (.+?)[을를] 살피는 항목$/)?.[1];
+ if(!meaning||/[\p{Script=Han}]/u.test(meaning))return null;
+ const repeat=proof.exactBirthMonthPillarRepeated?
+  '2027년의 두 글자가 태어난 달의 두 글자와 같으므로, 새 글자나 새로운 종류의 관계가 생겼다는 뜻이 아닙니다. 해의 시간 자리만 새롭게 비교할 수 있습니다. ':'';
+ const boundary='2027년의 전통적 분류만 설명합니다. '+repeat+
+  (proof.domainChapters.year_2027_money||proof.domainChapters.year_2027_career?
+   '별도 분야에서 다루는 출생 시점 비교는 이 풀이에 반복하지 않습니다.':'별도의 금전이나 직업 결과를 말할 근거는 확인되지 않았습니다.')+
+  ' 수입·승진·결혼 등 실제 사건과 개인의 경험은 확인하거나 예측하지 않았습니다.';
+ const sourceNotes={sources:[{position:'2027년의 겉글자',meaning:'전통적으로 '+meaning+'에 관한 분류입니다.'}],relationship:boundary,...flags};
+ const provenance={proofKind:'sourceOwnedAnnualIntegratedScope',sourceRefs:[ref],bodySha256:null,sourceProofSha256:hash(proof),sourceRowSha256:hash(row)};
+ const task={version,chapter,topic,profileBinding:base.profileBinding,...provenance,
+  proofBinding:hash(provenance),sourceNotes,manuscriptSupport:'annual-symbolic-scope-only',completedNormalSection:false,additionalPaidTopicCount:0};
+ return {...task,taskBinding:hash(task)};
+}
 function build(packet){
  try{
   const base=domain.build(packet);if(!base)return null;
@@ -76,6 +119,8 @@ function build(packet){
     tasks.push({...task,taskBinding:hash(task)});
    }
   }
+  const a=annualTask(p,base);if(a===null)return null;
+  if(a){if(tasks.some(t=>key(t)===key(a)))return null;tasks.push(a);}
   const ids=new Set(tasks.map(key));
   if(ids.size!==tasks.length)return null;
   return {...base,version,tasks,omitted:base.omitted.filter(x=>!ids.has(key(x))),overlapProvenance,

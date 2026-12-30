@@ -6,11 +6,11 @@ const preview=require('./report-v6-editorial-preview');
 const moneyStress=require('./report-v6-domain-writer-drafts-revised.json');
 const career=require('./report-v6-writer-drafts-revised.json');
 const data=[
- ['1996-05-25','08:20','ISFP',undefined,5,14],
- ['1994-10-15','02:20','ISFP','적금을 유지할지 대출을 상환할지 고민입니다.',4,10],
- ['1982-01-15','14:20','ENTJ',undefined,3,10],
- ['1986-08-15','14:20','ISFP','스트레스가 쌓여 잠시 휴식을 취할지 계속할지 고민입니다.',2,12],
- ['1964-01-15','14:20','ISFP','스트레스를 줄이고 휴식을 취할지 고민입니다.',0,10]
+ ['1996-05-25','08:20','ISFP',undefined,5,15],
+ ['1994-10-15','02:20','ISFP','적금을 유지할지 대출을 상환할지 고민입니다.',4,11],
+ ['1982-01-15','14:20','ENTJ',undefined,3,11],
+ ['1986-08-15','14:20','ISFP','스트레스가 쌓여 잠시 휴식을 취할지 계속할지 고민입니다.',2,13],
+ ['1964-01-15','14:20','ISFP','스트레스를 줄이고 휴식을 취할지 고민입니다.',0,11]
 ];
 const cases=[];
 for(const [birthDate,birthTime,mbti,readerDecision,count,supported] of data){
