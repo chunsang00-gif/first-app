@@ -146,7 +146,7 @@ async function inspect(){
    // nextPrompt is the actual MBTI batch. Reproduce the server's ordinary
    // request semantics when measuring another batch; do not carry the MBTI
    // reader mode into unrelated chapter requests.
-   if(JSON.stringify(ids)!=='["mbti_contradiction"]')delete p.paidNativeMbtiDimensions;
+   if(JSON.stringify(ids)!=='["mbti_contradiction"]'){delete p.paidNativeMbtiDimensions;delete p.paidNativeMbtiComparisonReader;}
    const payload=writer.compile(p);
    assert.deepEqual(preflight.inspect(p,payload,writer.schema(p,wire.schemaFor(p,schema))),[]);
    if(ids.includes('career')){

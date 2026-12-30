@@ -47,10 +47,12 @@ async function main(){
     const raw=structuredClone(synth.raw);mutate(raw);assert.throws(()=>decoder.decode(raw,synth.q));negative++;
    }
   }
+  const recap=now.requests.find(x=>x.q.stage==='synthesis').p.task.sourceOwnedBuyerSynthesis.recap;assert(recap);
+  for(const field of ['strengths','watchouts']){assert.notDeepEqual(expected.finalJudgment[field],r.finalJudgment[field]);assert.deepEqual(r.finalJudgment[field],recap[field]);expected.finalJudgment[field]=structuredClone(recap[field]);}
   assert.deepEqual(expected,r);assert.deepEqual(cps,now.checkpoints);
   if(!reverse){const resumed=await run(reverse,kst,false,now.checkpoints.slice(0,4));assert.deepEqual(resumed.result,now.result);assert.equal(resumed.requests.length,2);assert.equal(resumed.checkpoints.length,1);assert.equal(resumed.network,0);await reopen([old.result,now.result]);}
   count+=2;
  }
- console.log(JSON.stringify({ordinaryReports:count,orders:2,changedDomainRows:2,changedKstSummaryFields:3,negative,actualModelCalls:0,saleApproved:false}));
+ console.log(JSON.stringify({ordinaryReports:count,orders:2,changedDomainRows:2,changedKstSummaryFields:5,negative,actualModelCalls:0,saleApproved:false}));
 }
 main().catch(e=>{console.error(e);process.exitCode=1});

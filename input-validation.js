@@ -37,6 +37,9 @@ function validateInput(input){
   if(typeof input.readerDecision!=='string'||!input.readerDecision.trim())
    errors.push('현재 일·배울 기술을 입력하려면 위의 선택 고민도 함께 적어 주세요.');
  }
+ // Optional personal-project costs are customer declarations only.
+ try{require('./report-annual-personal-plan').fromInput(input)}
+ catch{errors.push('생활 계획은 선택 사항입니다. 날짜·예상 비용·개월 수·예산을 확인해 주세요.');}
  if(input.birthCountry!==undefined&&!['KR','OTHER'].includes(input.birthCountry))errors.push('출생 국가를 확인해 주세요.');
  for(const key of ['name','birthplace'])if(input[key]!==undefined&&(typeof input[key]!=='string'||input[key].length>100))errors.push('이름과 출생지는 각각 100자 이내로 입력해 주세요.');
  return [...new Set(errors)];

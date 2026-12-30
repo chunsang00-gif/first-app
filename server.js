@@ -6,6 +6,13 @@ const {resolvePublic}=require('./public-files');
 const reportTiming=require('./report-timing').createTiming();
 const reportStore=require('./report-job-store').create(process.env.REPORT_STORAGE_DIR);
 const checkpointIdentity=require('./report-checkpoint-identity');
+const personalPlan=require('./report-annual-personal-plan');
+// Direct transport callers cannot bypass the preview-only generation guard.
+function assertNoPersonalPlanPrompt(prompt){
+ for(const source of [prompt,prompt?.facts,prompt?.facts?.calculationInput,prompt?.facts?.person]){
+  if(source&&'annualPersonalPlan' in Object(source))throw Error('ANNUAL_PERSONAL_PLAN_PREVIEW_ONLY');
+ }
+}
 const jobAccess=require('./report-job-access');
 const commercialReadiness=require('./report-commercial-readiness');
 // Fixed 12×35 has never been deliverable. A chart-scoped adaptive offer is
@@ -66,6 +73,7 @@ function mime(file){return file.endsWith('.webp')?'image/webp':file.endsWith('.p
 function staticHeaders(type){return {'content-type':type,'x-content-type-options':'nosniff','referrer-policy':'no-referrer','x-frame-options':'DENY','permissions-policy':'geolocation=(), camera=(), microphone=()'}}
 function responseText(x){if(typeof x?.output_text==='string'&&x.output_text.trim())return x.output_text;const fragments=[];for(const item of x?.output||[])for(const c of item?.content||[])if(c?.type==='output_text'&&typeof c.text==='string')fragments.push(c.text);return fragments.join('')}
 async function callOpenAI(prompt,onProviderResponse=null){
+ assertNoPersonalPlanPrompt(prompt);
  if(prompt!=null&&'qaRelationshipClosenessReaderPreview' in Object(prompt))
   throw Error('QA_RELATIONSHIP_CLOSENESS_READER_PREVIEW_NEVER_BILLABLE');
  if(prompt!=null&&'qaAnnualChangeReaderPreview' in Object(prompt))
@@ -129,6 +137,7 @@ try{value=JSON.parse(text)}catch{
 if(onProviderResponse)await onProviderResponse(value,{usage:x.usage||null,model});
 return require('./report-response-decoder').decode(value,prompt)}
 async function callModel(prompt,onProviderResponse=null){
+ assertNoPersonalPlanPrompt(prompt);
  if(prompt!=null&&'qaRelationshipClosenessReaderPreview' in Object(prompt))
   throw Error('QA_RELATIONSHIP_CLOSENESS_READER_PREVIEW_NEVER_BILLABLE');
  if(prompt!=null&&'qaAnnualChangeReaderPreview' in Object(prompt))
@@ -336,6 +345,10 @@ if(req.method==='POST'&&req.url==='/api/checkout/start'){
  const payload=await body(req);
  const sourceInput=payload?.analysisInput?.calculationInput;
  if(!sourceInput)return json(res,422,{status:'blocked',code:'ADAPTIVE_OFFER_INPUT_REQUIRED'});
+ // Preserve real sales/first chapter gates. Even if sales were approved,
+ // the optional personal arithmetic preview cannot reserve an order.
+ try{if(personalPlan.fromInput(sourceInput))return json(res,422,{status:'blocked',code:'ANNUAL_PERSONAL_PLAN_PREVIEW_ONLY'});}
+ catch{return json(res,422,{status:'blocked',code:'ANNUAL_PERSONAL_PLAN_INVALID'});}
  // No pending order may be reserved when the existing normal paid first
  // chapter has no guaranteed independent, source-cited interpretation beyond
  // the free month. This is completely offline; no provider or merchant call.
@@ -423,7 +436,12 @@ if(req.method==='POST'&&req.url==='/api/calculate'){const input=await body(req),
   })}
   catch{return json(res,409,{status:'blocked',code:'PAYMENT_ORDER_REPORT_SCOPE_MISMATCH'})}
  }
-const config=diagnostics.configuration();if(!config.configured)return json(res,503,{status:'failed',code:config.issues[0],message:diagnostics.messageFor(config.issues[0])});cleanupJobs();const requestId=payload.requestId;if((paid&&!requestId)||(requestId!==undefined&&(typeof requestId!=='string'||!/^[a-zA-Z0-9-]{16,100}$/.test(requestId))))return json(res,422,{status:'blocked',errors:['invalid request id']});const fingerprint=require('crypto').createHash('sha256').update(JSON.stringify(a.calculationInput)).digest('hex');const previous=requestId&&(REQUESTS.get(requestId)||reportStore.loadRequest(requestId));if(previous){if(previous.fingerprint!==fingerprint)return json(res,409,{status:'blocked',errors:['request id already used for different input']});const existing=JOBS.get(previous.id)||reportStore.load(previous.id);if(!existing)return json(res,409,{status:'blocked',code:'REPORT_REQUEST_ALREADY_USED',message:'기존 요청 기록이 있으나 생성 상태를 확인할 수 없습니다. 자동 재생성을 막았습니다.'});
+ // Matching a hypothetical context-bound offer does not approve a paid
+ // delivery. Check after the old order's scope comparison and before job
+ // persistence, access-token issuance, binding or any provider call.
+ if(personalPlan.fromInput(a.calculationInput))
+  return json(res,422,{status:'blocked',code:'ANNUAL_PERSONAL_PLAN_PREVIEW_ONLY'});
+const config=diagnostics.configuration();if(!config.configured)return json(res,503,{status:'failed',code:config.issues[0],message:diagnostics.messageFor(config.issues[0])});cleanupJobs();const requestId=payload.requestId;if((paid&&!requestId)||(requestId!==undefined&&(typeof requestId!=='string'||!/^[a-zA-Z0-9-]{16,100}$/.test(requestId))))return json(res,422,{status:'blocked',errors:['invalid request id']});const fingerprint=checkpointIdentity.requestFingerprint(a.calculationInput);const previous=requestId&&(REQUESTS.get(requestId)||reportStore.loadRequest(requestId));if(previous){if(previous.fingerprint!==fingerprint)return json(res,409,{status:'blocked',errors:['request id already used for different input']});const existing=JOBS.get(previous.id)||reportStore.load(previous.id);if(!existing)return json(res,409,{status:'blocked',code:'REPORT_REQUEST_ALREADY_USED',message:'기존 요청 기록이 있으나 생성 상태를 확인할 수 없습니다. 자동 재생성을 막았습니다.'});
 // A duplicate idempotency key is NOT proof of ownership. Only the browser
 // holding the original unguessable credential may resume the same job.
 if(!localMock&&existing.paidOrderId!==payload.purchase?.orderId)

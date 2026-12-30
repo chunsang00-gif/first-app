@@ -5,6 +5,16 @@
   'calendar','birthDate','birthTime','leapMonth','unknownBirthTime',
   'readerDecision','decisionContext','gender','birthplace','name','mbti'
  ]);
+ const PLAN_FIELDS=Object.freeze(['project','targetDate','oneTimeCostWon','monthlyCostWon','months','budgetCapWon']);
+ const PLAN_IDS=Object.freeze(PLAN_FIELDS.map(f=>'annualPlan-'+f));
+ function planAPI(){return root?.REPORT_ANNUAL_PERSONAL_PLAN||(typeof module==='object'&&module.exports?require('./report-annual-personal-plan'):null);}
+ function readAnnualPlan(doc){
+  const nodes=PLAN_IDS.map(id=>doc?.getElementById?.(id));
+  const values=nodes.map(node=>node?.value??'');
+  if(!values.some(v=>v!=='' )&&!nodes.some(node=>node?.validity?.badInput))return undefined;
+  // Preserve a partial/invalid entry as invalid rather than quietly removing it.
+  return Object.fromEntries(PLAN_FIELDS.map((field,i)=>[field,i<2?values[i]:/^\d+$/.test(values[i])?Number(values[i]):values[i]]));
+ }
  function key(input){
   if(!input||typeof input!=='object')return null;
   const legacy=FIELDS.map(field=>{
@@ -27,16 +37,25 @@
    }
    return typeof v==='string'?v:'';
   });
-  return JSON.stringify(input.birthCountry===undefined?legacy:[...legacy,['birthCountry',input.birthCountry]]);
+  if(input.birthCountry!==undefined)legacy.push(['birthCountry',input.birthCountry]);
+  if('annualPersonalPlan' in input){
+   try{
+    const api=planAPI();if(!api)return null;
+    const plan=api.fromInput(input);if(!plan)return null;
+    legacy.push(['annualPersonalPlan',...PLAN_FIELDS.map(field=>plan[field])]);
+   }catch{return null}
+  }
+  return JSON.stringify(legacy);
  }
  function matchesReady(result,input){
-  if(result?.status!=='ready'||!result.calculationInput||!input)return false;
+  if(result?.status!=='ready'||!result.calculationInput||!input||key(input)===null)return false;
   // The server uses 12:00 only as a placeholder when the birth hour is
   // unknown; that is NOT an additional fact or user-entered clock time.
   const expected={...input,birthTime:input.unknownBirthTime?'12:00':input.birthTime};
-  return key(result.calculationInput)===key(expected);
+  return sameInput(result.calculationInput,expected);
  }
- const api=Object.freeze({key,matchesReady,FIELDS});
+ function sameInput(a,b){const first=key(a),second=key(b);return first!==null&&second!==null&&first===second;}
+ const api=Object.freeze({key,matchesReady,sameInput,readAnnualPlan,FIELDS,PLAN_FIELDS,PLAN_IDS});
  if(root)root.FREE_CALCULATION_STATE=api;
  if(typeof module==='object'&&module.exports)module.exports=api;
 })(typeof window==='object'?window:null);

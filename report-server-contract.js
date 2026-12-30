@@ -275,6 +275,8 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
   throw Error('NATIVE_BUYER_WRITER_NOT_GENERATION_OPTION');
  if(options!=null&&['paidNativeEarningReader','paidNativeWorkstyleReader'].some(k=>k in Object(options)))
   throw Error('NATIVE_DOMAIN_WRITER_NOT_GENERATION_OPTION');
+ if(options!=null&&'paidNativeMbtiComparisonReader' in Object(options))
+  throw Error('NATIVE_MBTI_COMPARISON_WRITER_NOT_GENERATION_OPTION');
  if(options!=null&&'paidNativeAnnualChangeReader' in Object(options))
   throw Error('NATIVE_ANNUAL_WRITER_NOT_GENERATION_OPTION');
  // Offline test-only compiler markers are not generation modes.
@@ -295,6 +297,10 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
   throw Error('QA_MONEY_EARNING_READER_PREVIEW_NOT_GENERATION_OPTION');
  if(options!=null&&'qaWorkstyleReaderPreview' in Object(options))
   throw Error('QA_WORKSTYLE_READER_PREVIEW_NOT_GENERATION_OPTION');
+ // The optional factual estimate is preview-only, not a writer instruction.
+ // No generation callback/checkpoint/progress may observe this private input.
+ if(require('./report-annual-personal-plan').fromInput(input))
+  throw Error('ANNUAL_PERSONAL_PLAN_PREVIEW_ONLY');
  const packet=facts.build(input,2027);
  if(packet.status!=='ready')return {status:'blocked',packet};
  const calculationIntegrity=require('./report-calculation-integrity').verify(packet);
@@ -541,6 +547,34 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
   if(!eq(section.evidence?.filter(x=>typeof x==='string'&&x.startsWith('change: ')),[evidence]))
    throw Error('NATIVE_ANNUAL_CHECKPOINT_ROW_DRIFT');
  };
+ // Re-derive ordinary MBTI comparison source from the same packet and
+ // blueprint, including on a validated checkpoint restore.
+ const mbtiScopeRequest=ids=>({
+  stage:'body',facts:packet,requestedSections:ids,paidNativeMbtiDimensions:true,
+  analysisGuidance:{...analysisGuidance.forRequest(ids,packet.person?.mbti),editorialBlueprint:Object.fromEntries(ids.map(id=>[id,editorialBlueprint[id]]))}
+ });
+ const assertNativeMbtiComparisonRow=(req,sections)=>{
+  if(!req)return;
+  const helper=require('./report-native-mbti-comparison'),eq=require('node:util').isDeepStrictEqual;
+  if(!helper.enabled(req))throw Error('NATIVE_MBTI_COMPARISON_CHECKPOINT_SCOPE');
+  const compiled=require('./report-generation-request').compile(req);
+  const task=compiled.task?.chapters?.mbti_contradiction?.topics?.agreement;
+  const proof=helper.build(req.facts,task,compiled.source);
+  if(!proof||!eq(proof,task.sourceOwnedNativeMbtiComparisonReader))throw Error('NATIVE_MBTI_COMPARISON_CHECKPOINT_PROOF');
+  const section=sections.find(s=>s.id==='mbti_contradiction');
+  const i=section?.bodyTopics?.indexOf('agreement')??-1;
+  if(i<0||section.bodyTopics.filter(t=>t==='agreement').length!==1||
+     section.bodyLabels?.[i]!==proof.label||section.body?.[i]!==proof.text||
+     !eq(require('./report-source-ledger').usedPaths(section,'agreement'),proof.sourceRefs))
+   throw Error('NATIVE_MBTI_COMPARISON_CHECKPOINT_ROW_DRIFT');
+  const evidence='agreement: '+proof.sourceRefs.map(ref=>{
+   const row=compiled.source[ref];
+   if(!row)throw Error('NATIVE_MBTI_COMPARISON_CHECKPOINT_SOURCE');
+   return row.position?ref+' ('+row.position+' '+row.stem+' '+row.tenGod+')':ref;
+  }).join('; ')+' / 해석: '+proof.interpretation+' / 조건: '+proof.condition+' / 한계: '+proof.limit;
+  if(!eq(section.evidence?.filter(x=>typeof x==='string'&&x.startsWith('agreement: ')),[evidence]))
+   throw Error('NATIVE_MBTI_COMPARISON_CHECKPOINT_ROW_DRIFT');
+ };
  // Resume is opt-in. Only a contiguous prefix of the current generation plan
  // may be reused; every cached section must pass the same structural checks.
  if(!Array.isArray(resumeBatches)||resumeBatches.length>groups.length)throw Error('Invalid QA resume batch count');
@@ -556,6 +590,11 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
    const req=annualScopeRequest(ids);
    if(require('./report-native-annual-reader').qualify(req))
     assertNativeAnnualRow({...req,paidNativeAnnualChangeReader:true},verified.sections);
+  }
+  if(wholeNatal&&JSON.stringify(ids)==='["mbti_contradiction"]'){
+   const req=mbtiScopeRequest(ids);
+   if(require('./report-native-mbti-comparison').qualify(req))
+    assertNativeMbtiComparisonRow({...req,paidNativeMbtiComparisonReader:true},verified.sections);
   }
   if(require('./report-grounding-review').inspect(verified,packet).blockingErrors.length)
    throw Error('QA resume has non-specific interpretation');
@@ -760,15 +799,19 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
   }
   if(wholeNatal&&JSON.stringify(ids)==='["year_2027"]'&&require('./report-native-annual-reader').qualify(bodyRequest))
    bodyRequest=require('./report-instruction-audit').assert({...bodyRequest,paidNativeAnnualChangeReader:true});
+  if(wholeNatal&&JSON.stringify(ids)==='["mbti_contradiction"]'&&require('./report-native-mbti-comparison').qualify(bodyRequest))
+   bodyRequest=require('./report-instruction-audit').assert({...bodyRequest,paidNativeMbtiComparisonReader:true});
   const nativeScope=wholeNatal&&ids.some(id=>id==="career"||id==="relationship");
   const nativeRequest=nativeScope?structuredClone(bodyRequest):null;
   const concreteRequest=bodyRequest.paidNativeEarningReader===true||bodyRequest.paidNativeWorkstyleReader===true
    ?structuredClone(bodyRequest):null;
   const annualRequest=bodyRequest.paidNativeAnnualChangeReader===true?structuredClone(bodyRequest):null;
+  const mbtiComparisonRequest=bodyRequest.paidNativeMbtiComparisonReader===true?structuredClone(bodyRequest):null;
   const modelResult=await callModel(bodyRequest);
   let result=validateBatch(enforceAnnualEvidenceLimits(modelResult,editorialBlueprint,packet),ids);
   assertBatchFactual(result,ids);
   assertNativeAnnualRow(annualRequest,result.sections);
+  assertNativeMbtiComparisonRow(mbtiComparisonRequest,result.sections);
   if(wholeNatal){
    const roles=new Map(require('./report-fact-bindings').build(packet).map(row=>[row.id,row.tenGod]));
    for(const section of result.sections)require('./report-paid-concrete-readings').edit(section,roles,concreteRequest);

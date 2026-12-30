@@ -56,6 +56,7 @@ function vmOutput(report,standalone=false){
  }
  if(!standalone){
   const final=report.finalJudgment;
+  for(const line of [...final.strengths,...final.watchouts]){if(gate.pass)assert(target.innerHTML.includes('<li>'+escapeHtml(line)+'</li>'));assert(html.slice(html.indexOf('id="final"')).includes('<li>'+escapeHtml(line)+'</li>'));}
   if(gate.pass){assert(target.innerHTML.includes('<h2 class="hero-quote">'+escapeHtml(report.cover.headline)+'</h2>'));assert(target.innerHTML.includes('<p class="hero-description">'+escapeHtml(report.cover.description)+'</p>'));}
   const header=html.slice(html.indexOf('<header>'),html.indexOf('</header>'));
   assert(header.includes('<h2>'+escapeHtml(report.cover.headline)+'</h2>'));assert(header.includes('<p>'+escapeHtml(report.cover.description)+'</p>'));
@@ -93,7 +94,9 @@ async function run(){
      restored[name][k]=structuredClone(oldReport[name][k]);
     }
    }
-   assert.deepEqual(restored,oldReport);assert.deepEqual(baseline.result.qa,candidate.result.qa);
+   const recap=candidate.requests.find(x=>x.q.stage==='synthesis').p.task.sourceOwnedBuyerSynthesis.recap;assert(recap);
+  for(const field of ['strengths','watchouts']){assert.notDeepEqual(restored.finalJudgment[field],oldReport.finalJudgment[field]);assert.deepEqual(restored.finalJudgment[field],recap[field]);restored.finalJudgment[field]=structuredClone(oldReport.finalJudgment[field]);}
+  assert.deepEqual(restored,oldReport);assert.deepEqual(baseline.result.qa,candidate.result.qa);
    assert.deepEqual(baseline.result.coverage,candidate.result.coverage);
    assert.deepEqual(oldReport.meta.deliveryContract,newReport.meta.deliveryContract);
    for(const [id,pair] of [['legacy',baseline],['native',candidate]]){
@@ -163,7 +166,7 @@ async function run(){
   for(const f of fixtures)console.log(JSON.stringify({preview:f.id,...savePreview(path.join(__dirname,'..','native-domain-kst-full-'+f.id+'-review.html'),f.actual.offline)}));
  }
  assert.equal(deniedFetches,0);
- const base={mode:full?'full-'+mode:'standalone-decoded',actualReports:fixtures.length,chapters:marked.report.sections.length,topics:marked.total,groupLengths,changedKstSynthesisFields:3,providerCalls:0,merchantCalls:0,xss:'escaped-or-fail-closed'};
+ const base={mode:full?'full-'+mode:'standalone-decoded',actualReports:fixtures.length,chapters:marked.report.sections.length,topics:marked.total,groupLengths,changedKstSynthesisFields:5,providerCalls:0,merchantCalls:0,xss:'escaped-or-fail-closed'};
  if(process.argv.includes('--fixture-only')){console.log(JSON.stringify({status:'fixture-only',...base,browserVerified:false}));return;}
  const chrome=process.env.CHROME_PATH||'/usr/bin/chromium',version=spawnSync(chrome,['--version'],{encoding:'utf8'});
  if(version.error||version.status!==0)throw Error('QA_NATIVE_DOMAIN_KST_V2_BROWSER_UNAVAILABLE');

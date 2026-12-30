@@ -73,7 +73,21 @@ if(require.main===module)(async()=>{
   assert.deepEqual(changes,expectedPaths);assert.equal(requests.length,6);assert.equal(checkpoints.length,5);assert.equal(updated.network,0);
   assert.deepEqual(requests[0].q,legacy.requests[0].q,'first full prompt unchanged');
   assert.deepEqual(result.report.meta.deliveryContract,legacy.result.report.meta.deliveryContract);assert.equal(result.report.meta.deliveryContract.saleApproved,false);
-  assert.deepEqual(result.report.finalJudgment,legacy.result.report.finalJudgment);assert.deepEqual(result.qa,legacy.result.qa);assert.deepEqual(result.coverage,legacy.result.coverage);
+  // Native relationship row now enables the independently proven recap;
+  // the legacy adapter baseline must not gain it. Only these two final
+  // fields may differ; all other final fields, QA and coverage are equal.
+  const oldSummary=legacy.requests.find(x=>x.q.stage==='synthesis').q,newSummary=requests.find(x=>x.q.stage==='synthesis').q;
+  assert.equal(writer.compile(oldSummary).task.sourceOwnedBuyerSynthesis.recap,undefined);
+  const recap=writer.compile(newSummary).task.sourceOwnedBuyerSynthesis.recap;
+  assert(recap);assert.equal(recap.additionalPaidTopic,false);assert.equal(recap.independentPaidValueApproved,false);assert.equal(recap.saleApproved,false);
+  const exact={strengths:['새 방법을 제안할 때는 지금 방식으로 막고 있던 실수부터 살피면 판단에 도움이 됩니다.'],watchouts:['함께 쓰는 물건을 다른 곳에서 구하더라도 반납 날짜나 담당자가 함께 바뀌는 건 아닙니다.']};
+  const restoredFinal=structuredClone(result.report.finalJudgment);
+  for(const field of ['strengths','watchouts']){
+   assert.deepEqual(recap[field],exact[field]);assert.deepEqual(restoredFinal[field],exact[field]);
+   assert.notDeepEqual(restoredFinal[field],legacy.result.report.finalJudgment[field]);
+   restoredFinal[field]=structuredClone(legacy.result.report.finalJudgment[field]);
+  }
+  assert.deepEqual(restoredFinal,legacy.result.report.finalJudgment);assert.deepEqual(result.qa,legacy.result.qa);assert.deepEqual(result.coverage,legacy.result.coverage);
   const oldSections=structuredClone(legacy.result.report.sections),expectedCheckpoints=structuredClone(legacy.checkpoints);
   for(const key of expectedPaths){
    const [id,topic]=key.split('.'),idx=requests.findIndex(x=>x.q.requestedSections.includes(id));

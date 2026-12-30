@@ -13,7 +13,7 @@ function applySpending(dest,src){
  }
 }
 function applySummary(dest,src){
- for(const [k,fields] of [['cover',['headline','description']],['finalJudgment',['headline','body','closingQuestion']]])for(const f of fields){
+ for(const [k,fields] of [['cover',['headline','description']],['finalJudgment',['headline','body','closingQuestion','strengths','watchouts']]])for(const f of fields){
   assert(!eq(dest[k][f],src[k][f]),k+'.'+f+' must change');
   dest[k][f]=structuredClone(src[k][f]);
  }
@@ -40,6 +40,7 @@ async function main(){
   const o=one(old,'money'),b=one(both,'money'),s=one(both,'synthesis');
   assert.equal(b.q.paidNativeBuyerSpending,true);
   assert.equal(s.q.paidNativeBuyerSynthesis,true);
+  assert(s.p.task.sourceOwnedBuyerSynthesis.recap);for(const field of ['strengths','watchouts'])assert.deepEqual(both.result.report.finalJudgment[field],s.p.task.sourceOwnedBuyerSynthesis.recap[field]);
   assert.equal(o.q.paidNativeBuyerSpending,undefined);assert.equal(one(spending,'synthesis').q.paidNativeBuyerSynthesis,undefined);
   assert.deepEqual(old.requests[0].q,both.requests[0].q);
   const expected=structuredClone(old.result.report);applySpending(expected,spending.result.report);
@@ -95,6 +96,6 @@ async function main(){
   const resumed=await run(reverse,'both',both.checkpoints.slice(0,4));assert.equal(resumed.requests.length,2);assert.equal(resumed.checkpoints.length,1);assert.deepEqual(resumed.result,both.result);
   if(!reverse)await reopen([old.result,both.result]);
  }
- console.log(JSON.stringify({ordinaryReports:6,orders:2,changedSpendingRows:1,changedSummaryFields:5,negative,resumed:2,reopened:2,actualModelCalls:0,saleApproved:false}));
+ console.log(JSON.stringify({ordinaryReports:6,orders:2,changedSpendingRows:1,changedSummaryFields:7,negative,resumed:2,reopened:2,actualModelCalls:0,saleApproved:false}));
 }
 main().catch(e=>{console.error(e);process.exitCode=1});

@@ -11,6 +11,7 @@ const digest=v=>crypto.createHash('sha256').update(JSON.stringify(v)).digest('he
 function normalized(input){
  const errors=validation.validateInput(input);
  if(errors.length)throw Error('ADAPTIVE_OFFER_INVALID_CALCULATION_INPUT');
+ const plan=require('./report-annual-personal-plan').fromInput(input);
  // Only fields that determine the actual report plan are committed to an
  // order. Do NOT store personally identifying raw date/name in the ledger.
  const canonical={
@@ -47,6 +48,9 @@ function normalized(input){
   const policy=require('./calendar-provider-node').fortune({...input,birthTime:canonical.birthTime}).source?.selectionPolicy;
   if(policy)canonical.fortunePolicy=policy;
  }
+ // The preview-only personal plan changes the offer fingerprint but never
+ // its scope, price, counts or merchant-visible raw content.
+ if(plan)canonical.annualPersonalPlan=plan;
  return canonical;
 }
 function build(input){

@@ -539,6 +539,7 @@ function relationshipClosenessReaderPreview(prompt){
 }
 function compile(prompt){
  require('./report-paid-mbti-information-judgment-reader').nativeScope(prompt);
+ const nativeMbtiComparison=require('./report-native-mbti-comparison'),mbtiComparison=nativeMbtiComparison.enabled(prompt);
  const relationshipClosenessPreview=relationshipClosenessReaderPreview(prompt);
  const teamworkPreview=teamworkReaderPreview(prompt);
  const spendingSummaryPreview=require('./report-money-spending-summary-v2').enabled(prompt);
@@ -992,6 +993,10 @@ function compile(prompt){
     }
     // Independently sourced, user-reported MBTI dimensions never borrow
     // natal evidence merely to pad the paid cross-framework comparison.
+    if(mbtiComparison&&chapterId==='mbti_contradiction'&&topicId==='agreement'){
+     const candidate=nativeMbtiComparison.build(prompt.facts,topic,source);
+     if(candidate)topic.sourceOwnedNativeMbtiComparisonReader=candidate;
+    }
     if(chapterId==='mbti_contradiction'&&
        ['information','judgment','energy','planning'].includes(topicId)&&
        topic.mode!=='state-limits'){
@@ -1215,6 +1220,8 @@ function compile(prompt){
     }
    }
   }
+  if(mbtiComparison&&!task.chapters.mbti_contradiction?.topics?.agreement?.sourceOwnedNativeMbtiComparisonReader)
+   throw Error('NATIVE_MBTI_COMPARISON_PROOF_REQUIRED');
   if(nativeAnnualChange&&!task.chapters.year_2027?.topics?.change?.sourceOwnedNativeAnnualChangeReader)
    throw Error('NATIVE_ANNUAL_READER_PROOF_REQUIRED');
   if(nativeEarning&&!task.chapters.money?.topics?.earning?.sourceOwnedNativeEarningReader||
@@ -1826,6 +1833,19 @@ function schema(prompt,transport){
    if(chapterId==='mbti_contradiction'&&topic==='agreement'&&payload.source['person.mbti']){
     p.properties.text.description+=
      ' 같은 선택을 놓고 직접 입력한 MBTI 선호가 보는 조건과 태어난 달의 계산 근거에서 전통적으로 읽는 조건이 어떤 다른 질문에 답하는지 한 문단에서 연결한다. 사주 근거는 제목이나 인용란에만 두지 않는다. 실제 성격과 결과를 단정하지 않는다.';
+   }
+   if(task.sourceOwnedNativeMbtiComparisonReader){
+    const h=require('./report-native-mbti-comparison'),fixed=task.sourceOwnedNativeMbtiComparisonReader;
+    const fresh=h.build(prompt.facts,task,payload.source);
+    if(chapterId!=='mbti_contradiction'||topic!=='agreement'||!h.enabled(prompt)||
+       !require('node:util').isDeepStrictEqual(fixed,fresh)||
+       fixed.kind!=='verified-native-mbti-comparison-reader-v1'||
+       !fixed.sourceRefs.every(ref=>permitted.includes(ref)))
+     throw Error('NATIVE_MBTI_COMPARISON_SCHEMA_DRIFT');
+    p.properties.label.enum=[fixed.label];p.properties.text.enum=[fixed.text];
+    basis.properties.refs.items.enum=[...fixed.sourceRefs];
+    basis.properties.refs.minItems=2;basis.properties.refs.maxItems=2;
+    for(const k of ['interpretation','condition','limit'])basis.properties[k].enum=[fixed[k]];
    }
    if(task.sourceOwnedMbtiDimension){
     const proof=task.sourceOwnedMbtiDimension;
@@ -3173,14 +3193,23 @@ function restoreEvidence(value,prompt){
       throw Error('AI report service domain MBTI comparison missing natal basis: '+id+':'+topic);
     }
     if(!allowed.size||b.refs.some(ref=>!allowed.has(ref)))throw Error('AI report service unrelated paragraph basis: '+id+':'+topic);
-    if(id==='mbti_contradiction'&&b.refs.includes('person.mbti')){
+    if(id==='mbti_contradiction'&&b.refs.includes('person.mbti')&&!task.sourceOwnedNativeMbtiComparisonReader){
      const type=payload.source['person.mbti']?.type;
      if(/^[EI][SN][TF][JP]$/.test(type)&&typeof p.text==='string'){
       p.text=p.text.replace(/입력한 ([SN]) 선호/g,(original,letter)=>
        letter===type[1]?'입력한 '+type+'의 '+letter+' 선호':original);
      }
     }
-    if(id==='mbti_contradiction'&&topic==='agreement'&&
+    if(task.sourceOwnedNativeMbtiComparisonReader){
+     const h=require('./report-native-mbti-comparison'),fixed=task.sourceOwnedNativeMbtiComparisonReader;
+     const fresh=h.build(prompt.facts,task,payload.source);
+     if(id!=='mbti_contradiction'||topic!=='agreement'||!h.enabled(prompt)||
+        !require('node:util').isDeepStrictEqual(fixed,fresh)||
+        fixed.kind!=='verified-native-mbti-comparison-reader-v1'||
+        !require('node:util').isDeepStrictEqual(b.refs,fixed.sourceRefs)||
+        p.label!==fixed.label||p.text!==fixed.text||b.interpretation!==fixed.interpretation||b.condition!==fixed.condition||b.limit!==fixed.limit)
+      throw Error('NATIVE_MBTI_COMPARISON_RESPONSE_MISMATCH');
+    }else if(id==='mbti_contradiction'&&topic==='agreement'&&
        payload.source['person.mbti']?.type==='ISFP'&&allowed.has('natal.month.stem')&&
        payload.source['natal.month.stem']?.tenGod==='정인'){
      const month=task.evidenceFocus?.tenGodFocus?.monthMainHidden||

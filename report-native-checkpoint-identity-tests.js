@@ -15,7 +15,8 @@ const files=['report-native-fixed-reader.js','report-career-teamwork-reader-v2.j
  'report-paid-core-two-choice-value.js','report-paid-final-choice-application.js','report-kst-synthesis-headlines.js',
  'report-native-domain-readers.js','report-native-domain-reader-copy.json','report-money-earning-reader-v2.js','report-career-workstyle-reader-v2.js',
  'report-native-annual-reader.js','report-native-annual-reader-copy.json','report-annual-change-reader-v2.js',
- 'report-paid-annual-integrated-scope.js','report-paid-annual-time-layer.js','report-paid-annual-reading.js'];
+ 'report-paid-annual-integrated-scope.js','report-paid-annual-time-layer.js','report-paid-annual-reading.js',
+ 'report-annual-personal-plan.js','report-native-mbti-comparison.js','report-native-mbti-comparison-copy.json','report-native-buyer-recap.js'];
 const read=fs.readFileSync;
 for(const name of files){
  try{
@@ -34,6 +35,8 @@ assert.throws(()=>identity.resumeBatches({loadCheckpoint:()=>({identity:historic
 // 2d66ee1 (record-only successor does not change identity material).
 const previous='555582bf9b180a23803a42b219dade7abbfc49d16c4309ed96fd77d63864dd32';
 assert.throws(()=>identity.resumeBatches({loadCheckpoint:()=>({identity:previous,batches:[]})},'previous-v4',input,env),/contract changed/);
+const previousV5='2c1c14074e6e49a6542052de2a3fb1b8a65f96b2e4bb1556e6f9c1ee7f615dcb';
+assert.throws(()=>identity.resumeBatches({loadCheckpoint:()=>({identity:previousV5,batches:[]})},'previous-v5',input,env),/contract changed/);
 const batches=[{ids:['money','career'],sections:[]}];
 const resumed=identity.resumeBatches({loadCheckpoint:()=>({identity:actual,batches})},'current',input,env);
 assert.deepEqual(resumed,batches);assert.notEqual(resumed,batches);

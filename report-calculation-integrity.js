@@ -134,6 +134,14 @@ function verify(packet){
  const matched=(decade.decades||[]).find(p=>p.startYear<=year&&p.endYear>=year)||null;
  if(!same(decade.activeDecade,matched))errors.push('incorrect-active-decade');
  const original=packet.calculationInput||{};
+ // The optional declaration is bound twice, but is not natal or annual fact
+ // evidence. Revalidate descriptor-safe canonical fields independently.
+ try{
+  const plan=require('./report-annual-personal-plan');
+  const inputPlan=plan.fromInput(original),personPlan=plan.fromInput(packet.person||{});
+  if(!same(inputPlan,personPlan))errors.push('annual-personal-plan-mismatch');
+ }catch{errors.push('invalid-annual-personal-plan');}
+
  if(original.unknownBirthTime&&chart.hour)errors.push('fabricated-unknown-birth-hour');
  if(!original.unknownBirthTime&&!chart.hour)errors.push('unjustified-missing-birth-hour');
  if(original.calendar&&original.birthDate){

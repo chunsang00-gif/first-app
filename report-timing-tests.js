@@ -62,18 +62,18 @@ assert.equal(createTiming().snapshot().sampleCount,0);
  assert.deepEqual(polls,[clientAccess,clientAccess],'every poll must present the secret header, never the URL');
  // The public reader flow now shows the FREE scope before any paid model
  // generation; loading still displays timing while calculation is pending.
- let resolveCoverage,charged=0;
+ let resolveCoverage,charged=0,staleReceipt=false,coverageCalls=0;
  const body={innerHTML:'',querySelector(){return null}};
  // Match the production index.html ordering: the free input-key module
  // loads before live-report-ui.js and exists on the global browser object.
  const ui={FREE_CALCULATION_STATE:require('./free-calculation-state'),
   window:{REPORT_API:{...api.window.REPORT_API,
-  coverage:()=>new Promise(resolve=>{resolveCoverage=resolve;})},
+  coverage:()=>{coverageCalls++;return new Promise(resolve=>{resolveCoverage=resolve;});}},
   CHARACTER_ASSETS:{state:()=>''},REPORT_RENDERER:{render(){}}},
   REPORT_API:{generate:async()=>{charged++;throw Error('Paid report must not be invoked');}},
   sessionStorage:{getItem:()=>null},setInterval:()=>1,clearInterval(){},
-  fetch:async()=>({ok:true,json:async()=>({status:'ready',
-   calculationInput:{calendar:'solar',birthDate:'1990-06-15'}})}),
+  fetch:async(url,options)=>{assert.equal(url,'/api/calculate');const posted=JSON.parse(options.body);return {ok:true,json:async()=>({status:'ready',
+   calculationInput:{...posted,...(posted.unknownBirthTime?{birthTime:'12:00'}:{}),...(staleReceipt?{birthDate:'1990-06-15'}:{})}})};},
   document:{querySelector:s=>s==='#reportBody'?body:null,
    querySelectorAll:()=>[],getElementById:()=>null,addEventListener(){}}};
  vm.runInNewContext(fs.readFileSync(require.resolve('./live-report-ui'),'utf8'),ui);
@@ -124,6 +124,9 @@ assert.equal(createTiming().snapshot().sampleCount,0);
  assert(!body.innerHTML.includes('구매가 가능합니다'));
  assert(!body.innerHTML.includes('12개 장을 작성한 뒤'));
  assert.equal(charged,0);
+ assert.equal(coverageCalls,1);staleReceipt=true;await ui.window.LIVE_REPORT_UI.run();
+ assert.equal(coverageCalls,1,'unrelated ready receipt must not reach coverage');
+ assert(body.innerHTML.includes('검증된 계산값이 입력과 일치하지 않습니다.'));staleReceipt=false;
  ui.window.REPORT_API.coverage=async()=>({status:'ready',
   catalog:{chapterDefinitions:12,topicDefinitions:28,originallyPlannedTopics:35},
   estimate:{plannedChapters:1,evidenceEligibleTopicUpperBound:2,

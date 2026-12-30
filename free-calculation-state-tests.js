@@ -55,3 +55,39 @@ assert.equal(state.matchesReady({
  status:'ready',calculationInput:{...unknown,birthTime:'14:20'}
 },unknown),false,'unknown hour must never be silently treated as supplied');
 console.log('PASS exact free calculation receipt binds every input; server unknown-hour placeholder supported; no model or merchant calls');
+const plan={project:'photo-album',targetDate:'2027-09-15',oneTimeCostWon:100000,monthlyCostWon:20000,months:4,budgetCapWon:200000};
+const planInput={...base,birthCountry:'KR',annualPersonalPlan:plan},planReceipt={status:'ready',calculationInput:structuredClone(planInput)};
+assert.equal(state.matchesReady(planReceipt,planInput),true);
+assert.notEqual(state.key(planInput),state.key({...base,birthCountry:'KR'}));
+assert.equal(state.matchesReady(planReceipt,{...base,birthCountry:'KR'}),false);
+for(const key of Object.keys(plan)){
+ const changed={...plan,[key]:key==='project'?'hobby-project':key==='targetDate'?'2027-10-15':plan[key]+1};
+ assert.notEqual(state.key({...planInput,annualPersonalPlan:changed}),state.key(planInput),key+' separately bound');
+ assert.equal(state.matchesReady(planReceipt,{...planInput,annualPersonalPlan:changed}),false);
+}
+for(const invalid of [null,undefined,{}, {...plan,months:''},{...plan,oneTimeCostWon:1.2},{...plan,budgetCapWon:0},{...plan,targetDate:'2027-02-04'},{...plan,extra:'x'}]){
+ const input={...base,annualPersonalPlan:invalid};assert.equal(state.key(input),null);
+ assert.equal(state.matchesReady({status:'ready',calculationInput:input},input),false,'two invalid null keys must not match');
+ assert.equal(state.sameInput(input,input),false);
+}
+const inherited=Object.assign(Object.create({annualPersonalPlan:plan}),base);
+assert.equal(state.key(inherited),null);
+const nodes=Object.fromEntries(state.PLAN_IDS.map(id=>[id,{value:''}]));
+const doc={getElementById:id=>nodes[id]};
+assert.equal(state.readAnnualPlan(doc),undefined);
+nodes['annualPlan-months'].validity={badInput:true};
+assert.equal(state.key({...base,annualPersonalPlan:state.readAnnualPlan(doc)}),null,'invalid number never silently omitted');
+delete nodes['annualPlan-months'].validity;
+nodes['annualPlan-project'].value=plan.project;
+assert.equal(state.key({...base,annualPersonalPlan:state.readAnnualPlan(doc)}),null,'partial selection never silently omitted');
+for(const field of Object.keys(plan))nodes['annualPlan-'+field].value=String(plan[field]);
+assert.deepEqual(state.readAnnualPlan(doc),plan);
+assert.equal(state.key({...base,annualPersonalPlan:state.readAnnualPlan(doc)}),state.key({...base,annualPersonalPlan:plan}));
+console.log('PASS optional annual plan exact six-field free receipt, invalid/partial/no-default fail closed, no null key reuse');
+
+let planGetterReads=0;const accessor=Object.defineProperty({...base},'annualPersonalPlan',{enumerable:true,get(){planGetterReads++;throw Error('must not invoke plan getter')}});
+assert.equal(state.key(accessor),null);
+assert.equal(state.matchesReady(planReceipt,accessor),false);
+assert.equal(planGetterReads,0);
+assert.equal(state.matchesReady(planReceipt,inherited),false);
+const kstKey=JSON.parse(state.key(planInput));assert.deepEqual(kstKey.at(-2),['birthCountry','KR']);assert.equal(kstKey.at(-1)[0],'annualPersonalPlan');

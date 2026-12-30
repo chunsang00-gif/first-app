@@ -59,7 +59,7 @@ function canonical(prompt){
  const evidence='spending: '+proof.sourceRefs.map(ref=>{const row=prior.source[ref];if(!row)fail('LEDGER');
   return ref+' ('+row.position+' '+row.stem+' '+row.tenGod+')';}).join('; ')+' / 해석: '+proof.interpretation+' / 조건: '+proof.condition+' / 한계: '+proof.limit;
  if(!eq(money.evidence?.filter(e=>typeof e==='string'&&e.startsWith('spending: ')),[evidence]))fail('BASIS');
- return {kind:'source-owned-native-buyer-synthesis-v1',question,sourceRefs:[...proof.sourceRefs],
+ const candidate={kind:'source-owned-native-buyer-synthesis-v1',question,sourceRefs:[...proof.sourceRefs],
    ...(kstHeadlines?{kstHeadlines}:{}),
   coverHeadline:kstHeadlines?.coverHeadline??(question===helper.Q1?'적금을 유지할까, 대출을 먼저 갚을까':'대출을 먼저 갚을까, 적금을 유지할까'),
   coverDescription:'직접 입력하신 고민을 중심으로 사주 풀이에서 살펴볼 부분을 정리했습니다. 실제 선택은 적금과 대출의 조건을 비교한 뒤 판단할 수 있습니다.',
@@ -67,6 +67,8 @@ function canonical(prompt){
   body:[(question===helper.Q1?save+' '+loan:loan+' '+save)+' '+compare],
   closingQuestion:'두 계약의 금리, 납입·상환 일정, 중도해지 및 중도상환 조건, 남겨 둘 비상금이 있어야 구체적인 비교가 가능합니다.',
   additionalPaidTopic:false,independentPaidValueApproved:false,observedCustomerChoice:false,financialOutcomeVerified:false,saleApproved:false};
+ const recap=require('./report-native-buyer-recap').qualify(prompt,candidate);
+ return recap?{...candidate,recap}:candidate;
 }
 function qualify(prompt){
  if(prompt&&MARK in Object(prompt))return false;
@@ -86,15 +88,22 @@ function bindSchema(schema,candidate){
  }
  c.description.enum=[candidate.coverDescription];f.body.enum=[candidate.body];
  f.closingQuestion.enum=[candidate.closingQuestion];
+ if(candidate.recap){
+  if(!f.strengths||!f.watchouts)fail('RECAP_SCHEMA_MISSING');
+  f.strengths.enum=[candidate.recap.strengths];f.watchouts.enum=[candidate.recap.watchouts];
+ }
 }
 function schemaMatches(schema,candidate){
  const c=schema.properties?.cover?.properties,f=schema.properties?.finalJudgment?.properties;
  return eq(c?.headline?.enum,[candidate.coverHeadline])&&eq(c?.description?.enum,[candidate.coverDescription])&&
-  eq(f?.headline?.enum,[candidate.finalHeadline])&&eq(f?.body?.enum,[candidate.body])&&eq(f?.closingQuestion?.enum,[candidate.closingQuestion]);
+  eq(f?.headline?.enum,[candidate.finalHeadline])&&eq(f?.body?.enum,[candidate.body])&&eq(f?.closingQuestion?.enum,[candidate.closingQuestion])&&
+  (candidate.recap?(eq(f?.strengths?.enum,[candidate.recap.strengths])&&eq(f?.watchouts?.enum,[candidate.recap.watchouts])):
+   f?.strengths?.enum===undefined&&f?.watchouts?.enum===undefined);
 }
 function assertResponse(value,candidate){
  if(value?.cover?.headline!==candidate.coverHeadline||value?.cover?.description!==candidate.coverDescription||
     value?.finalJudgment?.headline!==candidate.finalHeadline||!eq(value?.finalJudgment?.body,candidate.body)||
     value?.finalJudgment?.closingQuestion!==candidate.closingQuestion)fail('RESPONSE_DRIFT');
+ if(candidate.recap&&(!eq(value?.finalJudgment?.strengths,candidate.recap.strengths)||!eq(value?.finalJudgment?.watchouts,candidate.recap.watchouts)))fail('RECAP_RESPONSE_DRIFT');
 }
 module.exports={MARK,qualify,build,scope,bindSchema,schemaMatches,assertResponse};

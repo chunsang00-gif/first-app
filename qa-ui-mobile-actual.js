@@ -250,7 +250,18 @@ async function probe(){
 
       // Detail sections use content-visibility:auto: exact offscreen
       // DOM content is checked first, then actual viewport presentation.
-      // An offscreen ancestor's innerText is not a reliable rendered-text test.
+      // Scroll the section before its paragraph, as in the independent
+      // native-annual mobile harness. A skipped section initially has only
+      // an intrinsic placeholder height; scrolling its descendant first can
+      // target stale geometry when the section expands to its full content.
+      // Do not change CSS or skip any rendered-text/viewport assertions.
+      const revealDetail=async paragraph=>{
+       const section=paragraph.locator('xpath=ancestor::section[contains(@class,"detail-section")]');
+       assert.equal(await section.count(),1);
+       await section.scrollIntoViewIfNeeded();
+       await paragraph.scrollIntoViewIfNeeded();
+       await paragraph.waitFor({state:'visible'});
+      };
       stage='annual-detail-content';
       // The reviewed reader projection deliberately replaces the annual
       // impact wording for these three exact rehearsals only. Assert the
@@ -278,8 +289,7 @@ async function probe(){
        for(let i=0;i<section.body.length;i++)if(i!==impactIndex)
         assert.equal(await page.locator('#topic-year_2027-'+i+' p').textContent(),section.body[i]);
        stage='annual-detail-visible';
-       await annual.scrollIntoViewIfNeeded();
-       await annual.waitFor({state:'visible'});
+       await revealDetail(annual);
        const selector='#topic-year_2027-'+impactIndex+' p';
        await page.waitForFunction(({selector,heading,lines})=>{
         const e=document.querySelector(selector);
@@ -357,8 +367,7 @@ async function probe(){
         if(['energy','planning'].includes(topic))assert.equal(section.body[index],lines.join(' '));
         else assert(!(await paragraph.textContent()).includes(section.body[index]));
         stage='annual-detail-visible';
-        await paragraph.scrollIntoViewIfNeeded();
-        await paragraph.waitFor({state:'visible'});
+        await revealDetail(paragraph);
         await page.waitForFunction(({locator,heading,lines})=>{
          const e=document.querySelector(locator);
          if(!e)return false;
@@ -397,8 +406,7 @@ async function probe(){
       assert.equal(await annual.count(),1);
       assert((await annual.textContent()).includes(expected));
       stage='annual-detail-visible';
-      await annual.scrollIntoViewIfNeeded();
-      await annual.waitFor({state:'visible'});
+      await revealDetail(annual);
       await page.waitForFunction(({expected,selector})=>{
        const e=[...document.querySelectorAll(selector)].find(p=>p.textContent.includes(expected));
        if(!e)return false;

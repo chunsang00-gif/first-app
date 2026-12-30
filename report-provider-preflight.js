@@ -19,6 +19,13 @@ function inspect(prompt,payload,schema){
   return ['preflight-invalid-stage-or-payload'];
  try{require('./report-paid-mbti-information-judgment-reader').nativeScope(prompt);}catch{return ['paid-native-mbti-dimensions-scope-mismatch'];}
  try{
+  if(require('./report-native-mbti-comparison').enabled(prompt)){
+   const canonical=writer.compile(prompt);
+   if(!require('node:util').isDeepStrictEqual(canonical.task?.chapters?.mbti_contradiction?.topics?.agreement,payload.task?.chapters?.mbti_contradiction?.topics?.agreement))
+    return ['native-mbti-comparison-canonical-task-drift'];
+  }
+ }catch{return ['native-mbti-comparison-scope-unverified'];}
+ try{
   if(require('./report-native-buyer-spending').enabled(prompt)){
    const canonical=writer.compile(prompt);
    if(!require('node:util').isDeepStrictEqual(canonical.task?.chapters?.money?.topics?.spending,payload.task?.chapters?.money?.topics?.spending))
@@ -99,6 +106,12 @@ function inspect(prompt,payload,schema){
    const canonical=require('./report-fact-bindings').build(prompt.facts);
    if(nativeSynthesis.sourceRefs.some(ref=>!require('node:util').isDeepStrictEqual(payload.source?.[ref],canonical.find(row=>row.id===ref))))
     note('native-buyer-synthesis-source-ledger-drift');
+   if(nativeSynthesis.recap){
+    const r=nativeSynthesis.recap;
+    if(!Array.isArray(r.careerSourceRefs)||!Array.isArray(r.relationshipSourceRefs)||
+       [...r.careerSourceRefs,...r.relationshipSourceRefs].some(ref=>!require('node:util').isDeepStrictEqual(payload.source?.[ref],canonical.find(row=>row.id===ref))))
+     note('native-buyer-synthesis-recap-source-ledger-drift');
+   }
    if(!require('./report-paid-native-buyer-synthesis').schemaMatches(schema,nativeSynthesis))
     note('native-buyer-synthesis-strict-fields-drift');
   }
@@ -146,6 +159,8 @@ function inspect(prompt,payload,schema){
    const slot=slots[topic];
    if(!directive||!slot){note('body-topic-missing:'+id+'/'+topic);continue}
    const active=directive.mode!=='state-limits';
+   if(Object.hasOwn(directive,'sourceOwnedNativeMbtiComparisonReader')&&(!active||id!=='mbti_contradiction'||topic!=='agreement'||!Object.hasOwn(prompt,'paidNativeMbtiComparisonReader')))
+    note('native-mbti-comparison-scope-unverified:'+id+'/'+topic);
    if(Object.hasOwn(directive,'sourceOwnedNativeAnnualChangeReader')&&(!active||id!=='year_2027'||topic!=='change'||!Object.hasOwn(prompt,'paidNativeAnnualChangeReader')))
     note('native-annual-scope-unverified:'+id+'/'+topic);
    if(Object.hasOwn(directive,'qaAnnualChangeReaderV2')&&(!active||id!=='year_2027'||topic!=='change'||!Object.hasOwn(prompt,'qaAnnualChangeReaderPreview')))
@@ -561,7 +576,30 @@ function inspect(prompt,payload,schema){
       note('native-annual-source-or-enums-drift');
     }catch{note('native-annual-scope-unverified');}
    }
-   const expectedWireRefs=nativeAnnual?.sourceRefs||annualChange?.sourceRefs||teamwork?.sourceRefs||nativeBuyerSpending?.sourceRefs||nativeDomain?.sourceRefs||moneySpending?.sourceRefs||coreHour?.sourceRefs||moneyEarning?.sourceRefs||workstyle?.sourceRefs||hour?.sourceRefs||triad?.sourceRefs||career?.sourceRefs||handover?.sourceRefs||stress?.sourceRefs||storage?.sourceRefs||growth?.sourceRefs||expression?.sourceRefs||recap?.basis?.refs||[...refs];
+   let nativeMbtiComparison=null;
+   if(Object.hasOwn(directive,'sourceOwnedNativeMbtiComparisonReader')||
+      (id==='mbti_contradiction'&&topic==='agreement'&&Object.hasOwn(prompt,'paidNativeMbtiComparisonReader'))){
+    try{
+     const reader=require('./report-native-mbti-comparison');
+     if(id!=='mbti_contradiction'||topic!=='agreement'||!reader.enabled(prompt))
+      throw Error('native-mbti-comparison-scope');
+     nativeMbtiComparison=reader.build(prompt.facts,directive,payload.source);
+     const exact=(field,value)=>require('node:util').isDeepStrictEqual(field?.enum,[value]);
+     if(!nativeMbtiComparison||!require('node:util').isDeepStrictEqual(nativeMbtiComparison,directive.sourceOwnedNativeMbtiComparisonReader)||
+        nativeMbtiComparison.kind!=='verified-native-mbti-comparison-reader-v1'||
+        !require('node:util').isDeepStrictEqual(nativeMbtiComparison.sourceRefs,['person.mbti','natal.month.stem'])||
+        !nativeMbtiComparison.sourceRefs.every(ref=>refs.has(ref))||
+        (task.anchor===topic?(slot.type!=='object'||Object.hasOwn(slot,'anyOf')):
+         (!Array.isArray(slot.anyOf)||slot.anyOf.length!==2||
+          !slot.anyOf.some(x=>x.type==='null')||!slot.anyOf.some(x=>x.type==='object')))||
+        basis.refs?.minItems!==2||basis.refs?.maxItems!==2||
+        !exact(leaf.properties?.label,nativeMbtiComparison.label)||!exact(leaf.properties?.text,nativeMbtiComparison.text)||
+        !exact(basis.interpretation,nativeMbtiComparison.interpretation)||!exact(basis.condition,nativeMbtiComparison.condition)||
+        !exact(basis.limit,nativeMbtiComparison.limit))
+      note('native-mbti-comparison-source-or-enums-drift');
+    }catch{note('native-mbti-comparison-scope-unverified');}
+   }
+   const expectedWireRefs=nativeMbtiComparison?.sourceRefs||nativeAnnual?.sourceRefs||annualChange?.sourceRefs||teamwork?.sourceRefs||nativeBuyerSpending?.sourceRefs||nativeDomain?.sourceRefs||moneySpending?.sourceRefs||coreHour?.sourceRefs||moneyEarning?.sourceRefs||workstyle?.sourceRefs||hour?.sourceRefs||triad?.sourceRefs||career?.sourceRefs||handover?.sourceRefs||stress?.sourceRefs||storage?.sourceRefs||growth?.sourceRefs||expression?.sourceRefs||recap?.basis?.refs||[...refs];
    if(hour&&(hour.kind!=='buyer-choice-hour-symbolic-extension-v1'||
       hour.distinctFromFreeVisibleNatal!==true||
       expectedWireRefs.length!==2||

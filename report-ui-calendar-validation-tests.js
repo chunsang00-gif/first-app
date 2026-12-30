@@ -13,13 +13,13 @@ for(const key of ["calendar:choice('calendar')","leapMonth:$('#leapMonth').check
 assert(html.includes("fetch('/api/calculate'"),'step one must be checked with free server calculation');
 assert(html.includes("checked?.status!=='ready'"),'invalid or ambiguous calendar results must block navigation');
 assert(html.includes("if(!response.ok||checked?.status!=='ready')"),'HTTP failures must not enter report flow');
-assert(html.includes('FREE_CALCULATION_STATE.key(data())!==FREE_CALCULATION_STATE.key(d)'),
+assert(html.includes('!FREE_CALCULATION_STATE.sameInput(data(),d)'),
  'all changed personal inputs during calculation must force revalidation');
 assert(html.includes('FREE_CALCULATION_STATE.matchesReady(checked,d)'),
  'step one must verify the actual ready packet returned by the server');
 assert(html.includes('LIVE_REPORT_UI.run(receipt?.result,receipt?.submission)'),
  'results must reuse free verified calculation instead of repeating it');
-assert(ui.includes('FREE_CALCULATION_STATE.key(input())!==FREE_CALCULATION_STATE.key(verifiedInput)'),
+assert(ui.includes('!FREE_CALCULATION_STATE.sameInput(input(),verifiedInput)'),
  'result view must reject stale or changed free calculation');
 assert(html.includes('step=2;show();return;'),'navigate only after the free calculation succeeded');
 for(const [id,label] of [['birthYear','생년월일'],['time','출생시간'],['city','출생도시'],['name','이름'],['mbti','MBTI']]){
@@ -145,7 +145,7 @@ async function boundaryWiring(){
  ]){
   const input={...base,calendar:'solar',birthDate:'2026-02-04',birthTime,unknownBirthTime,birthplace};
   const button={disabled:false,textContent:'다음'},seen=[];
-  const context={step:1,$:()=>button,val:()=>true,data:()=>input,window:{},verifiedStepOne:null,
+  const context={step:1,$:()=>button,val:()=>true,data:()=>input,window:{},verifiedStepOne:null,annualInputEpoch:0,
    clearInputError(){},inputError:(...args)=>seen.push(args),alert:msg=>seen.push(['alert',msg]),fetch:calculate};
   vm.runInNewContext(html.slice(start,end),context);
   await button.onclick();

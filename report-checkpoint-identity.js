@@ -31,10 +31,20 @@ const files=[
  'report-career-workstyle-reader-v2.js',
  'report-native-annual-reader.js','report-native-annual-reader-copy.json',
  'report-annual-change-reader-v2.js','report-paid-annual-integrated-scope.js',
- 'report-paid-annual-time-layer.js','report-paid-annual-reading.js'
+ 'report-paid-annual-time-layer.js','report-paid-annual-reading.js','report-annual-personal-plan.js','report-native-mbti-comparison.js','report-native-mbti-comparison-copy.json','report-native-buyer-recap.js'
 ];
 const sha=x=>crypto.createHash('sha256').update(x).digest('hex');
+// Preserve exact historical no-context request ID bytes. Canonicalize only
+// the new optional own-data field, so order of six JSON keys is immaterial.
+function normalizedInput(input){
+ const plan=require('./report-annual-personal-plan').fromInput(input);
+ if(!plan)return input;
+ const copy={...input};delete copy.annualPersonalPlan;
+ return {...copy,annualPersonalPlan:plan};
+}
+function requestFingerprint(input){return sha(JSON.stringify(normalizedInput(input)));}
 function signature(input,env=process.env){
+ input=normalizedInput(input);
  const material=files.map(f=>[f,sha(fs.readFileSync(path.join(__dirname,f)))]);
  // Only the separately verified Korean clock gets the calculation code
  // fingerprint extension. Keep the prior unverified-clock identity intact
@@ -47,7 +57,7 @@ function signature(input,env=process.env){
    material.push([f,sha(fs.readFileSync(path.join(__dirname,f)))]);
  const model=String(env.REPORT_MODEL_URL||'').trim()?
   'external:'+String(env.REPORT_MODEL_URL).trim():'openai:'+String(env.REPORT_MODEL||'');
- return sha(JSON.stringify({format:'validated-body-v5-native-annual-authoring',input,model,material,targetYear:2027}));
+ return sha(JSON.stringify({format:'validated-body-v6-personal-plan-native-mbti-recap',input,model,material,targetYear:2027}));
 }
 function resumeBatches(store,jobId,input,env=process.env){
  const record=store.loadCheckpoint(jobId);
@@ -56,4 +66,4 @@ function resumeBatches(store,jobId,input,env=process.env){
   throw Error('Checkpoint input, model or generation contract changed; no paid resume');
  return structuredClone(record.batches);
 }
-module.exports={signature,resumeBatches};
+module.exports={signature,resumeBatches,normalizedInput,requestFingerprint};

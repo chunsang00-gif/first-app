@@ -41,6 +41,7 @@ async function run(){
    expected.cover.description=result.report.cover.description;
    expected.finalJudgment.body=result.report.finalJudgment.body;
    expected.finalJudgment.closingQuestion=result.report.finalJudgment.closingQuestion;
+   assert(candidate.recap);for(const field of ['strengths','watchouts']){assert.deepEqual(result.report.finalJudgment[field],candidate.recap[field]);assert.notDeepEqual(expected.finalJudgment[field],candidate.recap[field]);expected.finalJudgment[field]=structuredClone(candidate.recap[field]);}
    assert.deepEqual(result.report,expected);assert.deepEqual(checkpoints,old.checkpoints);
    assert.deepEqual(result.qa,old.result.qa);assert.deepEqual(result.coverage,old.result.coverage);
    const headlines=require('./report-kst-synthesis-headlines').canonicalHeadlines(flag);assert(headlines);

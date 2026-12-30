@@ -1,5 +1,5 @@
 /* Live report UI v1.3 */
-(()=>{const $=s=>document.querySelector(s);let lastAnalysis=null,timer=null,freeViewEpoch=0;function value(id){return document.getElementById(id)?.value||''}function choice(name){return document.querySelector(`[data-choice="${name}"] .chip.on`)?.dataset.v||''}function input(){const gender=choice('gender'),calendar=choice('calendar');const y=value('birthYear'),m=value('birthMonth'),d=value('birthDay');const birthDate=y&&m&&d?`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`:value('birth');return {gender:gender==='female'||gender==='여성'?'female':'male',calendar:calendar==='lunar'||calendar==='음력'?'lunar':'solar',birthDate,birthTime:value('time'),birthplace:value('city').trim(),...(value('birthCountry')?{birthCountry:value('birthCountry')}:{}),unknownBirthTime:Boolean($('#unknownTime')?.checked),leapMonth:Boolean($('#leapMonth')?.checked),name:value('name').trim(),mbti:value('mbti')||'모름',...(value('readerDecision').trim()?{readerDecision:value('readerDecision').trim()}:{}),...((window.REPORT_BUYER_WORK_SKILL_SCOPE?.supportsDecision(value('readerDecision'))&&(value('currentWork').trim()||value('targetSkill').trim()))?{decisionContext:{currentWork:value('currentWork').trim(),targetSkill:value('targetSkill').trim()}}:{})}}async function message(res,fallback){let detail='';try{const x=await res.json();detail=x?.errors?.join(' / ')||x?.error||x?.status||''}catch{}return detail?`${fallback} (${detail})`:fallback}function esc(s){return String(s??'').replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]))}function openResult(){document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.dataset.step==='3'));$('#actions')?.classList.add('hidden');const bar=$('#bar');if(bar)bar.style.width='100%'}
+(()=>{const $=s=>document.querySelector(s);let lastAnalysis=null,timer=null,freeViewEpoch=0;function value(id){return document.getElementById(id)?.value||''}function choice(name){return document.querySelector(`[data-choice="${name}"] .chip.on`)?.dataset.v||''}function input(){const gender=choice('gender'),calendar=choice('calendar');const y=value('birthYear'),m=value('birthMonth'),d=value('birthDay');const birthDate=y&&m&&d?`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`:value('birth');const annualPersonalPlan=FREE_CALCULATION_STATE.readAnnualPlan(document);return {...(annualPersonalPlan===undefined?{}:{annualPersonalPlan}),gender:gender==='female'||gender==='여성'?'female':'male',calendar:calendar==='lunar'||calendar==='음력'?'lunar':'solar',birthDate,birthTime:value('time'),birthplace:value('city').trim(),...(value('birthCountry')?{birthCountry:value('birthCountry')}:{}),unknownBirthTime:Boolean($('#unknownTime')?.checked),leapMonth:Boolean($('#leapMonth')?.checked),name:value('name').trim(),mbti:value('mbti')||'모름',...(value('readerDecision').trim()?{readerDecision:value('readerDecision').trim()}:{}),...((window.REPORT_BUYER_WORK_SKILL_SCOPE?.supportsDecision(value('readerDecision'))&&(value('currentWork').trim()||value('targetSkill').trim()))?{decisionContext:{currentWork:value('currentWork').trim(),targetSkill:value('targetSkill').trim()}}:{})}}async function message(res,fallback){let detail='';try{const x=await res.json();detail=x?.errors?.join(' / ')||x?.error||x?.status||''}catch{}return detail?`${fallback} (${detail})`:fallback}function esc(s){return String(s??'').replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]))}function openResult(){document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.dataset.step==='3'));$('#actions')?.classList.add('hidden');const bar=$('#bar');if(bar)bar.style.width='100%'}
 function showReview(out){const body=$('#reportBody');openResult();const issues=out.qa?.issues||[];const items=issues.length?issues.map(x=>`<li><strong>${esc(x.path)}</strong><p>${esc(x.text)}</p></li>`).join(''):(out.qa?.errors||[]).map(x=>`<li>${esc(x)}</li>`).join('');body.innerHTML=`<section class="section analysis-error">${window.CHARACTER_ASSETS.state('error')}<h2>풀이에서 수정할 문장이 발견됐습니다.</h2><p>원문은 이 탭에 임시 보관합니다. 탭을 닫기 전에 아래 파일을 저장해 주세요. 저장에는 추가 생성 비용이 들지 않습니다.</p><details><summary>검사에 걸린 문구 확인</summary><ul>${items}</ul></details><button class="btn primary" id="saveReviewDraft">검토용 원문과 오류 저장</button><p class="meta">검사를 통과한 최종 결과가 아닙니다. 파일에는 입력 정보와 풀이가 포함됩니다.</p></section>`;$('#saveReviewDraft')?.addEventListener('click',()=>{const blob=new Blob([JSON.stringify({status:'needs_review',report:out.report,qa:out.qa,headingRepairs:out.headingRepairs||[],...(typeof out.rawCache==='string'?{rawCache:out.rawCache}:{})},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='saju-report-review.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});}
 function loading(sec=0,mode='scope'){
  sec=window.REPORT_API?.elapsedSeconds?.(sec)??sec;
@@ -117,10 +117,14 @@ async function showCoverage(validatedInput,isCurrent=()=>true){
  const disclosureText=window.REPORT_READER_EXPORT?.valueDisclosureText?.(out.valueDisclosure,
   'candidate',proposal.topicCandidateUpperBound,allowedTopicIds)||
   '기본 풀이 초안과 겹치는 근거 또는 입력하신 선호에 관한 설명이 포함될 수 있습니다.';
+ const annual=validatedInput.annualPersonalPlan===undefined?null:window.REPORT_ANNUAL_PERSONAL_PLAN?.readerTask(validatedInput.annualPersonalPlan);
+ if(validatedInput.annualPersonalPlan!==undefined&&!annual)throw Error('2027년 계획의 입력값을 확인할 수 없습니다.');
+ const annualHtml=annual?`<section class="section" id="annualPersonalPlanPreview"><h2>2027년 개인 계획 · 무료 비용 계산</h2><p>${esc(annual.projectLabel)} · 목표 날짜 ${esc(annual.context.targetDate)}</p><p>입력하신 예상 비용 합계: ${esc(annual.arithmetic.estimatedTotalWon.toLocaleString('ko-KR'))}원</p><p>전체 예산: ${esc(annual.context.budgetCapWon.toLocaleString('ko-KR'))}원</p><p>${annual.arithmetic.capMinusEstimatedTotalWon<0?'입력한 예산보다 예상 비용이 큰 금액: ':'입력한 예산에서 예상 비용을 빼고 남는 금액: '}${esc(Math.abs(annual.arithmetic.capMinusEstimatedTotalWon).toLocaleString('ko-KR'))}원</p><p class="meta">${esc(annual.interpretationLimits)}</p><p class="meta">무료 미리보기 전용이며 유료 풀이 항목 수에 포함하지 않습니다. 이 계획으로 결제하거나 유료 보고서를 만들 수 없습니다.</p></section>`:'';
  const primary=selected.filter(x=>proposal.mainChapterIds.includes(x.id));
  const conditional=selected.filter(x=>proposal.conditional2027ChapterIds.includes(x.id));
  body.innerHTML=`
  ${firstChapterHtml}
+ ${annualHtml}
  <section class="section report-coverage">
  <h2>맞춤형 심화 풀이 구성안</h2>
  <p><strong>기본 해석 ${proposal.mainChapterCount}개 장 + 2027년 추가 분야 ${proposal.conditionalChapterCount}개 장</strong>을 계산 근거에 따라 선택했습니다.</p>
@@ -135,7 +139,7 @@ async function showCoverage(validatedInput,isCurrent=()=>true){
  <button class="btn primary" type="button" id="coverageBackToInput">입력 화면으로 돌아가기</button>
  </section>`;
  $('#coverageBackToInput')?.addEventListener('click',backToInput);
- if(firstChapter.buyerQuestionRouteAvailable===false)return;
+ if(annual||firstChapter.buyerQuestionRouteAvailable===false)return;
  await window.REPORT_CHECKOUT_UI?.mount?.({
   container:body,analysisInput:{status:'ready',calculationInput:validatedInput},
   proposal:out.productProposal,valueDisclosure:out.valueDisclosure,allowedTopicIds,
@@ -150,16 +154,17 @@ async function run(verifiedResult,verifiedInput){
  if(typeof visible==='function'&&!visible())return;
  const epoch=++freeViewEpoch;
  const snapshot=verifiedInput||input();
+ if(FREE_CALCULATION_STATE.key(snapshot)===null||FREE_CALCULATION_STATE.key(input())===null){showScopeError(Error('2027년 계획 입력을 확인해 주세요.'));return;}
  const isCurrent=()=>epoch===freeViewEpoch&&
   (typeof window.REPORT_STEP_NAVIGATION?.isResultVisible!=='function'||
    window.REPORT_STEP_NAVIGATION.isResultVisible())&&
-  FREE_CALCULATION_STATE.key(input())===FREE_CALCULATION_STATE.key(snapshot);
+  FREE_CALCULATION_STATE.sameInput(input(),snapshot);
  loading(0);try{
   if(verifiedResult!==undefined){
    // The wizard already called /api/calculate. A stale or different
    // receipt must NEVER enter the paid coverage or checkout path.
    if(!FREE_CALCULATION_STATE.matchesReady(verifiedResult,verifiedInput)||
-      FREE_CALCULATION_STATE.key(input())!==FREE_CALCULATION_STATE.key(verifiedInput))
+      !FREE_CALCULATION_STATE.sameInput(input(),verifiedInput))
     throw Error('입력이 변경되어 이전 계산 결과를 사용할 수 없습니다. 다시 확인해 주세요.');
    lastAnalysis=verifiedResult;
   }else{
@@ -168,7 +173,7 @@ async function run(verifiedResult,verifiedInput){
    if(!c.ok)throw Error(await message(c,'사주 계산을 완료하지 못했습니다.'));
    const fresh=await c.json();
    if(!isCurrent())return;
-   if(fresh.status!=='ready')throw Error('검증된 계산값이 준비되지 않았습니다.');
+   if(!FREE_CALCULATION_STATE.matchesReady(fresh,snapshot))throw Error('검증된 계산값이 입력과 일치하지 않습니다.');
    lastAnalysis=fresh;
   }
   if(!isCurrent())return;

@@ -103,6 +103,15 @@ jobs:
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-annual-server-guard-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-normal-native-annual-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-plain-scope-disclosure-tests.js
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-annual-personal-plan-tests.js
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-annual-personal-plan-server-tests.js
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-annual-plan-real-wizard-tests.js
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-mbti-comparison-tests.js
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-mbti-comparison-preflight-tests.js
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-mbti-comparison-server-guard-tests.js
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-mbti-comparison-warning-tests.js
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-normal-native-mbti-comparison-tests.js
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-buyer-recap-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-v6-editorial-preview-http-tests.js
           CHROME_BIN="$(PLAYWRIGHT_BROWSERS_PATH=0 node -p "require('playwright').chromium.executablePath()")"
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test PLAYWRIGHT_MODULE=playwright CHROME_PATH="$CHROME_BIN" node qa-money-decision-context-v1-browser-tests.js
@@ -133,6 +142,8 @@ jobs:
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test PLAYWRIGHT_MODULE=playwright CHROME_PATH="$CHROME_BIN" node qa-normal-spending-summary-mobile-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test PLAYWRIGHT_MODULE=playwright CHROME_PATH="$CHROME_BIN" node qa-normal-domain-kst-mobile-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test PLAYWRIGHT_MODULE=playwright CHROME_PATH="$CHROME_BIN" node qa-normal-native-annual-mobile-tests.js
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test PLAYWRIGHT_MODULE=playwright CHROME_PATH="$CHROME_BIN" node qa-annual-personal-plan-mobile-tests.js
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test PLAYWRIGHT_MODULE=playwright CHROME_PATH="$CHROME_BIN" node qa-normal-native-mbti-comparison-mobile-tests.js
       - name: Offline suite and evidence status
         run: |
           node qa-ui-mobile-route-policy-tests.js

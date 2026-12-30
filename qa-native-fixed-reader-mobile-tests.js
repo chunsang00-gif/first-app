@@ -60,6 +60,10 @@ function vmOutput(report,standalone=false){
    if(gate.pass)assert(target.innerHTML.includes('<p>'+escapeHtml(line)+'</p>')||target.innerHTML.includes('<p class="quote">'+escapeHtml(line)+'</p>'));
    assert(html.slice(html.indexOf('id="final"')).includes('<p>'+escapeHtml(line)+'</p>'));
   }
+  for(const line of [...final.strengths,...final.watchouts]){
+   if(gate.pass)assert(target.innerHTML.includes('<li>'+escapeHtml(line)+'</li>'));
+   assert(html.slice(html.indexOf('id="final"')).includes('<li>'+escapeHtml(line)+'</li>'));
+  }
  }
  return {renderer:target.innerHTML,offline:html,gate,expectations};
 }
@@ -82,6 +86,20 @@ async function run(){
    const i=section.bodyTopics.indexOf(topic);assert(i>=0);assert.equal(oldSection.bodyTopics.indexOf(topic),i);
    for(const field of ['body','bodyLabels','evidence']){assert.notEqual(section[field][i],oldSection[field][i]);section[field][i]=oldSection[field][i];}
   }
+  // Only actual native relationship/closeness can activate this recap.
+  // Independently assert the exact two newly delivered arrays; all other
+  // final and report fields remain identical to the old adapter baseline.
+  const writer=require('./report-generation-request');
+  const task=pair=>writer.compile(pair.requests.find(x=>x.q.stage==='synthesis').q).task.sourceOwnedBuyerSynthesis;
+  assert.equal(task(baseline).recap,undefined);
+  const recap=task(candidate).recap;assert(recap);
+  const exact={strengths:['새 방법을 제안할 때는 지금 방식으로 막고 있던 실수부터 살피면 판단에 도움이 됩니다.'],watchouts:['함께 쓰는 물건을 다른 곳에서 구하더라도 반납 날짜나 담당자가 함께 바뀌는 건 아닙니다.']};
+  for(const field of ['strengths','watchouts']){
+   assert.deepEqual(recap[field],exact[field]);assert.deepEqual(restored.finalJudgment[field],exact[field]);
+   assert.notDeepEqual(restored.finalJudgment[field],oldReport.finalJudgment[field]);
+   restored.finalJudgment[field]=structuredClone(oldReport.finalJudgment[field]);
+  }
+  assert.equal(recap.additionalPaidTopic,false);assert.equal(recap.saleApproved,false);
   assert.deepEqual(restored,oldReport);assert.deepEqual(baseline.result.qa,candidate.result.qa);
   assert.deepEqual(oldReport.meta.deliveryContract,newReport.meta.deliveryContract);
   assert.equal(candidate.requests.length,6);assert.equal(candidate.checkpoints.length,5);assert.equal(candidate.network,0);
@@ -242,6 +260,12 @@ async function run(){
        const b=await p.boundingBox();assert(b&&b.x>=0&&b.x+b.width<=width+1&&b.y<844&&b.y+b.height>0);
        const m=await p.evaluate(el=>{const cs=getComputedStyle(el);return {font:parseFloat(cs.fontSize),line:parseFloat(cs.lineHeight),scroll:el.scrollWidth,client:el.clientWidth};});
        assert(m.font>=14&&m.line>=m.font*1.5&&m.scroll<=m.client+1,JSON.stringify(m));
+      }
+      for(const t of [...f.report.finalJudgment.strengths,...f.report.finalJudgment.watchouts]){
+       const li=final.locator('li').filter({hasText:t});assert.equal(await li.count(),1);await li.scrollIntoViewIfNeeded();await li.waitFor({state:'visible'});
+       assert.equal(await li.textContent(),t);assert.equal(await li.innerText(),t);
+       const b=await li.boundingBox();assert(b&&b.x>=0&&b.x+b.width<=width+1&&b.y<844&&b.y+b.height>0);
+       assert(await li.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
       }
      }
      let normalLines=0,offlineLines=0;

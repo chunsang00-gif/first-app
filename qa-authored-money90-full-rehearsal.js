@@ -54,8 +54,11 @@ function responseFor(p,s,summaryVariant){
    const row=authored[id][topic];
    if(!row){par[topic]=null;continue;}
    const f=slot.anyOf?.[0]?.properties||slot.properties,b=f.basis.properties;
+   const nativeComparison=id==='mbti_contradiction'&&topic==='agreement'&&p.task.chapters[id].topics[topic].sourceOwnedNativeMbtiComparisonReader;
+   const refs=nativeComparison?['person.mbti','natal.month.stem']:row[2];
+   if(nativeComparison){assert.deepEqual(nativeComparison.sourceRefs,refs);assert.deepEqual(b.refs.items.enum,refs);}
    par[topic]={label:f.label.enum?.[0]||row[0],text:f.text.enum?.[0]||row[1],basis:{
-    refs:row[2],interpretation:b.interpretation.enum?.[0]||(id==='year_2027'&&topic==='change'?'2027년 겉글자 丁 정관의 전통적 의미를 구별합니다.':'두 출처의 전통적 의미를 구별합니다.'),
+    refs,interpretation:b.interpretation.enum?.[0]||(id==='year_2027'&&topic==='change'?'2027년 겉글자 丁 정관의 전통적 의미를 구별합니다.':'두 출처의 전통적 의미를 구별합니다.'),
     condition:b.condition.enum?.[0]||'제시한 가상 상황에서만 비교합니다.',limit:b.limit.enum?.[0]||'실제 사건을 예측하지 않습니다.'}};
   }
   response.chapters[id]={title:h.title.enum?.[0]||titles[id],keyJudgment:h.keyJudgment.enum?.[0]||judgments[id],mood:'reflective',paragraphs:par};
