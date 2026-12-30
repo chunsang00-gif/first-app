@@ -26,6 +26,11 @@ jobs:
         run: npm install --no-save --ignore-scripts --no-audit --no-fund --no-package-lock playwright@1.65.2
       - name: Install Chromium
         run: PLAYWRIGHT_BROWSERS_PATH=0 npx --no-install playwright install --with-deps chromium
+      - name: Isolated factual comparison preview
+        run: |
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node qa-money-decision-context-v1-tests.js
+          CHROME_BIN="$(PLAYWRIGHT_BROWSERS_PATH=0 node -p "require('playwright').chromium.executablePath()")"
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test PLAYWRIGHT_MODULE=playwright CHROME_PATH="$CHROME_BIN" node qa-money-decision-context-v1-browser-tests.js
       - name: Offline suite and evidence status
         run: |
           node qa-ui-mobile-route-policy-tests.js
