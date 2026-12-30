@@ -4,20 +4,32 @@
 // A fixture-only pass is not a Chromium pass and neither is a sale approval.
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),{spawnSync}=require('node:child_process');
 if(process.env.NODE_ENV!=='test'||Object.keys(process.env).some(k=>/^(?:OPENAI_|REPORT_|TOSS_|PREMIUM_|RENDER(?:_|$))/.test(k)))throw Error('QA_NATIVE_RECAP_FIXED_OFFLINE_REQUIRED');
-const read=f=>fs.readFileSync(path.join(__dirname,f),'utf8'),sources=['report-paid-reader-question-domain.js','report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-native-mbti-money-context-view.js','report-readable-export.js','report-validator.js','report-renderer.js'].map(read);
+const read=f=>fs.readFileSync(path.join(__dirname,f),'utf8'),sources=['report-paid-reader-question-domain.js','report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-native-mbti-money-context-view.js','report-native-mbti-work-context-view.js','report-native-mbti-grouped-stress-view.js','report-readable-export.js','report-validator.js','report-renderer.js'].map(read);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let network=0;global.fetch=()=>{network++;throw Error('QA_NATIVE_RECAP_FIXED_NETWORK_DENIED');};
 function stubs(win=window){win.addEventListener??=()=>{};win.CHARACTER_ASSETS={badge:()=>'',hero:()=>'',detail:()=>''};win.LIVE_REPORT_UI={input:()=>({mbti:'ISFP'})};win.REPORT_SHARE={mount(){},mountFull(){}};}
 const freeze=x=>{if(x&&typeof x==='object'){Object.values(x).forEach(freeze);Object.freeze(x);}return x;};
 const known={
- entp:{chapters:7,topics:14,beforeUpper:19,fragments:['다음 작업에 계속 들어갈 교통비나 소모품 비용','실제로 완성된 결과가 배운 내용과 맞는지도','사용 후 누가 정리할지는 따로 이야기해 두세요.']},
- isfp:{chapters:6,topics:14,beforeUpper:17,fragments:['처음 일을 준비할 비용','새 방법을 제안할 때는 지금 방식으로 막고 있던 실수부터','반납 날짜나 담당자가 함께 바뀌는 건 아닙니다.'],fixed:{
+ entp:{chapters:7,topics:14,beforeUpper:19,fragments:['다음 작업에 들 교통비나 소모품 비용','실제로 완성된 결과가 배운 내용과 맞는지도','사용 후 누가 정리할지는 따로 이야기해 두세요.']},
+ isfp:{chapters:6,topics:14,beforeUpper:17,fragments:['첫 거래에 필요한 자금과 재료비','새 방법을 제안할 때는 지금 방식으로 막고 있던 실수부터','반납 날짜나 담당자가 함께 바뀌는 건 아닙니다.'],fixed:{
   'career.teamwork':['동료끼리 담당 작업을 바꿔도 마지막 검사를 맡은 사람까지 저절로 달라지지는 않습니다.','미리 정한 책임에 따라 동료끼리 나눌 수 있는 일의 범위가 달라지는 관계로 풉니다.'],
   'relationship.closeness':['가까운 사람과 약속을 정한 뒤 더 좋은 방법을 찾았다고 해도 기존 약속까지 마음대로 바꿀 수 있는 것은 아닙니다.','하지만 새 방법을 제안하는 일이 이미 정한 약속과 부딪힐 수도 있다고 풀이합니다.','반환일을 늦추거나 반환할 사람을 바꾸려면 서로 다시 이야기를 나눠야 합니다.']}},
- work62:{chapters:7,topics:13,beforeUpper:19,fragments:['받은 설명과 실제 작업 기록을 함께 보세요.','시범을 따라 하는 것만으로 끝내지 마세요.','지금 일을 하면서 새 기술을 배우는 방법도 있습니다.','시범을 따라 할 수 있다고 처음 접하는 예제까지 이해했다고 볼 수는 없습니다.']},
- stress86:{chapters:8,topics:13,beforeUpper:20,fragments:['부담이 새 요청 때문에 늘었다면 그 일까지 맡기로 했는지 확인해 보세요.','잠시 휴식을 취할 경우에는 이해하지 못한 내용을 적어 두세요.','계속할 경우에는 안내를 준 사람에게 모르는 부분을 물어보세요.','실제 건강 상태나 스트레스 원인을 알 수 없으므로','처음부터 맡기로 한 일과 새 부탁을 나누어 보면']}
+ work62:{chapters:7,topics:13,beforeUpper:19,fragments:['설명을 듣고 배우는 일과 낯선 내용을 스스로 이해하는 일을 구별합니다.','받은 설명과 실제 작업 기록을 대조해 더 익힐 업무 절차를 찾을 수 있습니다.','처음 보는 예제를 직접 연습하고, 이해한 내용이 맞는지 물어볼 기회가 있는지 알아보세요.','실제로 하는 일과 배우려는 기술, 배울 여건을 아직 모르므로']},
+ stress86:{chapters:8,topics:13,beforeUpper:20,fragments:['처음부터 맡기로 한 일과 새로 들어온 부탁을 구별합니다.','잠시 휴식을 취할 경우 나중에 확인할 내용을 적어 두고 결론을 미룰 수 있습니다.','계속할 경우 지금 필요한 설명을 물어볼 수 있는지 확인해 보세요.','실제 스트레스의 원인과 건강 상태를 알지 못하므로','처음부터 맡기로 한 일과 새 부탁을 나누어 보면']}
 };
 const coreViews={
+"isfp":{
+  "title": "함께 내기로 한 돈, 내가 쓸 수 있는 돈",
+  "keyJudgment": "같이 내기로 한 돈이 있다면 내가 얼마를 부담할지가 중요합니다. 맡아서 관리하는 돈은 정해진 용도 안에서만 쓸 수 있습니다.",
+  "bodyLabels": [
+    "같이 부담하던 돈이 달라질 때",
+    "맡아 관리하는 돈을 쓸 수 있는 범위"
+  ],
+  "body": [
+    "수입은 그대로인데 생활비가 버거워질 때가 있습니다. 태어난 시간에 관한 사주 풀이에서는 공동으로 내는 돈 중 내 몫에 따라 매달 감당할 비용도 달라진다고 봅니다.\n\n예를 들어 가족과 반씩 부담하던 생활비를 어느 달부터 혼자 내게 되었다고 해 볼까요. 전체 생활비가 그대로여도 내 몫은 늘어납니다. 비용 자체가 늘어난 것과 내가 내기로 한 몫이 늘어난 것은 다른 문제라는 뜻입니다. 수입과 다른 지출이 그대로라면 내게 남는 돈은 줄어들겠지요.\n\n실제로 가족과 생활비를 나눠 내고 있다는 뜻은 아닙니다. 함께 내기로 한 돈이 있을 때 그중 내 몫이 매달 부담할 비용에 어떻게 연결되는지 설명하기 위한 예입니다.",
+    "태어난 달에 관한 사주 풀이에서는 맡은 일에 따라 돈이나 물건을 어디까지 쓸 수 있는지도 달라진다고 봅니다.\n\n가령 여러 사람이 공동으로 물건을 사기로 하고 필요한 돈을 한 사람에게 맡겼다고 해 봅시다. 돈이 모여 있어도 그중 정해진 물건값은 다른 용도로 마음대로 사용할 수 없습니다. 필요한 돈이나 물건을 마련할 수 있더라도 맡기로 한 일의 범위 안에서만 쓸 수 있다는 뜻입니다.\n\n앞의 풀이는 함께 내는 비용에서 내 몫을, 여기서는 맡은 돈이나 물건을 어디까지 쓸 수 있는지를 설명합니다. 이 부분은 출생월의 기존 무료 풀이이며 실제로 다른 사람의 돈을 맡았거나 어떤 일을 하고 있다는 사실을 알아낸 것은 아닙니다."
+  ]
+},
  "work62": {
   "title": "새 방법을 시도할 때 필요한 준비",
   "keyJudgment": "태어난 달의 풀이는 뜻밖의 요구를 맡는 일, 태어난 해의 풀이는 필요한 자원을 구하는 일에 초점을 둡니다.",
@@ -73,7 +85,9 @@ function exactFixtures(name,report){
  const section=report.sections.find(s=>s.id==='mbti_contradiction'),moneyContext=require('./report-native-mbti-money-context-view').project(section,report);
  assert.equal(Boolean(moneyContext),['entp','isfp'].includes(name),name+' exact money context scope');
  if(moneyContext){assert.equal(moneyContext.title,'함께 쓰는 돈이라면 누구와 상의할까');assert.equal(moneyContext.projection.label,'돈을 비교하는 선호와 함께 정한 몫');}
- return {summary,final,fixed,core,subtitles,moneyContext};
+ const workContext=require('./report-native-mbti-work-context-view').project(section,report),stressContext=require('./report-native-mbti-grouped-stress-view').project(section,report);
+ assert.equal(Boolean(workContext),name==='work62');assert.equal(Boolean(stressContext),name==='stress86');
+ return {summary,final,fixed,core,subtitles,moneyContext,workContext,stressContext};
 }
 function renderVM(report,expectation){
  const win={};stubs(win);const target={innerHTML:'',closest(){return null},querySelector(){return null},querySelectorAll(){return []}},ctx={window:win,document:{body:{classList:{add(){}}},getElementById(){return null}},console,requestAnimationFrame:f=>f()};
@@ -93,13 +107,14 @@ function renderVM(report,expectation){
    assert(x.includes(win.REPORT_READER_EXPORT.readerParagraphHtml(c.projection.text,c.projection.label,true)));
    assert(!x.includes(report.sections.find(s=>s.id==='mbti_contradiction').body[0]));
   }
+  for(const c of [expectation.workContext,expectation.stressContext].filter(Boolean)){assert(x.includes(win.REPORT_READER_EXPORT.readerParagraphHtml(c.projection.text,c.projection.label,true)));assert(!x.includes(report.sections.find(s=>s.id==='mbti_contradiction').body[0]));}
   if(expectation.core){
    const c=expectation.core;
    assert(x.includes(esc(c.keyJudgment)));assert(x.includes('별도 유료 가치로 보지 않음'));
    for(const [i,text] of c.body.entries())assert(x.includes(win.REPORT_READER_EXPORT.readerParagraphHtml(text,c.bodyLabels[i],true)));
    assert(!x.includes(report.sections.find(s=>s.id==='saju_core').body[0]));
   }
-  assert(x.includes('위 숫자는 전체 풀이 항목 수입니다. 무료 풀이와 일부 내용이 겹치므로 모두 새로운 유료 해석이라는 뜻은 아닙니다.'));
+  assert(x.includes('별도의 유료 풀이로서의 가치와 검수 승인은 아직 확인되지 않았습니다.'));assert(x.includes('풀이 범위와 겹치는 항목 자세히 보기'));
  }
  return {raw,html};
 }
@@ -139,6 +154,15 @@ function renderVM(report,expectation){
     }
     for(const kind of ['live','offline']){
      if(kind==='offline')await page.setContent(f.html);
+     const scope=page.locator('.report-scope-reader'),details=scope.locator('details'),scopeSummary=details.locator('summary'),scopeItems=details.locator('li'),d=f.report.meta.deliveryContract.valueDisclosure;
+     assert.equal(await scope.count(),1);assert.deepEqual(await scope.locator(':scope > p').allTextContents(),['전체 '+d.topicCount+'개 중 무료 풀이와 일부 근거가 겹치는 항목은 '+d.knownPublicSourceOverlapTopicCount+'개입니다.','별도의 유료 풀이로서의 가치와 검수 승인은 아직 확인되지 않았습니다.']);
+     for(const p of await scope.locator(':scope > p').all())await layout(p,f.name+' '+kind+' visible scope note');
+     assert.equal(await scopeItems.first().isVisible(),false);await layout(scopeSummary,f.name+' '+kind+' scope summary','subtitle');
+     assert((await scopeSummary.boundingBox()).height>=44);await scopeSummary.focus();await page.keyboard.press('Enter');assert(await scopeItems.first().isVisible());
+     assert.equal(await scopeItems.count(),6);for(const li of await scopeItems.all())await layout(li,f.name+' '+kind+' scope detail');
+     await scopeSummary.focus();await page.keyboard.press('Space');assert.equal(await scopeItems.first().isVisible(),false);
+     await scopeSummary.tap();assert(await scopeItems.first().isVisible());await scopeSummary.tap();assert.equal(await scopeItems.first().isVisible(),false);
+     if(kind==='offline'){await page.emulateMedia({media:'print'});assert(await scope.locator('.report-scope-print li').first().isVisible());assert.equal(await scope.locator('.report-scope-print li').count(),6);await page.emulateMedia({media:'screen'});}
      const section=page.locator(kind==='live'?'.final-card':'#final'),final=f.expectation.final;
      assert.equal(await section.count(),1);
      const heading=section.locator('h2');assert.equal(await heading.count(),1);assert.equal(await heading.textContent(),'총평');
@@ -180,6 +204,10 @@ function renderVM(report,expectation){
       assert.equal(await paragraph.locator('strong').textContent(),c.projection.label);
       assert.equal(await paragraph.textContent(),c.projection.label+c.projection.text.split('\n\n').join(''));
       await layout(paragraph,f.name+' '+kind+' money context agreement');
+     }
+     for(const c of [f.expectation.workContext,f.expectation.stressContext].filter(Boolean)){
+      const idx=f.report.sections.findIndex(s=>s.id==='mbti_contradiction'),paragraph=page.locator(kind==='live'?'#topic-mbti_contradiction-0 p':'#part-'+(idx+1)+'-topic-1 p');
+      assert.equal(await paragraph.locator('strong').textContent(),c.projection.label);assert.equal(await paragraph.textContent(),c.projection.label+c.projection.text.split('\n\n').join(''));await layout(paragraph,f.name+' '+kind+' reviewed contextual MBTI');
      }
      if(f.expectation.core){
       const c=f.expectation.core,core=page.locator(kind==='live'?'#detail-saju_core':'#part-1');

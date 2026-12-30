@@ -41,7 +41,7 @@ function vmOutput(report,standalone=false){
   assert.deepEqual(headings,heading?[escapeHtml(heading)]:[],id+' heading missing/duplicated');
  };
  for(const [sectionIndex,section] of report.sections.entries()){
-  const core=exp.coreReaderProjection(section), projected=core!==section;
+  const core=exp.coreReaderProjection(section,report), projected=core!==section;
   const annual=exp.annualDayReaderProjection(section,report),mbti=exp.mbtiReaderProjections(section,report),moneyContext=exp.mbtiMoneyContextProjection(section,report,gate);
   for(const [i,topic] of section.bodyTopics.entries()){
    const row=annual?.index===i?annual:moneyContext?.projection?.index===i?moneyContext.projection:mbti.find(p=>p.index===i);
@@ -85,13 +85,7 @@ async function run(){
   assert.equal(newReport.cover.headline,expectedHeadline);
   assert.equal(newReport.cover.description,'직접 입력하신 고민을 중심으로 사주 풀이에서 살펴볼 부분을 정리했습니다. 실제 선택은 적금과 대출의 조건을 비교한 뒤 판단할 수 있습니다.');
   assert.equal(newReport.finalJudgment.headline,'이자 차이와 생활비를 함께 봐야 합니다');
-  const savings='적금을 계속 납입할 경우에는 만기까지의 세후 이자뿐 아니라 만기 전에 해지하면 받을 금액을 함께 살펴보세요.';
-  const loan='대출을 먼저 상환할 경우에는 같은 기간에 줄어드는 대출 이자에서 중도상환 수수료를 빼고 비교할 수 있습니다.';
-  const compare='납입하거나 갚는 돈의 크기와 시점이 다르다면 이자만 비교해 결론을 내리기 어렵습니다. 실제 필요한 돈과 남겨 둘 생활비·비상금도 비교해야 합니다.';
-  const introduction='앞선 수입 풀이에서는 새로운 방법을 실제 거래로 이어 가려면 첫 준비에 필요한 돈과 물품을 마련할 수 있어야 한다는 관계를 살폈습니다. 실제로 그런 계획이 있다면 지금 남길 현금에는 생활비뿐 아니라 처음 일을 준비할 비용까지 고려해야 합니다.';
-  const earningRecap=candidate.requests.find(x=>x.q.stage==='synthesis').p.task.sourceOwnedBuyerSynthesis.earningRecap;assert.equal(earningRecap.intro,introduction);
-  assert.deepEqual(newReport.finalJudgment.body,[introduction+' '+(reverse?loan+' '+savings:savings+' '+loan)+' '+compare]);
-  assert.equal(newReport.finalJudgment.closingQuestion,'두 계약의 금리, 납입·상환 일정, 중도해지 및 중도상환 조건, 남겨 둘 비상금이 있어야 구체적인 비교가 가능합니다.');
+  require('./qa-normal-domain-kst-rehearsal').assertCurrentMoneySummary(candidate,reverse);
   const spending=newReport.sections.find(s=>s.id==='money');
   const spendingText=spending.body[spending.bodyTopics.indexOf('spending')];
   assert(spendingText.includes('중도상환 수수료를 내야 한다면 실제 이자 절감액에서 그 비용을 빼고 비교해야 합니다.'),'fee caution must be visible in body');

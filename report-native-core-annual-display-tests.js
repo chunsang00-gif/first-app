@@ -11,7 +11,9 @@ const freeze=x=>{if(x&&typeof x==='object'){Object.values(x).forEach(freeze);Obj
 // (including the separately tested newer work62/stress86 views), while the actual normal
 // raw report is compared to its own immutable checkpoint before/after rendering.
 const baseline={
- money:'4d4e4b1cb59d15e2bc9e2927ec44c4eed56e12aefb6fb0bb5e7a5a35ecde02b5',
+ // ISFP core exact reader view re-reviewed at 0830; previous view digest
+ // 4d4e4b1c… preserved in independent comparison against prior renderer.
+ money:'3c0537af05b2a9bf5467c05ccb5c18102a411dc08e9fef01b89161a3fdd451fb',
  money00:'c2b74bbe843e2d8df696e048ca7016af61c323a7139f32e4e4090b30062517ce',
  money64:'2359d241e07c875753863c64d206f2164a918b2bd4a8c754e7de64c9059e0f32',
  money90:'181b86051293cc3647751c9c73f86b342167a962f1957917467e6753347ec17d',
@@ -98,10 +100,19 @@ async function main(){
   assert.equal(run.result.status,'ready');assert.equal(run.actualModelCalls,0);assert.equal(run.merchantCalls,0);assert.equal(run.saleApproved,false);
   const report=run.result.report,archived=JSON.stringify(report),s=core(report);const sectionsHash=hash(report.sections),receiptHash=hash(report.meta.deliveryContract);
   if(name==='money94entp'){coreNeg=verifyCore(report,q,c,raw,d);fullCore++;}
-  else {assert.equal(hash(reader.coreReaderProjection(s,report)),baseline[name],name+' exact independently reviewed core view changed');fullOthers++;}
+  else {if(name==='money')assert.equal(hash(s),'67734e0010414b4fe260e4e287d3db9253cc3b3d30750e71e6082b94982035bd','ISFP raw source changed');assert.equal(hash(reader.coreReaderProjection(s,report)),baseline[name],name+' exact independently reviewed core view changed');fullOthers++;}
   const a=verifyAnnual(report,M.INPUT,['money','pressure'].includes(name));if(a)fullAnnual++;
-  const ids=report.sections.flatMap(s=>s.bodyTopics.map(t=>s.id+'.'+t)),disclosure=reader.valueDisclosureText(report.meta.deliveryContract.valueDisclosure,'delivered',ids.length,new Set(ids));
-  for(const html of actual.render(report)){assert(html.includes(disclosure));assert(html.includes('별도 유료 가치로 보지 않음'));assert(html.includes(report.sections.length+'개 장 · 세부 풀이 '+ids.length+'개'));if(a){assert(html.includes(reader.readerParagraphHtml(a.text,a.label,true)));assert(html.includes(year(report).body[0]));assert(!html.includes(year(report).body[a.index]));}}
+  const ids=report.sections.flatMap(s=>s.bodyTopics.map(t=>s.id+'.'+t)),value=report.meta.deliveryContract.valueDisclosure,disclosure=reader.valueDisclosureText(value,'delivered',ids.length,new Set(ids));
+  assert.notEqual(disclosure,'무료 풀이와 겹치는 근거 또는 입력하신 선호에 관한 설명이 포함될 수 있습니다.');
+  const labels=['무료 풀이와 근거 일부가 겹치는 항목','입력하신 MBTI 선호만 설명한 항목','사주와 입력하신 MBTI를 비교한 항목','출생 풀이에 나온 역할을 2027년에도 적용한 항목','출생 풀이에 나온 관계를 2027년에도 적용한 항목','다른 장에서 다룬 두 전통 분류를 2027년 풀이에도 적용한 항목'],keys=['knownPublicSourceOverlap','selfReportedOnly','frameworkComparison','annualRoleAlreadyNatal','annualPairAlreadyNatal','sameNatalPairAlreadyDelivered'];
+  for(const html of actual.render(report)){
+   assert.equal(value.kind,'report-value-disclosure-v2');
+   const details=html.match(/<details class="report-scope-details">([\s\S]*?)<\/details>/)?.[1];assert(details);
+   assert(html.includes('전체 '+ids.length+'개 중 무료 풀이와 일부 근거가 겹치는 항목은 '+value.knownPublicSourceOverlapTopicCount+'개입니다.'));
+   assert(html.includes('별도의 유료 풀이로서의 가치와 검수 승인은 아직 확인되지 않았습니다.'));
+   for(const [i,key] of keys.entries())assert(details.includes('<li>'+labels[i]+' '+value[key+'TopicCount']+'개</li>'));
+   assert(details.includes('한 항목이 여러 분류에 들어갈 수 있어 숫자를 더하면 전체 항목 수와 다를 수 있습니다.'));
+   assert(html.includes('별도 유료 가치로 보지 않음'));assert(html.includes(report.sections.length+'개 장 · 세부 풀이 '+ids.length+'개'));if(a){assert(html.includes(reader.readerParagraphHtml(a.text,a.label,true)));assert(html.includes(year(report).body[0]));assert(!html.includes(year(report).body[a.index]));}}
   assert.equal(JSON.stringify(report),archived);assert.equal(hash(report.sections),sectionsHash);assert.equal(hash(report.meta.deliveryContract),receiptHash);full.push(name);
  }
  let annualPos=0;

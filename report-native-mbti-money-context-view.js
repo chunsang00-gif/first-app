@@ -31,6 +31,23 @@
   }
 };
  const moneyBody="적금과 대출을 두고 고민하실 때는 매달 들어가는 돈과 필요할 때 한꺼번에 마련해야 할 돈을 나눠 보는 편이 좋습니다. 전통 사주에서는 이 두 가지 돈 관리 방식을 같은 종류의 다른 관점으로 읽습니다. 계산상 한쪽이 다른 쪽에 영향을 주는 관계는 아니며 어느 쪽이 낫다는 뜻도 아닙니다.\n\n적금을 유지하는 경우에는 매달 약정 금액을 넣고도 생활비와 비상금이 남는지, 적금 밖에서 따로 마련할 돈은 없는지 살펴볼 필요가 있습니다. 대출을 상환하는 경우에는 갚고 나서 매달 부담할 상환액이 어떻게 달라지는지, 상환에 쓸 돈을 마련한 뒤에도 생활에 필요한 현금이 남는지 살펴볼 필요가 있습니다. 중도상환 수수료를 내야 한다면 실제 이자 절감액에서 그 비용을 빼고 비교해야 합니다.\n\n실제 적금 이율, 대출 이율과 수수료, 남길 비상금에 따라 결론이 달라집니다. 이 풀이만으로 어느 쪽이 더 유리한지 정할 수는 없습니다.",moneyLabel="적금과 대출, 정기 부담과 남길 돈";
+ // Exact current Q1 copy, preserving the previous verified archived body.
+ const moneyBodyCurrent="매달 일정한 돈을 관리하는 일과 필요할 때 한꺼번에 돈을 마련하는 일은 다릅니다. 이 사주의 금전 풀이에는 두 가지 뜻이 함께 나옵니다. 다만 한쪽이 다른 쪽을 돕거나 가로막는 관계로 풀이하지는 않습니다.\n\n적금을 유지하는 경우에는 매달 약속한 금액을 넣은 뒤 생활비와 비상금이 얼마나 남는지 살펴보세요. 적금 외에 따로 마련할 돈이 있는지도 생각해 보세요.\n\n대출을 상환하는 경우에는 갚고 나서 매달 내야 할 상환금이 어떻게 달라지는지, 갚은 뒤에도 생활에 필요한 현금이 남는지 살펴보세요. 중도상환 수수료를 내야 한다면 실제 이자 절감액에서 그 비용을 빼고 비교해야 합니다.\n\n실제 적금 이율, 대출 이율과 수수료, 남길 비상금에 따라 결론이 달라집니다. 이 풀이만으로 어느 쪽이 더 유리한지 정할 수는 없습니다.";
+ // Only complete old or complete new source/summary sets. Mixed versions fail.
+ const currentSummary={
+  "ISFP": {
+    "body": [
+      "새 거래를 준비하고 계신다면, 첫 거래에 필요한 자금과 재료비를 따로 고려할 필요가 있습니다. 적금을 유지한다면 만기 때 받을 세후 이자와 중도해지 때 받을 금액을 비교해 보세요. 대출을 상환한다면 같은 기간 줄어드는 이자에서 중도상환 수수료를 뺀 금액을 살펴보세요. 내는 돈의 크기와 시점이 다르면 이자만 비교하기 어렵고, 생활비와 비상금도 고려해야 합니다."
+    ],
+    "closingQuestion": "실제 금리와 납입·상환 일정, 해지·상환 비용, 남겨 둘 현금을 알아야 어느 쪽이 더 유리한지 비교할 수 있습니다."
+  },
+  "ENTP": {
+    "body": [
+      "결과물을 만들어 대가를 받는 일을 하고 계신다면, 다음 작업에 들 교통비나 소모품 비용도 남겨 둘 돈에 포함해 생각할 수 있습니다. 적금을 유지한다면 만기 때 받을 세후 이자와 중도해지 때 받을 금액을 비교해 보세요. 대출을 상환한다면 같은 기간 줄어드는 이자에서 중도상환 수수료를 뺀 금액을 살펴보세요. 내는 돈의 크기와 시점이 다르면 이자만 비교하기 어렵고, 생활비와 비상금도 고려해야 합니다."
+    ],
+    "closingQuestion": "실제 금리와 납입·상환 일정, 해지·상환 비용, 남겨 둘 현금을 알아야 어느 쪽이 더 유리한지 비교할 수 있습니다."
+  }
+};
  const exact=(a,b)=>Array.isArray(a)&&a.length===b.length&&b.every((v,i)=>Object.hasOwn(a,i)&&a[i]===v);
  function project(section,report){
   try{
@@ -44,8 +61,9 @@
    const m=money[0],r=receipt[0],topics=['earning','spending'];
    if(r.anchorTopic!=='earning'||!exact(r.allowedTopicIds,topics)||!exact(r.deliveredTopicIds,topics)||
       !exact(m.bodyTopics,topics)||!['body','bodyLabels','evidence'].every(k=>Array.isArray(m[k])&&m[k].length===2&&m[k].every(v=>typeof v==='string'&&v.trim()))||
-      m.body[1]!==moneyBody||m.bodyLabels[1]!==moneyLabel||m.evidence[1]!==row.evidence||
-      !exact(report.finalJudgment?.body,[row.finalText])||report.finalJudgment.closingQuestion!==row.closingQuestion)return null;
+      m.bodyLabels[1]!==moneyLabel||m.evidence[1]!==row.evidence||
+      !((m.body[1]===moneyBody&&exact(report.finalJudgment?.body,[row.finalText])&&report.finalJudgment.closingQuestion===row.closingQuestion)||
+        (m.body[1]===moneyBodyCurrent&&exact(report.finalJudgment?.body,currentSummary[type].body)&&report.finalJudgment.closingQuestion===currentSummary[type].closingQuestion)))return null;
    return {title:'함께 쓰는 돈이라면 누구와 상의할까',keyJudgment:'돈을 비교하는 관점과 함께 부담하기로 한 비용은 따로 살펴볼 수 있습니다.',
     projection:{index:0,label:'돈을 비교하는 선호와 함께 정한 몫',text:row.text}};
   }catch{return null;}

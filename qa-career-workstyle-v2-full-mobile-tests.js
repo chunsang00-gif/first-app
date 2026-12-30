@@ -34,7 +34,7 @@ function vmOutput(report){
   assert.equal(match[1],expected,id+' exact paragraph markup differs');
  };
  for(const [sectionIndex,section] of report.sections.entries()){
-  const core=exp.coreReaderProjection(section), projected=core!==section;
+  const core=exp.coreReaderProjection(section,report), projected=core!==section;
   const annual=exp.annualDayReaderProjection(section,report),mbti=exp.mbtiReaderProjections(section,report),moneyContext=exp.mbtiMoneyContextProjection(section,report,gate);
   for(const [i,topic] of section.bodyTopics.entries()){
    const row=annual?.index===i?annual:moneyContext?.projection?.index===i?moneyContext.projection:mbti.find(p=>p.index===i);

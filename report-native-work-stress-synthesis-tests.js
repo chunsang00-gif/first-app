@@ -18,7 +18,8 @@ const W=require('./qa-authored-work62-full-rehearsal'),S=require('./qa-authored-
   assert.equal(after.result.status,'ready');
   assert.equal(after.actualModelCalls,0);assert.equal(after.merchantCalls,0);
   const old=structuredClone(before.result.report),report=after.result.report;
-  assert.match(report.finalJudgment.body[0],f===W?/실제 작업 기록/:/처음 맡은 책임과 뒤늦게 더해진 요구/);
+  assert.match(report.finalJudgment.body[0],f===W?/실제 작업 기록/:/처음부터 맡기로 한 일과 새로 들어온 부탁/);
+  assert.equal(report.finalJudgment.closingQuestion,f===W?'실제로 하는 일과 배우려는 기술, 배울 여건을 아직 모르므로 어느 선택이 더 나을지 이 풀이만으로 정할 수는 없습니다.':'실제 스트레스의 원인과 건강 상태를 알지 못하므로 이 사주만으로 어느 쪽을 선택해야 할지 정할 수는 없습니다.');
   for(const [k,v] of [['cover',['description']],['finalJudgment',['body','closingQuestion','strengths','watchouts']]])for(const field of v){assert(!eq(old[k][field],report[k][field]));old[k][field]=report[k][field];}
   assert.deepEqual(report,old);assert.deepEqual(after.result.qa,before.result.qa);assert.deepEqual(after.result.coverage,before.result.coverage);assert.deepEqual(after.checkpoints,before.checkpoints);
   assert.equal(report.meta.deliveryContract.saleApproved,false);

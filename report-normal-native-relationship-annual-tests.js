@@ -135,10 +135,14 @@ async function main(){
     assert.deepEqual(header,{title:'이미 맡은 일과 뒤늦은 부탁',keyJudgment:'이미 하기로 한 일에 새 부탁까지 포함되는 것은 아닙니다.'});
     const saved=cp.flatMap(b=>b.sections).find(s=>s.id==='stress');
     for(const k of ['title','keyJudgment']){assert.equal(old[k],oldHeader[k]);assert.equal(saved[k],oldHeader[k]);assert.equal(now[k],header[k]);old[k]=header[k];saved[k]=header[k];}
-    const priorClosing='부담이 늘어난 때의 상황과 지금 맡아야 할 일을 구별해 보면 어느 선택을 검토할지에 필요한 실제 조건을 더 알 수 있습니다.',newClosing='부담이 늘기 시작한 때에 무슨 일이 있었는지, 지금 맡고 있는 일은 무엇인지부터 나눠 생각해 보세요. 쉬는 것과 계속하는 것 중 어느 쪽을 검토할지 판단할 때 도움이 될 수 있습니다.';
+    const priorClosing='부담이 늘어난 때의 상황과 지금 맡아야 할 일을 구별해 보면 어느 선택을 검토할지에 필요한 실제 조건을 더 알 수 있습니다.',newClosing='실제 스트레스의 원인과 건강 상태를 알지 못하므로 이 사주만으로 어느 쪽을 선택해야 할지 정할 수는 없습니다.';
     const synthesis={stage:'synthesis',includeFinal:true,includeCover:true,requestedSections:[],facts:packet,completedReport:current.result.report,factBindings:require('./report-fact-bindings').build(packet)};
     assert.equal(require('./report-native-work-stress-synthesis').build(synthesis).closingQuestion,newClosing);
-    assert.equal(expected.finalJudgment.closingQuestion,priorClosing);assert.equal(current.result.report.finalJudgment.closingQuestion,newClosing);expected.finalJudgment.closingQuestion=newClosing;
+    assert.equal(expected.finalJudgment.closingQuestion,priorClosing);assert.equal(current.result.report.finalJudgment.closingQuestion,newClosing);const oldSummaryBody=['이번 풀이에서는 처음 맡은 책임과 뒤늦게 더해진 요구를 구별했습니다. 부담이 새 요청 때문에 늘었다면 그 일까지 맡기로 했는지 확인해 보세요. 무엇을 해야 할지 잘 몰라 부담스럽다면 아래 두 가지를 생각해 볼 수 있습니다. 잠시 휴식을 취할 경우에는 이해하지 못한 내용을 적어 두세요. 무리해서 결론을 내리기보다 나중에 다시 확인할 수 있는지도 생각해 보세요. 계속할 경우에는 안내를 준 사람에게 모르는 부분을 물어보세요. 받은 답을 원래 설명과 비교해도 이해되지 않는다면 그 부분을 남겨 두세요. 실제 건강 상태나 스트레스 원인을 알 수 없으므로 이 풀이만으로 쉬어야 할지 계속해야 할지 정할 수는 없습니다.'],newSummaryBody=['이번 풀이에서는 처음부터 맡기로 한 일과 새로 들어온 부탁을 구별합니다. 또 혼자 이해하는 일과 다른 사람의 설명을 듣는 일도 별개입니다. 잠시 휴식을 취할 경우 나중에 확인할 내용을 적어 두고 결론을 미룰 수 있습니다. 계속할 경우 지금 필요한 설명을 물어볼 수 있는지 확인해 보세요.'];
+    assert.deepEqual(expected.finalJudgment.body,oldSummaryBody);
+    assert.deepEqual(require('./report-native-work-stress-synthesis').build(synthesis).body,newSummaryBody);
+    assert.deepEqual(current.result.report.finalJudgment.body,newSummaryBody);expected.finalJudgment.body=newSummaryBody;
+    expected.finalJudgment.closingQuestion=newClosing;
     assert.deepEqual(expected,current.result.report);assert.deepEqual(cp,current.checkpoints);
     assert.deepEqual(b.result.qa.warnings,[]);
     assert.deepEqual(current.result.qa,b.result.qa);assert.deepEqual(current.result.coverage,b.result.coverage);

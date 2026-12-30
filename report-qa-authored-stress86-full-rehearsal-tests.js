@@ -54,7 +54,7 @@ async function reopen(result){
  assert(!/휴식|계속할지|스트레스/.test(hour));assert(hour.includes('운반에 필요한 도구'));
  const stress=r.report.sections.find(s=>s.id==='stress');
  assert.deepEqual({title:stress.title,keyJudgment:stress.keyJudgment},{title:'이미 맡은 일과 뒤늦은 부탁',keyJudgment:'이미 하기로 한 일에 새 부탁까지 포함되는 것은 아닙니다.'});
- assert.equal(r.report.finalJudgment.closingQuestion,'부담이 늘기 시작한 때에 무슨 일이 있었는지, 지금 맡고 있는 일은 무엇인지부터 나눠 생각해 보세요. 쉬는 것과 계속하는 것 중 어느 쪽을 검토할지 판단할 때 도움이 될 수 있습니다.');
+ assert.equal(r.report.finalJudgment.closingQuestion,'실제 스트레스의 원인과 건강 상태를 알지 못하므로 이 사주만으로 어느 쪽을 선택해야 할지 정할 수는 없습니다.');
  assert.deepEqual(stress.bodyTopics,['trigger','response']);
  assert.deepEqual(usedPaths(stress,'trigger'),['natal.year.stem','natal.hour.hidden.丁']);
  assert.deepEqual(usedPaths(stress,'response'),['natal.year.hidden.戊','natal.hour.hidden.己']);
@@ -76,7 +76,7 @@ async function reopen(result){
  assert(triggerText.includes('약속')&&triggerText.includes('저녁'));
  assert(responseText.includes('적어 두고')&&responseText.includes('물어보고'));
  assert(responseText.includes('잠시 휴식을 취할')&&responseText.includes('계속할'));
- assert(r.report.finalJudgment.body[0].includes('잠시 휴식을 취할')&&r.report.finalJudgment.body[0].includes('계속할'));
+ assert.deepEqual(r.report.finalJudgment.body,['이번 풀이에서는 처음부터 맡기로 한 일과 새로 들어온 부탁을 구별합니다. 또 혼자 이해하는 일과 다른 사람의 설명을 듣는 일도 별개입니다. 잠시 휴식을 취할 경우 나중에 확인할 내용을 적어 두고 결론을 미룰 수 있습니다. 계속할 경우 지금 필요한 설명을 물어볼 수 있는지 확인해 보세요.']);
  for(const variant of ['one-sided','generic-both','closing-repair']){
   const bad=await rehearse(variant);
   assert.equal(bad.result.status,'rejected');
@@ -100,7 +100,7 @@ async function reopen(result){
  }finally{scope.qualify=priorQualify;}
  const reverse=await rehearse('authored',true);
  assert.deepEqual(require('./report-paid-core-choice-application').alternatives(REVERSE_INPUT.readerDecision),{first:['계속'],second:['휴식']});
- assert.equal(reverse.result.status,'ready');assert.deepEqual(reverse.result.report.finalJudgment,reverse.authoredSummary);
+ assert.equal(reverse.result.status,'ready');assert.deepEqual(reverse.result.report.finalJudgment,reverse.authoredSummary);assert.deepEqual(reverse.result.report.finalJudgment.body,['이번 풀이에서는 처음부터 맡기로 한 일과 새로 들어온 부탁을 구별합니다. 또 혼자 이해하는 일과 다른 사람의 설명을 듣는 일도 별개입니다. 계속할 경우 지금 필요한 설명을 물어볼 수 있는지 확인해 보세요. 잠시 휴식을 취할 경우 나중에 확인할 내용을 적어 두고 결론을 미룰 수 있습니다.']);assert.equal(reverse.result.report.finalJudgment.closingQuestion,'실제 스트레스의 원인과 건강 상태를 알지 못하므로 이 사주만으로 어느 쪽을 선택해야 할지 정할 수는 없습니다.');
  assert.deepEqual(reverse.requests[0].chapters,['saju_core']);assert.equal(reverse.requests[0].buyerQuestionInWire,false);
  assert.deepEqual(reverse.requests[1].buyerQuestionChapters,['stress']);assert.equal(reverse.mockedProviderAttempts,7);
  const reversedStress=reverse.result.report.sections.find(s=>s.id==='stress'),rw=reverse.requests[1],h=require('./report-native-stress-reader'),reversePacket=facts.build(REVERSE_INPUT,2027);

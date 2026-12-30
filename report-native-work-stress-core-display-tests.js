@@ -130,7 +130,9 @@ async function full(name){
 
  }
  const previousCoreHashes={
-  'money-full':'4d4e4b1cb59d15e2bc9e2927ec44c4eed56e12aefb6fb0bb5e7a5a35ecde02b5',
+  // ISFP view re-reviewed at 0830; independent prior renderer confirmed
+  // old digest 4d4e4b1c…, raw immutable.
+  'money-full':'3c0537af05b2a9bf5467c05ccb5c18102a411dc08e9fef01b89161a3fdd451fb',
   'money00-full':'c2b74bbe843e2d8df696e048ca7016af61c323a7139f32e4e4090b30062517ce',
   'money64-full':'2359d241e07c875753863c64d206f2164a918b2bd4a8c754e7de64c9059e0f32',
   'money90-full':'181b86051293cc3647751c9c73f86b342167a962f1957917467e6753347ec17d',
@@ -140,6 +142,7 @@ async function full(name){
  };
  for(const [name,expected] of Object.entries(previousCoreHashes)){
   const r=await full(name),s=r.report.sections.find(x=>x.id==='saju_core');
+  if(name==='money-full')assert.equal(hash(s),'67734e0010414b4fe260e4e287d3db9253cc3b3d30750e71e6082b94982035bd','ISFP raw source changed');
   assert.equal(hash(reader.coreReaderProjection(s,r.report)),expected,name+' historical core projection changed');unchanged++;
  }
 

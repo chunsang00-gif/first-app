@@ -27,7 +27,7 @@ function render(report){
 }
 const fields=['knownPublicSourceOverlap','selfReportedOnly','frameworkComparison','annualRoleAlreadyNatal','annualPairAlreadyNatal','sameNatalPairAlreadyDelivered'];
 const labels=[...copy.slice(1,7).map(p=>p[1])];
-function disclosure(html){const m=html.match(/<p class="[^"]*report-value-disclosure[^"]*">([^<]*)<\/p>/);assert(m);return m[1];}
+function disclosure(html){const m=html.match(/<details class="report-scope-details">([\s\S]*?)<\/details>/);assert(m);return m[1];}
 (async()=>{
  const {run}=req('qa-normal-domain-kst-rehearsal.js'),coverage=req('report-product-coverage');
  let reports=0,negative=0,candidateControls=0;
@@ -39,18 +39,18 @@ function disclosure(html){const m=html.match(/<p class="[^"]*report-value-disclo
   assert.equal(next.gate.scopeVerification,'verified-delivery-contract');
   // Only literal display copy changes; no other HTML/bodies/counts/receipts.
   for(const key of ['online','offline']){
-   assert(next[key].includes(copy[0][1]));
+   assert(next[key].includes('별도의 유료 풀이로서의 가치와 검수 승인은 아직 확인되지 않았습니다.'));assert(next[key].includes('전체 '+d.topicCount+'개 중 무료 풀이와 일부 근거가 겹치는 항목은 '+d.knownPublicSourceOverlapTopicCount+'개입니다.'));
    assert(!next[key].includes(copy[0][0]));
    const text=disclosure(next[key]);
    for(const [i,f] of fields.entries()){
     const n=d[f+'TopicCount']||0;
-    if(n)assert(text.includes(labels[i]+' '+n+'개'),f);else assert(!text.includes(labels[i]),f);
+    assert(text.includes('<li>'+labels[i]+' '+n+'개</li>'),f);
    }
-   assert(text.includes('한 항목이 여러 분류에 들어갈 수 있으므로'));
-   assert(text.includes('검수 승인이 확인되었다는 뜻이 아닙니다.'));
+   assert(text.includes('한 항목이 여러 분류에 들어갈 수 있어 숫자를 더하면 전체 항목 수와 다를 수 있습니다.'));
+   assert(text.includes('<summary>풀이 범위와 겹치는 항목 자세히 보기</summary>'));
   }
   const direct=vm.runInContext('window.REPORT_READER_EXPORT.valueDisclosureText('+JSON.stringify(d)+',"delivered",'+ids.length+',new Set('+JSON.stringify(ids)+'))',next.c);
-  assert.equal(direct,disclosure(next.online));
+  for(const [i,f] of fields.entries()){const n=d[f+'TopicCount']||0;if(n)assert(direct.includes(labels[i]+' '+n+'개'));else assert(!direct.includes(labels[i]));}assert(direct.includes('검수 승인이 확인되었다는 뜻이 아닙니다.'));
   const fallback=copy[8][1];
   for(const mutate of [v=>v.independentPaidValueApproved=true,v=>v.topicCount++,v=>v.knownPublicSourceOverlapTopicCount++,v=>v.selfReportedOnlyTopicIds.push('money.fake'),v=>v.scope='candidate']){
    const bad=structuredClone(d);mutate(bad);

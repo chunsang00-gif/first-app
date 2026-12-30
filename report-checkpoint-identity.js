@@ -61,7 +61,7 @@ function signature(input,env=process.env){
    material.push([f,sha(fs.readFileSync(path.join(__dirname,f)))]);
  const model=String(env.REPORT_MODEL_URL||'').trim()?
   'external:'+String(env.REPORT_MODEL_URL).trim():'openai:'+String(env.REPORT_MODEL||'');
- return sha(JSON.stringify({format:'validated-body-v13-native-career-growth-annual-copy',input,model,material,targetYear:2027}));
+ return sha(JSON.stringify({format:'validated-body-v14-reader-first-money-and-summary',input,model,material,targetYear:2027}));
 }
 function resumeBatches(store,jobId,input,env=process.env){
  const record=store.loadCheckpoint(jobId);

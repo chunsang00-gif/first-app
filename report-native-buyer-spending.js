@@ -24,7 +24,7 @@ function enabled(p){
   throw Error('NATIVE_BUYER_SPENDING_SCOPE_UNVERIFIED');
  return true;
 }
-function build(packet,topic,source){
+function buildPrior(packet,topic,source){
  const proof=old.build(packet,topic,source);
  if(!proof)return null;
  if(proof.text.split(anchor).length!==2||proof.text.split(awkward).length!==3||
@@ -39,10 +39,18 @@ function build(packet,topic,source){
  groups[2]='실제 적금 이율, 대출 이율과 수수료, 남길 비상금에 따라 결론이 달라집니다. 이 풀이만으로 어느 쪽이 더 유리한지 정할 수는 없습니다.';
  return Object.freeze({...fields,kind:'verified-native-buyer-spending-v1',text:groups.join('\n\n')});
 }
+function build(packet,topic,source){
+ const prior=buildPrior(packet,topic,source);if(!prior)return null;
+ const groups=prior.text.split('\n\n');if(groups.length!==3)throw Error('NATIVE_BUYER_SPENDING_PRIOR_DRIFT');
+ const save='적금을 유지하는 경우에는 매달 약속한 금액을 넣은 뒤 생활비와 비상금이 얼마나 남는지 살펴보세요. 적금 외에 따로 마련할 돈이 있는지도 생각해 보세요.';
+ const loan='대출을 상환하는 경우에는 갚고 나서 매달 내야 할 상환금이 어떻게 달라지는지, 갚은 뒤에도 생활에 필요한 현금이 남는지 살펴보세요.'+FEE;
+ const opening='매달 일정한 돈을 관리하는 일과 필요할 때 한꺼번에 돈을 마련하는 일은 다릅니다. 이 사주의 금전 풀이에는 두 가지 뜻이 함께 나옵니다. 다만 한쪽이 다른 쪽을 돕거나 가로막는 관계로 풀이하지는 않습니다.';
+ return Object.freeze({...prior,text:[opening,...(prior.question===old.Q1?[save,loan]:[loan,save]),groups[2]].join('\n\n')});
+}
 function qualify(p){
  if(!p||KEY in p||!scope(p))return false;
  const canonical=require('./report-generation-request').compile(p);
  const task=canonical.task?.chapters?.money?.topics?.spending;
  return !!(task?.sourceOwnedInterpretiveThesis&&task.buyerCurrentQuestion&&build(p.facts,task,canonical.source));
 }
-module.exports={enabled,build,qualify};
+module.exports={enabled,build,buildPrior,qualify};

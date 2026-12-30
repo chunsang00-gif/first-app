@@ -87,6 +87,7 @@ function render(report,target){
   report?.meta?.deliveryContract?.valueDisclosure,'delivered',deliveredTopics,
   new Set(report.sections.flatMap(s=>s.bodyTopics.map(t=>s.id+'.'+t))))||
   '무료 풀이와 겹치는 근거 또는 입력하신 선호에 관한 설명이 포함될 수 있습니다.';
+ const scopeReader=deliveredTopics===null?'':window.REPORT_READER_EXPORT?.verifiedScopeDisclosureHtml?.(report,gate,deliveredTopics,new Set(report.sections.flatMap(s=>s.bodyTopics.map(t=>s.id+'.'+t))))||'';
  // Index ONLY finished chapters. The paid source planner may legitimately
  // omit any annual domain, so a fixed 12-chapter navigation is misleading.
  const chapters=(report.sections||[]).filter(s=>s?.id&&Array.isArray(s.body)&&s.body.some(x=>typeof x==='string'&&x.trim()));
@@ -105,7 +106,7 @@ function render(report,target){
 <h1 class="hero-name">${esc(name||'당신')}<small>님</small></h1>
 <div class="hero-badges">${hasMbti?`<span class="mbti-badge">${esc(mbti)}</span>`:''}<span class="zodiac-badge">${window.CHARACTER_ASSETS.badge(report,input)}${esc(animal)}</span></div>
 <h2 class="hero-quote">${esc(cover.headline||integrated?.title||first?.title||integrated?.keyJudgment||'')}</h2><p class="hero-description">${esc(cover.description||integrated?.keyJudgment||first?.keyJudgment||'')}</p>
-${deliveredTopics===null?'':`<p class="meta report-delivered-scope">실제로 작성된 분석: ${deliveredChapters}개 장 · 세부 풀이 ${deliveredTopics}개${alreadyFreeTopics?' · 그중 출생월 복습 '+alreadyFreeTopics+'개':''}</p><p class="meta">위 숫자는 전체 풀이 항목 수입니다. 무료 풀이와 일부 내용이 겹치므로 모두 새로운 유료 해석이라는 뜻은 아닙니다.</p><p class="meta report-value-disclosure">${esc(disclosure)}</p>`}
+${deliveredTopics===null?'':`<p class="meta report-delivered-scope">실제로 작성된 분석: ${deliveredChapters}개 장 · 세부 풀이 ${deliveredTopics}개${alreadyFreeTopics?' · 그중 출생월 복습 '+alreadyFreeTopics+'개':''}</p>${scopeReader||`<p class="meta">위 숫자는 전체 풀이 항목 수입니다. 무료 풀이와 일부 내용이 겹치므로 모두 새로운 유료 해석이라는 뜻은 아닙니다.</p><p class="meta report-value-disclosure">${esc(disclosure)}</p>`}`}
 </div>
 <div class="hero-character" aria-label="사주 결과 캐릭터">${window.CHARACTER_ASSETS.hero(report,input)}</div>
 </div>

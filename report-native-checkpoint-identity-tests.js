@@ -72,6 +72,11 @@ const previousV12='921a140504ece29c3219227482224fb1594b691fe5ec57cd476213b8d2a37
 const previousV12KST='7a954b66a4c0cca930b3d53e729ef5bfd81ca4191878cb36cc71747380ab91da';
 assert.throws(()=>identity.resumeBatches({loadCheckpoint:()=>({identity:previousV12,batches:[]})},'previous-v12',input,env),/contract changed/);
 assert.throws(()=>identity.resumeBatches({loadCheckpoint:()=>({identity:previousV12KST,batches:[]})},'previous-v12-kst',{...input,birthCountry:'KR',birthplace:'서울'},env),/contract changed/);
+// Exact v13 signatures from 2220909 before the reader-first money/synthesis revision.
+const previousV13='c5c079125e4bdb08648b8ace516e877f81fa000aebbf2b9162877aca582d907f';
+const previousV13KST='9daa801ac7254b24b18ab797676cf137e6f732de83403455bd8ca057281ae54e';
+assert.throws(()=>identity.resumeBatches({loadCheckpoint:()=>({identity:previousV13,batches:[]})},'previous-v13',input,env),/contract changed/);
+assert.throws(()=>identity.resumeBatches({loadCheckpoint:()=>({identity:previousV13KST,batches:[]})},'previous-v13-kst',{...input,birthCountry:'KR',birthplace:'서울'},env),/contract changed/);
 const batches=[{ids:['money','career'],sections:[]}];
 const resumed=identity.resumeBatches({loadCheckpoint:()=>({identity:actual,batches})},'current',input,env);
 assert.deepEqual(resumed,batches);assert.notEqual(resumed,batches);

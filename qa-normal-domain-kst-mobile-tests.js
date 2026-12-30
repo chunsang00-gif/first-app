@@ -41,7 +41,7 @@ function vmOutput(report,standalone=false){
   assert.deepEqual(headings,heading?[escapeHtml(heading)]:[],id+' heading missing/duplicated');
  };
  for(const [sectionIndex,section] of report.sections.entries()){
-  const core=exp.coreReaderProjection(section), projected=core!==section;
+  const core=exp.coreReaderProjection(section,report), projected=core!==section;
   const annual=exp.annualDayReaderProjection(section,report),mbti=exp.mbtiReaderProjections(section,report),moneyContext=exp.mbtiMoneyContextProjection(section,report,gate);
   for(const [i,topic] of section.bodyTopics.entries()){
    const row=annual?.index===i?annual:moneyContext?.projection?.index===i?moneyContext.projection:mbti.find(p=>p.index===i);
@@ -97,7 +97,13 @@ async function run(){
     }
    }
    const synthesis=candidate.requests.find(x=>x.q.stage==='synthesis').p.task.sourceOwnedBuyerSynthesis;const recap=synthesis.recap;assert(recap&&synthesis.earningRecap);
-   if(!kst){assert.deepEqual(restored.finalJudgment.body,[synthesis.earningRecap.intro+' '+oldReport.finalJudgment.body[0]]);restored.finalJudgment.body=structuredClone(oldReport.finalJudgment.body);}
+   const currentSummary=require('./qa-normal-domain-kst-rehearsal').assertCurrentMoneySummary(candidate,reverse);
+   if(!kst){
+    const prior=baseline.requests.find(x=>x.q.stage==='synthesis').p.task.sourceOwnedBuyerSynthesis;assert(prior);assert.equal(prior.earningRecap,undefined);
+    assert.deepEqual(oldReport.finalJudgment.body,prior.body);assert.equal(oldReport.finalJudgment.closingQuestion,prior.closingQuestion);
+    assert.deepEqual(restored.finalJudgment.body,currentSummary.body);assert.equal(restored.finalJudgment.closingQuestion,currentSummary.closingQuestion);
+    for(const field of ['body','closingQuestion'])restored.finalJudgment[field]=structuredClone(oldReport.finalJudgment[field]);
+   }
   for(const field of ['strengths','watchouts']){assert.notDeepEqual(restored.finalJudgment[field],oldReport.finalJudgment[field]);assert.deepEqual(restored.finalJudgment[field],recap[field]);restored.finalJudgment[field]=structuredClone(oldReport.finalJudgment[field]);}
   assert.deepEqual(restored,oldReport);assert.deepEqual(baseline.result.qa,candidate.result.qa);
    assert.deepEqual(baseline.result.coverage,candidate.result.coverage);

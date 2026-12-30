@@ -228,8 +228,17 @@ async function probe(){
       const volume=await page.locator('#reportBody .report-delivered-scope').innerText();
       assert(volume.includes(expectedReport.sections.length+'개 장 · 세부 풀이 '+topicCount+'개 · 그중 출생월 복습 1개'));
       assert(!volume.includes('추가 세부 풀이'));
-      const shownDisclosure=await page.locator('#reportBody .report-value-disclosure').innerText();
       const value=expectedReport.meta?.deliveryContract?.valueDisclosure;
+      const scopeReader=page.locator('#reportBody .report-scope-reader'),scopeDetails=scopeReader.locator('.report-scope-details'),scopeSummary=scopeDetails.locator('summary');
+      assert.equal(await scopeReader.count(),1);assert.equal(await page.locator('#reportBody .report-value-disclosure').count(),0);
+      assert.equal(await scopeReader.locator('p').nth(0).textContent(),'전체 '+topicCount+'개 중 무료 풀이와 일부 근거가 겹치는 항목은 '+value.knownPublicSourceOverlapTopicCount+'개입니다.');
+      assert.equal(await scopeReader.locator('p').nth(1).textContent(),'별도의 유료 풀이로서의 가치와 검수 승인은 아직 확인되지 않았습니다.');
+      assert.equal(await scopeSummary.textContent(),'풀이 범위와 겹치는 항목 자세히 보기');
+      assert.equal(await scopeDetails.evaluate(e=>e.open),false);await scopeSummary.scrollIntoViewIfNeeded();await scopeSummary.click();assert.equal(await scopeDetails.evaluate(e=>e.open),true);
+      const shownDisclosure=await scopeDetails.innerText();
+      const scopeLabels=['무료 풀이와 근거 일부가 겹치는 항목','입력하신 MBTI 선호만 설명한 항목','사주와 입력하신 MBTI를 비교한 항목','출생 풀이에 나온 역할을 2027년에도 적용한 항목','출생 풀이에 나온 관계를 2027년에도 적용한 항목','다른 장에서 다룬 두 전통 분류를 2027년 풀이에도 적용한 항목'],scopeKeys=['knownPublicSourceOverlap','selfReportedOnly','frameworkComparison','annualRoleAlreadyNatal','annualPairAlreadyNatal','sameNatalPairAlreadyDelivered'];
+      assert.deepEqual(await scopeDetails.locator('li').allTextContents(),scopeLabels.map((label,i)=>label+' '+value[scopeKeys[i]+'TopicCount']+'개'));
+      await layout(width+' expanded scope');await scopeSummary.click();assert.equal(await scopeDetails.evaluate(e=>e.open),false);
       assert.equal(value?.scope,'delivered');
       assert.equal(value.topicCount,topicCount);
       assert.equal(value.kind,'report-value-disclosure-v2');
@@ -243,7 +252,7 @@ async function probe(){
        }
       }
       assert(shownDisclosure.includes('무료 풀이와 근거 일부가 겹치는 항목 '+value.knownPublicSourceOverlapTopicCount+'개'));
-      assert(shownDisclosure.includes('한 항목이 여러 분류에 들어갈 수 있으므로'));
+      assert(shownDisclosure.includes('한 항목이 여러 분류에 들어갈 수 있어 숫자를 더하면 전체 항목 수와 다를 수 있습니다.'));
       assert(!shownDisclosure.includes('saju_core.strength'));
       if(value.selfReportedOnlyTopicCount)
        assert(shownDisclosure.includes('입력하신 MBTI 선호만 설명한 항목 '+value.selfReportedOnlyTopicCount+'개'));
@@ -272,8 +281,8 @@ async function probe(){
        const impactIndex=section.bodyTopics.indexOf('impact');
        assert(impactIndex>=0);
        const annual=page.locator('#topic-year_2027-'+impactIndex+' p');
-       const heading='태어난 날과 2027년의 글자 조합';
-       const lines=[
+       const heading=expectedReport===sfReport?"계산 참고: 태어난 날과 2027년":'태어난 날과 2027년의 글자 조합';
+       const lines=expectedReport===sfReport?["전통 사주에서 태어난 날은 개, 2027년은 양으로 표시합니다. 관계표에서 개와 양은 두 가지 세부 분류에 해당합니다. 하지만 서로 마주 보는 조합이나 짝이 되는 조합은 아닙니다. 분류가 두 가지라고 해서 실제 일이 두 번 일어난다는 뜻도 아닙니다.", "태어난 날과 태어난 시간을 나타내는 글자 사이에도 별도의 관계가 표시되어 있습니다.", "어느 관계가 더 강한지, 실제 인간관계에 어떤 변화가 생길지는 이 표만으로 알 수 없습니다. 이 항목은 구체적인 사건 풀이가 아니라 계산 참고입니다."]:[
         '전통 사주에서 태어난 날을 표시하는 동물은 개이고, 2027년을 표시하는 동물은 양입니다. 이 두 글자의 조합은 관계표의 세부 분류 두 가지에 해당합니다. 다만 글자가 마주 서는 조합이나 짝을 이루는 조합에는 해당하지 않습니다. 이 숫자는 실제로 생길 일의 횟수가 아닙니다.',
         expectedReport===pressureReport?
          '출생 당시의 해·달·시간을 표시하는 글자와 태어난 날의 글자 사이에도 관계표에 기록된 조합이 있습니다.':
@@ -284,7 +293,7 @@ async function probe(){
        assert.equal(await annual.count(),1);
        assert.equal(await annual.locator('strong').textContent(),heading);
        assert.equal(await annual.textContent(),heading+lines.join(''));
-       assert.equal(await annual.locator('br').count(),expectedReport===pressureReport?8:6);
+       assert.equal(await annual.locator('br').count(),lines.length*2);
        assert(!((await page.locator('#detail-year_2027 .copy-block').allTextContents()).join('')).includes('태어난 날의 아래 글자는 개, 2027년의 아래 글자는 양'));
        // Preserve the exact unprojected companion and its topic identity.
        for(let i=0;i<section.body.length;i++)if(i!==impactIndex)
@@ -362,7 +371,9 @@ async function probe(){
          [sfReport,'참여하기 전에 맡을 일을 나눌 때']]).get(expectedReport);
         const expected=expectedTitle!==undefined;
         const moneyContext=require('./report-native-mbti-money-context-view').project(mbti,expectedReport),expectedContext=[report,eighthReport,sfReport].includes(expectedReport);
-        assert.equal(!!moneyContext,expectedContext);
+        const workContext=require('./report-native-mbti-work-context-view').project(mbti,expectedReport),stressContext=require('./report-native-mbti-grouped-stress-view').project(mbti,expectedReport);
+        const expectedWork=expectedReport===seventhReport,expectedStress=expectedReport===sixthReport;
+        assert.equal(!!moneyContext,expectedContext);assert.equal(!!workContext,expectedWork);assert.equal(!!stressContext,expectedStress);
         assert.equal(require('./report-native-mbti-header-view').verified(mbti,expectedReport),expected);
         assert.equal(mbti.title,expectedTitle??'입력한 성격 유형과 출생 풀이');
         const detail=page.locator('#detail-mbti_contradiction');
@@ -371,7 +382,7 @@ async function probe(){
         assert.equal(await subtitle.count(),expected?1:0);
         if(expected){
          stage='mbti-verified-subtitle';
-         const displayTitle=expectedContext?'함께 쓰는 돈이라면 누구와 상의할까':mbti.title;
+         const displayTitle=expectedContext?'함께 쓰는 돈이라면 누구와 상의할까':expectedWork?'새 기술을 배우려는데 뜻밖의 일이 생긴다면':mbti.title;
          assert.equal(await subtitle.textContent(),displayTitle);
          await revealDetail(subtitle);
          assert.equal(await subtitle.innerText(),displayTitle);
@@ -391,6 +402,20 @@ async function probe(){
          await page.waitForFunction(({selector,heading,lines})=>{const e=document.querySelector(selector);if(!e)return false;const b=e.getBoundingClientRect();return b.width>0&&b.height>0&&b.top<innerHeight&&b.bottom>0&&[heading,...lines].every(t=>e.innerText.includes(t));},{selector,heading,lines});
          assert.equal((await p.innerText()).replace(/\s+/g,' '),[heading,...lines].join(' '));
          await layout(width+' money context MBTI detail');
+        }
+        if(expectedWork||expectedStress){
+         const context=expectedWork?workContext:stressContext,p=detail.locator('#topic-mbti_contradiction-0 p'),selector='#topic-mbti_contradiction-0 p';
+         const heading=expectedWork?"배울 여건과 갑작스러운 업무 요청":'안내를 읽고 참여할 때';
+         const lines=expectedWork?["지금 일을 계속할지 새로운 기술을 배울지 고민이라고 하셨지요. 입력하신 ISFP는 실제 상황을 먼저 확인하고, 결정이 다른 사람에게 미치는 영향도 고려하는 방식을 선호한다는 뜻입니다. 예를 들어 교육 과정을 알아본다면 실제 수업 시간과 장소를 확인할 수 있습니다. 수업 일정이 근무 시간과 겹친다면 함께 일하는 사람에게 어떤 영향이 있을지도 생각해 볼 수 있겠지요.", "태어난 달의 전통 사주 풀이에서는 이와 별도로 뜻밖의 요청이 생겼을 때 어디까지 책임질지를 살핍니다. 가령 퇴근 후 수업을 듣기로 했는데 갑자기 다른 사람의 일을 대신해 달라는 요청이 들어왔다고 해 봅시다. 먼저 원래 맡은 업무인지 뒤늦게 받은 부탁인지 구분할 수 있습니다. 이렇게 수업 시간과 맡아야 할 업무의 범위를 각각 생각해 볼 수 있습니다.", "사주와 MBTI가 실제 성격에서 일치하는지, 어떤 선택을 했는지는 이 풀이로 알 수 없습니다."]:["ISFP라고 답하셨습니다. 이 유형은 정보를 이해할 때 구체적인 사실과 경험부터 살피고, 결정을 내릴 때는 중요하게 여기는 가치와 다른 사람에게 미칠 영향을 고려하는 방식을 선호한다는 뜻입니다. 예를 들어 새로운 모임에 참여할지 알아볼 때는 실제 장소와 일정을 확인하는 문제와 모임의 취지가 마음에 드는지를 생각하는 문제가 있습니다.", "같은 모임에서 여러 사람이 물품을 빌려 쓴다면, 모임의 취지에 공감하는 것과 각자 얼마나 물품을 사용할 수 있는지는 별개의 문제입니다. 출생월의 전통 사주 풀이에서는 이처럼 함께 쓰는 물건을 어떻게 나눌지에 관한 뜻을 읽습니다. 모임이 마음에 든다고 모두에게 충분한 물품이 있다는 뜻은 아닙니다.", "이는 입력한 선호와 전통 풀이를 같은 가상 상황에서 비교한 것입니다. 실제로 어떻게 행동할지나 두 풀이가 실제 성격에서 일치하는지는 알 수 없습니다."];
+         const title=expectedWork?"새 기술을 배우려는데 뜻밖의 일이 생긴다면":'입력한 성격 유형과 출생 풀이';
+         const judgment=expectedWork?"새 기술을 배울 시간을 냈다고 해서 갑작스러운 업무 요청까지 감당할 수 있는 것은 아닙니다.":'직접 입력한 선호와 출생 풀이의 전통적인 뜻은 별개의 자료입니다.';
+         assert.equal(context.title,title);assert.equal(context.keyJudgment,judgment);assert.equal(await detail.locator(':scope > p').textContent(),judgment);
+         assert.equal(context.projection.index,0);assert.equal(context.projection.label,heading);assert.equal(context.projection.text,lines.join('\n\n'));
+         assert.equal(await p.locator('strong').textContent(),heading);assert.equal(await p.textContent(),heading+lines.join(''));assert.equal(await p.locator('br').count(),lines.length*2);
+         stage='annual-detail-visible';await revealDetail(p);
+         await page.waitForFunction(({selector,heading,lines})=>{const e=document.querySelector(selector);if(!e)return false;const b=e.getBoundingClientRect();return b.width>0&&b.height>0&&b.top<innerHeight&&b.bottom>0&&[heading,...lines].every(t=>e.innerText.includes(t));},{selector,heading,lines});
+         assert.equal((await p.innerText()).replace(/\s+/g,' '),[heading,...lines].join(' '));
+         await layout(width+' exact work/stress context MBTI detail');
         }
        }
       }
@@ -542,7 +567,7 @@ async function probe(){
      stage='core-pair-reader-detail';
      const core=page.locator('#detail-saju_core');
      const coreTitle=core.locator('.detail-head h3');
-     const title='같이 내는 돈, 내 뜻대로 쓸 수 있는 돈';
+     const title="함께 내기로 한 돈, 내가 쓸 수 있는 돈";
      assert.equal(await coreTitle.textContent(),title);
      assert.equal(await core.locator('.copy-block').count(),2);
      const renderedText=async(locator,selector,expected)=>{
@@ -562,8 +587,9 @@ async function probe(){
      const hourLabel='같이 부담하던 돈이 달라질 때';
      assert.equal(await hourCopy.locator('strong').textContent(),hourLabel);
      const hourText=await renderedText(hourCopy,'#topic-saju_core-0 p',hourLabel);
-     assert(hourText.includes('여기서 중요한 것은 비용이 많고 적음만이 아니라 그중 얼마를 내가 책임지게 되느냐입니다.'));
-     assert(hourText.includes('예를 들어 가족과 반씩 부담하던 생활비를 어느 달부터 혼자 내게 되었다고 해 볼까요.'));
+     const hourLines=["수입은 그대로인데 생활비가 버거워질 때가 있습니다. 태어난 시간에 관한 사주 풀이에서는 공동으로 내는 돈 중 내 몫에 따라 매달 감당할 비용도 달라진다고 봅니다.", "예를 들어 가족과 반씩 부담하던 생활비를 어느 달부터 혼자 내게 되었다고 해 볼까요. 전체 생활비가 그대로여도 내 몫은 늘어납니다. 비용 자체가 늘어난 것과 내가 내기로 한 몫이 늘어난 것은 다른 문제라는 뜻입니다. 수입과 다른 지출이 그대로라면 내게 남는 돈은 줄어들겠지요.", "실제로 가족과 생활비를 나눠 내고 있다는 뜻은 아닙니다. 함께 내기로 한 돈이 있을 때 그중 내 몫이 매달 부담할 비용에 어떻게 연결되는지 설명하기 위한 예입니다."];
+     assert.equal(await hourCopy.textContent(),hourLabel+hourLines.join(''));
+     assert.equal(hourText.replace(/\s+/g,' '),[hourLabel,...hourLines].join(' '));
      assert(!/유리한 점:|주의할 점:|60만 원/.test(hourText));
      assert.equal(await hourCopy.locator('br').count(),6);
      stage='core-pair-reader-recap';
@@ -575,13 +601,14 @@ async function probe(){
      await summary.scrollIntoViewIfNeeded();
      await summary.click();
      assert.equal(await monthRecap.evaluate(e=>e.open),true);
-     const monthLabel='맡은 돈과 내가 쓸 수 있는 돈은 다릅니다';
+     const monthLabel="맡아 관리하는 돈을 쓸 수 있는 범위";
      assert.equal(await monthCopy.locator('strong').textContent(),monthLabel);
      const monthText=await renderedText(monthCopy,'#topic-saju_core-1 p',monthLabel);
-     assert(monthText.includes('돈을 맡았다는 것과 그 돈을 자유롭게 사용할 수 있다는 것은 별개이지요.'));
-     assert(monthText.includes('두 상황은 이해를 돕기 위해 가정한 사례입니다.'));
+     const monthLines=["태어난 달에 관한 사주 풀이에서는 맡은 일에 따라 돈이나 물건을 어디까지 쓸 수 있는지도 달라진다고 봅니다.", "가령 여러 사람이 공동으로 물건을 사기로 하고 필요한 돈을 한 사람에게 맡겼다고 해 봅시다. 돈이 모여 있어도 그중 정해진 물건값은 다른 용도로 마음대로 사용할 수 없습니다. 필요한 돈이나 물건을 마련할 수 있더라도 맡기로 한 일의 범위 안에서만 쓸 수 있다는 뜻입니다.", "앞의 풀이는 함께 내는 비용에서 내 몫을, 여기서는 맡은 돈이나 물건을 어디까지 쓸 수 있는지를 설명합니다. 이 부분은 출생월의 기존 무료 풀이이며 실제로 다른 사람의 돈을 맡았거나 어떤 일을 하고 있다는 사실을 알아낸 것은 아닙니다."];
+     assert.equal(await monthCopy.textContent(),monthLabel+monthLines.join(''));
+     assert.equal(monthText.replace(/\s+/g,' '),[monthLabel,...monthLines].join(' '));
      assert(!/유리한 점:|주의할 점:|120만 원/.test(monthText));
-     assert.equal(await monthCopy.locator('br').count(),8);
+     assert.equal(await monthCopy.locator('br').count(),monthLines.length*2);
      assert(!/natal\.|겉글자|안쪽 글자|오행|[\p{Script=Han}]/u.test(await core.textContent()));
      await summary.click();
      assert.equal(await monthRecap.evaluate(e=>e.open),false);

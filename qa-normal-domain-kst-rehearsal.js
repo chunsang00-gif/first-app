@@ -52,4 +52,23 @@ function careerHeaderDelta(old,now){
  h.assertSection(after.q,after.p,now.result.report.sections);
  return {prior:oldLiteral,current:newLiteral};
 }
-module.exports={run,careerHeaderDelta};
+// Independent literal witness for the exact newly condensed Q1/Q2 reader
+// summary. The old earning proof/intro remains archived; only the visible
+// body and closing text change when current source-owned rows qualify.
+function assertCurrentMoneySummary(run,reverse){
+ const synth=run.requests.find(x=>x.q.stage==='synthesis'),proof=synth.p.task.sourceOwnedBuyerSynthesis,report=run.result.report;
+ assert.equal(synth.q.paidNativeBuyerSynthesis,true);assert.deepEqual(summary.build(synth.q),proof);
+ const earning=proof.earningRecap;
+ assert.deepEqual(earning.earningSourceRefs,['natal.year.hidden.丁','natal.year.hidden.戊']);assert.equal(earning.roles,'상관/편재');
+ assert.equal(earning.intro,'앞선 수입 풀이에서는 새로운 방법을 실제 거래로 이어 가려면 첫 준비에 필요한 돈과 물품을 마련할 수 있어야 한다는 관계를 살폈습니다. 실제로 그런 계획이 있다면 지금 남길 현금에는 생활비뿐 아니라 처음 일을 준비할 비용까지 고려해야 합니다.');
+ assert.equal(earning.actualPlanObserved,false);assert.equal(earning.additionalPaidTopic,false);assert.equal(earning.saleApproved,false);
+ assert.deepEqual(require('./report-source-ledger').usedPaths(report.sections.find(s=>s.id==='money'),'earning'),earning.earningSourceRefs);
+ const lead='새 거래를 준비하고 계신다면, 첫 거래에 필요한 자금과 재료비를 따로 고려할 필요가 있습니다.',save='적금을 유지한다면 만기 때 받을 세후 이자와 중도해지 때 받을 금액을 비교해 보세요.',loan='대출을 상환한다면 같은 기간 줄어드는 이자에서 중도상환 수수료를 뺀 금액을 살펴보세요.',compare='내는 돈의 크기와 시점이 다르면 이자만 비교하기 어렵고, 생활비와 비상금도 고려해야 합니다.';
+ const body=[lead+' '+(reverse?loan+' '+save:save+' '+loan)+' '+compare],closingQuestion='실제 금리와 납입·상환 일정, 해지·상환 비용, 남겨 둘 현금을 알아야 어느 쪽이 더 유리한지 비교할 수 있습니다.';
+ assert.deepEqual(proof.body,body);assert.equal(proof.closingQuestion,closingQuestion);
+ assert.deepEqual(synth.raw.finalJudgment.body,body);assert.equal(synth.raw.finalJudgment.closingQuestion,closingQuestion);
+ assert.deepEqual(synth.s.properties.finalJudgment.properties.body.enum,[body]);assert.deepEqual(synth.s.properties.finalJudgment.properties.closingQuestion.enum,[closingQuestion]);
+ assert.deepEqual(report.finalJudgment.body,body);assert.equal(report.finalJudgment.closingQuestion,closingQuestion);
+ return {body,closingQuestion};
+}
+module.exports={run,careerHeaderDelta,assertCurrentMoneySummary};

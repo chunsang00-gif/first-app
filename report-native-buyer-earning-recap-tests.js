@@ -7,14 +7,29 @@ async function baseline(run){assert.equal(process.env.NODE_ENV,'test');const old
 async function compare(run,intro){
  const a=await baseline(run),b=await run(),expected=structuredClone(a.result.report);
  assert.equal(a.result.status,'ready');assert.equal(b.result.status,'ready',JSON.stringify(b.result.qa));
- assert.deepEqual(b.result.report.finalJudgment.body,[intro+' '+a.result.report.finalJudgment.body[0]]);
- expected.finalJudgment.body=b.result.report.finalJudgment.body;
+ const lead=intro===isfp?'새 거래를 준비하고 계신다면, 첫 거래에 필요한 자금과 재료비를 따로 고려할 필요가 있습니다.':'결과물을 만들어 대가를 받는 일을 하고 계신다면, 다음 작업에 들 교통비나 소모품 비용도 남겨 둘 돈에 포함해 생각할 수 있습니다.';
+ const save='적금을 유지한다면 만기 때 받을 세후 이자와 중도해지 때 받을 금액을 비교해 보세요.';
+ const loan='대출을 상환한다면 같은 기간 줄어드는 이자에서 중도상환 수수료를 뺀 금액을 살펴보세요.';
+ const reverse=b.result.report.meta.readerDecision===require('./report-money-spending-reader-v2').Q2;
+ const tail='내는 돈의 크기와 시점이 다르면 이자만 비교하기 어렵고, 생활비와 비상금도 고려해야 합니다.';
+ const close='실제 금리와 납입·상환 일정, 해지·상환 비용, 남겨 둘 현금을 알아야 어느 쪽이 더 유리한지 비교할 수 있습니다.';
+ assert.deepEqual(b.result.report.finalJudgment.body,[lead+' '+(reverse?loan+' '+save:save+' '+loan)+' '+tail]);
+ assert.equal(b.result.report.finalJudgment.closingQuestion,close);
+ expected.finalJudgment.body=b.result.report.finalJudgment.body;expected.finalJudgment.closingQuestion=close;
  assert.deepEqual(expected,b.result.report);assert.deepEqual(a.checkpoints,b.checkpoints);assert.deepEqual(a.result.qa,b.result.qa);assert.deepEqual(a.result.coverage,b.result.coverage);
  assert.equal(b.result.report.meta.deliveryContract.saleApproved,false);
  if(b.requests.some(x=>x.q?.stage==='synthesis')){
   const z=b.requests.find(x=>x.q.stage==='synthesis'),q=z.q,c=z.p.task.sourceOwnedBuyerSynthesis,x=c.earningRecap;
   assert(x);assert.deepEqual(x,recap.build(q,c));assert.equal(x.additionalPaidTopic,false);assert.equal(x.actualPlanObserved,false);
   assert.deepEqual(z.s.properties.finalJudgment.properties.body.enum,[b.result.report.finalJudgment.body]);
+  assert.deepEqual(z.s.properties.finalJudgment.properties.closingQuestion.enum,[close]);
+  // Exact historical native spending remains eligible for its original
+  // summary (no new short recap derived from the historical body).
+  const archived=structuredClone(q),G=require('./report-analysis-guidance'),W=require('./report-generation-request'),prior=W.compile({stage:'body',facts:q.facts,requestedSections:['money'],analysisGuidance:{editorialBlueprint:{money:G.preflight(q.facts).money}}}),historical=require('./report-native-buyer-spending').buildPrior(q.facts,prior.task.chapters.money.topics.spending,prior.source),ms=archived.completedReport.sections.find(s=>s.id==='money');
+  ms.body[ms.bodyTopics.indexOf('spending')]=historical.text;
+  const old=synth.build(archived);assert.deepEqual(old.body,[intro+' '+a.result.report.finalJudgment.body[0]]);assert.equal(old.closingQuestion,a.result.report.finalJudgment.closingQuestion);
+  ms.body[ms.bodyTopics.indexOf('spending')]+=' 변조';assert.throws(()=>synth.build(archived));negative++;
+  const badClosing=structuredClone(z.raw);badClosing.finalJudgment.closingQuestion=a.result.report.finalJudgment.closingQuestion;assert.throws(()=>decoder.decode(badClosing,q));negative++;
   for(const edit of [s=>s.body[s.bodyTopics.indexOf('earning')]+='변조',s=>s.bodyLabels[s.bodyTopics.indexOf('earning')]+='변조',s=>s.evidence[s.evidence.findIndex(e=>e.startsWith('earning: '))]+='변조',s=>s.evidence.push(s.evidence.find(e=>e.startsWith('earning: ')))]){
    const bad=structuredClone(q);edit(bad.completedReport.sections.find(s=>s.id==='money'));assert.equal(recap.qualify(bad,c),null);assert.equal(synth.build(bad)?.earningRecap,undefined);assert(preflight.inspect(bad,z.p,z.s).length);negative++;
   }
@@ -37,5 +52,5 @@ async function compare(run,intro){
   if(!rev){const resumed=await m.run(rev,kst,false,b.checkpoints);assert.deepEqual(resumed.result,b.result);assert.equal(resumed.requests.length,1);}
  }
  const entpFixture=require('./qa-authored-money94entp-full-rehearsal');await compare(()=>entpFixture.rehearse(),entp);
- console.log(JSON.stringify({comparisons:5,ordinaryReports:10,changedSynthesisFields:1,negative,resumed:2,actualProviderCalls:0,saleApproved:false}));
+ console.log(JSON.stringify({comparisons:5,ordinaryReports:10,changedSynthesisFields:2,negative,resumed:2,actualProviderCalls:0,saleApproved:false}));
 })().catch(e=>{console.error(e.stack);process.exitCode=1});

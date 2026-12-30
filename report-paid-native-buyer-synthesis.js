@@ -44,7 +44,7 @@ function canonical(prompt){
   requestedSections:['money'],analysisGuidance:{editorialBlueprint:{money:plan.money}}});
  const topic=prior?.task?.chapters?.money?.topics?.spending;
  if(!topic)return null;
- const proof=native.build(packet,topic,prior.source);
+ let proof=native.build(packet,topic,prior.source);
  if(!proof)return null;
  if(proof.kind!=='verified-native-buyer-spending-v1'||proof.question!==question||proof.observedCustomerChoice!==false||proof.financialOutcomeVerified!==false||
     proof.traditionalPriorityAssessed!==false||proof.independentPaidValueApproved!==false)fail('PROOF');
@@ -52,7 +52,8 @@ function canonical(prompt){
     proof.sourceRefs.some(ref=>!eq(prompt.factBindings.filter(row=>row?.id===ref),[prior.source[ref]]))))fail('LEDGER');
  const related=require('./report-paid-reader-question-domain').locateDelivered(completed)?.related;
  if(related?.chapterId!=='money'||related.topicId!=='spending')fail('ROUTE');
- const money=s[related.chapterIndex],i=related.topicIndex;
+ const money=s[related.chapterIndex],i=related.topicIndex,currentSpending=money?.body?.[i]===proof.text;
+ if(!currentSpending){const historical=native.buildPrior(packet,topic,prior.source);if(historical?.text===money?.body?.[i]&&eq({...historical,text:proof.text},proof))proof=historical;}
  if(money?.id!=='money'||money.bodyTopics[i]!=='spending'||money.bodyTopics.filter(t=>t==='spending').length!==1||
     money.body[i]!==proof.text||money.bodyLabels?.[i]!==proof.label)fail('EXACT_ROW');
  if(!eq(require('./report-source-ledger').usedPaths(money,'spending'),proof.sourceRefs))fail('REFS');
@@ -69,7 +70,18 @@ function canonical(prompt){
   additionalPaidTopic:false,independentPaidValueApproved:false,observedCustomerChoice:false,financialOutcomeVerified:false,saleApproved:false};
  const recap=require('./report-native-buyer-recap').qualify(prompt,candidate);
  const earningRecap=require('./report-native-buyer-earning-recap').qualify(prompt,candidate);
- return {...candidate,...(recap?{recap}:{}),...(earningRecap?{earningRecap,body:[earningRecap.intro+' '+candidate.body[0]]}:{})};
+ // Current source-owned spending and exact already-delivered earning proof
+ // allow a shorter recap. Historical native body keeps its exact old summary.
+ const leads={
+  '식신/정재':'결과물을 만들어 대가를 받는 일을 하고 계신다면, 다음 작업에 들 교통비나 소모품 비용도 남겨 둘 돈에 포함해 생각할 수 있습니다.',
+  '상관/편재':'새 거래를 준비하고 계신다면, 첫 거래에 필요한 자금과 재료비를 따로 고려할 필요가 있습니다.'
+ };
+ const lead=currentSpending&&earningRecap?leads[earningRecap.roles]:null;
+ const shortSave='적금을 유지한다면 만기 때 받을 세후 이자와 중도해지 때 받을 금액을 비교해 보세요.';
+ const shortLoan='대출을 상환한다면 같은 기간 줄어드는 이자에서 중도상환 수수료를 뺀 금액을 살펴보세요.';
+ const shortCompare='내는 돈의 크기와 시점이 다르면 이자만 비교하기 어렵고, 생활비와 비상금도 고려해야 합니다.';
+ return {...candidate,...(recap?{recap}:{}),...(earningRecap?{earningRecap,body:[lead?lead+' '+(question===helper.Q1?shortSave+' '+shortLoan:shortLoan+' '+shortSave)+' '+shortCompare:earningRecap.intro+' '+candidate.body[0]]}:{}) ,
+  ...(lead?{closingQuestion:'실제 금리와 납입·상환 일정, 해지·상환 비용, 남겨 둘 현금을 알아야 어느 쪽이 더 유리한지 비교할 수 있습니다.'}:{})};
 }
 function qualify(prompt){
  if(prompt&&MARK in Object(prompt))return false;

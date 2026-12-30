@@ -33,9 +33,19 @@ for(const question of ['적금을 유지할지 대출을 상환할지 고민입�
 (async()=>{
  const qual=h.qualify;h.qualify=()=>false;let old;try{old=await fix.rehearse();}finally{h.qualify=qual;}const cur=await fix.rehearse();
  const O=structuredClone(old.result.report),C=structuredClone(cur.result.report),oc=O.sections.find(x=>x.id==='career'),cc=C.sections.find(x=>x.id==='career'),i=cc.bodyTopics.indexOf('growth');
- A.notEqual(cc.body[i],oc.body[i]);A.deepEqual(cc.evidence,oc.evidence);cc.body[i]=oc.body[i];A.deepEqual(C,O);A.deepEqual(cur.result.qa,old.result.qa);
+ A.notEqual(cc.body[i],oc.body[i]);A.deepEqual(cc.evidence,oc.evidence);cc.body[i]=oc.body[i];
+ A.deepEqual(O.finalJudgment.body,['기존 일을 유지할 경우에는 받은 설명과 실제 작업 기록을 함께 보세요. 같은 실수가 반복된다면 어디에서 막혔는지 찾는 데 도움이 됩니다. 새로운 기술을 배울 경우에는 시범을 따라 하는 것만으로 끝내지 마세요. 처음 보는 연습 문제도 왜 그렇게 푸는지 설명해 보고, 가르치는 사람에게 이해가 맞는지 확인받을 기회가 있는지 알아보세요. 이 풀이만으로 어느 선택이 나을지는 알 수 없습니다. 지금 일을 하면서 새 기술을 배우는 방법도 있습니다.']);A.equal(O.finalJudgment.closingQuestion,'실제로 어떤 업무를 하고 있고 어떤 기술을 새로 배우려는지, 배울 시간과 도움을 받을 수 있는지를 확인하면 두 선택을 더 구체적으로 비교할 수 있습니다.');
+ A.deepEqual(C.finalJudgment.body,['이 사주에서는 설명을 듣고 배우는 일과 낯선 내용을 스스로 이해하는 일을 구별합니다. 어느 쪽이 더 강하다고 판단하지는 않습니다. 기존 일을 유지할 경우 받은 설명과 실제 작업 기록을 대조해 더 익힐 업무 절차를 찾을 수 있습니다. 새로운 기술을 배울 경우에는 처음 보는 예제를 직접 연습하고, 이해한 내용이 맞는지 물어볼 기회가 있는지 알아보세요.']);A.equal(C.finalJudgment.closingQuestion,'실제로 하는 일과 배우려는 기술, 배울 여건을 아직 모르므로 어느 선택이 더 나을지 이 풀이만으로 정할 수는 없습니다.');
+ const packet=F.build(cur.fixture,2027),sum=R('report-native-work-stress-synthesis');
+ const request=report=>({stage:'synthesis',includeFinal:true,includeCover:true,requestedSections:[],facts:packet,completedReport:report,factBindings:R('report-fact-bindings').build(packet)});
+ const previous=sum.build(request(old.result.report)),present=sum.build(request(cur.result.report));
+ A(previous&&present);A.deepEqual(previous.body,O.finalJudgment.body);A.equal(previous.closingQuestion,O.finalJudgment.closingQuestion);
+ A.deepEqual(present.body,C.finalJudgment.body);A.equal(present.closingQuestion,C.finalJudgment.closingQuestion);
+ A.deepEqual(previous,{...present,body:previous.body,closingQuestion:previous.closingQuestion});
+ O.finalJudgment.body=['이 사주에서는 설명을 듣고 배우는 일과 낯선 내용을 스스로 이해하는 일을 구별합니다. 어느 쪽이 더 강하다고 판단하지는 않습니다. 기존 일을 유지할 경우 받은 설명과 실제 작업 기록을 대조해 더 익힐 업무 절차를 찾을 수 있습니다. 새로운 기술을 배울 경우에는 처음 보는 예제를 직접 연습하고, 이해한 내용이 맞는지 물어볼 기회가 있는지 알아보세요.'];O.finalJudgment.closingQuestion='실제로 하는 일과 배우려는 기술, 배울 여건을 아직 모르므로 어느 선택이 더 나을지 이 풀이만으로 정할 수는 없습니다.';
+ A.deepEqual(C,O);A.deepEqual(cur.result.qa,old.result.qa);
  let count=0;for(let j=0;j<cur.checkpoints.length;j++){const a=structuredClone(old.checkpoints[j]),b=structuredClone(cur.checkpoints[j]);const ac=a.sections.find(s=>s.id==='career'),bc=b.sections.find(s=>s.id==='career');if(bc){bc.body[bc.bodyTopics.indexOf('growth')]=ac.body[ac.bodyTopics.indexOf('growth')];count++;}A.deepEqual(b,a);}A.equal(count,1);
- A.equal(cur.actualModelCalls,0);A.equal(cur.merchantCalls,0);A.equal(cur.result.status,'ready');A.deepEqual(cur.result.qa.warnings,[]);A.deepEqual(cur.result.report.finalJudgment,old.result.report.finalJudgment);
+ A.equal(cur.actualModelCalls,0);A.equal(cur.merchantCalls,0);A.equal(cur.result.status,'ready');A.deepEqual(cur.result.qa.warnings,[]);A.deepEqual(cur.result.report.finalJudgment,O.finalJudgment);
  const oldResume=old.checkpoints.slice(0,3);let calls=0;await A.rejects(()=>R('report-server-contract').generate(cur.fixture,async()=>{calls++;throw Error('never')},()=>{},()=>{},oldResume,{paidWholeNatalContext:true,enforceBuyerRoute:true}),/NATIVE_CAREER_GROWTH_ROW_DRIFT/);A.equal(calls,0);
- console.log('PASS',pos,'strict rows',neg,'negative scope/source/wire/schema', 'actual whole only growth body and 1 checkpoint', 'exact QA/summary/coverage, stale resume rejected no callback');
+ console.log('PASS',pos,'strict rows',neg,'negative scope/source/wire/schema', 'actual whole growth body, final body/closing, 1 checkpoint', 'exact QA/remaining summary/coverage, stale resume rejected no callback');
 })().catch(e=>{console.error(e);process.exitCode=1});

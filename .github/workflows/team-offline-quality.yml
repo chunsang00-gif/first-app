@@ -142,6 +142,11 @@ jobs:
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-nonbuyer-singleton-server-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-conditional-recap-label-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-mbti-money-context-view-tests.js
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-mbti-work-context-view-tests.js
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-mbti-grouped-stress-view-tests.js
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-verified-scope-reader-tests.js
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-isfp-core-reader-first-tests.js
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-isfp-annual-reference-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-presentation-proof-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-mbti-header-stress-server-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-annual-header-tests.js

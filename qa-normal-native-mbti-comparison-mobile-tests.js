@@ -9,7 +9,7 @@ if(process.env.NODE_ENV!=='test'||Object.keys(process.env).some(k=>/^(?:OPENAI_|
 let deniedFetches=0;
 global.fetch=()=>{deniedFetches++;throw Error('QA_NATIVE_MBTI_COMPARISON_NETWORK_DENIED')};
 const read=f=>fs.readFileSync(path.join(__dirname,f),'utf8');
-const source=['report-paid-reader-question-domain.js','report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-native-mbti-money-context-view.js','report-readable-export.js','report-validator.js','report-renderer.js'].map(read);
+const source=['report-paid-reader-question-domain.js','report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-native-mbti-money-context-view.js','report-native-mbti-work-context-view.js','report-native-mbti-grouped-stress-view.js','report-readable-export.js','report-validator.js','report-renderer.js'].map(read);
 
 function stubs(win=window){
  win.CHARACTER_ASSETS={badge:()=>'',hero:()=>'',detail:()=>''};
@@ -41,7 +41,7 @@ function vmOutput(report,standalone=false){
   assert.deepEqual(headings,heading?[escapeHtml(heading)]:[],id+' heading missing/duplicated');
  };
  for(const [sectionIndex,section] of report.sections.entries()){
-  const core=exp.coreReaderProjection(section), projected=core!==section;
+  const core=exp.coreReaderProjection(section,report), projected=core!==section;
   const annual=exp.annualDayReaderProjection(section,report),mbti=exp.mbtiReaderProjections(section,report),moneyView=exp.mbtiMoneyContextProjection(section,report,gate);
   for(const [i,topic] of section.bodyTopics.entries()){
    const contextual=moneyView?.projection?.index===i,row=annual?.index===i?annual:contextual?moneyView.projection:mbti.find(p=>p.index===i);
@@ -71,13 +71,19 @@ function vmOutput(report,standalone=false){
    assert(html.slice(html.indexOf('id="final"')).includes('<p>'+escapeHtml(line)+'</p>'));
   }
  }
- const countLine='위 숫자는 전체 풀이 항목 수입니다. 무료 풀이와 일부 내용이 겹치므로 모두 새로운 유료 해석이라는 뜻은 아닙니다.';
- const match=markup=>markup.match(/<p class="[^"]*report-value-disclosure[^"]*">([^<]*)<\/p>/)?.[1];
+ const d=report.meta.deliveryContract.valueDisclosure;
+ const newScope=!standalone&&d.kind==='report-value-disclosure-v2'&&gate.pass&&gate.structuralPass;
+ const countLine=newScope?'별도의 유료 풀이로서의 가치와 검수 승인은 아직 확인되지 않았습니다.':'위 숫자는 전체 풀이 항목 수입니다. 무료 풀이와 일부 내용이 겹치므로 모두 새로운 유료 해석이라는 뜻은 아닙니다.';
+ const match=markup=>newScope?markup.match(/<details class="report-scope-details">([\s\S]*?)<\/details>/)?.[1]?.replace(/<[^>]*>/g,''):markup.match(/<p class="[^"]*report-value-disclosure[^"]*">([^<]*)<\/p>/)?.[1];
  const disclosure=match(html);assert(disclosure);if(gate.pass)assert.equal(match(target.innerHTML),disclosure);
  assert(html.includes(countLine));if(gate.pass)assert(target.innerHTML.includes(countLine));
- const d=report.meta.deliveryContract.valueDisclosure;
  assert(disclosure.includes('무료 풀이와 근거 일부가 겹치는 항목 '+d.knownPublicSourceOverlapTopicCount+'개'));
- assert(disclosure.includes('한 항목이 여러 분류에 들어갈 수 있으므로'));
+ if(newScope){
+  const names=["무료 풀이와 근거 일부가 겹치는 항목", "입력하신 MBTI 선호만 설명한 항목", "사주와 입력하신 MBTI를 비교한 항목", "출생 풀이에 나온 역할을 2027년에도 적용한 항목", "출생 풀이에 나온 관계를 2027년에도 적용한 항목", "다른 장에서 다룬 두 전통 분류를 2027년 풀이에도 적용한 항목"],keys=["knownPublicSourceOverlap", "selfReportedOnly", "frameworkComparison", "annualRoleAlreadyNatal", "annualPairAlreadyNatal", "sameNatalPairAlreadyDelivered"];
+  for(const [i,key] of keys.entries())assert(disclosure.includes(names[i]+' '+d[key+'TopicCount']+'개'));
+  assert(disclosure.includes('한 항목이 여러 분류에 들어갈 수 있어 숫자를 더하면 전체 항목 수와 다를 수 있습니다.'));
+  for(const out of [html,target.innerHTML])assert(out.includes('전체 '+d.topicCount+'개 중 무료 풀이와 일부 근거가 겹치는 항목은 '+d.knownPublicSourceOverlapTopicCount+'개입니다.'));
+ }else assert(disclosure.includes('한 항목이 여러 분류에 들어갈 수 있으므로'));
  return {renderer:target.innerHTML,offline:html,gate,expectations,disclosure};
 }
 const digest=x=>createHash('sha256').update(x).digest('hex');
@@ -321,7 +327,7 @@ async function run(){
        assert(m.left>=0&&m.right<=width+1&&m.height>0&&m.width>0&&m.scroll<=m.client+1&&m.font>=15&&(!Number.isFinite(m.line)?m.height>=m.font:m.line>=m.font*1.15),JSON.stringify(m));
       }
      }
-     let normalLines=0,offlineLines=0;await inspectCover('normal');await inspectChapterSubtitle('normal');const expectedDisclosure=f.actual.disclosure;assert.equal(await page.locator('.report-value-disclosure').textContent(),expectedDisclosure);
+     let normalLines=0,offlineLines=0;await inspectCover('normal');await inspectChapterSubtitle('normal');const expectedDisclosure=f.actual.disclosure;assert.equal(await page.locator('.report-scope-details, .report-value-disclosure').textContent(),expectedDisclosure);
      for(const s of f.report.sections){
       assert.equal(await page.locator('#detail-'+s.id+' .copy-block').count(),s.body.length);
       for(const [j,body] of s.body.entries()){
@@ -332,7 +338,7 @@ async function run(){
      }
      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
      if(full){await inspectSummary('.final-card');await inspectRecap('normal');}
-     await page.setContent(result.html);await inspectCover('offline');await inspectChapterSubtitle('offline');assert.equal(await page.locator('.report-value-disclosure').textContent(),expectedDisclosure);
+     await page.setContent(result.html);await inspectCover('offline');await inspectChapterSubtitle('offline');assert.equal(await page.locator('.report-scope-details, .report-value-disclosure').textContent(),expectedDisclosure);
      for(const [k,s] of f.report.sections.entries()){
       assert.equal(await page.locator('article#part-'+(k+1)+' section.topic').count(),s.body.length);
       for(const [j,body] of s.body.entries()){
