@@ -110,4 +110,4 @@ async function rehearse(summaryVariant='authored',reverse=false){
  }
 }
 if(require.main===module)rehearse(process.argv[2]||'authored').then(x=>console.log(JSON.stringify(x,null,2))).catch(e=>{console.error(e);process.exitCode=1;});
-module.exports={rehearse,INPUT};
+module.exports={rehearse,INPUT,responseFor};

@@ -95,10 +95,29 @@ async function main(){
   assert(legacy.composeWorkMethodReading(l.task.sourceOwnedInterpretiveThesis,l.old.sourceRefs));assert.equal(l.proof,undefined);
   if(l.task.sourceOwnedInterpretiveThesis.exactStemBridge)assert(!r.proof);else {assert(r.proof);make(input);}
  }
- for(const mutator of [p=>p.qaWorkstyleReaderPreview='unknown',p=>p.requestedSections=['money'],p=>p.stage='synthesis']){
+ // Combined normal body requests must change exactly one task and schema slot.
+ // The original pressure bridge still falls back entirely to the old contract.
+ for(const module of ['./qa-authored-money-full-rehearsal','./qa-authored-pressure-full-rehearsal']){
+  const input=require(module).INPUT, facts=F.build(input,2027), ids=['money','career'];
+  const a={...promptFor(input,false),requestedSections:ids,analysisGuidance:{...G.forRequest(ids,facts.person.mbti),editorialBlueprint:G.preflight(facts)}};
+  const b={...a,qaWorkstyleReaderPreview:MODE};
+  const A=W.compile(a),B=W.compile(b),proof=B.task.chapters.career.topics.workstyle.qaWorkstyleReaderV2;
+  const AS=W.schema(a,wire.schemaFor(a,schema)),BS=W.schema(b,wire.schemaFor(b,schema));
+  assert.deepEqual(preflight.inspect(b,B,BS),[]);
+  assert.equal(!!proof,!B.task.chapters.career.topics.workstyle.sourceOwnedInterpretiveThesis.exactStemBridge);
+  const tc=clone(B),sc=clone(BS);
+  if(proof){
+   assert.deepEqual(proof,compile(input).proof);
+   delete tc.task.chapters.career.topics.workstyle.qaWorkstyleReaderV2;
+   sc.properties.chapters.properties.career.properties.paragraphs.properties.workstyle=AS.properties.chapters.properties.career.properties.paragraphs.properties.workstyle;
+  }
+  assert.deepEqual(tc,A,'combined task changed outside candidate');
+  assert.deepEqual(sc,AS,'combined schema changed outside candidate');
+ }
+ for(const mutator of [p=>p.qaWorkstyleReaderPreview='unknown',p=>p.requestedSections=['money'],p=>p.stage='synthesis',p=>p.requestedSections=['career','money'],p=>p.requestedSections=['money','career','relationship'],p=>p.requestedSections=['money','career','career'],p=>p.requestedSections=['career','career'],p=>p.requestedSections='["money","career"]',p=>p.requestedSections={toJSON:()=>['money','career']},p=>p.requestedSections=[]]){
   const p=cases[0].prompt,bad=clone(p);mutator(bad);assert.throws(()=>W.compile(bad));negative++;
  }
- console.log(JSON.stringify({status:'pass',syntheticSweep:384,supported:count,unsupported,bridged,oldCount,groups,eligibleGroups,representatives:4,legacy:2,negative,actualProviderCalls:0,saleApproved:false}));
+ console.log(JSON.stringify({status:'pass',syntheticSweep:384,supported:count,unsupported,bridged,oldCount,groups,eligibleGroups,representatives:4,legacy:2,combined:2,negative,actualProviderCalls:0,saleApproved:false}));
 }
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1;});
 module.exports={make,representatives,promptFor,compile};

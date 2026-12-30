@@ -431,7 +431,9 @@ function workstyleReaderPreview(prompt){
      key==='RENDER'||key.startsWith('RENDER_')||
      /^(?:OPENAI|AZURE_OPENAI|ANTHROPIC|GOOGLE_API|GEMINI|AI_PROVIDER|LLM_PROVIDER)(?:_|$)/.test(key)||
      key==='REPORT_MODEL_URL'||key==='REPORT_MODEL_KEY')||
-    prompt.stage!=='body'||JSON.stringify(prompt.requestedSections)!=='["career"]'||
+    prompt.stage!=='body'||!Array.isArray(prompt.requestedSections)||
+    !(prompt.requestedSections.length===1&&prompt.requestedSections[0]==='career'||
+      prompt.requestedSections.length===2&&prompt.requestedSections[0]==='money'&&prompt.requestedSections[1]==='career')||
     prompt.qaPressureBuyerRoutePreview===true||prompt.paidCoreDepthV2===true||
     prompt.qaNatalDepthPreview===true||prompt.qaAdditiveDepthPreview===true||
     prompt.qaOfflineEditorialResearchPreview===true||
