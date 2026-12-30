@@ -23,6 +23,12 @@ function inspect(prompt,payload,schema){
  const note=(v)=>errors.push(v);
  if(!payload||!schema||!['body','synthesis'].includes(prompt?.stage))
   return ['preflight-invalid-stage-or-payload'];
+ try{
+  const h=require('./report-native-stress-reader'),active=h.enabled(prompt),sent=payload.task?.chapters?.stress?.topics;
+  if(active){const expected=writer.compile(prompt).task.chapters.stress.topics;if(!eq(expected,sent))return ['native-stress-canonical-task-drift'];}
+  for(const [id,ch] of Object.entries(payload.task?.chapters||{}))
+   if(Object.values(ch?.topics||{}).some(t=>h.KEY in t&&(!active||id!=='stress'||!Object.hasOwn(t,h.KEY))))return ['native-stress-unmarked-forgery'];
+ }catch{return ['native-stress-scope-drift'];}
  try{require('./report-paid-mbti-information-judgment-reader').nativeScope(prompt);}catch{return ['paid-native-mbti-dimensions-scope-mismatch'];}
  try{
   if(require('./report-native-mbti-comparison').enabled(prompt)){
@@ -45,6 +51,15 @@ function inspect(prompt,payload,schema){
     return ['native-mbti-difference-omission-contract-drift'];
   }
  }catch{return ['native-mbti-difference-omission-scope-unverified'];}
+ try{
+  const h=require('./report-native-mbti-header'),ch=payload.task?.chapters?.mbti_contradiction,fresh=h.build(prompt,ch,payload.source);
+  if(!eq(fresh,ch?.[h.marker]??null)||(fresh&&!Object.hasOwn(ch,h.marker)))return ['native-mbti-header-canonical-drift'];
+  if(fresh){
+   const canonical=writer.compile(prompt)?.task?.chapters?.mbti_contradiction,fields=schema.properties?.chapters?.properties?.mbti_contradiction?.properties;
+   if(!eq(canonical?.[h.marker],fresh)||!eq(fields?.title?.enum,[fresh.title])||!eq(fields?.keyJudgment?.enum,[fresh.keyJudgment]))return ['native-mbti-header-schema-drift'];
+  }
+  if(Object.entries(payload.task?.chapters||{}).some(([id,x])=>id!=='mbti_contradiction'&&h.marker in x))return ['native-mbti-header-scope-drift'];
+ }catch{return ['native-mbti-header-scope-drift'];}
  try{
   if(require('./report-native-buyer-spending').enabled(prompt)){
    const canonical=writer.compile(prompt);
@@ -384,11 +399,15 @@ function inspect(prompt,payload,schema){
     const reader=require('./report-paid-stress-reader');let fresh=null;
     try{fresh=reader.build(prompt,topic,directive,payload.source);}catch{note('stress-conditional-calculation-unverified');}
     if(!require('node:util').isDeepStrictEqual(fresh,stress||null))note('stress-conditional-source-drift');
+    const nativeReader=require('./report-native-stress-reader');let native=null;
+    try{native=nativeReader.enabled(prompt)?nativeReader.build(prompt,topic,directive,payload.source):null;}catch{note('native-stress-source-unverified');}
+    if(!eq(native,directive.sourceOwnedNativeStressReader??null))note('native-stress-source-drift');
+    if(native&&(slot.type!=='object'||Object.hasOwn(slot,'anyOf')||basis.refs.minItems!==2||basis.refs.maxItems!==2||!eq(basis.refs.items.enum,native.sourceRefs)))note('native-stress-required-refs-drift');
     if(stress){
-     const exact=(field,value)=>JSON.stringify(field?.enum)===JSON.stringify([value]);
+     const fixed=native||stress,exact=(field,value)=>JSON.stringify(field?.enum)===JSON.stringify([value]);
      const header=reader.header(task.topics),fields=chapters.properties[id]?.properties;
-     if(!exact(leaf.properties?.label,stress.label)||!exact(leaf.properties?.text,stress.text)||
-       !exact(basis.interpretation,stress.interpretation)||!exact(basis.condition,stress.condition)||!exact(basis.limit,stress.limit)||
+     if(!exact(leaf.properties?.label,fixed.label)||!exact(leaf.properties?.text,fixed.text)||
+       !exact(basis.interpretation,fixed.interpretation)||!exact(basis.condition,fixed.condition)||!exact(basis.limit,fixed.limit)||
        (header&&(!exact(fields?.title,header.title)||!exact(fields?.keyJudgment,header.keyJudgment))))note('stress-conditional-writer-enums-drift');
     }
    }
@@ -398,7 +417,7 @@ function inspect(prompt,payload,schema){
     const fixed=fresh;
     if(!require('node:util').isDeepStrictEqual(reader.marker(fresh),directive.sourceOwnedMbtiAppliedReader||null))note('mbti-applied-source-drift');
     if(fixed){const exact=(field,value)=>JSON.stringify(field?.enum)===JSON.stringify([value]);
-     const header=reader.header(task.topics),fields=chapters.properties[id]?.properties;
+     const header=require('./report-native-mbti-header').effective(prompt,task,payload.source),fields=chapters.properties[id]?.properties;
      if(!exact(leaf.properties?.label,fixed.label)||!exact(leaf.properties?.text,fixed.text)||!exact(basis.interpretation,fixed.interpretation)||!exact(basis.condition,fixed.condition)||!exact(basis.limit,fixed.limit)||
         !exact(fields?.title,header?.title)||!exact(fields?.keyJudgment,header?.keyJudgment))note('mbti-applied-reader-enums-drift');
     }

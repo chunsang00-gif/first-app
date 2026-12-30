@@ -23,7 +23,7 @@ const baseline={
 function runtime(full){
  const window={CHARACTER_ASSETS:{badge:()=>'',hero:()=>'',detail:()=>''},LIVE_REPORT_UI:{input:()=>({mbti:'ISFP'})},REPORT_SHARE:{mount(){},mountFull(){}},addEventListener(){},REPORT_VALIDATOR:{validate:()=>({pass:true,errors:[],scopeVerification:'fixture-only'})}};
  const document={body:{classList:{add(){}}},getElementById(){return null}},ctx={window,document,console,Set,requestAnimationFrame:fn=>fn()};
- for(const file of ['report-paid-reader-question-domain.js','report-readable-export.js',...(full?['report-validator.js']:[]),'report-renderer.js'])vm.runInNewContext(fs.readFileSync(file,'utf8'),ctx,{filename:file});
+ for(const file of ['report-paid-reader-question-domain.js','report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-readable-export.js',...(full?['report-validator.js']:[]),'report-renderer.js'])vm.runInNewContext(fs.readFileSync(file,'utf8'),ctx,{filename:file});
  const reader=window.REPORT_READER_EXPORT,target={innerHTML:'',closest(){return null},querySelector(){return null},querySelectorAll(){return []}};
  function render(report){const before=JSON.stringify(report);freeze(report);const gate=window.REPORT_RENDERER.render(report,target);assert.equal(gate.pass,true,JSON.stringify(gate.errors));const html=reader.build(report);assert.equal(JSON.stringify(report),before);return [target.innerHTML,html];}
  return {reader,render};

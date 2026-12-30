@@ -22,13 +22,33 @@ function test(q,raw,decoded,refs,legacyText){
  const snap=JSON.stringify(raw);assert.deepEqual(D.decode(raw,q),decoded);assert.equal(JSON.stringify(raw),snap);assert(!decoded.sections[0].bodyTopics.includes('difference'));
  const p0=ordinaryOld(q),c0=W.compile(p0),s0=W.schema(p0,wire.schemaFor(p0,S));assert.equal(task(c0).mode,'use-primary');
  assert.deepEqual(P.inspect(p0,c0,s0),[]);assert(slot(s0).anyOf.some(x=>x.type==='object'));
- const copy=structuredClone(c);copy.task.chapters[ID].topics.difference=task(c0);assert.deepEqual(copy,c0);
- const sch=structuredClone(s);replaceSlot(sch,slot(s0));assert.deepEqual(sch,s0);assert.deepEqual(D.decode(raw,p0),decoded);
+ const copy=structuredClone(c);copy.task.chapters[ID].topics.difference=task(c0);
+ const sch=structuredClone(s);replaceSlot(sch,slot(s0));
+ const baselineRaw=structuredClone(raw),expectedOld=structuredClone(decoded);
+ // Omission qualification now also permits an exact native anchor header.
+ // Verify that proof and all transport literals, then normalize precisely its
+ // two header fields for the pre-omission comparison. Nothing else may differ.
+ const H=require('./report-native-mbti-header'),h=c.task.chapters[ID][H.marker];
+ assert(h);assert.deepEqual(h,H.build(q,c.task.chapters[ID],c.source));
+ assert.equal(c0.task.chapters[ID][H.marker],undefined);
+ assert.deepEqual(h.sourceRefs,['person.mbti','natal.month.stem']);
+ assert.deepEqual(h.priorHeader,{title:'입력한 성격 유형과 출생 풀이',keyJudgment:'직접 입력한 선호와 출생 풀이의 전통적인 뜻은 별개의 자료입니다.'});
+ assert.equal(h.additionalPaidTopic,false);assert.equal(h.observedBehavior,false);assert.equal(h.sajuAgreementVerified,false);
+ const literal=require('./report-native-mbti-reader-copy').headerFor(h.inputType,h.monthRole);
+ for(const k of ['title','keyJudgment']){
+  assert.equal(h[k],literal[k]);assert.equal(raw.chapters[ID][k],literal[k]);assert.equal(decoded.sections[0][k],literal[k]);
+  assert.deepEqual(s.properties.chapters.properties[ID].properties[k].enum,[literal[k]]);
+  assert.deepEqual(s0.properties.chapters.properties[ID].properties[k].enum,[h.priorHeader[k]]);
+  baselineRaw.chapters[ID][k]=h.priorHeader[k];expectedOld.sections[0][k]=h.priorHeader[k];
+  sch.properties.chapters.properties[ID].properties[k]=s0.properties.chapters.properties[ID].properties[k];
+ }
+ delete copy.task.chapters[ID][H.marker];assert.deepEqual(copy,c0);
+ assert.deepEqual(sch,s0);assert.deepEqual(D.decode(baselineRaw,p0),expectedOld);
  const original={label:'계획과 역할을 구별하는 질문',text:legacyText,basis:{refs,interpretation:'전통 분류의 서로 다른 의미를 구별합니다.',condition:'가정한 일정에서만 비교합니다.',limit:'실제 선택을 확인하지 않았습니다.'}};
- const oldRaw=structuredClone(raw);oldRaw.chapters[ID].paragraphs.difference=original;
+ const oldRaw=structuredClone(baselineRaw);oldRaw.chapters[ID].paragraphs.difference=original;
  const oldDecoded=D.decode(oldRaw,p0);assert(oldDecoded.sections[0].bodyTopics.includes('difference'));assert.deepEqual(L.usedPaths(oldDecoded.sections[0],'difference'),refs);legacyAccepted++;
  for(const mutate of [r=>{},r=>r.chapters[ID].paragraphs.difference.basis.refs.reverse(),r=>r.chapters[ID].paragraphs.difference.basis.refs[2]=refs[1],r=>r.chapters[ID].paragraphs.difference.basis.refs[2]='natal.month.stem',r=>r.chapters[ID].paragraphs.difference.text+=' 추가했습니다.',r=>delete r.chapters[ID].paragraphs.difference,r=>r.chapters[ID].paragraphs.difference=undefined]){
-  const bad=structuredClone(oldRaw);mutate(bad);assert.throws(()=>D.decode(bad,q),/NATIVE_MBTI_DIFFERENCE_OMISSION_RESPONSE_REQUIRED/);assert.throws(()=>W.restoreEvidence(bad,q),/NATIVE_MBTI_DIFFERENCE_OMISSION_RESPONSE_REQUIRED/);negatives+=2;
+  const bad=structuredClone(raw);bad.chapters[ID].paragraphs.difference=structuredClone(original);mutate(bad);assert.throws(()=>D.decode(bad,q),/NATIVE_MBTI_DIFFERENCE_OMISSION_RESPONSE_REQUIRED/);assert.throws(()=>W.restoreEvidence(bad,q),/NATIVE_MBTI_DIFFERENCE_OMISSION_RESPONSE_REQUIRED/);negatives+=2;
  }
  const inherited=structuredClone(raw);Object.setPrototypeOf(inherited.chapters[ID].paragraphs,{difference:null});delete inherited.chapters[ID].paragraphs.difference;assert.throws(()=>D.decode(inherited,q),/NATIVE_MBTI_DIFFERENCE_OMISSION_RESPONSE_REQUIRED/);negatives++;
  for(const mutate of [x=>task(x).mode='use-primary',x=>task(x).allowedSourceRefs=refs,x=>task(x).citableFacts=task(c0).citableFacts,x=>task(x).mbtiFocus=task(c0).mbtiFocus,x=>task(x).sourceOwnedFakeProof={},x=>task(x).fallbackPaths=['facts.tenGods.month'],x=>delete x.task.chapters[ID].topics.difference]){

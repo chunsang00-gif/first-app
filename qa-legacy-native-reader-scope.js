@@ -13,6 +13,7 @@ async function historical(fn){
  const relationship=require('./report-native-relationship-pair'),priorRelationship=relationship.qualify;
  const expression=require('./report-native-relationship-expression'),priorExpression=expression.qualify;
  const annualDomain=require('./report-native-annual-domain-reader'),priorAnnualDomain=annualDomain.qualify;
+ const stress=require('./report-native-stress-reader'),priorStress=stress.qualify;
  const mbtiOmission=require('./report-native-mbti-difference-omission'),priorOmission=mbtiOmission.ordinaryPlan;
  m.adapt=(_request,result)=>({result,changed:[]});
  // The historical preview intentionally measures its pre-promotion baseline;
@@ -25,7 +26,8 @@ async function historical(fn){
  relationship.qualify=()=>false;
  expression.qualify=()=>false;
  annualDomain.qualify=()=>false;
+ stress.qualify=()=>false;
  mbtiOmission.ordinaryPlan=(_packet,plan)=>plan;
- try{return await fn();}finally{m.adapt=previous;spending.qualify=priorSpending;summary.qualify=priorSummary;domains.qualify=priorDomains;annual.qualify=priorAnnual;comparison.qualify=priorComparison;relationship.qualify=priorRelationship;expression.qualify=priorExpression;annualDomain.qualify=priorAnnualDomain;mbtiOmission.ordinaryPlan=priorOmission;}
+ try{return await fn();}finally{m.adapt=previous;spending.qualify=priorSpending;summary.qualify=priorSummary;domains.qualify=priorDomains;annual.qualify=priorAnnual;comparison.qualify=priorComparison;relationship.qualify=priorRelationship;expression.qualify=priorExpression;annualDomain.qualify=priorAnnualDomain;stress.qualify=priorStress;mbtiOmission.ordinaryPlan=priorOmission;}
 }
 module.exports={historical};

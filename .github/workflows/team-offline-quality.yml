@@ -14,7 +14,7 @@ concurrency:
 jobs:
   offline-quality:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v6
         with:
@@ -127,6 +127,13 @@ jobs:
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-mbti-difference-server-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-fixed-checkpoint-guard-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-career-header-tests.js
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-mbti-header-view-tests.js
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-mbti-header-tests.js
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-normal-native-mbti-header-tests.js
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-mbti-header-render-tests.js
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-reviewed-subtitle-tests.js
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-stress-reader-tests.js
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-mbti-header-stress-server-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-annual-header-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-normal-native-career-header-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-reader-header-server-tests.js

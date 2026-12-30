@@ -19,7 +19,7 @@ function env() {
   return null;
  },querySelectorAll(){return []}};
  const sandbox={window:win,document:doc,console:{warn(){}},requestAnimationFrame:f=>f(),Blob,URL:{createObjectURL(b){blobs.push(b);return 'blob:qa';},revokeObjectURL(){}},setTimeout(){}};
- for(const fn of ['report-paid-reader-question-domain.js','report-validator.js','report-readable-export.js','report-renderer.js'])vm.runInNewContext(fs.readFileSync(fn,'utf8'),sandbox,{filename:fn});
+ for(const fn of ['report-paid-reader-question-domain.js','report-validator.js','report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-readable-export.js','report-renderer.js'])vm.runInNewContext(fs.readFileSync(fn,'utf8'),sandbox,{filename:fn});
  return {win,target,handlers,blobs};
 }
 function run(report,opt,mode='wrapper'){

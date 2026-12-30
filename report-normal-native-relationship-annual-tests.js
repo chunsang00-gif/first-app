@@ -105,7 +105,27 @@ async function main(){
  try{
   for(const name of names){
    const m=require('./qa-authored-'+name+'-rehearsal'),v=name==='money-full'?'all-dimensions':'authored';
-   baseline(true);const a=await m.rehearse(v);baseline(false);const b=await m.rehearse(v);
+   const stress=require('./report-native-stress-reader'),stressQualify=stress.qualify;
+   let a,b;
+   // Historical pair/annual comparisons predate native stress. Preserve that
+   // exact private scope on both arms, not a hybrid old annual/new stress.
+   if(name==='stress86-full')stress.qualify=()=>false;
+   try{baseline(true);a=await m.rehearse(v);baseline(false);b=await m.rehearse(v);}
+   finally{stress.qualify=stressQualify;baseline(false);}
+   if(name==='stress86-full'){
+    assert.equal(a.requests[1].stressFlag,undefined);assert.equal(b.requests[1].stressFlag,undefined);
+    const current=await m.rehearse(v),packet=require('./report-facts-node').build(m.INPUT,2027),wire=current.requests[1];
+    assert.equal(current.result.status,'ready');assert.equal(current.actualModelCalls+current.merchantCalls,0);assert.equal(current.saleApproved,false);
+    assert.equal(wire.stressFlag,true);verifyHeaders(current,annualHeaders[name]);
+    const expected=structuredClone(b.result.report),cp=structuredClone(b.checkpoints),old=expected.sections.find(s=>s.id==='stress'),now=current.result.report.sections.find(s=>s.id==='stress');
+    for(const topic of ['trigger','response']){
+     const proof=wire.stressLocks[topic],q={stage:'body',facts:packet,requestedSections:['mbti_contradiction','stress'],[stress.FLAG]:true},i=old.bodyTopics.indexOf(topic);
+     assert.deepEqual(stress.build(q,topic,wire.nativeStressTasks[topic],wire.stressSource),proof);
+     assert.notEqual(old.body[i],now.body[i]);assert.equal(now.body[i],proof.text);old.body[i]=proof.text;
+     cp.flatMap(b=>b.sections).find(s=>s.id==='stress').body[i]=proof.text;
+    }
+    assert.deepEqual(expected,current.result.report);assert.deepEqual(cp,current.checkpoints);assert.deepEqual(current.result.qa,b.result.qa);assert.deepEqual(current.result.coverage,b.result.coverage);
+   }
    assert.equal(a.actualModelCalls+b.actualModelCalls,0);assert.equal(a.merchantCalls+b.merchantCalls,0);
    const changed=compare(a,b,name);
    assert.deepEqual(changed,{

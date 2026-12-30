@@ -4,7 +4,7 @@
 // A fixture-only pass is not a Chromium pass and neither is a sale approval.
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),{spawnSync}=require('node:child_process');
 if(process.env.NODE_ENV!=='test'||Object.keys(process.env).some(k=>/^(?:OPENAI_|REPORT_|TOSS_|PREMIUM_|RENDER(?:_|$))/.test(k)))throw Error('QA_NATIVE_RECAP_FIXED_OFFLINE_REQUIRED');
-const read=f=>fs.readFileSync(path.join(__dirname,f),'utf8'),sources=['report-paid-reader-question-domain.js','report-readable-export.js','report-validator.js','report-renderer.js'].map(read);
+const read=f=>fs.readFileSync(path.join(__dirname,f),'utf8'),sources=['report-paid-reader-question-domain.js','report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-readable-export.js','report-validator.js','report-renderer.js'].map(read);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let network=0;global.fetch=()=>{network++;throw Error('QA_NATIVE_RECAP_FIXED_NETWORK_DENIED');};
 function stubs(win=window){win.addEventListener??=()=>{};win.CHARACTER_ASSETS={badge:()=>'',hero:()=>'',detail:()=>''};win.LIVE_REPORT_UI={input:()=>({mbti:'ISFP'})};win.REPORT_SHARE={mount(){},mountFull(){}};}
@@ -43,6 +43,13 @@ const coreViews={
   ]
  }
 };
+// Exact additional subheading (never the generic chapter navigation title).
+const reviewedSubtitles={
+ entp:{career:'배운 방법과 완성한 결과',year_2027:'2027년 준비한 일을 마치는 조건'},
+ isfp:{career:'새 방법을 제안하기 전에'},
+ work62:{career:'기존 방법을 바꿔 볼 때'},
+ stress86:{career:'새 방법을 제안하기 전에',year_2027:'2027년 뜻밖의 부탁을 맡는 조건'}
+};
 function exactFixtures(name,report){
  const expected=known[name],contract=report.meta.deliveryContract,ids=report.sections.flatMap(s=>s.bodyTopics.map(t=>s.id+'.'+t));
  assert.equal(report.sections.length,expected.chapters);assert.equal(ids.length,expected.topics);
@@ -61,7 +68,9 @@ function exactFixtures(name,report){
  if(core){
   const raw=report.sections.find(s=>s.id==='saju_core');assert.deepEqual(raw.bodyTopics,['temperament','strength']);assert.notDeepEqual(raw.body,core.body);
  }
- return {summary,final,fixed,core};
+ const subtitles=reviewedSubtitles[name];
+ for(const [id,title] of Object.entries(subtitles))assert.equal(report.sections.find(s=>s.id===id)?.title,title);
+ return {summary,final,fixed,core,subtitles};
 }
 function renderVM(report,expectation){
  const win={};stubs(win);const target={innerHTML:'',closest(){return null},querySelector(){return null},querySelectorAll(){return []}},ctx={window:win,document:{body:{classList:{add(){}}},getElementById(){return null}},console,requestAnimationFrame:f=>f()};
@@ -71,6 +80,8 @@ function renderVM(report,expectation){
  for(const x of [target.innerHTML,html]){
   for(const s of expectation.summary)assert(x.includes(esc(s)));
   for(const f of expectation.fixed)for(const line of f.fragments)assert(x.includes(esc(line)));
+  assert.equal([...x.matchAll(/class="report-chapter-subtitle report-reviewed-chapter-subtitle"/g)].length,Object.keys(expectation.subtitles).length);
+  for(const title of Object.values(expectation.subtitles))assert(x.includes('<h3 class="report-chapter-subtitle report-reviewed-chapter-subtitle">'+esc(title)+'</h3>'));
   if(expectation.core){
    const c=expectation.core;
    assert(x.includes(esc(c.keyJudgment)));assert(x.includes('별도 유료 가치로 보지 않음'));
@@ -89,7 +100,7 @@ function renderVM(report,expectation){
   const report=run.result.report,expectation=exactFixtures(name,report);fixtures.push({name,report,expectation,...renderVM(report,expectation)});
  }
  assert.equal(network,0);
- if(process.argv.includes('--fixture-only')){console.log(JSON.stringify({status:'fixture-only',reports:fixtures.length,newFixedBodies:2,newCoreViewRows:4,actualProviderCalls:0,merchantCalls:0,browserVerified:false,saleApproved:false}));return;}
+ if(process.argv.includes('--fixture-only')){console.log(JSON.stringify({status:'fixture-only',reports:fixtures.length,newFixedBodies:2,newCoreViewRows:4,reviewedChapterSubtitles:6,actualProviderCalls:0,merchantCalls:0,browserVerified:false,saleApproved:false}));return;}
  const chrome=process.env.CHROME_PATH||'/usr/bin/chromium',version=spawnSync(chrome,['--version'],{encoding:'utf8'});
  if(version.error||version.status!==0)throw Error('QA_NATIVE_RECAP_FIXED_BROWSER_UNAVAILABLE');
  const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright-core'),browser=await chromium.launch({executablePath:chrome,headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--disable-background-networking']});
@@ -112,7 +123,7 @@ function renderVM(report,expectation){
      await loc.scrollIntoViewIfNeeded();await loc.waitFor({state:'visible'});
      const m=await loc.evaluate(e=>{const b=e.getBoundingClientRect(),c=getComputedStyle(e);return {w:b.width,h:b.height,l:b.left,r:b.right,viewport:innerWidth,scroll:document.documentElement.scrollWidth,font:parseFloat(c.fontSize),line:parseFloat(c.lineHeight)};});
      assert(m.w>0&&m.h>0&&m.l>=-1&&m.r<=m.viewport+1&&m.scroll<=m.viewport+1,label+' overflow '+JSON.stringify(m));
-     if(heading)assert(m.font>=20&&(Number.isFinite(m.line)?m.line/m.font>=1.15:m.h>=m.font),label+' heading readability '+JSON.stringify(m));
+     if(heading)assert(m.font>=(heading==='subtitle'?15:20)&&(Number.isFinite(m.line)?m.line/m.font>=1.15:m.h>=m.font),label+' heading readability '+JSON.stringify(m));
      else assert(m.font>=15&&m.line/m.font>=1.5,label+' readability '+JSON.stringify(m));return m;
     }
     for(const kind of ['live','offline']){
@@ -132,6 +143,21 @@ function renderVM(report,expectation){
      const lists=section.locator('ul');
      assert.equal(await lists.count(),2);assert.deepEqual(await lists.nth(0).locator('li').allTextContents(),final.strengths);assert.deepEqual(await lists.nth(1).locator('li').allTextContents(),final.watchouts);
      for(const li of await section.locator('li').all())await layout(li,f.name+' '+kind+' strength/caution');
+     for(const [index,s] of f.report.sections.entries()){
+      const chapter=page.locator(kind==='live'?'#detail-'+s.id:'#part-'+(index+1));
+      const subtitle=chapter.locator('.report-reviewed-chapter-subtitle');
+      const expected=f.expectation.subtitles[s.id];
+      assert.equal(await subtitle.count(),expected?1:0,f.name+' '+kind+' reviewed subtitle count');
+      if(expected){
+       const h2=chapter.locator(kind==='live'?'.detail-head h2':':scope > h2');
+       const generic=s.id==='career'?'일':'2027년 풀이';
+       assert.equal(await h2.textContent(),generic);
+       if(kind==='live')await chapter.scrollIntoViewIfNeeded();
+       assert.equal(await subtitle.textContent(),expected);
+       await layout(subtitle,f.name+' '+kind+' reviewed subtitle','subtitle');
+       await page.waitForFunction(({id,text})=>{const e=document.querySelector(id+' .report-reviewed-chapter-subtitle');if(!e)return false;const b=e.getBoundingClientRect();return e.innerText===text&&b.width>0&&b.height>0&&b.top<innerHeight&&b.bottom>0;},{id:kind==='live'?'#detail-'+s.id:'#part-'+(index+1),text:expected});
+      }
+     }
      if(f.expectation.core){
       const c=f.expectation.core,core=page.locator(kind==='live'?'#detail-saju_core':'#part-1');
       assert.equal(await core.count(),1);

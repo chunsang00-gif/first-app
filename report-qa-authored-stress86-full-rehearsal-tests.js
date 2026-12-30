@@ -59,14 +59,20 @@ async function reopen(result){
  const triggerText=stress.body[0],responseText=stress.body[1];
  const wire=x.requests.find(a=>a.chapters.includes('stress'));
  for(const [i,key] of ['trigger','response'].entries()){
-  const proof=wire.stressLocks?.[key];assert.equal(proof.kind,'verified-stress-conditional-reader-v1');
+  assert.equal(wire.stressFlag,true);
+  const proof=wire.stressLocks?.[key],prior=wire.priorStressLocks?.[key];
+  assert.equal(proof.kind,'verified-native-stress-reader-v1');assert.equal(prior.kind,'verified-stress-conditional-reader-v1');
+  const {kind:oldKind,text:oldText,...oldProof}=prior,{kind:newKind,text:newText,...newProof}=proof;
+  assert.notEqual(newText,oldText);assert.deepEqual(newProof,oldProof);
+  const h=require('./report-native-stress-reader'),q={stage:'body',facts:packet,requestedSections:['mbti_contradiction','stress'],[h.FLAG]:true};
+  assert.deepEqual(h.build(q,key,wire.nativeStressTasks[key],wire.stressSource),proof);
   assert.equal(stress.body[i],proof.text);assert.equal(stress.bodyLabels[i],proof.label);
   assert.deepEqual(usedPaths(stress,key),proof.sourceRefs);
   assert(stress.evidence.some(e=>e.includes(proof.interpretation)&&e.includes(proof.condition)&&e.includes(proof.limit)));
   assert.equal(proof.independentPaidValueApproved,false);
  }
  assert(triggerText.includes('약속')&&triggerText.includes('저녁'));
- assert(responseText.includes('적어 두고')&&responseText.includes('물어본 뒤'));
+ assert(responseText.includes('적어 두고')&&responseText.includes('물어보고'));
  assert(responseText.includes('잠시 휴식을 취할')&&responseText.includes('계속할'));
  assert(r.report.finalJudgment.body[0].includes('잠시 휴식을 취할')&&r.report.finalJudgment.body[0].includes('계속할'));
  for(const variant of ['one-sided','generic-both','closing-repair']){
@@ -80,16 +86,30 @@ async function reopen(result){
  assert(guaranteed.result.qa.buyerChoiceFinalReview.blockingCodes.includes('paid-final-stress-guaranteed-outcome'));
  assert.deepEqual(guaranteed.result.report.finalJudgment,guaranteed.authoredSummary);
  const omitted=await rehearse('omit-response');
- assert.match(omitted.error,/PAID_STRESS_RESPONSE_CONTRAST_REQUIRED/);
+ assert.match(omitted.error,/NATIVE_STRESS_REQUIRED_ROWS/);
  assert.equal(omitted.mockedProviderAttempts,2);assert.equal(omitted.checkpoints.length,1);
  assert(omitted.requests.every(r=>r.stage==='body'));assert.equal(omitted.actualModelCalls,0);assert.equal(omitted.merchantCalls,0);
+ const scope=require('./report-native-stress-reader'),priorQualify=scope.qualify;scope.qualify=()=>false;
+ try{
+  const legacyOmitted=await rehearse('omit-response');
+  assert.match(legacyOmitted.error,/PAID_STRESS_RESPONSE_CONTRAST_REQUIRED/);
+  assert.equal(legacyOmitted.mockedProviderAttempts,2);assert.equal(legacyOmitted.checkpoints.length,1);
+  assert(legacyOmitted.requests.every(r=>r.stage==='body'));assert.equal(legacyOmitted.actualModelCalls,0);assert.equal(legacyOmitted.merchantCalls,0);
+ }finally{scope.qualify=priorQualify;}
  const reverse=await rehearse('authored',true);
  assert.deepEqual(require('./report-paid-core-choice-application').alternatives(REVERSE_INPUT.readerDecision),{first:['계속'],second:['휴식']});
  assert.equal(reverse.result.status,'ready');assert.deepEqual(reverse.result.report.finalJudgment,reverse.authoredSummary);
  assert.deepEqual(reverse.requests[0].chapters,['saju_core']);assert.equal(reverse.requests[0].buyerQuestionInWire,false);
  assert.deepEqual(reverse.requests[1].buyerQuestionChapters,['stress']);assert.equal(reverse.mockedProviderAttempts,7);
- assert.deepEqual(reverse.result.report.sections.find(s=>s.id==='stress'),stress);
- assert.deepEqual(reverse.requests[1].stressLocks,wire.stressLocks);
+ const reversedStress=reverse.result.report.sections.find(s=>s.id==='stress'),rw=reverse.requests[1],h=require('./report-native-stress-reader'),reversePacket=facts.build(REVERSE_INPUT,2027);
+ assert.equal(rw.stressFlag,true);assert.deepEqual(rw.priorStressLocks,wire.priorStressLocks);
+ const expectedStress=structuredClone(stress),reverseProof=rw.stressLocks.response;
+ assert.deepEqual(rw.stressLocks.trigger,wire.stressLocks.trigger);
+ assert.deepEqual(h.build({stage:'body',facts:reversePacket,requestedSections:['mbti_contradiction','stress'],[h.FLAG]:true},'response',rw.nativeStressTasks.response,rw.stressSource),reverseProof);
+ assert.notEqual(responseText,reverseProof.text);
+ assert(responseText.indexOf('잠시 휴식을 취할 경우')<responseText.indexOf('계속할 경우'));
+ assert(reverseProof.text.indexOf('계속할 경우')<reverseProof.text.indexOf('잠시 휴식을 취할 경우'));
+ expectedStress.body[1]=reverseProof.text;assert.deepEqual(reversedStress,expectedStress);
  assert.equal(reverse.actualModelCalls,0);assert.equal(reverse.merchantCalls,0);await reopen(reverse.result);
  const view=require('./report-full-manuscript-human-review').inspect(r);
  assert.equal(view.chapterCount,8);assert.equal(view.topicCount,13);assert.equal(view.saleApproved,false);
@@ -98,11 +118,11 @@ async function reopen(result){
  const document={body:{classList:{add(){}}},getElementById(){return null}};
  const target={innerHTML:'',closest(){return null},querySelector(){return null},querySelectorAll(){return []}};
  const c={window,document,console,requestAnimationFrame:f=>f()};
- for(const file of ['report-validator.js','report-renderer.js','report-readable-export.js'])vm.runInNewContext(fs.readFileSync(path.join(__dirname,file),'utf8'),c);
+ for(const file of ['report-validator.js','report-renderer.js','report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-readable-export.js'])vm.runInNewContext(fs.readFileSync(path.join(__dirname,file),'utf8'),c);
  const gate=window.REPORT_RENDERER.render(report,target);assert(gate.pass,JSON.stringify(gate.errors));
  assert.equal(gate.scopeVerification,'verified-delivery-contract');
  for(const output of [target.innerHTML,window.REPORT_READER_EXPORT.build(report)]){
-  assert(output.includes('8개 장 · 세부 풀이 13개'));assert(output.includes(triggerText));assert(output.includes(responseText));
+  assert(output.includes('8개 장 · 세부 풀이 13개'));for(const paragraph of [triggerText,responseText].flatMap(t=>t.split('\n\n')))assert(output.includes(paragraph));
  }
  console.log('PASS sixth normal authored full report: 8 chapters/13 delivered of 19; separate stress trigger and buyer response retained, owner 200/other 403, client/UI/export render, provider 0; sale HOLD');
 })().catch(e=>{console.error(e);process.exitCode=1});

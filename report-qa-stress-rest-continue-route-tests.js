@@ -29,6 +29,17 @@ const forward=base.readerDecision;
  const saved=structuredClone(valid.checkpoints.slice(0,2));const section=saved[1].sections.find(s=>s.id==='stress'),idx=section.bodyTopics.indexOf('response');
  section.bodyTopics.splice(idx,1);section.body.splice(idx,1);section.bodyLabels.splice(idx,1);section.evidence=section.evidence.filter(e=>!e.includes('[response]')&&!e.includes('response:'));
  let resumedCalls=0;
- await assert.rejects(()=>contract.generate(base,async()=>{resumedCalls++;throw Error('must not call')},()=>{},()=>{},saved,{paidWholeNatalContext:true,enforceBuyerRoute:true}),/PAID_STRESS_RESPONSE_CONTRAST_REQUIRED/);assert.equal(resumedCalls,0);
+ await assert.rejects(()=>contract.generate(base,async()=>{resumedCalls++;throw Error('must not call')},()=>{},()=>{},saved,{paidWholeNatalContext:true,enforceBuyerRoute:true}),/NATIVE_STRESS_ROW_DRIFT/);assert.equal(resumedCalls,0);
+ // Historical unmarked checkpoint still reaches the old response-contrast guard.
+ const h=require('./report-native-stress-reader'),qualify=h.qualify;
+ h.qualify=()=>false;
+ try{
+  const old=await require('./qa-authored-stress86-full-rehearsal').rehearse();
+  const cp=structuredClone(old.checkpoints.slice(0,2)),s=cp[1].sections.find(s=>s.id==='stress'),i=s.bodyTopics.indexOf('response');
+  assert.equal(old.requests.find(r=>r.chapters.includes('stress')).stressFlag,undefined);
+  s.bodyTopics.splice(i,1);s.body.splice(i,1);s.bodyLabels.splice(i,1);s.evidence=s.evidence.filter(e=>!e.includes('[response]')&&!e.includes('response:'));
+  await assert.rejects(()=>contract.generate(base,async()=>{resumedCalls++;throw Error('must not call')},()=>{},()=>{},cp,{paidWholeNatalContext:true,enforceBuyerRoute:true}),/PAID_STRESS_RESPONSE_CONTRAST_REQUIRED/);
+  assert.equal(resumedCalls,0);
+ }finally{h.qualify=qualify;}
  console.log('PASS exact stress forward/reverse action parsing, actual first transport, 7-call budget, third/tail block, same-source route eligibility and no provider');
 })().catch(e=>{console.error(e);process.exitCode=1});

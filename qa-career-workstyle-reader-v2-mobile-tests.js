@@ -6,7 +6,7 @@ const {spawnSync}=require('node:child_process');
 if(Object.keys(process.env).some(k=>/^(?:OPENAI_|REPORT_|TOSS_|PREMIUM_|RENDER(?:_|$))/.test(k)))throw Error('QA_CAREER_WORKSTYLE_V2_OFFLINE_REQUIRED');
 let providerCalls=0;global.fetch=async()=>{providerCalls++;throw Error('No external fetch');};
 const read=f=>fs.readFileSync(path.join(__dirname,f),'utf8');
-const source=['report-paid-reader-question-domain.js','report-readable-export.js','report-renderer.js'].map(read);
+const source=['report-paid-reader-question-domain.js','report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-readable-export.js','report-renderer.js'].map(read);
 const fixture=require('./report-career-workstyle-reader-v2-tests').representatives();
 function shell(f){
  return {meta:{...f.report.meta,name:'가상 검수 독자',mbti:f.input.mbti||'모름'},sections:structuredClone(f.report.sections),cover:{headline:'일하는 방식 화면 검수',description:'검증용 새 작성 방식, 판매용이 아닙니다.',keywords:[],highlights:[]},finalJudgment:{headline:'검수용 종합',body:['검수용 가상 화면입니다.']}};

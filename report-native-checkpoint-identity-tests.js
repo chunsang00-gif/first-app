@@ -19,7 +19,8 @@ const files=['report-native-fixed-reader.js','report-career-teamwork-reader-v2.j
  'report-annual-personal-plan.js','report-native-mbti-comparison.js','report-native-mbti-comparison-copy.json','report-native-buyer-recap.js',
  'report-native-relationship-pair.js','report-native-relationship-pair-copy.json','report-native-annual-domain-reader.js','report-native-annual-domain-reader-copy.json',
  'report-native-relationship-expression.js','report-paid-relationship-expression-reader.js','report-native-buyer-earning-recap.js','report-native-mbti-difference-omission.js',
- 'report-native-work-stress-synthesis.js','report-native-fixed-reader-first.js','report-delivery-scope.js','report-release-gate.js','report-native-career-header.js','report-native-annual-header.js'];
+ 'report-native-work-stress-synthesis.js','report-native-fixed-reader-first.js','report-delivery-scope.js','report-release-gate.js','report-native-career-header.js','report-native-annual-header.js',
+ 'report-native-mbti-header.js','report-native-mbti-reader-copy.js','report-native-stress-reader.js'];
 const read=fs.readFileSync;
 for(const name of files){
  try{
@@ -58,6 +59,10 @@ const previousV9='1d9a91d3ee4ba51789928d2b011d80bcc869f60361a7c54b5b09ac29023ad1
 const previousV9KST='6b0bdd1373ac925788bb2c00d34470d4cea4244f9b234e14951d0bc52492e804';
 assert.throws(()=>identity.resumeBatches({loadCheckpoint:()=>({identity:previousV9,batches:[]})},'previous-v9',input,env),/contract changed/);
 assert.throws(()=>identity.resumeBatches({loadCheckpoint:()=>({identity:previousV9KST,batches:[]})},'previous-v9-kst',{...input,birthCountry:'KR',birthplace:'서울'},env),/contract changed/);
+const previousV10='0922d5e44cc80d28bc057a5c7c59dcacc55165b3261f84834726e940f8d3c7c3';
+const previousV10KST='62d69bbc5e382ba1a11bbc9055d8a4c1992d2db046455ee816b8b6fd7bc01c8c';
+assert.throws(()=>identity.resumeBatches({loadCheckpoint:()=>({identity:previousV10,batches:[]})},'previous-v10',input,env),/contract changed/);
+assert.throws(()=>identity.resumeBatches({loadCheckpoint:()=>({identity:previousV10KST,batches:[]})},'previous-v10-kst',{...input,birthCountry:'KR',birthplace:'서울'},env),/contract changed/);
 const batches=[{ids:['money','career'],sections:[]}];
 const resumed=identity.resumeBatches({loadCheckpoint:()=>({identity:actual,batches})},'current',input,env);
 assert.deepEqual(resumed,batches);assert.notEqual(resumed,batches);

@@ -3,6 +3,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const source=fs.readFileSync('report-readable-export.js','utf8');
 const context={window:{},console};
 vm.runInNewContext(fs.readFileSync('report-paid-reader-question-domain.js','utf8'),context);
+for(const file of ['report-native-mbti-reader-copy.js','report-native-mbti-header-view.js'])vm.runInNewContext(fs.readFileSync(file,'utf8'),context);
 vm.runInNewContext(source,context);
 const exp=context.window.REPORT_READER_EXPORT;
 assert.equal(typeof exp.build,'function');
@@ -247,7 +248,7 @@ console.log('PASS offline readable HTML export: delivered-only chapters/paragrap
   REPORT_VALIDATOR:{validate:()=>({pass:true,errors:[],scopeVerification:'verified-delivery-contract'})},
   REPORT_SHARE:{mount(){},mountFull(){}},addEventListener(){}
  },document:{body:{classList:{add(){}}},getElementById(){return null}},console,requestAnimationFrame:fn=>fn()};
- for(const script of ['report-paid-reader-question-domain.js','report-readable-export.js','report-renderer.js'])
+ for(const script of ['report-paid-reader-question-domain.js','report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-readable-export.js','report-renderer.js'])
   vm.runInNewContext(fs.readFileSync(script,'utf8'),sandbox);
  const target={innerHTML:'',closest(){return null},querySelector(){return null},querySelectorAll(){return []}};
  const complete={...report,sections:[core]};
@@ -305,7 +306,7 @@ process.env.NODE_ENV='test';
   REPORT_VALIDATOR:{validate:()=>({pass:true,errors:[],scopeVerification:'verified-delivery-contract'})},
   REPORT_SHARE:{mount(){},mountFull(){}},addEventListener(){}
  },document:{body:{classList:{add(){}}},getElementById(){return null}},console,requestAnimationFrame:fn=>fn()};
- for(const script of ['report-paid-reader-question-domain.js','report-readable-export.js','report-renderer.js'])
+ for(const script of ['report-paid-reader-question-domain.js','report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-readable-export.js','report-renderer.js'])
   vm.runInNewContext(fs.readFileSync(script,'utf8'),sandbox);
  const target={innerHTML:'',closest(){return null},querySelector(){return null},querySelectorAll(){return []}};
  sandbox.window.REPORT_RENDERER.render(complete,target);
@@ -349,7 +350,7 @@ process.env.NODE_ENV='test';
   },document:{body:{classList:{add(){}}},getElementById(){return null},
    createElement:()=>({click(){}})},console,requestAnimationFrame:fn=>fn(),
    Blob,URL:{createObjectURL(blob){download=blob;return 'blob:mock'},revokeObjectURL(){}},setTimeout(){}};
-  for(const script of ['report-paid-reader-question-domain.js','report-readable-export.js','report-renderer.js'])
+  for(const script of ['report-paid-reader-question-domain.js','report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-readable-export.js','report-renderer.js'])
    vm.runInNewContext(fs.readFileSync(script,'utf8'),sandbox);
   const target={innerHTML:'',closest(){return null},querySelector(selector){
    if(selector==='#saveReadableReport')return {addEventListener(event,fn){assert.equal(event,'click');callback=fn}};

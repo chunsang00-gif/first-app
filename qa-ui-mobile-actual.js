@@ -345,6 +345,31 @@ async function probe(){
        assert(!/natal\.|겉글자|안쪽 글자|오행|[\p{Script=Han}]/u.test(await detail.textContent()));
        stage='annual-detail-content';
       }
+      // A verified native anchor gets exactly one subtitle; ordinary legacy and
+      // grouped paths remain on their previous generic h2. Keep all body checks.
+      {
+       const mbti=expectedReport.sections.find(s=>s.id==='mbti_contradiction');
+       if(mbti){
+        const expectedTitle=new Map([[report,'참여하기 전에 맡을 일을 나눌 때'],[thirdReport,'참여를 정하기 전에 준비할 분량'],
+         [fourthReport,'행사 도중 뜻밖의 부탁을 받는다면'],[fifthReport,'처음 맡은 준비와 새로운 도구'],
+         [seventhReport,'행사 도중 뜻밖의 부탁을 받는다면'],[eighthReport,'참여하기 전에 맡을 일을 나눌 때'],
+         [sfReport,'참여하기 전에 맡을 일을 나눌 때']]).get(expectedReport);
+        const expected=expectedTitle!==undefined;
+        assert.equal(require('./report-native-mbti-header-view').verified(mbti,expectedReport),expected);
+        assert.equal(mbti.title,expectedTitle??'입력한 성격 유형과 출생 풀이');
+        const detail=page.locator('#detail-mbti_contradiction');
+        const subtitle=detail.locator('.report-chapter-subtitle');
+        assert.equal(await detail.locator('.detail-head h2').textContent(),'사주와 MBTI');
+        assert.equal(await subtitle.count(),expected?1:0);
+        if(expected){
+         stage='mbti-verified-subtitle';
+         assert.equal(await subtitle.textContent(),mbti.title);
+         await revealDetail(subtitle);
+         assert.equal(await subtitle.innerText(),mbti.title);
+         await layout(width+' verified MBTI subtitle');
+        }
+       }
+      }
       // Exact source-owned MBTI projections: all four dimensions are
       // checked here on actual normal, re-opened reports. Other rows stay raw.
       if([sfReport,eighthReport].includes(expectedReport)){
@@ -430,8 +455,8 @@ async function probe(){
        ['money','태어난 달의 아래 글자는 용을, 시간의 아래 글자는 개를 나타내며 전통 관계표에서는 서로 맞서는 배치입니다.'],
        ['career','처음 보는 연습 예제의 원리를 스스로 풀어 말한 뒤 교육자에게 그 이해가 맞는지 확인받을 방법이 있는지를 구별합니다.']
       ]:expectedReport===sixthReport?[
-       ['stress','가령 가족과 저녁 약속을 정해 둔 상태에서 지인의 새로운 부탁이 들어왔다고 해보죠.'],
-       ['stress','반대로 계속할 경우에는 안내문을 준 사람에게 그 한 가지를 물어본 뒤 돌아온 답을 원래 내용과 비교해 이해할 수 있는지를 살핍니다.']
+       ['stress','예를 들어 가족과 저녁에 만나기로 했는데 지인이 같은 시간에 새 부탁을 했다고 해 볼까요.'],
+       ['stress','계속할 경우에는 안내를 준 사람에게 모르는 부분을 물어보고, 받은 답을 원래 설명과 비교해 무엇이 달라졌는지 살펴볼 수 있습니다.']
       ]:expectedReport===fifthReport?[
        ['relationship','태어난 날의 아래 글자는 닭을 나타냅니다. 태어난 해의 아래 글자는 용을 나타냅니다'],
        ['year_2027_money','태어난 때의 금전 풀이에서는 정기적으로 드는 비용을 관리하는 데 주목합니다.']

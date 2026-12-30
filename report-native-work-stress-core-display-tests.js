@@ -86,7 +86,7 @@ function proof(name,q,c,raw,decoded,report){
 function runtime(){
  const window={CHARACTER_ASSETS:{badge:()=>'',hero:()=>'',detail:()=>''},LIVE_REPORT_UI:{input:()=>({mbti:'ISFP'})},REPORT_SHARE:{mount(){},mountFull(){}},addEventListener(){}};
  const document={body:{classList:{add(){}}},getElementById(){return null}},ctx={window,document,console,requestAnimationFrame:fn=>fn()};
- for(const file of ['report-paid-reader-question-domain.js','report-readable-export.js','report-validator.js','report-renderer.js'])vm.runInNewContext(fs.readFileSync(require('path').join(__dirname,file),'utf8'),ctx,{filename:file});
+ for(const file of ['report-paid-reader-question-domain.js','report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-readable-export.js','report-validator.js','report-renderer.js'])vm.runInNewContext(fs.readFileSync(require('path').join(__dirname,file),'utf8'),ctx,{filename:file});
  const reader=window.REPORT_READER_EXPORT,target={innerHTML:'',closest(){return null},querySelector(){return null},querySelectorAll(){return []}};
  const freeze=x=>{if(x&&typeof x==='object'){Object.values(x).forEach(freeze);Object.freeze(x);}return x;};
  function render(report){const snapshot=JSON.stringify(report);freeze(report);const gate=window.REPORT_RENDERER.render(report,target);assert.equal(gate.pass,true,JSON.stringify(gate.errors));assert.equal(gate.customerSaleApproved,false);const exp=reader.build(report);assert.equal(JSON.stringify(report),snapshot);return [target.innerHTML,exp];}

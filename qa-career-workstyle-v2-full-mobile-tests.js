@@ -6,7 +6,7 @@ const {spawnSync}=require('node:child_process');
 const {createHash}=require('node:crypto');
 if(process.env.NODE_ENV!=='test'||Object.keys(process.env).some(k=>/^(?:OPENAI_|REPORT_|TOSS_|PREMIUM_|RENDER(?:_|$))/.test(k)))throw Error('QA_CAREER_FULL_OFFLINE_REQUIRED');
 const read=f=>fs.readFileSync(path.join(__dirname,f),'utf8');
-const source=['report-paid-reader-question-domain.js','report-readable-export.js','report-validator.js','report-renderer.js'].map(read);
+const source=['report-paid-reader-question-domain.js','report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-readable-export.js','report-validator.js','report-renderer.js'].map(read);
 const harness=require('./qa-career-workstyle-v2-full-rehearsal');
 function stubs(win=window){
  win.CHARACTER_ASSETS={badge:()=>'',hero:()=>'',detail:()=>''};

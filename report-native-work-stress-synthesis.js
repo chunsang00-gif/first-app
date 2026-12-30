@@ -19,8 +19,15 @@ function build(q){
  if(!p.calculationInput||!R('report-calculation-integrity').verify(p).pass||!eq(F.build(p.calculationInput,2027),p)||p.calculationInput.decisionContext!=null)return null;
  const m=q.completedReport?.meta,sections=q.completedReport?.sections;
  if(!m||!eq(m.chart,p.chart)||!eq(m.profileBalance,p.profileBalance)||m.readerDecision!==question||m.mbti!==(p.person.mbti||'모름')||m.characterGender!==(p.person.gender||'male')||m.name!==(p.person.name||'')||m.targetYear!==p.targetYear.year||!Array.isArray(sections)||sections.length<3||new Set(sections.map(s=>s.id)).size!==sections.length)return null;
- const id=work?'career':'stress',plan=G.preflight(p),body={stage:'body',facts:p,requestedSections:[id],analysisGuidance:{...G.forRequest([id],p.person.mbti),editorialBlueprint:{[id]:plan[id]}}},c=W.compile(body),tasks=c.task.chapters[id].topics;
- const proofs=work?{growth:tasks.growth.sourceOwnedCareerGrowth}:{trigger:tasks.trigger.sourceOwnedStressConditionalReader,response:tasks.response.sourceOwnedStressConditionalReader};
+ const id=work?'career':'stress',plan=G.preflight(p),body={stage:'body',facts:p,requestedSections:[id],analysisGuidance:{...G.forRequest([id],p.person.mbti),editorialBlueprint:{[id]:plan[id]}}};
+ let c=W.compile(body),tasks=c.task.chapters[id].topics;
+ let proofs=work?{growth:tasks.growth.sourceOwnedCareerGrowth}:{trigger:tasks.trigger.sourceOwnedStressConditionalReader,response:tasks.response.sourceOwnedStressConditionalReader};
+ // Accept the complete exact old or complete exact native delivered pair,
+ // never a mixture. Legacy exact summary behavior is preserved.
+ if(!work&&R('report-native-stress-reader').qualify(body)){
+  const native=W.compile({...body,paidNativeStressReader:true}),nt=native.task.chapters.stress.topics,np={trigger:nt.trigger.sourceOwnedNativeStressReader,response:nt.response.sourceOwnedNativeStressReader};
+  if(Object.entries(np).every(([t,x])=>x&&exactDelivered(q,id,t,x,native.source))){c=native;tasks=nt;proofs=np;}
+ }
  if(Object.entries(proofs).some(([t,x])=>!x||!exactDelivered(q,id,t,x,c.source)))return null;
  const related=R('report-paid-reader-question-domain').locateDelivered(q.completedReport)?.related;
  if(related?.chapterId!==id||related?.topicId!==(work?'growth':'response'))return null;

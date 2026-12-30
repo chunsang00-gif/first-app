@@ -553,6 +553,7 @@ function ordinaryMbtiDifferenceOmitted(prompt){
  return require('node:util').isDeepStrictEqual(plan,expected);
 }
 function compile(prompt){
+ const nativeStress=require('./report-native-stress-reader'),nativeStressScope=nativeStress.enabled(prompt);
  require('./report-paid-mbti-information-judgment-reader').nativeScope(prompt);
  const nativeMbtiComparison=require('./report-native-mbti-comparison'),mbtiComparison=nativeMbtiComparison.enabled(prompt);
  const mbtiDifferenceOmitted=ordinaryMbtiDifferenceOmitted(prompt);
@@ -1275,6 +1276,8 @@ function compile(prompt){
    const h=require('./report-native-annual-header').build(prompt,ch,source,id);
    if(h)ch.sourceOwnedNativeAnnualHeader=h;
   }
+  const mbtiHeader=require('./report-native-mbti-header').build(prompt,task.chapters.mbti_contradiction,source);
+  if(mbtiHeader)task.chapters.mbti_contradiction.sourceOwnedNativeMbtiHeader=mbtiHeader;
   if(mbtiComparison&&!task.chapters.mbti_contradiction?.topics?.agreement?.sourceOwnedNativeMbtiComparisonReader)
    throw Error('NATIVE_MBTI_COMPARISON_PROOF_REQUIRED');
   if(nativeAnnualChange&&!task.chapters.year_2027?.topics?.change?.sourceOwnedNativeAnnualChangeReader)
@@ -1295,8 +1298,11 @@ function compile(prompt){
    for(const [id,topic] of Object.entries(task.chapters.stress.topics)){
     const fixed=stressReader.build(prompt,id,topic,source);
     if(fixed)topic.sourceOwnedStressConditionalReader=fixed;
+    if(nativeStressScope){const proof=nativeStress.build(prompt,id,topic,source);if(proof)topic.sourceOwnedNativeStressReader=proof;}
    }
   }
+  if(nativeStressScope&&!['trigger','response'].every(id=>task.chapters.stress?.topics[id]?.sourceOwnedNativeStressReader))
+   throw Error('NATIVE_STRESS_PROOF_REQUIRED');
   // The only purpose of this batch is Saju core: do not show the writer
   // unrelated roots, clashes, annual events, MBTI or other natal positions
   // that its output schema forbids citing. Keep full calculated facts in the
@@ -1451,7 +1457,7 @@ function schema(prompt,transport){
  if(!ids.length)throw Error('No verified sources for body writing');
  for(const [chapterId,chapter] of Object.entries(result.properties.chapters.properties)){
   if(chapterId==='mbti_contradiction'){
-   const header=require('./report-paid-mbti-information-judgment-reader').header(payload.task.chapters[chapterId]?.topics);
+   const header=require('./report-native-mbti-header').effective(prompt,payload.task.chapters[chapterId],payload.source);
    if(header){chapter.properties.title.enum=[header.title];chapter.properties.keyJudgment.enum=[header.keyJudgment];}
   }
   if(chapterId==='money'){
@@ -2557,9 +2563,18 @@ function schema(prompt,transport){
        s.observedStress!==false||s.diagnosedHealth!==false||
        s.predictedRecovery!==false)
      throw Error('PAID_STRESS_READING_SOURCE_DRIFT');
-    const fixed=require('./report-paid-stress-reader').build(prompt,topic,task,payload.source);
-    if(!require('node:util').isDeepStrictEqual(fixed,task.sourceOwnedStressConditionalReader??null))
+    const legacy=require('./report-paid-stress-reader').build(prompt,topic,task,payload.source);
+    if(!require('node:util').isDeepStrictEqual(legacy,task.sourceOwnedStressConditionalReader??null))
      throw Error('PAID_STRESS_CONDITIONAL_SCHEMA_DRIFT');
+    const native=require('./report-native-stress-reader').enabled(prompt)?require('./report-native-stress-reader').build(prompt,topic,task,payload.source):null;
+    if(!require('node:util').isDeepStrictEqual(native,task.sourceOwnedNativeStressReader??null))throw Error('NATIVE_STRESS_SCHEMA_DRIFT');
+    const fixed=native||legacy;
+    if(native){
+     basis.properties.refs.minItems=2;basis.properties.refs.maxItems=2;
+     // Once both exact source-owned rows qualify, they are required by
+     // this current contract. Do not broaden the old optional schema.
+     chapter.properties.paragraphs.properties[topic]=p;
+    }
     if(fixed){
      p.properties.label.enum=[fixed.label];p.properties.text.enum=[fixed.text];
      basis.properties.refs.items.enum=[...fixed.sourceRefs];
@@ -3120,6 +3135,11 @@ function completeRootSummaryCitation(payload,refs){
 }
 function restoreEvidence(value,prompt){
  const payload=compile(prompt);
+ if(require('./report-native-stress-reader').enabled(prompt)){
+  const paragraphs=value?.chapters?.stress?.paragraphs;
+  if(!paragraphs||!['trigger','response'].every(topic=>Object.hasOwn(paragraphs,topic)&&paragraphs[topic]&&typeof paragraphs[topic]==='object'&&!Array.isArray(paragraphs[topic])))
+   throw Error('NATIVE_STRESS_REQUIRED_ROWS');
+ }
  if(ordinaryMbtiDifferenceOmitted(prompt)){
   const paragraphs=value?.chapters?.mbti_contradiction?.paragraphs;
   if(!paragraphs||!Object.hasOwn(paragraphs,'difference')||paragraphs.difference!==null)
@@ -3140,7 +3160,7 @@ function restoreEvidence(value,prompt){
   const chapter=result.chapters?.[id];
   if(!chapter?.paragraphs)throw Error('AI report service missing grounded chapter');
   if(id==='mbti_contradiction'){
-   const header=require('./report-paid-mbti-information-judgment-reader').header(payload.task.chapters[id]?.topics);
+   const header=require('./report-native-mbti-header').effective(prompt,payload.task.chapters[id],payload.source);
    if(header&&(chapter.title!==header.title||chapter.keyJudgment!==header.keyJudgment))throw Error('AI report service MBTI applied chapter header mismatch');
   }
   if(id==='money'){
@@ -3477,8 +3497,12 @@ function restoreEvidence(value,prompt){
         s.sourceRefs.some(ref=>!allowed.has(ref)||!b.refs.includes(ref))||
         b.condition!==s.computedCondition)
       throw Error('AI report service stress applied condition missing: '+id+':'+topic);
-     const fixed=require('./report-paid-stress-reader').build(prompt,topic,task,payload.source);
-     if(!require('node:util').isDeepStrictEqual(fixed,task.sourceOwnedStressConditionalReader??null)||
+     const legacy=require('./report-paid-stress-reader').build(prompt,topic,task,payload.source);
+     const native=require('./report-native-stress-reader').enabled(prompt)?require('./report-native-stress-reader').build(prompt,topic,task,payload.source):null;
+     const fixed=native||legacy;
+     if(!require('node:util').isDeepStrictEqual(legacy,task.sourceOwnedStressConditionalReader??null)||
+        !require('node:util').isDeepStrictEqual(native,task.sourceOwnedNativeStressReader??null)||
+        (native&&!require('node:util').isDeepStrictEqual(b.refs,native.sourceRefs))||
         (fixed&&(b.refs.length!==fixed.sourceRefs.length||new Set(b.refs).size!==fixed.sourceRefs.length||
           !fixed.sourceRefs.every(ref=>allowed.has(ref)&&b.refs.includes(ref))||p.label!==fixed.label||p.text!==fixed.text||
           b.interpretation!==fixed.interpretation||b.condition!==fixed.condition||b.limit!==fixed.limit)))

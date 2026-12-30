@@ -9,7 +9,7 @@ if(process.env.NODE_ENV!=='test'||Object.keys(process.env).some(k=>/^(?:OPENAI_|
 let deniedFetches=0;
 global.fetch=()=>{deniedFetches++;throw Error('QA_RELATIONSHIP_ANNUAL_NETWORK_DENIED')};
 const read=f=>fs.readFileSync(path.join(__dirname,f),'utf8');
-const source=['report-paid-reader-question-domain.js','report-readable-export.js','report-validator.js','report-renderer.js'].map(read);
+const source=['report-paid-reader-question-domain.js','report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-readable-export.js','report-validator.js','report-renderer.js'].map(read);
 
 function stubs(win=window){
  win.CHARACTER_ASSETS={badge:()=>'',hero:()=>'',detail:()=>''};

@@ -79,9 +79,37 @@ async function whole(){
  let full=0,totalChanged=0;
  const qualify=N.qualify;
  for(const [name,want] of Object.entries(expectedChanges)){
-  const M=require('./qa-authored-'+name+'-full-rehearsal');let before;
-  N.qualify=()=>false;try{before=await M.rehearse();}finally{N.qualify=qualify;}
-  const after=await M.rehearse();assert.equal(before.result.status,'ready');assert.equal(after.result.status,'ready');
+  const M=require('./qa-authored-'+name+'-full-rehearsal'),stress=require('./report-native-stress-reader'),stressQualify=stress.qualify;
+  let before,after;
+  // The historical annual delta predates native stress prose. Combining the
+  // new stress row with a deliberately old annual row creates a duplicate
+  // same-source interpretation that the unchanged production gate rejects.
+  // Keep both old comparison arms in their original private stress scope.
+  if(name==='stress86')stress.qualify=()=>false;
+  try{
+   N.qualify=()=>false;try{before=await M.rehearse();}finally{N.qualify=qualify;}
+   after=await M.rehearse();
+  }finally{stress.qualify=stressQualify;}
+  assert.equal(before.result.status,'ready');assert.equal(after.result.status,'ready');
+  if(name==='stress86'){
+   assert.equal(before.requests[1].stressFlag,undefined);assert.equal(after.requests[1].stressFlag,undefined);
+   const D=require('./report-response-decoder'),W=require('./report-generation-request'),decode=D.decode,batches=[];
+   D.decode=(raw,q)=>{const out=decode(raw,q);if(q.stage==='body'&&q.requestedSections.some(id=>id==='stress'||id==='year_2027_career'))batches.push({q:clone(q),sections:clone(out.sections)});return out;};
+   let current;try{current=await M.rehearse();}finally{D.decode=decode;}
+   assert.equal(current.result.status,'ready');assert.equal(current.actualModelCalls+current.merchantCalls,0);assert.equal(current.saleApproved,false);
+   assert.equal(current.requests[1].stressFlag,true);
+   const s=batches.find(b=>b.q.requestedSections.includes('stress')),a=batches.find(b=>b.q.requestedSections.includes('year_2027_career'));
+   assert.equal(s.q[stress.FLAG],true);stress.assertRows(s.q,W.compile(s.q),s.sections);
+   assert.equal(a.q.paidNativeAnnualDomainReader,true);require('./report-native-annual-header').assertSection(a.q,W.compile(a.q),a.sections,'year_2027_career');
+   const expected=clone(after.result.report),cp=clone(after.checkpoints),ss=expected.sections.find(s=>s.id==='stress'),cs=current.result.report.sections.find(s=>s.id==='stress');
+   for(const topic of ['trigger','response']){
+    const i=ss.bodyTopics.indexOf(topic),proof=W.compile(s.q).task.chapters.stress.topics[topic][stress.KEY];
+    assert.notEqual(ss.body[i],cs.body[i]);assert.equal(cs.body[i],proof.text);ss.body[i]=proof.text;
+    cp.flatMap(b=>b.sections).find(s=>s.id==='stress').body[i]=proof.text;
+   }
+   assert.deepEqual(expected,current.result.report);assert.deepEqual(cp,current.checkpoints);
+   assert.deepEqual(after.result.qa,current.result.qa);assert.deepEqual(after.result.coverage,current.result.coverage);
+  }
   for(const r of [before,after]){assert.equal(r.actualModelCalls,0);assert.equal(r.merchantCalls,0);assert.equal(r.saleApproved,false);}
   assert.equal(before.mockedProviderAttempts,after.mockedProviderAttempts);
   const oldReport=clone(before.result.report),oldCp=clone(before.checkpoints),changed=[];

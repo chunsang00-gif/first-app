@@ -24,6 +24,7 @@ function section(s,hasMbti,report,choiceLinks,gate){
  const projected=window.REPORT_READER_EXPORT?.coreReaderProjection?.(s,report)||s;
  const annualProjection=window.REPORT_READER_EXPORT?.annualDayReaderProjection?.(s,report);
  const mbtiProjections=window.REPORT_READER_EXPORT?.mbtiReaderProjections?.(s,report)||[];
+ const chapterSubtitle=window.REPORT_READER_EXPORT?.verifiedChapterSubtitle?.(s,report,gate)||'';
  const readerProjected=projected!==s;s=projected;
  const topicParagraph=(text,index)=>{
   const projection=annualProjection?.index===index?annualProjection:mbtiProjections.find(p=>p.index===index);
@@ -47,7 +48,7 @@ function section(s,hasMbti,report,choiceLinks,gate){
  const customerQuestionHtml=selfReportedQuestion?
   `<div class="reader-decision-note"><small>내가 직접 입력한 고민</small><p>${esc(selfReportedQuestion)}</p><small>직접 작성한 질문이며, 사주로 알아낸 사실은 아닙니다.</small></div>`:'';
 
- return `<section class="section detail-section ${theme[2]}" id="detail-${esc(s.id)}" data-report-id="${esc(s.id)}"><header class="detail-head"><div><h2>${esc(chapterTitle)}</h2>${readerProjected?`<h3>${esc(s.title)}</h3>`:''}</div>${character?`<div class="detail-symbol" aria-hidden="true">${character}</div>`:''}</header>${customerQuestionHtml}${judgment?paragraph(judgment):''}<div class="detail-copy">${blocks.map(({text,index,freeRecap,repeat})=>freeRecap?`<details class="copy-block free-month-recap" id="topic-${esc(s.id)}-${index}"><summary>기존 무료 설계의 출생월 설명 · 별도 유료 가치로 보지 않음</summary>${topicParagraph(text,index)}</details>`:`<div class="copy-block" id="topic-${esc(s.id)}-${index}">${repeat?`<small class="meta annual-repeat-note">${esc(repeat)}</small>`:''}${topicParagraph(text,index)}</div>`).join('')}</div></section>`;
+ return `<section class="section detail-section ${theme[2]}" id="detail-${esc(s.id)}" data-report-id="${esc(s.id)}"><header class="detail-head"><div><h2>${esc(chapterTitle)}</h2>${readerProjected?`<h3>${esc(s.title)}</h3>`:chapterSubtitle}</div>${character?`<div class="detail-symbol" aria-hidden="true">${character}</div>`:''}</header>${customerQuestionHtml}${judgment?paragraph(judgment):''}<div class="detail-copy">${blocks.map(({text,index,freeRecap,repeat})=>freeRecap?`<details class="copy-block free-month-recap" id="topic-${esc(s.id)}-${index}"><summary>기존 무료 설계의 출생월 설명 · 별도 유료 가치로 보지 않음</summary>${topicParagraph(text,index)}</details>`:`<div class="copy-block" id="topic-${esc(s.id)}-${index}">${repeat?`<small class="meta annual-repeat-note">${esc(repeat)}</small>`:''}${topicParagraph(text,index)}</div>`).join('')}</div></section>`;
 }
 function shareText(report,name,mbti,animal){const section=(report.sections||[]).find(s=>s.id==='saju_core');const core=(window.REPORT_READER_EXPORT?.coreReaderProjection?.(section,report)||section)?.keyJudgment||'';const hasMbti=mbti!=='모름';return `${name}님의 ${hasMbti?'사주 × MBTI':'사주'} 결과\n${hasMbti?mbti+' · ':''}${animal}\n${core}`}
 function restart(){sessionStorage.removeItem('reportJobId');location.href=location.pathname}

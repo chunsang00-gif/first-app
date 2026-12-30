@@ -9,7 +9,7 @@ if(process.env.NODE_ENV!=='test'||Object.keys(process.env).some(k=>/^(?:OPENAI_|
 let deniedFetches=0;
 global.fetch=()=>{deniedFetches++;throw Error('QA_NATIVE_MBTI_COMPARISON_NETWORK_DENIED')};
 const read=f=>fs.readFileSync(path.join(__dirname,f),'utf8');
-const source=['report-paid-reader-question-domain.js','report-readable-export.js','report-validator.js','report-renderer.js'].map(read);
+const source=['report-paid-reader-question-domain.js','report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-readable-export.js','report-validator.js','report-renderer.js'].map(read);
 
 function stubs(win=window){
  win.CHARACTER_ASSETS={badge:()=>'',hero:()=>'',detail:()=>''};
@@ -96,6 +96,13 @@ async function run(){
      const [id,topic]=key.split('.'),oldSection=oldReport.sections.find(s=>s.id===id),section=restored.sections.find(s=>s.id===id);
      const i=section.bodyTopics.indexOf(topic);assert(i>=0);assert.equal(oldSection.bodyTopics.indexOf(topic),i);
      for(const field of ['body','bodyLabels','evidence']){assert.notEqual(section[field][i],oldSection[field][i]);section[field][i]=oldSection[field][i];}
+     // The new native comparison also receives only its exact verified
+     // reader-first header, while baseline keeps the original literal.
+     const view=require('./report-native-mbti-header-view'),copy=require('./report-native-mbti-reader-copy'),m=newReport.meta,role=view.chartRole(m.chart.day[0],m.chart.month[0]),header=copy.headerFor(m.mbti,role);
+     assert(header&&view.verified(newReport.sections.find(s=>s.id===id),newReport));
+     assert.equal(section.title,header.title);assert.equal(section.keyJudgment,header.keyJudgment);
+     assert.equal(oldSection.title,'입력한 성격 유형과 출생 풀이');assert.equal(oldSection.keyJudgment,'직접 입력한 선호와 출생 풀이의 전통적인 뜻은 별개의 자료입니다.');
+     section.title=oldSection.title;section.keyJudgment=oldSection.keyJudgment;
    }
    assert.deepEqual(oldReport.cover,newReport.cover);assert.deepEqual(oldReport.finalJudgment,newReport.finalJudgment);
    assert.deepEqual(newReport.finalJudgment.strengths,['새 방법을 제안할 때는 지금 방식으로 막고 있던 실수부터 살피면 판단에 도움이 됩니다.']);
@@ -117,6 +124,11 @@ async function run(){
   assert(actual.renderer.includes(report.sections.length+'개 장 · 세부 풀이 '+total+'개'));
   assert(actual.offline.includes(report.sections.length+'개 장'));
   assert(actual.renderer.includes(s.body[i])&&actual.offline.includes(s.body[i]));
+  const headerMarkup='<h3 class="report-chapter-subtitle">'+s.title+'</h3>';
+  for(const html of [actual.renderer,actual.offline]){
+   if(legacy)assert(!html.includes(headerMarkup));
+   else assert(html.includes(headerMarkup));
+  }
   assert.match(actual.offline,/Content-Security-Policy/);assert.doesNotMatch(actual.offline,/<script\b/i);
   for(const html of [actual.renderer,actual.offline])assert.doesNotMatch(html,/sourceProofSha256|natal\.hour\.hidden/);
   return {id,report,actual,i,total,legacy,kst};
@@ -285,7 +297,23 @@ async function run(){
        assert(m.scroll<=m.client+1,JSON.stringify({selector,...m}));
       }
      }
-     let normalLines=0,offlineLines=0;await inspectCover('normal');const expectedDisclosure=f.actual.disclosure;assert.equal(await page.locator('.report-value-disclosure').textContent(),expectedDisclosure);
+     async function inspectChapterSubtitle(kind){
+      const section=f.report.sections.find(s=>s.id==='mbti_contradiction'),index=f.report.sections.indexOf(section);
+      const chapter=page.locator(kind==='normal'?'#detail-mbti_contradiction':'#part-'+(index+1));
+      const headline=chapter.locator(kind==='normal'?'.detail-head h2':':scope > h2');
+      assert.equal(await headline.textContent(),'사주와 MBTI');
+      const h=chapter.locator('.report-chapter-subtitle');
+      assert.equal(await h.count(),f.legacy?0:1);
+      if(!f.legacy){
+       if(kind==='normal')await chapter.scrollIntoViewIfNeeded();
+       await h.scrollIntoViewIfNeeded();await h.waitFor({state:'visible'});
+       assert.equal(await h.textContent(),section.title);
+       await page.waitForFunction(({id,kind,text})=>{const parent=document.querySelector(id),e=parent?.querySelector('.report-chapter-subtitle');if(!e)return false;const b=e.getBoundingClientRect();return e.innerText===text&&b.width>0&&b.height>0&&b.top<innerHeight&&b.bottom>0;},{id:kind==='normal'?'#detail-mbti_contradiction':'#part-'+(index+1),kind,text:section.title});
+       const m=await h.evaluate(e=>{const b=e.getBoundingClientRect(),s=getComputedStyle(e);return {left:b.left,right:b.right,height:b.height,width:b.width,font:parseFloat(s.fontSize),line:parseFloat(s.lineHeight),scroll:e.scrollWidth,client:e.clientWidth};});
+       assert(m.left>=0&&m.right<=width+1&&m.height>0&&m.width>0&&m.scroll<=m.client+1&&m.font>=15&&(!Number.isFinite(m.line)?m.height>=m.font:m.line>=m.font*1.15),JSON.stringify(m));
+      }
+     }
+     let normalLines=0,offlineLines=0;await inspectCover('normal');await inspectChapterSubtitle('normal');const expectedDisclosure=f.actual.disclosure;assert.equal(await page.locator('.report-value-disclosure').textContent(),expectedDisclosure);
      for(const s of f.report.sections){
       assert.equal(await page.locator('#detail-'+s.id+' .copy-block').count(),s.body.length);
       for(const [j,body] of s.body.entries()){
@@ -296,7 +324,7 @@ async function run(){
      }
      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
      if(full){await inspectSummary('.final-card');await inspectRecap('normal');}
-     await page.setContent(result.html);await inspectCover('offline');assert.equal(await page.locator('.report-value-disclosure').textContent(),expectedDisclosure);
+     await page.setContent(result.html);await inspectCover('offline');await inspectChapterSubtitle('offline');assert.equal(await page.locator('.report-value-disclosure').textContent(),expectedDisclosure);
      for(const [k,s] of f.report.sections.entries()){
       assert.equal(await page.locator('article#part-'+(k+1)+' section.topic').count(),s.body.length);
       for(const [j,body] of s.body.entries()){

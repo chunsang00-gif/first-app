@@ -9,7 +9,7 @@ function runtime(full=false){
  REPORT_SHARE:{mount(){},mountFull(){}},addEventListener(){}};
  const document={body:{classList:{add(){}}},getElementById(){return null}};
  const ctx={window,document,console,requestAnimationFrame:fn=>fn()};
- for(const file of ['report-paid-reader-question-domain.js','report-readable-export.js',...(full?['report-validator.js']:[]),'report-renderer.js'])
+ for(const file of ['report-paid-reader-question-domain.js','report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-readable-export.js',...(full?['report-validator.js']:[]),'report-renderer.js'])
   vm.runInNewContext(fs.readFileSync(file,'utf8'),ctx,{filename:file});
  const reader=window.REPORT_READER_EXPORT;
  const target={innerHTML:'',closest(){return null},querySelector(){return null},querySelectorAll(){return []}};

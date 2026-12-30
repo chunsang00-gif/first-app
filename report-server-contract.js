@@ -275,6 +275,8 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
   throw Error('NATIVE_BUYER_WRITER_NOT_GENERATION_OPTION');
  if(options!=null&&['paidNativeEarningReader','paidNativeWorkstyleReader'].some(k=>k in Object(options)))
   throw Error('NATIVE_DOMAIN_WRITER_NOT_GENERATION_OPTION');
+ if(options!=null&&'paidNativeStressReader' in Object(options))
+  throw Error('NATIVE_STRESS_WRITER_NOT_GENERATION_OPTION');
  if(options!=null&&'paidNativeMbtiDifferenceOmission' in Object(options))
   throw Error('NATIVE_MBTI_DIFFERENCE_OMISSION_NOT_GENERATION_OPTION');
  if(options!=null&&'paidNativeMbtiComparisonReader' in Object(options))
@@ -623,6 +625,7 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
   }).join('; ')+' / 해석: '+proof.interpretation+' / 조건: '+proof.condition+' / 한계: '+proof.limit;
   if(!eq(section.evidence?.filter(x=>typeof x==='string'&&x.startsWith('agreement: ')),[evidence]))
    throw Error('NATIVE_MBTI_COMPARISON_CHECKPOINT_ROW_DRIFT');
+  require('./report-native-mbti-header').assertSection(req,compiled,sections);
  };
  // Current checkpoints for source-owned money/work rows must be exact as
  // well: an otherwise fluent label or text edit is not a verified result.
@@ -769,6 +772,25 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
   }
   if(hold&&!originalRows)throw Error('NATIVE_FIXED_CHECKPOINT_HOLD_UNVERIFIED');
  };
+ // Native stress prose is a single paired proof, not two independent
+ // optional upgrades. Only the actual ordinary enforced customer scope
+ // may select it, in the existing sole or MBTI+stress group.
+ const isNativeStressGroup=ids=>JSON.stringify(ids)==='["stress"]'||JSON.stringify(ids)==='["mbti_contradiction","stress"]';
+ const stressScopeRequest=ids=>({
+  stage:'body',facts:packet,requestedSections:ids,
+  analysisGuidance:{...analysisGuidance.forRequest(ids,packet.person?.mbti),editorialBlueprint:Object.fromEntries(ids.map(id=>[id,editorialBlueprint[id]]))}
+ });
+ const qualifyNativeStress=req=>{
+  if(!isNativeStressGroup(req.requestedSections))return req;
+  return require('./report-native-stress-reader').qualify(req)?{...req,paidNativeStressReader:true}:req;
+ };
+ const assertNativeStressRows=(req,sections)=>{
+  if(!req||!Object.hasOwn(req,'paidNativeStressReader'))return;
+  const h=require('./report-native-stress-reader');
+  if(!h.enabled(req))throw Error('NATIVE_STRESS_CHECKPOINT_SCOPE');
+  const c=require('./report-generation-request').compile(req);
+  h.assertRows(req,c,sections);
+ };
  // Resume is opt-in. Only a contiguous prefix of the current generation plan
  // may be reused; every cached section must pass the same structural checks.
  if(!Array.isArray(resumeBatches)||resumeBatches.length>groups.length)throw Error('Invalid QA resume batch count');
@@ -793,6 +815,8 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
    if(JSON.stringify(ids)==='["mbti_contradiction"]'&&require('./report-native-mbti-comparison').qualify(req))
     assertNativeMbtiComparisonRow({...req,paidNativeMbtiComparisonReader:true},verified.sections);
   }
+  if(wholeNatal&&options.enforceBuyerRoute===true&&isNativeStressGroup(ids))
+   assertNativeStressRows(qualifyNativeStress(stressScopeRequest(ids)),verified.sections);
   if(wholeNatal&&ids.some(id=>id==='money'||id==='career')){
    const req=qualifyNativeDomain({stage:'body',facts:packet,requestedSections:ids,paidCompactDomainContext:true,
     analysisGuidance:{...analysisGuidance.forRequest(ids,packet.person?.mbti),editorialBlueprint:Object.fromEntries(ids.map(id=>[id,editorialBlueprint[id]]))}});
@@ -1007,6 +1031,8 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
    bodyRequest=require('./report-instruction-audit').assert(qualifyNativeRelationship(bodyRequest));
   if(wholeNatal&&JSON.stringify(ids)==='["mbti_contradiction"]'&&require('./report-native-mbti-comparison').qualify(bodyRequest))
    bodyRequest=require('./report-instruction-audit').assert({...bodyRequest,paidNativeMbtiComparisonReader:true});
+  if(wholeNatal&&options.enforceBuyerRoute===true&&isNativeStressGroup(ids))
+   bodyRequest=require('./report-instruction-audit').assert(qualifyNativeStress(bodyRequest));
   const nativeScope=wholeNatal&&ids.some(id=>id==="career"||id==="relationship");
   const nativeRequest=nativeScope?structuredClone(bodyRequest):null;
   const concreteRequest=bodyRequest.paidNativeBuyerSpending===true||bodyRequest.paidNativeEarningReader===true||bodyRequest.paidNativeWorkstyleReader===true||bodyRequest.paidNativeRelationshipPairReader===true
@@ -1015,12 +1041,14 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
   const mbtiComparisonRequest=bodyRequest.paidNativeMbtiComparisonReader===true?structuredClone(bodyRequest):null;
   const mbtiOmissionRequest=ordinaryMbtiOmission&&ids.includes('mbti_contradiction')?structuredClone(bodyRequest):null;
   const additionalRequest=bodyRequest.paidNativeRelationshipPairReader===true||bodyRequest.paidNativeRelationshipExpressionReader===true||bodyRequest.paidNativeAnnualDomainReader===true?structuredClone(bodyRequest):null;
+  const stressRequest=bodyRequest.paidNativeStressReader===true?structuredClone(bodyRequest):null;
   const modelResult=await callModel(bodyRequest);
   let result=validateBatch(enforceAnnualEvidenceLimits(modelResult,editorialBlueprint,packet),ids);
   assertBatchFactual(result,ids);
   assertNativeAnnualRow(annualRequest,result.sections);
   assertNativeMbtiDifferenceOmitted(mbtiOmissionRequest,result.sections);
   assertNativeMbtiComparisonRow(mbtiComparisonRequest,result.sections);
+  assertNativeStressRows(stressRequest,result.sections);
   assertNativeDomainRows(concreteRequest,result.sections);
   assertCanonicalAdditionalRows(additionalRequest,result.sections);
   if(wholeNatal){
@@ -1052,6 +1080,8 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
   // or its exact source-owned career chapter header.
   assertNativeDomainRows(concreteRequest,result.sections);
   assertNativeAnnualRow(annualRequest,result.sections);
+  assertNativeMbtiComparisonRow(mbtiComparisonRequest,result.sections);
+  assertNativeStressRows(stressRequest,result.sections);
   assertCanonicalAdditionalRows(additionalRequest,result.sections);
   priorSections.push(...result.sections.map(s=>({id:s.id,keyJudgment:s.keyJudgment,bodyLabels:s.bodyLabels,bodyTopics:s.bodyTopics,topicConclusions:s.body.slice(),evidence:s.evidence.slice()})));
   await onValidatedBatch({ids:ids.slice(),sections:result.sections,completedSections:priorSections.length,...(batchNativeHold?{nativeReaderAdaptation:batchNativeHold}:{})});

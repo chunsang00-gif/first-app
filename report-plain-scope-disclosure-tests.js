@@ -19,7 +19,7 @@ const copy=[
 function render(report){
  const window={addEventListener(){},CHARACTER_ASSETS:{badge:()=>'',hero:()=>'',detail:()=>''},LIVE_REPORT_UI:{input:()=>({mbti:'ISFP'})},REPORT_SHARE:{mount(){},mountFull(){}}};
  const c=vm.createContext({window,document:{body:{classList:{add(){}}},getElementById(){return null}},console,requestAnimationFrame:f=>f()});
- for(const f of ['report-paid-reader-question-domain.js','report-readable-export.js','report-validator.js','report-renderer.js'])vm.runInContext(read(f),c);
+ for(const f of ['report-paid-reader-question-domain.js','report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-readable-export.js','report-validator.js','report-renderer.js'])vm.runInContext(read(f),c);
  const target={innerHTML:'',closest(){return null},querySelector(){return null},querySelectorAll(){return []}};
  const before=JSON.stringify(report),gate=window.REPORT_RENDERER.render(report,target),offline=window.REPORT_READER_EXPORT.build(report);
  assert.equal(JSON.stringify(report),before);

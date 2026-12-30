@@ -26,7 +26,20 @@ function alter(dest,src){
   const expected=structuredClone(old.result.report),cps=structuredClone(old.checkpoints),r=now.result.report,batch=now.requests.find(x=>x.q.requestedSections.includes(ID)),oldBatch=old.requests.find(x=>x.q.requestedSections.includes(ID));
   assert.equal(batch.q[MARK],true);assert.equal(oldBatch.q[MARK],undefined);assert.equal(batch.q.paidNativeMbtiDimensions,true);
   const proof=batch.p.task.chapters[ID].topics[T][KEY],raw=batch.raw.chapters[ID].paragraphs[T];assert(proof);assert.deepEqual(raw.basis.refs,proof.sourceRefs);assert.deepEqual(proof.sourceRefs,['person.mbti','natal.month.stem']);assert.equal(proof.additionalPaidTopic,false);
-  alter(expected,r);alter(cps.find(x=>x.ids.includes(ID)),r);
+  // Only the source-owned ordinary anchor can change its chapter header.
+  const h=require('./report-native-mbti-header'),task=batch.p.task.chapters[ID],header=task[h.marker],oldTask=oldBatch.p.task.chapters[ID];
+  assert.equal(oldTask[h.marker],undefined);assert.deepEqual(h.build(batch.q,task,batch.p.source),header);
+  assert.deepEqual(header.priorHeader,{title:'입력한 성격 유형과 출생 풀이',keyJudgment:'직접 입력한 선호와 출생 풀이의 전통적인 뜻은 별개의 자료입니다.'});
+  assert.deepEqual(header.sourceRefs,['person.mbti','natal.month.stem']);assert.equal(header.additionalPaidTopic,false);assert.equal(header.observedBehavior,false);assert.equal(header.sajuAgreementVerified,false);
+  const resolved=require('./report-native-mbti-reader-copy').headerFor(proof.inputType,proof.monthRole);
+  const oldSection=expected.sections.find(x=>x.id===ID),nowSection=r.sections.find(x=>x.id===ID),oldCP=cps.find(x=>x.ids.includes(ID));
+  for(const k of ['title','keyJudgment']){
+   assert.equal(oldSection[k],header.priorHeader[k]);assert.equal(oldCP.sections.find(x=>x.id===ID)[k],header.priorHeader[k]);
+   assert.equal(nowSection[k],resolved[k]);assert.equal(nowSection[k],header[k]);assert.notEqual(nowSection[k],oldSection[k]);
+   assert.deepEqual(batch.s.properties.chapters.properties[ID].properties[k].enum,[resolved[k]]);
+   assert.equal(batch.raw.chapters[ID][k],resolved[k]);oldSection[k]=resolved[k];oldCP.sections.find(x=>x.id===ID)[k]=resolved[k];
+  }
+  alter(expected,r);alter(oldCP,r);
   const s=r.sections.find(x=>x.id===ID),i=s.bodyTopics.indexOf(T);
   assert.equal(s.body[i],proof.text);assert.equal(s.bodyLabels[i],proof.label);assert.deepEqual(usedPaths(s,T),proof.sourceRefs);
   for(const mutate of [v=>v.text+='!',v=>v.label+='!',v=>v.basis.interpretation+='!',v=>v.basis.condition+='!',v=>v.basis.limit+='!',v=>v.basis.refs.reverse(),v=>v.basis.refs.push(v.basis.refs[0])]){
