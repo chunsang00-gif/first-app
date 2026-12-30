@@ -422,7 +422,26 @@ function editorialGoalFor(prompt){
    (prompt.paidCoreDepthV2===true?' 개발용 첫 장의 temperament에는 출생 해·날·시간의 별도 계산 출처가 검증된 경우에만 추가된다. 출생월 중심 strength에서 알 수 없는 관계가 실제로 확인될 때, 그 관계로 무엇이 달라지는지 먼저 설명한다. 근거마다 배움·재물·규칙 같은 상징을 나열하거나 직업·생활 일반 조언으로 분량을 채우지 않는다. 일부 계산 사실만으로 해석 우선순위나 인생의 결과를 확정하지 않는다. readerContrast가 있을 때에는 해당 독립 출처에서 비롯된 두 상황 조건이 어떻게 달라지는지, 왜 기본 출생월 풀이만으로 알 수 없는지를 한 장면으로 설명한다. 사주를 개인의 실제 성격이나 미래로 확정하지 않고 전통적인 해석의 가정 조건을 비교한다. 출생 해·날·시간의 관계가 서로 맞물리는 경우에도 글자만 나열하지 말고 한 조건이 빠진 상황을 비교한다. readerContrast와 readerAlternative, readerClassicalScope 모두 없거나 별도 근거를 이해하기 쉬운 조건부 풀이로 연결할 수 없다면 temperament는 null이다. readerAlternative에서는 출생 해 또는 시간의 다른 겉글자 분류만 비교하고 정확한 속글자 일치를 주장하지 않는다.':'');
  return original;
 }
+// This marker is deliberately unavailable to production, provider calls,
+// and ordinary requests. Existing no-marker compilation is untouched.
+function workstyleReaderPreview(prompt){
+ if(!prompt||!Object.hasOwn(prompt,'qaWorkstyleReaderPreview'))return false;
+ if(prompt.qaWorkstyleReaderPreview!=='workstyle-reader-v2'||
+    process.env.NODE_ENV!=='test'||Object.keys(process.env).some(key=>
+     key==='RENDER'||key.startsWith('RENDER_')||
+     /^(?:OPENAI|AZURE_OPENAI|ANTHROPIC|GOOGLE_API|GEMINI|AI_PROVIDER|LLM_PROVIDER)(?:_|$)/.test(key)||
+     key==='REPORT_MODEL_URL'||key==='REPORT_MODEL_KEY')||
+    prompt.stage!=='body'||JSON.stringify(prompt.requestedSections)!=='["career"]'||
+    prompt.qaPressureBuyerRoutePreview===true||prompt.paidCoreDepthV2===true||
+    prompt.qaNatalDepthPreview===true||prompt.qaAdditiveDepthPreview===true||
+    prompt.qaOfflineEditorialResearchPreview===true||
+    !prompt.facts?.calculationInput||
+    !require('./report-calculation-integrity').verify(prompt.facts).pass)
+  throw Error('QA_WORKSTYLE_READER_V2_SCOPE_UNVERIFIED');
+ return true;
+}
 function compile(prompt){
+ const workstylePreview=workstyleReaderPreview(prompt);
  if(prompt?.qaPressureBuyerRoutePreview===true)
   require('./report-qa-pressure-buyer-route').enabled(prompt);
  if(prompt?.paidCoreDepthV2===true&&
@@ -792,6 +811,10 @@ function compile(prompt){
     const thesis=bridge.build({chapterId,topicId,topic,packet:prompt.facts});
     if(thesis){
      topic.sourceOwnedInterpretiveThesis=thesis;
+     if(workstylePreview&&chapterId==='career'&&topicId==='workstyle'){
+      const candidate=require('./report-career-workstyle-reader-v2').build(prompt.facts,topic,source);
+      if(candidate)topic.qaWorkstyleReaderV2=candidate;
+     }
      if(chapterId==='career'&&topicId==='teamwork'){
       const handover=require('./report-paid-career-teamwork-reader').build(prompt.facts,topic,source);
       if(handover)topic.sourceOwnedTeamworkHandover=handover;
@@ -1812,6 +1835,21 @@ function schema(prompt,transport){
       '선택이 되는 이유를 짧고 자연스러운 하나의 해석으로 설명한다. '+
       '같은 금전/보상 장면을 복사하거나 실제 직무 능력을 추정하지 않는다. '+
       'basis.condition은 원래 계산 근거로 남기되 긴 고정 문자열을 본문에 복사하지 않는다.';
+     if(task.qaWorkstyleReaderV2){
+      const fixed=task.qaWorkstyleReaderV2;
+      const fresh=require('./report-career-workstyle-reader-v2').build(prompt.facts,task,payload.source);
+      if(chapterId!=='career'||topic!=='workstyle'||limited||
+         !workstyleReaderPreview(prompt)||!require('node:util').isDeepStrictEqual(fixed,fresh)||
+         fixed.kind!=='verified-career-workstyle-reader-v2'||
+         fixed.condition!==careerCondition.computedCondition||
+         !fixed.sourceRefs.every(ref=>permitted.includes(ref)))
+       throw Error('QA_WORKSTYLE_READER_V2_SCHEMA_DRIFT');
+      p.properties.label.enum=[fixed.label];p.properties.text.enum=[fixed.text];
+      basis.properties.refs.items.enum=[...fixed.sourceRefs];
+      basis.properties.refs.minItems=fixed.sourceRefs.length;
+      basis.properties.refs.maxItems=fixed.sourceRefs.length;
+      for(const k of ['interpretation','condition','limit'])basis.properties[k].enum=[fixed[k]];
+     }
     }
     const relationReading=thesis.relationshipClosenessCondition;
     if(relationReading){
@@ -2902,11 +2940,22 @@ function restoreEvidence(value,prompt){
         !expected.sourceRefs.every(ref=>allowed.has(ref)&&b.refs.includes(ref))||
         b.condition!==expected.computedCondition)
       throw Error('AI report service workstyle source-specific condition missing: '+id+':'+topic);
-     const reading=require('./report-paid-domain-reader-substance').composeWorkMethodReading(owned,b.refs);
-     if(reading){
-      p.label=reading.label;
-      p.text=reading.text;
-      b.interpretation=reading.interpretation;
+     const fixed=task.qaWorkstyleReaderV2;
+     if(fixed){
+      const fresh=require('./report-career-workstyle-reader-v2').build(prompt.facts,task,payload.source);
+      if(!workstyleReaderPreview(prompt)||!require('node:util').isDeepStrictEqual(fixed,fresh)||
+         fixed.kind!=='verified-career-workstyle-reader-v2'||
+         !require('node:util').isDeepStrictEqual(b.refs,fixed.sourceRefs)||
+         p.label!==fixed.label||p.text!==fixed.text||
+         b.interpretation!==fixed.interpretation||b.condition!==fixed.condition||b.limit!==fixed.limit)
+       throw Error('QA_WORKSTYLE_READER_V2_RESPONSE_MISMATCH');
+     }else{
+      const reading=require('./report-paid-domain-reader-substance').composeWorkMethodReading(owned,b.refs);
+      if(reading){
+       p.label=reading.label;
+       p.text=reading.text;
+       b.interpretation=reading.interpretation;
+      }
      }
     }
     if(owned?.relationshipClosenessCondition){
@@ -3383,4 +3432,4 @@ function restoreEvidence(value,prompt){
  }
  return result;
 }
-module.exports={policy,policyFor,editorialGoalFor,scopedAnalysisGoal,compile,schema,restoreEvidence,allowedRefs,completeRootSummaryCitation};
+module.exports={workstyleReaderPreview,policy,policyFor,editorialGoalFor,scopedAnalysisGoal,compile,schema,restoreEvidence,allowedRefs,completeRootSummaryCitation};

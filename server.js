@@ -66,6 +66,8 @@ function mime(file){return file.endsWith('.webp')?'image/webp':file.endsWith('.p
 function staticHeaders(type){return {'content-type':type,'x-content-type-options':'nosniff','referrer-policy':'no-referrer','x-frame-options':'DENY','permissions-policy':'geolocation=(), camera=(), microphone=()'}}
 function responseText(x){if(typeof x?.output_text==='string'&&x.output_text.trim())return x.output_text;const fragments=[];for(const item of x?.output||[])for(const c of item?.content||[])if(c?.type==='output_text'&&typeof c.text==='string')fragments.push(c.text);return fragments.join('')}
 async function callOpenAI(prompt,onProviderResponse=null){
+ if(prompt!=null&&'qaWorkstyleReaderPreview' in Object(prompt))
+  throw Error('QA_WORKSTYLE_READER_PREVIEW_NEVER_BILLABLE');
  if(prompt?.qaPressureBuyerRoutePreview===true)
   throw Error('QA_PRESSURE_BUYER_ROUTE_NEVER_BILLABLE');
  // Offline editorial research can be compiled and audited, but never sent
@@ -112,7 +114,10 @@ try{value=JSON.parse(text)}catch{
 // model request; old response-only observers keep working unchanged.
 if(onProviderResponse)await onProviderResponse(value,{usage:x.usage||null,model});
 return require('./report-response-decoder').decode(value,prompt)}
-async function callModel(prompt,onProviderResponse=null){if(process.env.REPORT_MODEL_URL){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),MODEL_TIMEOUT_MS);let r,raw;try{try{r=await fetch(process.env.REPORT_MODEL_URL,{method:'POST',signal:controller.signal,headers:{'content-type':'application/json',...(process.env.REPORT_MODEL_KEY?{'authorization':`Bearer ${process.env.REPORT_MODEL_KEY}`}:{})},body:JSON.stringify(prompt)});}catch(e){if(e?.name==='AbortError')throw Error('AI report service timed out');throw Error('AI report service request failed')}if(!r.ok)throw Error(`AI report service error (${r.status})`);
+async function callModel(prompt,onProviderResponse=null){
+ if(prompt!=null&&'qaWorkstyleReaderPreview' in Object(prompt))
+  throw Error('QA_WORKSTYLE_READER_PREVIEW_NEVER_BILLABLE');
+if(process.env.REPORT_MODEL_URL){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),MODEL_TIMEOUT_MS);let r,raw;try{try{r=await fetch(process.env.REPORT_MODEL_URL,{method:'POST',signal:controller.signal,headers:{'content-type':'application/json',...(process.env.REPORT_MODEL_KEY?{'authorization':`Bearer ${process.env.REPORT_MODEL_KEY}`}:{})},body:JSON.stringify(prompt)});}catch(e){if(e?.name==='AbortError')throw Error('AI report service timed out');throw Error('AI report service request failed')}if(!r.ok)throw Error(`AI report service error (${r.status})`);
 raw=await r.text();}catch(e){if(controller.signal.aborted)throw Error('AI report service timed out');throw e}finally{clearTimeout(timer)}
 
 if(!raw){if(onProviderResponse)await onProviderResponse({status:'empty_output'});

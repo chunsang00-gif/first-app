@@ -267,7 +267,27 @@ function inspect(prompt,payload,schema){
       note('annual-primary-repeat-source-or-enums-drift');
     }
    }
-   const expectedWireRefs=hour?.sourceRefs||triad?.sourceRefs||career?.sourceRefs||handover?.sourceRefs||stress?.sourceRefs||storage?.sourceRefs||growth?.sourceRefs||expression?.sourceRefs||recap?.basis?.refs||[...refs];
+   // The test-only workstyle reader must cite its exact two re-derived
+   // source roles, not the broader eligible writing-source list.
+   let workstyle=null;
+   if(directive.qaWorkstyleReaderV2||
+      (id==='career'&&topic==='workstyle'&&Object.hasOwn(prompt,'qaWorkstyleReaderPreview'))){
+    try{
+     if(id!=='career'||topic!=='workstyle'||!writer.workstyleReaderPreview(prompt))
+      throw Error('workstyle-preview-scope');
+     workstyle=directive.sourceOwnedInterpretiveThesis?
+      require('./report-career-workstyle-reader-v2').build(prompt.facts,directive,payload.source):null;
+     const exact=(field,value)=>JSON.stringify(field?.enum)===JSON.stringify([value]);
+     if(!require('node:util').isDeepStrictEqual(workstyle,directive.qaWorkstyleReaderV2??null)||
+        (workstyle&&(workstyle.sourceRefs.length!==2||!workstyle.sourceRefs.every(ref=>refs.has(ref))||
+         basis.refs?.minItems!==2||basis.refs?.maxItems!==2||
+         !exact(leaf.properties?.label,workstyle.label)||!exact(leaf.properties?.text,workstyle.text)||
+         !exact(basis.interpretation,workstyle.interpretation)||!exact(basis.condition,workstyle.condition)||
+         !exact(basis.limit,workstyle.limit))))
+      note('workstyle-v2-reader-source-or-enums-drift');
+    }catch{note('workstyle-v2-reader-scope-unverified');}
+   }
+   const expectedWireRefs=workstyle?.sourceRefs||hour?.sourceRefs||triad?.sourceRefs||career?.sourceRefs||handover?.sourceRefs||stress?.sourceRefs||storage?.sourceRefs||growth?.sourceRefs||expression?.sourceRefs||recap?.basis?.refs||[...refs];
    if(hour&&(hour.kind!=='buyer-choice-hour-symbolic-extension-v1'||
       hour.distinctFromFreeVisibleNatal!==true||
       expectedWireRefs.length!==2||

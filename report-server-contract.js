@@ -269,6 +269,10 @@ function enforceAnnualEvidenceLimits(result,plans,packet){
  })};
 }
 async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{},resumeBatches=[],options={}){
+ // The offline test-only career compiler marker is not a generation mode.
+ // Refuse it before reading checkpoints, calculating a chart or calling any callback.
+ if(options!=null&&'qaWorkstyleReaderPreview' in Object(options))
+  throw Error('QA_WORKSTYLE_READER_PREVIEW_NOT_GENERATION_OPTION');
  const packet=facts.build(input,2027);
  if(packet.status!=='ready')return {status:'blocked',packet};
  const calculationIntegrity=require('./report-calculation-integrity').verify(packet);
