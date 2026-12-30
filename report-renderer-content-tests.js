@@ -63,7 +63,7 @@ function run(mbti,readerDecision,withCareer=false,withoutDecision=false,includeF
   sections.find(s=>s.id==='mbti_contradiction').bodyTopics=['agreement'];
  }
  const sandbox={window,document,console,requestAnimationFrame:fn=>fn()};
- for(const file of ['report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-readable-export.js'])vm.runInNewContext(fs.readFileSync(path.join(__dirname,file),'utf8'),sandbox);
+ for(const file of ['report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-native-mbti-money-context-view.js','report-readable-export.js'])vm.runInNewContext(fs.readFileSync(path.join(__dirname,file),'utf8'),sandbox);
 
  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'report-paid-reader-question-domain.js'),'utf8'),sandbox,{filename:'report-paid-reader-question-domain.js'});
  vm.runInNewContext(source,sandbox,{filename:'report-renderer.js'});

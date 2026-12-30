@@ -29,6 +29,32 @@ function inspect(prompt,payload,schema){
   for(const [id,ch] of Object.entries(payload.task?.chapters||{}))
    if(Object.values(ch?.topics||{}).some(t=>h.KEY in t&&(!active||id!=='stress'||!Object.hasOwn(t,h.KEY))))return ['native-stress-unmarked-forgery'];
  }catch{return ['native-stress-scope-drift'];}
+ // Independent exact ordinary scope and source task comparison. A caller
+ // cannot remove the buyer route or swap an old role to a new reader.
+ try{
+  const marked='paidNativeNonbuyerMoneyReader' in prompt;
+  const h=marked?require('./report-native-nonbuyer-money-reader'):null;
+  if(marked){
+   if(!h.enabled(prompt)||!eq(writer.compile(prompt)?.task?.chapters?.money,payload.task?.chapters?.money))
+    return ['native-nonbuyer-money-canonical-task-drift'];
+  }
+  for(const [id,ch] of Object.entries(payload.task?.chapters||{}))for(const [topic,t] of Object.entries(ch?.topics||{}))
+   for(const [target,key] of [['spending','sourceOwnedNativeNonbuyerSpendingReader'],['risk','sourceOwnedNativeStorageRiskReader']])
+    if(key in t&&(!marked||id!=='money'||topic!==target||!Object.hasOwn(t,key)))return ['native-nonbuyer-money-scope-unverified'];
+ }catch{return ['native-nonbuyer-money-scope-unverified'];}
+ try{
+  const marked='paidNativeRelationshipSingletonReader' in prompt;
+  const h=marked?require('./report-native-relationship-singleton-reader'):null;
+  if(marked){
+   if(!h.enabled(prompt))return ['native-relationship-singleton-scope-unverified'];
+   const ch=payload.task?.chapters?.relationship,canonical=writer.compile(prompt)?.task?.chapters?.relationship,proof=h.build(prompt,ch,payload.source);
+   const fields=schema.properties?.chapters?.properties?.relationship?.properties;
+   if(!proof||!eq(ch,canonical)||!Object.hasOwn(ch,h.KEY)||!eq(proof,ch[h.KEY])||!eq(fields?.title?.enum,[proof.title])||!eq(fields?.keyJudgment?.enum,[proof.keyJudgment]))
+    return ['native-relationship-singleton-canonical-task-drift'];
+  }
+  if(Object.entries(payload.task?.chapters||{}).some(([id,ch])=>'sourceOwnedNativeRelationshipSingletonReader'in ch&&(!marked||id!=='relationship'||!Object.hasOwn(ch,'sourceOwnedNativeRelationshipSingletonReader'))))
+   return ['native-relationship-singleton-scope-unverified'];
+ }catch{return ['native-relationship-singleton-scope-unverified'];}
  try{require('./report-paid-mbti-information-judgment-reader').nativeScope(prompt);}catch{return ['paid-native-mbti-dimensions-scope-mismatch'];}
  try{
   if(require('./report-native-mbti-comparison').enabled(prompt)){
@@ -281,6 +307,24 @@ function inspect(prompt,payload,schema){
    }
    const refs=writer.allowedRefs(payload,directive,id,topic);
    const available=basis.refs?.items?.enum||[];
+   let nativeExtra=null;
+   try{
+    nativeExtra=writer.nativeAdditionalRow(prompt,payload,id,topic,[...refs]);
+    if(nativeExtra){
+     const canonical=require('./report-fact-bindings').build(prompt.facts),exact=(f,v)=>eq(f?.enum,[v]);
+     if(!nativeExtra.sourceRefs.every(ref=>refs.has(ref)&&(
+        ref==='facts.natalBranchRelations'?eq(payload.source?.[ref],prompt.facts.facts.natalBranchRelations):
+        ref==='facts.natalClashes'?eq(payload.source?.[ref],prompt.facts.facts.natalClashes):
+        canonical.some(r=>r.id===ref)&&eq(payload.source?.[ref],canonical.find(r=>r.id===ref))))||
+       (task.anchor===topic?(slot.type!=='object'||Object.hasOwn(slot,'anyOf')):
+        (!Array.isArray(slot.anyOf)||slot.anyOf.length!==2||!slot.anyOf.some(x=>x.type==='null')||!slot.anyOf.some(x=>x.type==='object')))||
+       basis.refs?.minItems!==nativeExtra.sourceRefs.length||basis.refs?.maxItems!==nativeExtra.sourceRefs.length||
+       !exact(leaf.properties?.label,nativeExtra.label)||!exact(leaf.properties?.text,nativeExtra.text)||
+       !exact(basis.interpretation,nativeExtra.interpretation)||!exact(basis.condition,nativeExtra.condition)||!exact(basis.limit,nativeExtra.limit))
+      note('native-additional-reader-source-or-enums-drift:'+id+'/'+topic);
+    }
+   }catch{note('native-additional-reader-scope-unverified:'+id+'/'+topic);}
+
    let nativeExtension=null;
    for(const spec of ordinaryExtensions.filter(x=>x.id===id&&x.topic===topic)){
     if(!(Object.hasOwn(directive,spec.key)||Object.hasOwn(prompt,spec.flag)))continue;
@@ -440,8 +484,9 @@ function inspect(prompt,payload,schema){
    if((id==='money'&&topic==='risk')||(id==='career'&&topic==='growth')){
     const reader=require(id==='money'?'./report-paid-money-storage-reader':'./report-paid-career-growth-reader');let fresh=null;
     try{fresh=reader.build(prompt.facts,directive,payload.source);}catch{note('wealth-growth-calculation-unverified');}
-    const fixed=storage||growth||null;
-    if(!require('node:util').isDeepStrictEqual(fresh,fixed))note('wealth-growth-source-drift');
+    const legacy=storage||growth||null;
+    if(!require('node:util').isDeepStrictEqual(fresh,legacy))note('wealth-growth-source-drift');
+    const fixed=nativeExtra||legacy;
     if(fixed){
      const exact=(field,value)=>JSON.stringify(field?.enum)===JSON.stringify([value]);
      const header=id==='money'?reader.header(task.topics):require('./report-native-career-header').effective(prompt,task,payload.source);
@@ -485,9 +530,10 @@ function inspect(prompt,payload,schema){
    }
    if(id==='relationship'&&topic==='coordination'){
     const harmony=require('./report-paid-natal-day-harmony'),proof=directive.sourceOwnedDayHarmony;
-    const fixed=harmony.canonicalReader(prompt.facts,proof),header=require('./report-paid-natal-day-clash').canonicalHeader(task.topics),fields=chapters.properties[id]?.properties;
+    const prior=harmony.canonicalReader(prompt.facts,proof),fixed=nativeExtra||prior,
+     header='paidNativeRelationshipSingletonReader' in prompt?require('./report-native-relationship-singleton-reader').effective(prompt,task,payload.source):require('./report-paid-natal-day-clash').canonicalHeader(task.topics),fields=chapters.properties[id]?.properties;
     const exact=(field,value)=>JSON.stringify(field?.enum)===JSON.stringify([value]);
-    if(!proof||!fixed||!require('node:util').isDeepStrictEqual(payload.source[harmony.SOURCE],prompt.facts.facts.natalBranchRelations)||
+    if(!proof||!prior||!fixed||!require('node:util').isDeepStrictEqual(payload.source[harmony.SOURCE],prompt.facts.facts.natalBranchRelations)||
        !exact(leaf.properties?.label,fixed.label)||!exact(leaf.properties?.text,fixed.text)||
        !exact(basis.interpretation,fixed.interpretation)||!exact(basis.condition,fixed.condition)||!exact(basis.limit,fixed.limit)||
        (header&&(!exact(fields?.title,header.title)||!exact(fields?.keyJudgment,header.keyJudgment))))
@@ -717,7 +763,7 @@ function inspect(prompt,payload,schema){
       note('native-mbti-comparison-source-or-enums-drift');
     }catch{note('native-mbti-comparison-scope-unverified');}
    }
-   const expectedWireRefs=nativeExtension?.sourceRefs||nativeMbtiComparison?.sourceRefs||nativeAnnual?.sourceRefs||annualChange?.sourceRefs||teamwork?.sourceRefs||nativeBuyerSpending?.sourceRefs||nativeDomain?.sourceRefs||moneySpending?.sourceRefs||coreHour?.sourceRefs||moneyEarning?.sourceRefs||workstyle?.sourceRefs||hour?.sourceRefs||triad?.sourceRefs||career?.sourceRefs||handover?.sourceRefs||stress?.sourceRefs||storage?.sourceRefs||growth?.sourceRefs||expression?.sourceRefs||recap?.basis?.refs||[...refs];
+   const expectedWireRefs=nativeExtra?.sourceRefs||nativeExtension?.sourceRefs||nativeMbtiComparison?.sourceRefs||nativeAnnual?.sourceRefs||annualChange?.sourceRefs||teamwork?.sourceRefs||nativeBuyerSpending?.sourceRefs||nativeDomain?.sourceRefs||moneySpending?.sourceRefs||coreHour?.sourceRefs||moneyEarning?.sourceRefs||workstyle?.sourceRefs||hour?.sourceRefs||triad?.sourceRefs||career?.sourceRefs||handover?.sourceRefs||stress?.sourceRefs||storage?.sourceRefs||growth?.sourceRefs||expression?.sourceRefs||recap?.basis?.refs||[...refs];
    if(hour&&(hour.kind!=='buyer-choice-hour-symbolic-extension-v1'||
       hour.distinctFromFreeVisibleNatal!==true||
       expectedWireRefs.length!==2||

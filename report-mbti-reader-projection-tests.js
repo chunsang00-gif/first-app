@@ -9,7 +9,7 @@ function runtime(full=false){
  REPORT_SHARE:{mount(){},mountFull(){}},addEventListener(){}};
  const document={body:{classList:{add(){}}},getElementById(){return null}};
  const ctx={window,document,console,requestAnimationFrame:fn=>fn()};
- for(const file of ['report-paid-reader-question-domain.js','report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-readable-export.js',...(full?['report-validator.js']:[]),'report-renderer.js'])
+ for(const file of ['report-paid-reader-question-domain.js','report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-native-mbti-money-context-view.js','report-readable-export.js',...(full?['report-validator.js']:[]),'report-renderer.js'])
   vm.runInNewContext(fs.readFileSync(file,'utf8'),ctx,{filename:file});
  const reader=window.REPORT_READER_EXPORT;
  const target={innerHTML:'',closest(){return null},querySelector(){return null},querySelectorAll(){return []}};
@@ -105,8 +105,18 @@ function verify(r,{proofs,fullRuntime}={}){
   for(const html of rt.view(r)){
    assert(html.includes(display),r.meta.mbti+' projected paragraph missing');
    assert(!html.includes(s.body[index]),'old raw body visible');
-   assert(html.includes(s.keyJudgment),'header changed');
-   for(const i of s.bodyTopics.map((t,i)=>ids.includes(t)?-1:i).filter(i=>i>=0))assert(html.includes(s.body[i]),'unchanged companion lost');
+   const context=require('./report-native-mbti-money-context-view').project(s,r);
+   if(context){
+    assert.equal(context.title,'함께 쓰는 돈이라면 누구와 상의할까');
+    assert.equal(context.projection.label,'돈을 비교하는 선호와 함께 정한 몫');
+    assert(html.includes(context.keyJudgment));
+   }else assert(html.includes(s.keyJudgment),'header changed');
+   for(const i of s.bodyTopics.map((t,i)=>ids.includes(t)?-1:i).filter(i=>i>=0)){
+    if(context?.projection.index===i){
+     assert(html.includes(rt.reader.readerParagraphHtml(context.projection.text,context.projection.label,true)),'exact contextual agreement lost');
+     assert(!html.includes(s.body[i]),'old agreement unexpectedly visible');
+    }else assert(html.includes(s.body[i]),'unchanged companion lost');
+   }
   }
  }
  assert.equal(JSON.stringify(r),raw);

@@ -80,7 +80,7 @@ async function rehearse(summaryVariant='authored'){
  for(const key of ['OPENAI_API_KEY','REPORT_MODEL','REPORT_MODEL_KEY','REPORT_MODEL_URL'])
   assert(!Object.hasOwn(process.env,key),'Use clean test environment only');
  const previousFetch=global.fetch;
- let calls=0,authoredSummary;const requests=[],checkpoints=[];
+ let calls=0,authoredSummary,moneyPrompt;const requests=[],checkpoints=[];
  process.env.OPENAI_API_KEY='offline-fake-key-not-a-credential';process.env.REPORT_MODEL='gpt-6-luna';
  try{
   global.fetch=async(u,o)=>{
@@ -89,7 +89,9 @@ async function rehearse(summaryVariant='authored'){
    calls++;assert(calls<=8,'Unexpected extra provider attempt in exact fixture');
    requests.push({stage:p.stage,chapters:Object.keys(p.task.chapters||{}),buyerQuestionInWire:o.body.includes(INPUT.readerDecision),
     buyerQuestionChapters:Object.entries(p.task.chapters||{}).filter(([,c])=>JSON.stringify(c).includes(INPUT.readerDecision)).map(([id])=>id),
-    ...(p.task.chapters?.money?{riskProof:p.task.chapters.money.topics.risk.sourceOwnedWealthClash??null,riskLock:p.task.chapters.money.topics.risk.sourceOwnedStorageWealthReader??null,
+    ...(p.task.chapters?.money?{riskProof:p.task.chapters.money.topics.risk.sourceOwnedWealthClash??null,riskLock:p.task.chapters.money.topics.risk.sourceOwnedNativeStorageRiskReader??p.task.chapters.money.topics.risk.sourceOwnedStorageWealthReader??null,
+     priorRiskLock:p.task.chapters.money.topics.risk.sourceOwnedStorageWealthReader??null,nativeSpending:p.task.chapters.money.topics.spending.sourceOwnedNativeNonbuyerSpendingReader??null,
+     nativeMoneyRequest:structuredClone(moneyPrompt),
      riskTextLock:s.properties.chapters.properties.money.properties.paragraphs.properties.risk.anyOf?.[0]?.properties?.text?.enum?.[0]??null}:{}),
     ...(p.task.chapters?.career?{growthLock:p.task.chapters.career.topics.growth.sourceOwnedCareerGrowth??null}:{} )});
    const response=responseFor(p,s,summaryVariant);
@@ -97,7 +99,7 @@ async function rehearse(summaryVariant='authored'){
    return {ok:true,json:async()=>({output_text:JSON.stringify(response)})};
   };
   let result;
-  try{result=await generate(INPUT,callOpenAI,()=>{},b=>checkpoints.push(structuredClone(b)),[],{
+  try{result=await generate(INPUT,(q,...args)=>{if(q.stage==='body'&&q.requestedSections.includes('money'))moneyPrompt=structuredClone(q);return callOpenAI(q,...args);},()=>{},b=>checkpoints.push(structuredClone(b)),[],{
    paidWholeNatalContext:true,enforceBuyerRoute:true});}
   catch(err){
    if(summaryVariant!=='omit-growth')throw err;

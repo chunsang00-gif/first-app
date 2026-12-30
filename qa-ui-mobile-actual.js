@@ -355,6 +355,8 @@ async function probe(){
          [seventhReport,'행사 도중 뜻밖의 부탁을 받는다면'],[eighthReport,'참여하기 전에 맡을 일을 나눌 때'],
          [sfReport,'참여하기 전에 맡을 일을 나눌 때']]).get(expectedReport);
         const expected=expectedTitle!==undefined;
+        const moneyContext=require('./report-native-mbti-money-context-view').project(mbti,expectedReport),expectedContext=[report,eighthReport,sfReport].includes(expectedReport);
+        assert.equal(!!moneyContext,expectedContext);
         assert.equal(require('./report-native-mbti-header-view').verified(mbti,expectedReport),expected);
         assert.equal(mbti.title,expectedTitle??'입력한 성격 유형과 출생 풀이');
         const detail=page.locator('#detail-mbti_contradiction');
@@ -363,10 +365,26 @@ async function probe(){
         assert.equal(await subtitle.count(),expected?1:0);
         if(expected){
          stage='mbti-verified-subtitle';
-         assert.equal(await subtitle.textContent(),mbti.title);
+         const displayTitle=expectedContext?'함께 쓰는 돈이라면 누구와 상의할까':mbti.title;
+         assert.equal(await subtitle.textContent(),displayTitle);
          await revealDetail(subtitle);
-         assert.equal(await subtitle.innerText(),mbti.title);
+         assert.equal(await subtitle.innerText(),displayTitle);
          await layout(width+' verified MBTI subtitle');
+        }
+        if(expectedContext){
+         const expectedJudgment='돈을 비교하는 관점과 함께 부담하기로 한 비용은 따로 살펴볼 수 있습니다.',p=detail.locator('#topic-mbti_contradiction-0 p'),selector='#topic-mbti_contradiction-0 p';
+         assert.equal(moneyContext.title,'함께 쓰는 돈이라면 누구와 상의할까');assert.equal(moneyContext.keyJudgment,expectedJudgment);
+         assert.equal(await detail.locator(':scope > p').textContent(),expectedJudgment);
+         const heading='돈을 비교하는 선호와 함께 정한 몫',lines=moneyContext.projection.text.split('\n\n');
+         assert.equal(moneyContext.projection.index,0);assert.equal(moneyContext.projection.label,heading);assert.equal(lines.length,3);
+         assert(lines[0].startsWith('적금을 유지할지 대출을 상환할지 고민이라고 하셨지요.'));
+         assert(lines[2].includes('사주와 MBTI가 실제 성격에서 일치하는지'));
+         assert.equal(await p.locator('strong').textContent(),heading);assert.equal(await p.textContent(),heading+lines.join(''));
+         assert.equal(await p.locator('br').count(),6);
+         stage='annual-detail-visible';await revealDetail(p);
+         await page.waitForFunction(({selector,heading,lines})=>{const e=document.querySelector(selector);if(!e)return false;const b=e.getBoundingClientRect();return b.width>0&&b.height>0&&b.top<innerHeight&&b.bottom>0&&[heading,...lines].every(t=>e.innerText.includes(t));},{selector,heading,lines});
+         assert.equal((await p.innerText()).replace(/\s+/g,' '),[heading,...lines].join(' '));
+         await layout(width+' money context MBTI detail');
         }
        }
       }
@@ -423,7 +441,10 @@ async function probe(){
         const locator='#topic-mbti_contradiction-'+index+' p';
         const paragraph=page.locator(locator);
         if(!['information','judgment','energy','planning'].includes(topic)){
-         assert.equal(await paragraph.textContent(),section.body[index]);
+         if(topic==='agreement'&&[sfReport,eighthReport].includes(expectedReport)){
+          const view=require('./report-native-mbti-money-context-view').project(section,expectedReport);assert(view);
+          assert.equal(await paragraph.textContent(),view.projection.label+view.projection.text.split('\n\n').join(''));
+         }else assert.equal(await paragraph.textContent(),section.body[index]);
          continue;
         }
         const code=type[{information:1,judgment:2,energy:0,planning:3}[topic]];
@@ -452,13 +473,13 @@ async function probe(){
        ['relationship','여행 이야기만 꺼내면 날짜를 함께 정하고 싶다는 말이 빠질 수 있고'],
        ['relationship','비용을 나누기로 했다고 사용한 뒤 누가 정리할지까지 정해진 것은 아닙니다.']
       ]:expectedReport===seventhReport?[
-       ['money','태어난 달의 아래 글자는 용을, 시간의 아래 글자는 개를 나타내며 전통 관계표에서는 서로 맞서는 배치입니다.'],
+       ['money','태어난 달은 용, 시간은 개로 표시되고 전통 관계표에서는 서로 마주 보는 배치입니다.'],
        ['career','처음 보는 연습 예제의 원리를 스스로 풀어 말한 뒤 교육자에게 그 이해가 맞는지 확인받을 방법이 있는지를 구별합니다.']
       ]:expectedReport===sixthReport?[
        ['stress','예를 들어 가족과 저녁에 만나기로 했는데 지인이 같은 시간에 새 부탁을 했다고 해 볼까요.'],
        ['stress','계속할 경우에는 안내를 준 사람에게 모르는 부분을 물어보고, 받은 답을 원래 설명과 비교해 무엇이 달라졌는지 살펴볼 수 있습니다.']
       ]:expectedReport===fifthReport?[
-       ['relationship','태어난 날의 아래 글자는 닭을 나타냅니다. 태어난 해의 아래 글자는 용을 나타냅니다'],
+       ['relationship','말의 뜻을 이해하는 것과 함께 맡을 일을 나누는 일은 별개의 문제입니다.'],
        ['year_2027_money','태어난 때의 금전 풀이에서는 정기적으로 드는 비용을 관리하는 데 주목합니다.']
       ]:expectedReport===fourthReport?[
        ['relationship','태어난 날의 아래 글자는 말을 나타냅니다. 태어난 달의 아래 글자는 쥐를 나타냅니다'],

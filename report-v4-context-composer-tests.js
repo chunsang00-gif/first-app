@@ -14,7 +14,7 @@ function actualRenderer(){
   return null;
  }};
  const context={window:win,document:{body:{classList:{add(){}}}},console:{warn(){}},requestAnimationFrame:f=>f(),setTimeout(){}};
- for(const file of ['report-paid-reader-question-domain.js','report-validator.js','report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-readable-export.js','report-renderer.js'])
+ for(const file of ['report-paid-reader-question-domain.js','report-validator.js','report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-native-mbti-money-context-view.js','report-readable-export.js','report-renderer.js'])
   vm.runInNewContext(fs.readFileSync(file,'utf8'),context);
  return {renderer:win.REPORT_RENDERER,target};
 }

@@ -48,7 +48,7 @@ function clientRender(report){
  const target={innerHTML:'',closest(){return null},querySelector(){return null},querySelectorAll(){return []}};
  const warnings=[];
  const sandbox={window,document,console:{warn:(...x)=>warnings.push(x)},requestAnimationFrame:fn=>fn()};
- for(const filename of ['report-paid-reader-question-domain.js','report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-readable-export.js','report-validator.js','report-renderer.js'])
+ for(const filename of ['report-paid-reader-question-domain.js','report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-native-mbti-money-context-view.js','report-readable-export.js','report-validator.js','report-renderer.js'])
   vm.runInNewContext(fs.readFileSync(path.join(__dirname,filename),'utf8'),sandbox,{filename});
  const gate=window.REPORT_RENDERER.render(report,target);
  for(const s of report.sections)assert(target.innerHTML.includes('id="detail-'+s.id+'"'));
@@ -161,7 +161,7 @@ function clientRender(report){
  assert.equal(report.meta.deliveryContract.actualTopicCount,12);
  assert.deepEqual(report.meta.deliveryContract.plannedIds,report.sections.map(s=>s.id));
  const exportContext={window:{},console};
- for(const file of ['report-paid-reader-question-domain.js','report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-readable-export.js'])
+ for(const file of ['report-paid-reader-question-domain.js','report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-native-mbti-money-context-view.js','report-readable-export.js'])
   vm.runInNewContext(fs.readFileSync(path.join(__dirname,file),'utf8'),exportContext,{filename:file});
  const annual=report.sections.find(s=>s.id==='year_2027');
  const impactIndex=annual.bodyTopics.indexOf('impact');

@@ -4,7 +4,7 @@
 // A fixture-only pass is not a Chromium pass and neither is a sale approval.
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),{spawnSync}=require('node:child_process');
 if(process.env.NODE_ENV!=='test'||Object.keys(process.env).some(k=>/^(?:OPENAI_|REPORT_|TOSS_|PREMIUM_|RENDER(?:_|$))/.test(k)))throw Error('QA_NATIVE_RECAP_FIXED_OFFLINE_REQUIRED');
-const read=f=>fs.readFileSync(path.join(__dirname,f),'utf8'),sources=['report-paid-reader-question-domain.js','report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-readable-export.js','report-validator.js','report-renderer.js'].map(read);
+const read=f=>fs.readFileSync(path.join(__dirname,f),'utf8'),sources=['report-paid-reader-question-domain.js','report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-native-mbti-money-context-view.js','report-readable-export.js','report-validator.js','report-renderer.js'].map(read);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let network=0;global.fetch=()=>{network++;throw Error('QA_NATIVE_RECAP_FIXED_NETWORK_DENIED');};
 function stubs(win=window){win.addEventListener??=()=>{};win.CHARACTER_ASSETS={badge:()=>'',hero:()=>'',detail:()=>''};win.LIVE_REPORT_UI={input:()=>({mbti:'ISFP'})};win.REPORT_SHARE={mount(){},mountFull(){}};}
@@ -70,7 +70,10 @@ function exactFixtures(name,report){
  }
  const subtitles=reviewedSubtitles[name];
  for(const [id,title] of Object.entries(subtitles))assert.equal(report.sections.find(s=>s.id===id)?.title,title);
- return {summary,final,fixed,core,subtitles};
+ const section=report.sections.find(s=>s.id==='mbti_contradiction'),moneyContext=require('./report-native-mbti-money-context-view').project(section,report);
+ assert.equal(Boolean(moneyContext),['entp','isfp'].includes(name),name+' exact money context scope');
+ if(moneyContext){assert.equal(moneyContext.title,'함께 쓰는 돈이라면 누구와 상의할까');assert.equal(moneyContext.projection.label,'돈을 비교하는 선호와 함께 정한 몫');}
+ return {summary,final,fixed,core,subtitles,moneyContext};
 }
 function renderVM(report,expectation){
  const win={};stubs(win);const target={innerHTML:'',closest(){return null},querySelector(){return null},querySelectorAll(){return []}},ctx={window:win,document:{body:{classList:{add(){}}},getElementById(){return null}},console,requestAnimationFrame:f=>f()};
@@ -79,9 +82,17 @@ function renderVM(report,expectation){
  const gate=win.REPORT_RENDERER.render(report,target),html=win.REPORT_READER_EXPORT.build(report);assert(gate.pass);assert.equal(gate.scopeVerification,'verified-delivery-contract');assert.equal(gate.customerSaleApproved,false);assert.equal(JSON.stringify(report),raw);
  for(const x of [target.innerHTML,html]){
   for(const s of expectation.summary)assert(x.includes(esc(s)));
+  assert.equal([...x.matchAll(/class="conditional-recap-note"/g)].length,1);
+  assert(x.includes('<strong>살려 볼 점</strong>')&&x.includes('<strong>주의할 점</strong>'));
   for(const f of expectation.fixed)for(const line of f.fragments)assert(x.includes(esc(line)));
   assert.equal([...x.matchAll(/class="report-chapter-subtitle report-reviewed-chapter-subtitle"/g)].length,Object.keys(expectation.subtitles).length);
   for(const title of Object.values(expectation.subtitles))assert(x.includes('<h3 class="report-chapter-subtitle report-reviewed-chapter-subtitle">'+esc(title)+'</h3>'));
+  if(expectation.moneyContext){
+   const c=expectation.moneyContext;
+   assert(x.includes('<h3 class="report-chapter-subtitle">'+esc(c.title)+'</h3>'));assert(x.includes(esc(c.keyJudgment)));
+   assert(x.includes(win.REPORT_READER_EXPORT.readerParagraphHtml(c.projection.text,c.projection.label,true)));
+   assert(!x.includes(report.sections.find(s=>s.id==='mbti_contradiction').body[0]));
+  }
   if(expectation.core){
    const c=expectation.core;
    assert(x.includes(esc(c.keyJudgment)));assert(x.includes('별도 유료 가치로 보지 않음'));
@@ -100,7 +111,7 @@ function renderVM(report,expectation){
   const report=run.result.report,expectation=exactFixtures(name,report);fixtures.push({name,report,expectation,...renderVM(report,expectation)});
  }
  assert.equal(network,0);
- if(process.argv.includes('--fixture-only')){console.log(JSON.stringify({status:'fixture-only',reports:fixtures.length,newFixedBodies:2,newCoreViewRows:4,reviewedChapterSubtitles:6,actualProviderCalls:0,merchantCalls:0,browserVerified:false,saleApproved:false}));return;}
+ if(process.argv.includes('--fixture-only')){console.log(JSON.stringify({status:'fixture-only',reports:fixtures.length,newFixedBodies:2,newCoreViewRows:4,reviewedChapterSubtitles:6,contextualMbtiBodies:2,actualProviderCalls:0,merchantCalls:0,browserVerified:false,saleApproved:false}));return;}
  const chrome=process.env.CHROME_PATH||'/usr/bin/chromium',version=spawnSync(chrome,['--version'],{encoding:'utf8'});
  if(version.error||version.status!==0)throw Error('QA_NATIVE_RECAP_FIXED_BROWSER_UNAVAILABLE');
  const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright-core'),browser=await chromium.launch({executablePath:chrome,headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--disable-background-networking']});
@@ -138,7 +149,8 @@ function renderVM(report,expectation){
       assert.equal(visibleTexts.filter(s=>s===text).length,1);
       const p=paragraphs.filter({hasText:text});assert.equal(await p.count(),1);assert.equal(await p.textContent(),text);await layout(p,f.name+' '+kind+' recap');
      }
-     const labels=section.locator('p > strong');assert.deepEqual(await labels.allTextContents(),['강점','주의점']);
+     const labels=section.locator('p > strong');assert.deepEqual(await labels.allTextContents(),['살려 볼 점','주의할 점']);
+     const note=section.locator('.conditional-recap-note');assert.equal(await note.count(),1);assert.equal(await note.textContent(),'실제 성격을 확인한 결과가 아니라, 풀이를 생활에 적용할 때 살펴볼 점입니다.');await layout(note,f.name+' '+kind+' conditional recap disclosure');
      for(const strong of await labels.all())await layout(strong,f.name+' '+kind+' recap label');
      const lists=section.locator('ul');
      assert.equal(await lists.count(),2);assert.deepEqual(await lists.nth(0).locator('li').allTextContents(),final.strengths);assert.deepEqual(await lists.nth(1).locator('li').allTextContents(),final.watchouts);
@@ -157,6 +169,17 @@ function renderVM(report,expectation){
        await layout(subtitle,f.name+' '+kind+' reviewed subtitle','subtitle');
        await page.waitForFunction(({id,text})=>{const e=document.querySelector(id+' .report-reviewed-chapter-subtitle');if(!e)return false;const b=e.getBoundingClientRect();return e.innerText===text&&b.width>0&&b.height>0&&b.top<innerHeight&&b.bottom>0;},{id:kind==='live'?'#detail-'+s.id:'#part-'+(index+1),text:expected});
       }
+     }
+     if(f.expectation.moneyContext){
+      const c=f.expectation.moneyContext,idx=f.report.sections.findIndex(s=>s.id==='mbti_contradiction');
+      const section=page.locator(kind==='live'?'#detail-mbti_contradiction':'#part-'+(idx+1)),heading=section.locator('.report-chapter-subtitle');
+      assert.equal(await heading.count(),1);assert.equal(await heading.textContent(),c.title);
+      if(kind==='live')await section.scrollIntoViewIfNeeded();
+      await layout(heading,f.name+' '+kind+' money context subtitle','subtitle');
+      const paragraph=page.locator(kind==='live'?'#topic-mbti_contradiction-0 p':'#part-'+(idx+1)+'-topic-1 p');
+      assert.equal(await paragraph.locator('strong').textContent(),c.projection.label);
+      assert.equal(await paragraph.textContent(),c.projection.label+c.projection.text.split('\n\n').join(''));
+      await layout(paragraph,f.name+' '+kind+' money context agreement');
      }
      if(f.expectation.core){
       const c=f.expectation.core,core=page.locator(kind==='live'?'#detail-saju_core':'#part-1');

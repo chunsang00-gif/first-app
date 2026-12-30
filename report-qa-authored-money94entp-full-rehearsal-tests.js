@@ -105,7 +105,7 @@ async function reopen(result){
  const document={body:{classList:{add(){}}},getElementById(){return null}};
  const target={innerHTML:'',closest(){return null},querySelector(){return null},querySelectorAll(){return []}};
  const c={window,document,console,requestAnimationFrame:f=>f()};
- for(const file of ['report-validator.js','report-renderer.js','report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-readable-export.js'])vm.runInNewContext(fs.readFileSync(path.join(__dirname,file),'utf8'),c);
+ for(const file of ['report-validator.js','report-renderer.js','report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-native-mbti-money-context-view.js','report-readable-export.js'])vm.runInNewContext(fs.readFileSync(path.join(__dirname,file),'utf8'),c);
  const gate=window.REPORT_RENDERER.render(report,target);assert(gate.pass,JSON.stringify(gate.errors));
  assert.equal(gate.scopeVerification,'verified-delivery-contract');
  for(const output of [target.innerHTML,window.REPORT_READER_EXPORT.build(report)]){
@@ -119,7 +119,18 @@ async function reopen(result){
    assert.equal(rawSection.body[i],mbti.body[i]);
    assert.equal(rawSection.evidence[i],mbti.evidence[i]);
   }
-  assert(output.includes(mbti.body[0]),'unaffected comparison companion missing');
+  // Only the exact Q1 money context now changes the visible agreement
+  // companion. Preserve and verify the original archived body/evidence.
+  const rawSection=report.sections.find(s=>s.id==='mbti_contradiction'),context=require('./report-native-mbti-money-context-view').project(rawSection,report);
+  assert(context);assert.equal(context.title,'함께 쓰는 돈이라면 누구와 상의할까');
+  assert.equal(context.keyJudgment,'돈을 비교하는 관점과 함께 부담하기로 한 비용은 따로 살펴볼 수 있습니다.');
+  assert.equal(context.projection.index,0);assert.equal(context.projection.label,'돈을 비교하는 선호와 함께 정한 몫');
+  assert.equal(rawSection.body[0],mbti.body[0]);assert.equal(rawSection.evidence[0],mbti.evidence[0]);
+  const paragraphs=context.projection.text.split('\n\n');assert.equal(paragraphs.length,3);
+  assert(paragraphs[0].startsWith('적금을 유지할지 대출을 상환할지 고민이라고 하셨지요. 입력하신 ENTP의 N과 T는'));
+  assert(output.includes('<h3 class="report-chapter-subtitle">'+context.title+'</h3>'));
+  assert(output.includes(context.keyJudgment));assert(output.includes('<strong>'+context.projection.label+'</strong><br><br>'+paragraphs.join('<br><br>')));
+  assert(!output.includes(mbti.body[0]),'old comparison leaked into projected reader');
  }
  assert.equal(JSON.stringify(report),storedBefore,'stored report mutated during presentation');
  console.log('PASS eighth normal authored full report: 7 chapters/14 delivered of 18; expression and standalone N/T retained, owner 200/other 403, client/UI/export render, provider 0; sale HOLD');

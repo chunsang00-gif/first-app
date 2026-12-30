@@ -118,7 +118,7 @@ async function reopen(result){
  const document={body:{classList:{add(){}}},getElementById(){return null}};
  const target={innerHTML:'',closest(){return null},querySelector(){return null},querySelectorAll(){return []}};
  const c={window,document,console,requestAnimationFrame:f=>f()};
- for(const file of ['report-validator.js','report-renderer.js','report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-readable-export.js'])vm.runInNewContext(fs.readFileSync(path.join(__dirname,file),'utf8'),c);
+ for(const file of ['report-validator.js','report-renderer.js','report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-native-mbti-money-context-view.js','report-readable-export.js'])vm.runInNewContext(fs.readFileSync(path.join(__dirname,file),'utf8'),c);
  const gate=window.REPORT_RENDERER.render(report,target);assert(gate.pass,JSON.stringify(gate.errors));
  assert.equal(gate.scopeVerification,'verified-delivery-contract');
  for(const output of [target.innerHTML,window.REPORT_READER_EXPORT.build(report)]){

@@ -4,10 +4,10 @@
 // browser source guard; old generic header path and all existing dimension
 // projections are unchanged. No payment, provider or sale.
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const H=require('./report-native-mbti-header-view'),C=require('./report-native-mbti-reader-copy');
+const H=require('./report-native-mbti-header-view'),C=require('./report-native-mbti-reader-copy'),D=require('./report-native-mbti-money-context-view');
 const oldTitle='입력한 성격 유형과 출생 풀이',oldJudgment='직접 입력한 선호와 출생 풀이의 전통적인 뜻은 별개의 자료입니다.';
 const select=r=>r.sections.find(s=>s.id==='mbti_contradiction');
-const files=['report-paid-reader-question-domain.js','report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-readable-export.js','report-validator.js','report-renderer.js'];
+const files=['report-paid-reader-question-domain.js','report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-native-mbti-money-context-view.js','report-readable-export.js','report-validator.js','report-renderer.js'];
 function freeze(x){if(x&&typeof x==='object'){Object.values(x).forEach(freeze);Object.freeze(x);}return x;}
 function runtime(){
  const window={CHARACTER_ASSETS:{badge:()=>'',hero:()=>'',detail:()=>''},LIVE_REPORT_UI:{input:()=>({mbti:'ISFP'})},REPORT_SHARE:{mount(){},mountFull(){}},addEventListener(){}};
@@ -28,10 +28,17 @@ function runtime(){
   const previous=reader.mbtiReaderProjections(legacy,baseline),now=reader.mbtiReaderProjections(s,r);
   assert.equal(JSON.stringify(now),JSON.stringify(previous),name+' existing exact dimension projections changed');
   const raw=JSON.stringify(r),out=render(r);assert.equal(JSON.stringify(r),raw);
-  const header='<h3 class="report-chapter-subtitle">'+s.title+'</h3>',subtitle=reader.verifiedChapterSubtitle(s,r,out.gate);
+  const context=D.project(s,r);
+  assert.equal(Boolean(context),['money','money94entp'].includes(name),name+' exact contextual eligibility');
+  if(context){assert.equal(context.title,'함께 쓰는 돈이라면 누구와 상의할까');assert.equal(context.keyJudgment,'돈을 비교하는 관점과 함께 부담하기로 한 비용은 따로 살펴볼 수 있습니다.');}
+  const header='<h3 class="report-chapter-subtitle">'+(context?.title||s.title)+'</h3>',subtitle=reader.verifiedChapterSubtitle(s,r,out.gate);
   assert.equal(subtitle,expected?header:'');for(const x of [out.live,out.html]){
    assert.equal(x.includes(header),expected);assert(x.includes('<h2>사주와 MBTI</h2>'));
    for(const b of now)assert(x.includes(reader.readerParagraphHtml(b.text,b.label,true)),name+' projection not actually rendered');
+   if(context){
+    assert(x.includes(context.keyJudgment));assert(x.includes(reader.readerParagraphHtml(context.projection.text,context.projection.label,true)));
+    assert(!x.includes(s.body[0]));
+   }
   }
   if(expected)assert.deepEqual(r.meta.deliveryContract.chapters.find(c=>c.id===s.id).allowedTopicIds,['agreement','information','judgment','energy','planning']);
   if(expected){

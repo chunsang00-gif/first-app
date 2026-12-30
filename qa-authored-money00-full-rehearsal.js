@@ -70,19 +70,19 @@ async function rehearse(summaryVariant='authored'){
  for(const key of ['OPENAI_API_KEY','REPORT_MODEL','REPORT_MODEL_KEY','REPORT_MODEL_URL'])
   assert(!Object.hasOwn(process.env,key),'Use clean test environment only');
  const previousFetch=global.fetch;
- let calls=0,authoredSummary;const requests=[],checkpoints=[];
+ let calls=0,authoredSummary,relationshipPrompt;const requests=[],checkpoints=[];
  process.env.OPENAI_API_KEY='offline-fake-key-not-a-credential';process.env.REPORT_MODEL='gpt-6-luna';
  try{
   global.fetch=async(u,o)=>{
    assert.equal(u,'https://api.openai.com/v1/responses');
    const q=JSON.parse(o.body),p=JSON.parse(q.input[1].content),s=q.text.format.schema;
    calls++;assert(calls<=8,'Unexpected extra provider attempt in exact fixture');
-   requests.push({...(p.task.sourceOwnedBuyerSynthesis?{nativeKstSynthesis:structuredClone(p.task.sourceOwnedBuyerSynthesis)}:{}),stage:p.stage,chapters:Object.keys(p.task.chapters||{}),buyerQuestionInWire:o.body.includes(INPUT.readerDecision)});
+   requests.push({...(p.task.sourceOwnedBuyerSynthesis?{nativeKstSynthesis:structuredClone(p.task.sourceOwnedBuyerSynthesis)}:{}),stage:p.stage,chapters:Object.keys(p.task.chapters||{}),buyerQuestionInWire:o.body.includes(INPUT.readerDecision),...(p.task.chapters?.relationship?{nativeRelationshipRequest:structuredClone(relationshipPrompt)}:{})});
    const response=responseFor(p,s,summaryVariant);
    if(p.stage==='synthesis')authoredSummary=structuredClone(response.finalJudgment);
    return {ok:true,json:async()=>({output_text:JSON.stringify(response)})};
   };
-  const result=await generate(INPUT,callOpenAI,()=>{},b=>checkpoints.push(structuredClone(b)),[],{
+  const result=await generate(INPUT,(q,...args)=>{if(q.stage==='body'&&q.requestedSections.includes('relationship'))relationshipPrompt=structuredClone(q);return callOpenAI(q,...args);},()=>{},b=>checkpoints.push(structuredClone(b)),[],{
    paidWholeNatalContext:true,enforceBuyerRoute:true});
   assert.equal(calls,6);assert.equal(checkpoints.length,5);
   assert(authoredSummary);
@@ -103,4 +103,11 @@ async function rehearsePreservingHistoricalNegative(summaryVariant='authored'){
  summary.qualify=()=>false;
  try{return await rehearse(summaryVariant);}finally{summary.qualify=qualify;}
 }
-module.exports={rehearse:rehearsePreservingHistoricalNegative,INPUT};
+function singletonProof(run){
+ const h=require('./report-native-relationship-singleton-reader'),W=require('./report-generation-request'),req=run.requests.find(r=>r.chapters.includes('relationship')).nativeRelationshipRequest,c=W.compile(req);
+ assert.equal(req[h.FLAG],true);const ch=c.task.chapters.relationship,proof=h.build(req,ch,c.source);assert(proof);
+ assert.deepEqual(proof,ch[h.KEY]);assert.equal(proof.additionalPaidTopic,false);assert.equal(proof.realRelationshipObserved,false);
+ h.assertRows(req,c,run.result.report.sections);
+ return proof;
+}
+module.exports={singletonProof,rehearse:rehearsePreservingHistoricalNegative,INPUT};

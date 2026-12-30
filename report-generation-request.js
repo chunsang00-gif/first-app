@@ -554,6 +554,9 @@ function ordinaryMbtiDifferenceOmitted(prompt){
 }
 function compile(prompt){
  const nativeStress=require('./report-native-stress-reader'),nativeStressScope=nativeStress.enabled(prompt);
+ const nonbuyer='paidNativeNonbuyerMoneyReader' in prompt?require('./report-native-nonbuyer-money-reader'):null;
+ const singleton='paidNativeRelationshipSingletonReader' in prompt?require('./report-native-relationship-singleton-reader'):null;
+ const nativeNonbuyer=nonbuyer?.enabled(prompt),nativeSingleton=singleton?.enabled(prompt);
  require('./report-paid-mbti-information-judgment-reader').nativeScope(prompt);
  const nativeMbtiComparison=require('./report-native-mbti-comparison'),mbtiComparison=nativeMbtiComparison.enabled(prompt);
  const mbtiDifferenceOmitted=ordinaryMbtiDifferenceOmitted(prompt);
@@ -1264,6 +1267,22 @@ function compile(prompt){
       Object.keys(t).some(key=>/^sourceOwned|^qa/.test(key)))
     throw Error('NATIVE_MBTI_DIFFERENCE_OMISSION_TASK_DRIFT');
   }
+  // Canonical buyer assignment and prior source-owned proofs are complete.
+  // Nonbuyer money and singleton relationships keep existing topic scope.
+  if(nativeNonbuyer){
+   const topics=task.chapters.money?.topics;
+   for(const id of ['spending','risk']){
+    const t=topics?.[id];if(!t)continue;
+    const fresh=nonbuyer.build(prompt,id,t,source);
+    if(fresh)t[nonbuyer.KEY[id]]=fresh;
+   }
+   if(!topics?.spending?.[nonbuyer.KEY.spending])throw Error('NATIVE_NONBUYER_MONEY_PROOF_REQUIRED');
+  }
+  if(nativeSingleton){
+   const ch=task.chapters.relationship,fresh=singleton.build(prompt,ch,source);
+   if(!fresh)throw Error('NATIVE_RELATIONSHIP_SINGLETON_PROOF_REQUIRED');
+   ch[singleton.KEY]=fresh;
+  }
   // The new career header is the literal explanation of the mandatory
   // ordinary native workstyle anchor. Preserve the prior canonical header
   // in the verified task, and do not invent a heading for unqualified scope.
@@ -1357,6 +1376,32 @@ function nativePairOrDomain(prompt,task,source,id,topic,permitted){
     !['label','text','interpretation','condition','limit'].every(k=>typeof fixed[k]==='string'&&fixed[k].trim()))
   throw Error('NATIVE_PAIR_OR_DOMAIN_SOURCE_DRIFT:'+id+':'+topic);
  return fixed;
+}
+// Exact scoped reader literals after the original source contract has
+// been verified. Optional paragraphs remain optional; no extra topic.
+function nativeAdditionalRow(prompt,payload,id,topic,permitted){
+ const chapter=payload.task.chapters?.[id],task=chapter?.topics?.[topic];
+ let row=null;
+ if(id==='money'&&['spending','risk'].includes(topic)&&('paidNativeNonbuyerMoneyReader' in prompt||task?.sourceOwnedNativeNonbuyerSpendingReader||task?.sourceOwnedNativeStorageRiskReader)){
+  const h=require('./report-native-nonbuyer-money-reader');
+  if(!h.enabled(prompt))throw Error('NATIVE_NONBUYER_MONEY_SCOPE');
+  const fixed=h.build(prompt,topic,task,payload.source);
+  if(!require('node:util').isDeepStrictEqual(fixed,task[h.KEY[topic]]??null))throw Error('NATIVE_NONBUYER_MONEY_PROOF_DRIFT');
+  row=fixed;
+ }
+ if(id==='relationship'&&('paidNativeRelationshipSingletonReader' in prompt||chapter?.sourceOwnedNativeRelationshipSingletonReader)){
+  const h=require('./report-native-relationship-singleton-reader');
+  if(!h.enabled(prompt))throw Error('NATIVE_RELATIONSHIP_SINGLETON_SCOPE');
+  const proof=h.build(prompt,chapter,payload.source);
+  if(!proof||!Object.hasOwn(chapter,h.KEY)||!require('node:util').isDeepStrictEqual(proof,chapter[h.KEY]))
+   throw Error('NATIVE_RELATIONSHIP_SINGLETON_PROOF_DRIFT');
+  row=proof.rows?.[topic]??null;
+ }
+ if(row&&(!Array.isArray(row.sourceRefs)||!row.sourceRefs.length||new Set(row.sourceRefs).size!==row.sourceRefs.length||
+     !row.sourceRefs.every(ref=>permitted.includes(ref)&&Object.hasOwn(payload.source,ref))||
+     !['label','text','interpretation','condition','limit'].every(k=>typeof row[k]==='string'&&row[k].trim())))
+  throw Error('NATIVE_ADDITIONAL_READER_SOURCE_DRIFT:'+id+':'+topic);
+ return row;
 }
 function schema(prompt,transport){
  const payload=compile(prompt);
@@ -1469,7 +1514,9 @@ function schema(prompt,transport){
    if(header){chapter.properties.title.enum=[header.title];chapter.properties.keyJudgment.enum=[header.keyJudgment];}
   }
   if(chapterId==='relationship'){
-   const header=require('./report-paid-natal-day-clash').canonicalHeader(payload.task.chapters[chapterId]?.topics);
+   const header='paidNativeRelationshipSingletonReader' in prompt?
+    require('./report-native-relationship-singleton-reader').effective(prompt,payload.task.chapters[chapterId],payload.source):
+    require('./report-paid-natal-day-clash').canonicalHeader(payload.task.chapters[chapterId]?.topics);
    if(header){chapter.properties.title.enum=[header.title];chapter.properties.keyJudgment.enum=[header.keyJudgment];}
   }
   if(chapterId==='career'){
@@ -2923,6 +2970,13 @@ function schema(prompt,transport){
     basis.properties.refs.minItems=2;basis.properties.refs.maxItems=2;
     for(const k of ['interpretation','condition','limit'])basis.properties[k].enum=[nativePairDomain[k]];
    }
+   const nativeExtra=nativeAdditionalRow(prompt,payload,chapterId,topic,permitted);
+   if(nativeExtra){
+    p.properties.label.enum=[nativeExtra.label];p.properties.text.enum=[nativeExtra.text];
+    basis.properties.refs.items.enum=[...nativeExtra.sourceRefs];
+    basis.properties.refs.minItems=nativeExtra.sourceRefs.length;basis.properties.refs.maxItems=nativeExtra.sourceRefs.length;
+    for(const k of ['interpretation','condition','limit'])basis.properties[k].enum=[nativeExtra[k]];
+   }
    p.properties={basis,...p.properties};p.required=['basis',...p.required];
    // QA6 is a new, separately gated FREE research contract. It must not
    // modify the frozen QA5 request hash or the normal paid optional slot.
@@ -3173,7 +3227,9 @@ function restoreEvidence(value,prompt){
     throw Error('AI report service stress chapter header mismatch');
   }
   if(id==='relationship'){
-   const header=require('./report-paid-natal-day-clash').canonicalHeader(payload.task.chapters[id]?.topics);
+   const header='paidNativeRelationshipSingletonReader' in prompt?
+    require('./report-native-relationship-singleton-reader').effective(prompt,payload.task.chapters[id],payload.source):
+    require('./report-paid-natal-day-clash').canonicalHeader(payload.task.chapters[id]?.topics);
    if(header&&(prompt.facts?.calculationInput||chapter.paragraphs.conflict!=null||Object.hasOwn(chapter,'title')||Object.hasOwn(chapter,'keyJudgment'))&&
       (chapter.title!==header.title||chapter.keyJudgment!==header.keyJudgment))
     throw Error('AI report service natal day clash chapter header mismatch');
@@ -3285,6 +3341,11 @@ function restoreEvidence(value,prompt){
      b.refs.includes('person.mbti')&&b.refs.some(ref=>ref.startsWith('natal.'))
     ))throw Error('AI report service missing dual MBTI/Saju evidence: '+id+':'+topic);
     const nativePairDomain=nativePairOrDomain(prompt,task,payload.source,id,topic,[...allowed]);
+    const nativeExtra=nativeAdditionalRow(prompt,payload,id,topic,[...allowed]);
+    if(nativeExtra&&(!require('node:util').isDeepStrictEqual(b.refs,nativeExtra.sourceRefs)||
+       p.label!==nativeExtra.label||p.text!==nativeExtra.text||b.interpretation!==nativeExtra.interpretation||
+       b.condition!==nativeExtra.condition||b.limit!==nativeExtra.limit))
+     throw Error('NATIVE_ADDITIONAL_READER_RESPONSE_DRIFT:'+id+':'+topic);
     if(nativePairDomain&&(!require('node:util').isDeepStrictEqual(b.refs,nativePairDomain.sourceRefs)||
       p.label!==nativePairDomain.label||p.text!==nativePairDomain.text||
       b.interpretation!==nativePairDomain.interpretation||b.condition!==nativePairDomain.condition||b.limit!==nativePairDomain.limit))
@@ -3754,8 +3815,8 @@ function restoreEvidence(value,prompt){
         JSON.stringify(b.refs)!=='["facts.natalBranchRelations"]'||
         b.condition!==proof.computedCondition)
       throw Error('AI report service day harmony evidence missing: '+id+':'+topic);
-     const fixed=require('./report-paid-natal-day-harmony').canonicalReader(prompt.facts,proof);
-     if(!fixed||p.label!==fixed.label||p.text!==fixed.text||b.interpretation!==fixed.interpretation||b.limit!==fixed.limit)
+     const legacy=require('./report-paid-natal-day-harmony').canonicalReader(prompt.facts,proof),fixed=nativeExtra||legacy;
+     if(!legacy||!fixed||p.label!==fixed.label||p.text!==fixed.text||b.interpretation!==fixed.interpretation||b.limit!==fixed.limit)
       throw Error('AI report service day harmony reader meaning mismatch');
     }
     if(task.sourceOwnedWealthClash){
@@ -3767,8 +3828,8 @@ function restoreEvidence(value,prompt){
         !proof.sourceRefs.every(ref=>allowed.has(ref)&&b.refs.includes(ref))||
         b.condition!==proof.computedCondition)
       throw Error('AI report service money storage clash grounded condition missing: '+id+':'+topic);
-     const fixed=require('./report-paid-money-storage-reader').build(prompt.facts,task,payload.source);
-     if(!require('node:util').isDeepStrictEqual(fixed,task.sourceOwnedStorageWealthReader??null)||
+     const legacy=require('./report-paid-money-storage-reader').build(prompt.facts,task,payload.source),fixed=nativeExtra||legacy;
+     if(!require('node:util').isDeepStrictEqual(legacy,task.sourceOwnedStorageWealthReader??null)||
         (fixed&&(b.refs.length!==fixed.sourceRefs.length||new Set(b.refs).size!==fixed.sourceRefs.length||
           !fixed.sourceRefs.every(ref=>allowed.has(ref)&&b.refs.includes(ref))||p.label!==fixed.label||p.text!==fixed.text||
           b.interpretation!==fixed.interpretation||b.condition!==fixed.condition||b.limit!==fixed.limit)))
@@ -3989,4 +4050,4 @@ function restoreEvidence(value,prompt){
  }
  return result;
 }
-module.exports={ordinaryMbtiDifferenceOmitted,annualChangeReaderPreview,relationshipClosenessReaderPreview,teamworkReaderPreview,moneySpendingReaderPreview,coreHourReaderPreview,workstyleReaderPreview,moneyEarningReaderPreview,policy,policyFor,editorialGoalFor,scopedAnalysisGoal,compile,schema,restoreEvidence,allowedRefs,completeRootSummaryCitation};
+module.exports={ordinaryMbtiDifferenceOmitted,nativeAdditionalRow,annualChangeReaderPreview,relationshipClosenessReaderPreview,teamworkReaderPreview,moneySpendingReaderPreview,coreHourReaderPreview,workstyleReaderPreview,moneyEarningReaderPreview,policy,policyFor,editorialGoalFor,scopedAnalysisGoal,compile,schema,restoreEvidence,allowedRefs,completeRootSummaryCitation};

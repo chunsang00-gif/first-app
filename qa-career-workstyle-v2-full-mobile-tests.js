@@ -6,7 +6,7 @@ const {spawnSync}=require('node:child_process');
 const {createHash}=require('node:crypto');
 if(process.env.NODE_ENV!=='test'||Object.keys(process.env).some(k=>/^(?:OPENAI_|REPORT_|TOSS_|PREMIUM_|RENDER(?:_|$))/.test(k)))throw Error('QA_CAREER_FULL_OFFLINE_REQUIRED');
 const read=f=>fs.readFileSync(path.join(__dirname,f),'utf8');
-const source=['report-paid-reader-question-domain.js','report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-readable-export.js','report-validator.js','report-renderer.js'].map(read);
+const source=['report-paid-reader-question-domain.js','report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-native-mbti-money-context-view.js','report-readable-export.js','report-validator.js','report-renderer.js'].map(read);
 const harness=require('./qa-career-workstyle-v2-full-rehearsal');
 function stubs(win=window){
  win.CHARACTER_ASSETS={badge:()=>'',hero:()=>'',detail:()=>''};
@@ -35,9 +35,9 @@ function vmOutput(report){
  };
  for(const [sectionIndex,section] of report.sections.entries()){
   const core=exp.coreReaderProjection(section), projected=core!==section;
-  const annual=exp.annualDayReaderProjection(section,report),mbti=exp.mbtiReaderProjections(section,report);
+  const annual=exp.annualDayReaderProjection(section,report),mbti=exp.mbtiReaderProjections(section,report),moneyContext=exp.mbtiMoneyContextProjection(section,report,gate);
   for(const [i,topic] of section.bodyTopics.entries()){
-   const row=annual?.index===i?annual:mbti.find(p=>p.index===i);
+   const row=annual?.index===i?annual:moneyContext?.projection?.index===i?moneyContext.projection:mbti.find(p=>p.index===i);
    const label=row?.label||(projected?core.bodyLabels[i]:null);
    const text=row?.text||(projected?core.body[i]:section.body[i]);
    expectations[section.id+'.'+topic]={raw:label?label+text.split('\n\n').join(''):text,visible:label?label+' '+text:text};

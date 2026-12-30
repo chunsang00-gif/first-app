@@ -27,8 +27,11 @@ async function audit(){
  const candidates=['saju_core.temperament','money.spending','relationship.closeness','relationship.coordination','year_2027_money.change'].map(id=>delivered.get(id));
  assert.equal(new Set([...overlaps,...mbti,...candidates].map(r=>r.id)).size,12);
  const h=require('./report-paid-natal-day-harmony'),proof=h.candidate(packet),row=delivered.get('relationship.coordination');
- assert.deepEqual(row.refs,proof.sourceRefs);assert.equal(row.text,h.canonicalReader(packet,proof).text);
- assert.match(row.text,/닭을 나타냅니다.*용을 나타냅니다/);
+ const priorHarmony=h.canonicalReader(packet,proof),native=fifth.singletonProof(run).rows.coordination;
+ assert.deepEqual(row.refs,proof.sourceRefs);assert.deepEqual(native.sourceRefs,proof.sourceRefs);assert.equal(row.text,native.text);
+ assert.match(priorHarmony.text,/닭을 나타냅니다.*용을 나타냅니다/);assert.notEqual(row.text,priorHarmony.text);
+ for(const k of ['interpretation','condition','limit'])assert.equal(native[k],priorHarmony[k]);
+ assert(row.text.includes('짝 관계')&&row.text.includes('사진'));
  assert.deepEqual(delivered.get('year_2027_money.change').refs,['annual.stem','natal.month.hidden.丙']);
  assert.equal(packet.facts.annualTenGods.stemTenGod,'편재');assert(packet.facts.tenGods.hour.hiddenStems.some(r=>r.stem==='丁'&&r.tenGod==='편재'));
  const union=[...new Set([...prior.syntheticDeliveredTopicUnion,...delivered.keys()])].sort(),newlyDelivered=union.filter(id=>!prior.syntheticDeliveredTopicUnion.includes(id));

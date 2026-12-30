@@ -6,7 +6,7 @@ const {spawnSync}=require('node:child_process');
 if(Object.keys(process.env).some(k=>/^(?:OPENAI_|REPORT_|TOSS_|PREMIUM_|RENDER(?:_|$))/.test(k)))throw Error('QA_MBTI_PROJECTION_OFFLINE_REQUIRED');
 let providerCalls=0;global.fetch=async()=>{providerCalls++;throw Error('No external fetch');};
 const read=f=>fs.readFileSync(path.join(__dirname,f),'utf8');
-const source=['report-paid-reader-question-domain.js','report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-readable-export.js','report-renderer.js'].map(read);
+const source=['report-paid-reader-question-domain.js','report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-native-mbti-money-context-view.js','report-readable-export.js','report-renderer.js'].map(read);
 const fixture=require('./report-mbti-reader-projection-fixture').buildAll();
 function shell(f){
  return {meta:{...f.report.meta,name:'가상 검수 독자',mbti:f.input.mbti||'모름'},sections:structuredClone(f.report.sections),cover:{headline:'성격 유형 풀이 화면 검수',description:'실제 정상 해독 문단의 표시 검수',keywords:[],highlights:[]},finalJudgment:{headline:'검수용 종합',body:['검수용 가상 화면입니다.']}};

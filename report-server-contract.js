@@ -275,6 +275,10 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
   throw Error('NATIVE_BUYER_WRITER_NOT_GENERATION_OPTION');
  if(options!=null&&['paidNativeEarningReader','paidNativeWorkstyleReader'].some(k=>k in Object(options)))
   throw Error('NATIVE_DOMAIN_WRITER_NOT_GENERATION_OPTION');
+ if(options!=null&&'paidNativeNonbuyerMoneyReader' in Object(options))
+  throw Error('NATIVE_NONBUYER_MONEY_WRITER_NOT_GENERATION_OPTION');
+ if(options!=null&&'paidNativeRelationshipSingletonReader' in Object(options))
+  throw Error('NATIVE_RELATIONSHIP_SINGLETON_WRITER_NOT_GENERATION_OPTION');
  if(options!=null&&'paidNativeStressReader' in Object(options))
   throw Error('NATIVE_STRESS_WRITER_NOT_GENERATION_OPTION');
  if(options!=null&&'paidNativeMbtiDifferenceOmission' in Object(options))
@@ -637,6 +641,9 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
    req={...req,paidNativeBuyerSpending:true};
   for(const [id,flag] of [['money','paidNativeEarningReader'],['career','paidNativeWorkstyleReader']])
    if(req.requestedSections.includes(id)&&readers.qualify(req,id))req={...req,[flag]:true};
+  if(options.enforceBuyerRoute===true&&req.requestedSections.includes('money')&&
+     require('./report-native-nonbuyer-money-reader').qualify(req))
+   req={...req,paidNativeNonbuyerMoneyReader:true};
   return req;
  };
  const assertNativeDomainRows=(req,sections)=>{
@@ -688,6 +695,8 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
    req={...req,paidNativeRelationshipPairReader:true};
   if(require('./report-native-relationship-expression').qualify(req))
    req={...req,paidNativeRelationshipExpressionReader:true};
+  if(options.enforceBuyerRoute===true&&require('./report-native-relationship-singleton-reader').qualify(req))
+   req={...req,paidNativeRelationshipSingletonReader:true};
   return req;
  };
  const assertCanonicalAdditionalRows=(req,sections)=>{
@@ -791,6 +800,22 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
   const c=require('./report-generation-request').compile(req);
   h.assertRows(req,c,sections);
  };
+ // Source-owned nonbuyer money and singleton-day relationship rows are
+ // exact ordinary authors, not provider edits or new paid topics. They are
+ // rederived from the same scoped request and the calculated source ledger
+ // before the next callback and when a current checkpoint is read.
+ const assertNativeNewRows=(req,sections)=>{
+  if(!req)return;
+  const readers=[['paidNativeNonbuyerMoneyReader','./report-native-nonbuyer-money-reader'],['paidNativeRelationshipSingletonReader','./report-native-relationship-singleton-reader']]
+   .filter(([flag])=>Object.hasOwn(req,flag));
+  if(!readers.length)return;
+  const c=require('./report-generation-request').compile(req);
+  for(const [flag,path] of readers){
+   const h=require(path);
+   if(!h.enabled(req))throw Error('NATIVE_CURRENT_ROW_SCOPE:'+flag);
+   h.assertRows(req,c,sections);
+  }
+ };
  // Resume is opt-in. Only a contiguous prefix of the current generation plan
  // may be reused; every cached section must pass the same structural checks.
  if(!Array.isArray(resumeBatches)||resumeBatches.length>groups.length)throw Error('Invalid QA resume batch count');
@@ -807,8 +832,11 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
    if(req.paidNativeAnnualChangeReader===true)assertNativeAnnualRow(req,verified.sections);
    assertCanonicalAdditionalRows(req,verified.sections);
   }
-  if(wholeNatal&&options.enforceBuyerRoute===true&&JSON.stringify(ids)==='["relationship"]')
-   assertCanonicalAdditionalRows(qualifyNativeRelationship(relationshipScopeRequest(ids)),verified.sections);
+  if(wholeNatal&&options.enforceBuyerRoute===true&&JSON.stringify(ids)==='["relationship"]'){
+   const req=qualifyNativeRelationship(relationshipScopeRequest(ids));
+   assertCanonicalAdditionalRows(req,verified.sections);
+   assertNativeNewRows(req,verified.sections);
+  }
   if(wholeNatal&&ids.includes('mbti_contradiction')){
    const req=mbtiScopeRequest(ids);
    assertNativeMbtiDifferenceOmitted(req,verified.sections);
@@ -821,6 +849,7 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
    const req=qualifyNativeDomain({stage:'body',facts:packet,requestedSections:ids,paidCompactDomainContext:true,
     analysisGuidance:{...analysisGuidance.forRequest(ids,packet.person?.mbti),editorialBlueprint:Object.fromEntries(ids.map(id=>[id,editorialBlueprint[id]]))}});
    assertNativeDomainRows(req,verified.sections);
+   assertNativeNewRows(req,verified.sections);
   }
   if(require('./report-grounding-review').inspect(verified,packet).blockingErrors.length)
    throw Error('QA resume has non-specific interpretation');
@@ -1042,6 +1071,7 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
   const mbtiOmissionRequest=ordinaryMbtiOmission&&ids.includes('mbti_contradiction')?structuredClone(bodyRequest):null;
   const additionalRequest=bodyRequest.paidNativeRelationshipPairReader===true||bodyRequest.paidNativeRelationshipExpressionReader===true||bodyRequest.paidNativeAnnualDomainReader===true?structuredClone(bodyRequest):null;
   const stressRequest=bodyRequest.paidNativeStressReader===true?structuredClone(bodyRequest):null;
+  const newRowsRequest=bodyRequest.paidNativeNonbuyerMoneyReader===true||bodyRequest.paidNativeRelationshipSingletonReader===true?structuredClone(bodyRequest):null;
   const modelResult=await callModel(bodyRequest);
   let result=validateBatch(enforceAnnualEvidenceLimits(modelResult,editorialBlueprint,packet),ids);
   assertBatchFactual(result,ids);
@@ -1051,6 +1081,7 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
   assertNativeStressRows(stressRequest,result.sections);
   assertNativeDomainRows(concreteRequest,result.sections);
   assertCanonicalAdditionalRows(additionalRequest,result.sections);
+  assertNativeNewRows(newRowsRequest,result.sections);
   if(wholeNatal){
    const roles=new Map(require('./report-fact-bindings').build(packet).map(row=>[row.id,row.tenGod]));
    for(const section of result.sections)require('./report-paid-concrete-readings').edit(section,roles,concreteRequest);
@@ -1083,6 +1114,7 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
   assertNativeMbtiComparisonRow(mbtiComparisonRequest,result.sections);
   assertNativeStressRows(stressRequest,result.sections);
   assertCanonicalAdditionalRows(additionalRequest,result.sections);
+  assertNativeNewRows(newRowsRequest,result.sections);
   priorSections.push(...result.sections.map(s=>({id:s.id,keyJudgment:s.keyJudgment,bodyLabels:s.bodyLabels,bodyTopics:s.bodyTopics,topicConclusions:s.body.slice(),evidence:s.evidence.slice()})));
   await onValidatedBatch({ids:ids.slice(),sections:result.sections,completedSections:priorSections.length,...(batchNativeHold?{nativeReaderAdaptation:batchNativeHold}:{})});
   onProgress({stage:'body',completed:done+=ids.length,total:plannedIds.length});return result;

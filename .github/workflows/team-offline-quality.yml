@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  offline-quality:
+  isolated-preview:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -133,6 +133,13 @@ jobs:
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-mbti-header-render-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-reviewed-subtitle-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-stress-reader-tests.js
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-nonbuyer-money-reader-tests.js
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-relationship-singleton-reader-tests.js
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-normal-native-nonbuyer-singleton-tests.js
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-nonbuyer-singleton-server-tests.js
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-conditional-recap-label-tests.js
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-mbti-money-context-view-tests.js
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-presentation-proof-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-mbti-header-stress-server-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-annual-header-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-normal-native-career-header-tests.js
@@ -171,6 +178,20 @@ jobs:
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test PLAYWRIGHT_MODULE=playwright CHROME_PATH="$CHROME_BIN" node qa-normal-native-annual-mobile-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test PLAYWRIGHT_MODULE=playwright CHROME_PATH="$CHROME_BIN" node qa-annual-personal-plan-mobile-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test PLAYWRIGHT_MODULE=playwright CHROME_PATH="$CHROME_BIN" node qa-normal-native-mbti-comparison-mobile-tests.js
+  offline-quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Install pinned test dependencies
+        run: npm install --no-save --ignore-scripts --no-audit --no-fund --no-package-lock playwright@1.65.2
+      - name: Install Chromium
+        run: PLAYWRIGHT_BROWSERS_PATH=0 npx --no-install playwright install --with-deps chromium
       - name: Offline suite and evidence status
         run: |
           node qa-ui-mobile-route-policy-tests.js

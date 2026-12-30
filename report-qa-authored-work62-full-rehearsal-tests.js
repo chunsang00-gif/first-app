@@ -50,6 +50,16 @@ async function reopen(result){
  const money=r.report.sections.find(s=>s.id==='money'),career=r.report.sections.find(s=>s.id==='career');
  const risk=wire.riskLock,growth=wire.growthLock;
  assert(risk&&growth);assert.equal(wire.riskTextLock,risk.text);
+ const h=require('./report-native-nonbuyer-money-reader'),prior=wire.priorRiskLock;
+ assert(prior);assert.equal(risk.kind,'verified-native-storage-risk-reader-v1');
+ const {kind:oldKind,text:oldText,...oldProof}=prior,{kind:newKind,text:newText,...newProof}=risk;
+ assert.notEqual(newText,oldText);assert.deepEqual(newProof,oldProof);
+ const q=wire.nativeMoneyRequest,compiled=require('./report-generation-request').compile(q);
+ assert.equal(q[h.FLAG],true);assert.deepEqual(q.facts,packet);assert.deepEqual(q.requestedSections,wire.chapters);
+ assert.deepEqual(h.build(q,'risk',compiled.task.chapters.money.topics.risk,compiled.source),risk);
+ assert.deepEqual(h.build(q,'spending',compiled.task.chapters.money.topics.spending,compiled.source),wire.nativeSpending);
+ const spendIndex=money.bodyTopics.indexOf('spending');assert(spendIndex>=0);assert.equal(money.body[spendIndex],wire.nativeSpending.text);
+ assert.deepEqual(usedPaths(money,'spending'),wire.nativeSpending.sourceRefs);
  for(const [section,topic,proof] of [[money,'risk',risk],[career,'growth',growth]]){
   const i=section.bodyTopics.indexOf(topic);assert(i>=0);assert.equal(section.body[i],proof.text);assert.equal(section.bodyLabels[i],proof.label);
   assert.deepEqual(usedPaths(section,topic),proof.sourceRefs);
@@ -81,11 +91,11 @@ async function reopen(result){
  const document={body:{classList:{add(){}}},getElementById(){return null}};
  const target={innerHTML:'',closest(){return null},querySelector(){return null},querySelectorAll(){return []}};
  const c={window,document,console,requestAnimationFrame:f=>f()};
- for(const file of ['report-validator.js','report-renderer.js','report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-readable-export.js'])vm.runInNewContext(fs.readFileSync(path.join(__dirname,file),'utf8'),c);
+ for(const file of ['report-validator.js','report-renderer.js','report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-native-mbti-money-context-view.js','report-readable-export.js'])vm.runInNewContext(fs.readFileSync(path.join(__dirname,file),'utf8'),c);
  const gate=window.REPORT_RENDERER.render(report,target);assert(gate.pass,JSON.stringify(gate.errors));
  assert.equal(gate.scopeVerification,'verified-delivery-contract');
  for(const output of [target.innerHTML,window.REPORT_READER_EXPORT.build(report)]){
-  assert(output.includes('7개 장 · 세부 풀이 13개'));assert(output.includes(risk.text));assert(output.includes(growth.text));
+  assert(output.includes('7개 장 · 세부 풀이 13개'));for(const paragraph of risk.text.split('\n\n'))assert(output.includes(paragraph));assert(output.includes(growth.text));
  }
  console.log('PASS seventh normal authored full report: 7 chapters/13 delivered of 18; money risk and career growth retained, owner 200/other 403, client/UI/export render, provider 0; sale HOLD');
 })().catch(e=>{console.error(e);process.exitCode=1});

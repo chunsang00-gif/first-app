@@ -4,7 +4,7 @@
 // snapshot reader h3. The generic chapter name and navigation stay intact.
 const assert=require('node:assert/strict'),fs=require('fs'),vm=require('vm'),eq=require('node:util').isDeepStrictEqual,hash=x=>require('crypto').createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const base=__dirname+'/',req=require,W=req('./report-generation-request'),D=req('./report-response-decoder'),L=req('./report-source-ledger');
-const files=['report-paid-reader-question-domain.js','report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-readable-export.js','report-validator.js','report-renderer.js'];
+const files=['report-paid-reader-question-domain.js','report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-native-mbti-money-context-view.js','report-readable-export.js','report-validator.js','report-renderer.js'];
 const fields=['id','title','keyJudgment','mood','bodyTopics','bodyLabels','body','evidence'];
 const metadata=r=>Object.fromEntries(['chart','targetYear','mbti','readerDecision','deliveryContract'].map(k=>[k,r.meta[k]]));
 function runtime(reg,patched){

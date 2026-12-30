@@ -9,7 +9,7 @@ if(process.env.NODE_ENV!=='test'||Object.keys(process.env).some(k=>/^(?:OPENAI_|
 let deniedFetches=0;
 global.fetch=()=>{deniedFetches++;throw Error('QA_NATIVE_MBTI_COMPARISON_NETWORK_DENIED')};
 const read=f=>fs.readFileSync(path.join(__dirname,f),'utf8');
-const source=['report-paid-reader-question-domain.js','report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-readable-export.js','report-validator.js','report-renderer.js'].map(read);
+const source=['report-paid-reader-question-domain.js','report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-native-mbti-money-context-view.js','report-readable-export.js','report-validator.js','report-renderer.js'].map(read);
 
 function stubs(win=window){
  win.CHARACTER_ASSETS={badge:()=>'',hero:()=>'',detail:()=>''};
@@ -42,13 +42,13 @@ function vmOutput(report,standalone=false){
  };
  for(const [sectionIndex,section] of report.sections.entries()){
   const core=exp.coreReaderProjection(section), projected=core!==section;
-  const annual=exp.annualDayReaderProjection(section,report),mbti=exp.mbtiReaderProjections(section,report);
+  const annual=exp.annualDayReaderProjection(section,report),mbti=exp.mbtiReaderProjections(section,report),moneyView=exp.mbtiMoneyContextProjection(section,report,gate);
   for(const [i,topic] of section.bodyTopics.entries()){
-   const row=annual?.index===i?annual:mbti.find(p=>p.index===i);
+   const contextual=moneyView?.projection?.index===i,row=annual?.index===i?annual:contextual?moneyView.projection:mbti.find(p=>p.index===i);
    const label=row?.label||(projected?core.bodyLabels[i]:null);
    const text=row?.text||(projected?core.body[i]:section.body[i]);
    const heading=!standalone&&!label?section.bodyLabels[i]:null;
-   expectations[section.id+'.'+topic]={raw:label?label+text.split('\n\n').join(''):text,visible:label?label+' '+text:text,heading};
+   expectations[section.id+'.'+topic]={raw:label?label+text.split('\n\n').join(''):text,visible:label?label+' '+text:text,heading,contextual};
    const expectedMarkup=label?'<strong>'+escapeHtml(label)+'</strong><br><br>'+text.split('\n\n').map(escapeHtml).join('<br><br>'):escapeHtml(text);
    if(gate.pass)assertParagraph(target.innerHTML,'topic-'+section.id+'-'+i,expectedMarkup,heading);
    assertParagraph(html,'part-'+(sectionIndex+1)+'-topic-'+(i+1),expectedMarkup,heading);
@@ -59,7 +59,8 @@ function vmOutput(report,standalone=false){
   if(gate.pass){assert(target.innerHTML.includes('<h2 class="hero-quote">'+escapeHtml(report.cover.headline)+'</h2>'));assert(target.innerHTML.includes('<p class="hero-description">'+escapeHtml(report.cover.description)+'</p>'));}
   const header=html.slice(html.indexOf('<header>'),html.indexOf('</header>'));
   assert(header.includes('<h2>'+escapeHtml(report.cover.headline)+'</h2>'));assert(header.includes('<p>'+escapeHtml(report.cover.description)+'</p>'));
-  for(const [field,title,className] of [['strengths','강점','final-strengths'],['watchouts','주의점','final-watchouts']]){
+  const conditional=exp.verifiedConditionalRecapLabels(report,gate);
+  for(const [field,title,className] of [['strengths',conditional?.strengths||'강점','final-strengths'],['watchouts',conditional?.watchouts||'주의점','final-watchouts']]){
    const values=final[field];assert(Array.isArray(values)&&values.length>0);
    const list='<ul>'+values.map(t=>'<li>'+escapeHtml(t)+'</li>').join('')+'</ul>';
    if(gate.pass)assert(target.innerHTML.includes('<div class="'+className+'"><p><strong>'+title+'</strong></p>'+list+'</div>'));
@@ -123,15 +124,21 @@ async function run(){
   const total=report.sections.reduce((n,s)=>n+s.bodyTopics.length,0);
   assert(actual.renderer.includes(report.sections.length+'개 장 · 세부 풀이 '+total+'개'));
   assert(actual.offline.includes(report.sections.length+'개 장'));
-  assert(actual.renderer.includes(s.body[i])&&actual.offline.includes(s.body[i]));
-  const headerMarkup='<h3 class="report-chapter-subtitle">'+s.title+'</h3>';
+  const context=require('./report-native-mbti-money-context-view').project(s,report);
+  if(context){
+   assert(!legacy&&report.meta.readerDecision==='적금을 유지할지 대출을 상환할지 고민입니다.');
+   assert(!actual.renderer.includes(s.body[i])&&!actual.offline.includes(s.body[i]));
+   assert.equal(context.title,'함께 쓰는 돈이라면 누구와 상의할까');
+   assert.equal(context.keyJudgment,'돈을 비교하는 관점과 함께 부담하기로 한 비용은 따로 살펴볼 수 있습니다.');
+  }else assert(actual.renderer.includes(s.body[i])&&actual.offline.includes(s.body[i]));
+  const headerMarkup='<h3 class="report-chapter-subtitle">'+(context?.title||s.title)+'</h3>';
   for(const html of [actual.renderer,actual.offline]){
    if(legacy)assert(!html.includes(headerMarkup));
    else assert(html.includes(headerMarkup));
   }
   assert.match(actual.offline,/Content-Security-Policy/);assert.doesNotMatch(actual.offline,/<script\b/i);
   for(const html of [actual.renderer,actual.offline])assert.doesNotMatch(html,/sourceProofSha256|natal\.hour\.hidden/);
-  return {id,report,actual,i,total,legacy,kst};
+  return {id,report,actual,i,total,legacy,kst,context};
  });
  const marked=full?fixtures[1]:fixtures[0];
  if(full){
@@ -245,7 +252,7 @@ async function run(){
        const b=e.getBoundingClientRect(),text=e.innerText.trim();
        return b.width>0&&b.height>0&&b.top<innerHeight&&b.bottom>0&&!!text&&
         (strict?text===expected.trim():text.replace(/\s+/g,' ')===expected.replace(/\s+/g,' ').trim());
-      },{selector,expected:expected.visible,strict:target&&!f.legacy});
+      },{selector,expected:expected.visible,strict:target&&!f.legacy&&!expected.contextual});
       const text=await p.innerText();
       assert(text.trim(),key+' visible text is empty');
       assert.equal(normalized(text),normalized(expected.visible),key+' rendered text differs');
@@ -253,8 +260,9 @@ async function run(){
       assert(metrics.font>=14&&metrics.line>=metrics.font*1.5,JSON.stringify(metrics));
       assert(metrics.width>0&&metrics.left>=0&&metrics.right<=width+1&&metrics.scroll<=metrics.client+1,JSON.stringify(metrics));
       if(target){
-       assert.equal(await p.textContent(),body);
-       if(!f.legacy){assert.equal(text.trim(),body.trim());assert.equal(metrics.whiteSpace,kind==='normal'?'pre-line':'pre-wrap');}
+       if(expected.contextual){assert.equal(await p.textContent(),expected.raw);assert.equal(normalized(text),normalized(expected.visible));}
+       else{assert.equal(await p.textContent(),body);if(!f.legacy)assert.equal(text.trim(),body.trim());}
+       if(!f.legacy)assert.equal(metrics.whiteSpace,kind==='normal'?'pre-line':'pre-wrap');
        // Bound the verified source paragraph on mobile as well as each
        // of its readable groups; do not disable normal content-visibility.
        const lineBudget=42;
@@ -307,8 +315,8 @@ async function run(){
       if(!f.legacy){
        if(kind==='normal')await chapter.scrollIntoViewIfNeeded();
        await h.scrollIntoViewIfNeeded();await h.waitFor({state:'visible'});
-       assert.equal(await h.textContent(),section.title);
-       await page.waitForFunction(({id,kind,text})=>{const parent=document.querySelector(id),e=parent?.querySelector('.report-chapter-subtitle');if(!e)return false;const b=e.getBoundingClientRect();return e.innerText===text&&b.width>0&&b.height>0&&b.top<innerHeight&&b.bottom>0;},{id:kind==='normal'?'#detail-mbti_contradiction':'#part-'+(index+1),kind,text:section.title});
+       assert.equal(await h.textContent(),f.context?.title||section.title);
+       await page.waitForFunction(({id,kind,text})=>{const parent=document.querySelector(id),e=parent?.querySelector('.report-chapter-subtitle');if(!e)return false;const b=e.getBoundingClientRect();return e.innerText===text&&b.width>0&&b.height>0&&b.top<innerHeight&&b.bottom>0;},{id:kind==='normal'?'#detail-mbti_contradiction':'#part-'+(index+1),kind,text:f.context?.title||section.title});
        const m=await h.evaluate(e=>{const b=e.getBoundingClientRect(),s=getComputedStyle(e);return {left:b.left,right:b.right,height:b.height,width:b.width,font:parseFloat(s.fontSize),line:parseFloat(s.lineHeight),scroll:e.scrollWidth,client:e.clientWidth};});
        assert(m.left>=0&&m.right<=width+1&&m.height>0&&m.width>0&&m.scroll<=m.client+1&&m.font>=15&&(!Number.isFinite(m.line)?m.height>=m.font:m.line>=m.font*1.15),JSON.stringify(m));
       }

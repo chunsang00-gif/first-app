@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const script=['report-paid-reader-question-domain.js','report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-readable-export.js','report-validator.js','report-renderer.js'].map(f=>fs.readFileSync(f,'utf8'));
+const script=['report-paid-reader-question-domain.js','report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-native-mbti-money-context-view.js','report-readable-export.js','report-validator.js','report-renderer.js'].map(f=>fs.readFileSync(f,'utf8'));
 const escape=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function render(report){
  const window={CHARACTER_ASSETS:{badge:()=>'',hero:()=>'',detail:()=>''},LIVE_REPORT_UI:{input:()=>({})},REPORT_SHARE:{mount(){},mountFull(){}},addEventListener(){}};
@@ -23,9 +23,9 @@ function block(html,id){
  assert.equal(gate.pass,true);assert.equal(gate.scopeVerification,'verified-delivery-contract');assert.equal(gate.customerSaleApproved,false);
  let headings=0,projected=0;
  for(const [si,s] of full.sections.entries()){
-  const core=exp.coreReaderProjection(s),annual=exp.annualDayReaderProjection(s,full),mbti=exp.mbtiReaderProjections(s,full);
+  const core=exp.coreReaderProjection(s,full),annual=exp.annualDayReaderProjection(s,full),mbti=exp.mbtiReaderProjections(s,full),moneyContext=exp.mbtiMoneyContextProjection(s,full,gate);
   for(const [i,t] of s.bodyTopics.entries()){
-   const projection=annual?.index===i?annual:mbti.find(p=>p.index===i);
+   const projection=annual?.index===i?annual:moneyContext?.projection?.index===i?moneyContext.projection:mbti.find(p=>p.index===i);
    const alreadyProjected=core!==s||!!projection;
    const label=projection?.label||(core!==s?core.bodyLabels[i]:s.bodyLabels[i]);
    for(const [html,id] of [[online,'topic-'+s.id+'-'+i],[offline,'part-'+(si+1)+'-topic-'+(i+1)]]){

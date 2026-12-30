@@ -74,8 +74,12 @@ async function reopen(result){
  const section=r.report.sections.find(s=>s.id==='relationship'),j=section.bodyTopics.indexOf('coordination');
  assert(j>=0);assert.deepEqual(usedPaths(section,'coordination'),proof.sourceRefs);
  const coordinationText=section.body[j];
- assert.equal(coordinationText,harmony.canonicalReader(packet,proof).text);
- assert(coordinationText.includes('닭')&&coordinationText.includes('용')&&coordinationText.includes('짝'));
+ const priorHarmony=harmony.canonicalReader(packet,proof),singleton=require('./qa-authored-money00-full-rehearsal').singletonProof(x),native=singleton.rows.coordination;
+ assert(priorHarmony.text.includes('닭')&&priorHarmony.text.includes('용')&&priorHarmony.text.includes('짝'));
+ assert.notEqual(coordinationText,priorHarmony.text);assert.equal(coordinationText,native.text);
+ assert.deepEqual(native.sourceRefs,proof.sourceRefs);
+ for(const k of ['interpretation','condition','limit'])assert.equal(native[k],priorHarmony[k]);
+ assert(coordinationText.includes('짝 관계')&&coordinationText.includes('사진')&&coordinationText.includes('나누는 일'));
  assert(!/[\u3400-\u9fff]/.test(coordinationText));
  const moneyProof=chapters.year_2027_money.topics.change.sourceOwnedAnnualReading;
  const fixed=require('./qa-native-domain-overlap-proof').annualDomainProof(packet,'year_2027_money',x.requests.find(q=>q.stage==='body'&&q.chapters.includes('year_2027_money')).chapters);
@@ -96,11 +100,11 @@ async function reopen(result){
  const document={body:{classList:{add(){}}},getElementById(){return null}};
  const target={innerHTML:'',closest(){return null},querySelector(){return null},querySelectorAll(){return []}};
  const c={window,document,console,requestAnimationFrame:f=>f()};
- for(const file of ['report-validator.js','report-renderer.js','report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-readable-export.js'])vm.runInNewContext(fs.readFileSync(path.join(__dirname,file),'utf8'),c);
+ for(const file of ['report-validator.js','report-renderer.js','report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-native-mbti-money-context-view.js','report-readable-export.js'])vm.runInNewContext(fs.readFileSync(path.join(__dirname,file),'utf8'),c);
  const gate=window.REPORT_RENDERER.render(report,target);assert(gate.pass,JSON.stringify(gate.errors));
  assert.equal(gate.scopeVerification,'verified-delivery-contract');
  for(const output of [target.innerHTML,window.REPORT_READER_EXPORT.build(report)]){
-  assert(output.includes('7개 장 · 세부 풀이 12개'));assert(output.includes(coordinationText));assert(output.includes(fixed.text));
+  assert(output.includes('7개 장 · 세부 풀이 12개'));for(const paragraph of coordinationText.split('\n\n'))assert(output.includes(paragraph));assert(output.includes(fixed.text));
  }
  console.log('PASS fifth normal authored full report: 7 chapters/12 delivered of 18; isolated harmony and annual money retained, owner 200/other 403, client/UI/export render, provider 0; sale HOLD');
 })().catch(e=>{console.error(e);process.exitCode=1});
