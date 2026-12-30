@@ -11,6 +11,10 @@ for(const q of [Q1,Q2])for(const ids of [['money'],['money','career']]){
  assert(helper.qualify(legacy));assert.equal(helper.enabled(legacy),false);
  const prompt={...legacy,paidNativeBuyerSpending:true},l=G.compile(legacy),c=G.compile(prompt),p=task(c).sourceOwnedBuyerSpendingReader;
  assert(p);assert.equal(p.kind,'verified-native-buyer-spending-v1');assert.match(p.text,/중도상환 수수료를 내야 한다면 실제 이자 절감액에서 그 비용을 빼고 비교해야 합니다\./);
+ const originalProof=require('./report-money-spending-reader-v2').build(prompt.facts,task(c),c.source);
+ assert.deepEqual(p.sourceRefs,originalProof.sourceRefs);assert.equal(p.interpretation,originalProof.interpretation);assert.equal(p.condition,originalProof.condition);assert.equal(p.limit,originalProof.limit);
+ assert.doesNotMatch(p.text,/윗글자|아랫글자 속 한 글자|같은 곳의 또 다른 글자/);
+ assert.match(p.text,/실제 적금 이율, 대출 이율과 수수료, 남길 비상금/);
  const strip=structuredClone(c);delete task(strip).sourceOwnedBuyerSpendingReader;assert.deepEqual(strip,l);
  const ls=G.schema(legacy,wire.schemaFor(legacy,schema)),strict=G.schema(prompt,wire.schemaFor(prompt,schema)),s=structuredClone(strict);
  s.properties.chapters.properties.money.properties.paragraphs.properties.spending=slot(ls);assert.deepEqual(s,ls);

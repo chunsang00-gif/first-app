@@ -37,6 +37,11 @@ const previous='555582bf9b180a23803a42b219dade7abbfc49d16c4309ed96fd77d63864dd32
 assert.throws(()=>identity.resumeBatches({loadCheckpoint:()=>({identity:previous,batches:[]})},'previous-v4',input,env),/contract changed/);
 const previousV5='2c1c14074e6e49a6542052de2a3fb1b8a65f96b2e4bb1556e6f9c1ee7f615dcb';
 assert.throws(()=>identity.resumeBatches({loadCheckpoint:()=>({identity:previousV5,batches:[]})},'previous-v5',input,env),/contract changed/);
+// Exact v6 identities from pre-refinement b33bcff, both civil clocks.
+const previousV6='6396fbce48f5a6eac7c7644adfecf8605817b411b7064c1e308fa85b7445f8e8';
+const previousV6KST='7d2dd94907f9cf2dc8353b07e1324515ced8f4aa13bb321e7cf6107c1de1e182';
+assert.throws(()=>identity.resumeBatches({loadCheckpoint:()=>({identity:previousV6,batches:[]})},'previous-v6',input,env),/contract changed/);
+assert.throws(()=>identity.resumeBatches({loadCheckpoint:()=>({identity:previousV6KST,batches:[]})},'previous-v6-kst',{...input,birthCountry:'KR',birthplace:'서울'},env),/contract changed/);
 const batches=[{ids:['money','career'],sections:[]}];
 const resumed=identity.resumeBatches({loadCheckpoint:()=>({identity:actual,batches})},'current',input,env);
 assert.deepEqual(resumed,batches);assert.notEqual(resumed,batches);

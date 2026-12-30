@@ -41,5 +41,39 @@ for(const [id,birthDate] of cases){
   await assert.rejects(require('./report-server-contract').generate(poison,()=>{calls++},()=>{calls++},()=>{calls++},poison,options),/NATIVE_DOMAIN_WRITER_NOT_GENERATION_OPTION/);negatives++;
  }
  assert.equal(reads,0);assert.equal(calls,0);
- console.log(JSON.stringify({status:'PASS',actualLegacyOverrideCases:cases.length,negative:negatives,actualProviderCalls:0,saleApproved:false}));
+ const generate=require('./report-server-contract').generate;
+ const {run}=require('./qa-normal-spending-summary-rehearsal');
+ const opts={paidWholeNatalContext:true,enforceBuyerRoute:true};
+ let actualOrdinaryReports=0,resumed=0;
+ for(const reverse of [false,true]){
+  const report=await run(reverse,'both');assert.equal(report.result.status,'ready');actualOrdinaryReports++;
+  const fresh=await run(reverse,'both',report.checkpoints);
+  assert.equal(fresh.requests.length,1);assert.deepEqual(fresh.result,report.result);resumed++;
+  for(const [id,topic] of [['money','earning'],['money','spending'],['career','workstyle']]){
+   const row=report.checkpoints.flatMap(b=>b.sections).find(s=>s.id===id);
+   assert(row.bodyTopics.includes(topic)); // actual current full fixture
+   for(const mutate of [
+    (s,i)=>s.body[i]+=' 다른 문장',
+    (s,i)=>s.bodyLabels[i]+=' 다른 제목',
+    s=>{const i=s.evidence.findIndex(x=>x.startsWith(topic+': '));s.evidence[i]+=' 다른 한계';},
+    s=>s.evidence.push(s.evidence.find(x=>x.startsWith(topic+': ')))
+   ]){
+    const cp=structuredClone(report.checkpoints),s=cp.flatMap(b=>b.sections).find(s=>s.id===id);
+    mutate(s,s.bodyTopics.indexOf(topic));let unexpected=0;
+    await assert.rejects(generate(report.input,()=>{unexpected++;throw Error('unexpected callback')},()=>{},()=>{},cp,opts),/NATIVE_DOMAIN_CHECKPOINT_ROW_DRIFT|QA resume factual mismatch/);
+    assert.equal(unexpected,0);negatives++;
+   }
+   // Even a malicious local callback after the strict response decoder
+   // cannot pass a modified native label to the next paid batch.
+   let called=0,checkpoints=0;
+   await assert.rejects(generate(report.input,async q=>{
+    const original=report.requests[called++],result=structuredClone(original.decoded);
+    const s=result.sections?.find(x=>x.id===id);
+    if(s&&s.bodyTopics.includes(topic))s.bodyLabels[s.bodyTopics.indexOf(topic)]+=' 다른 제목';
+    return result;
+   },()=>{},()=>{checkpoints++},[],opts),/NATIVE_DOMAIN_CHECKPOINT_ROW_DRIFT/);
+   assert(called<report.requests.length);assert.equal(checkpoints,called-1);negatives++;
+  }
+ }
+ console.log(JSON.stringify({status:'PASS',actualLegacyOverrideCases:cases.length,actualOrdinaryReports,resumed,negative:negatives,actualProviderCalls:0,saleApproved:false}));
 })().catch(e=>{console.error(e);process.exitCode=1});

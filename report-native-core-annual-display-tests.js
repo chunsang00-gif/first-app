@@ -1,0 +1,117 @@
+'use strict';
+// Independent display-only regression. Actual keyless normal compiler and
+// decoder, eight complete authored mock artifacts, no provider or sale.
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),eq=require('node:util').isDeepStrictEqual;
+const hash=x=>require('node:crypto').createHash('sha256').update(JSON.stringify(x)).digest('hex');
+const W=require('./report-generation-request'),D=require('./report-response-decoder'),F=require('./report-facts-node'),L=require('./report-source-ledger'),A=require('./report-paid-annual-day-context');
+const fixture=require('./report-annual-reader-projection-fixture');
+const freeze=x=>{if(x&&typeof x==='object'){Object.values(x).forEach(freeze);Object.freeze(x);}return x;};
+// Recorded core display from the preceding B/C presentation version.
+// Preserve legacy display for seven other profiles, while the actual normal
+// raw report is compared to its own immutable checkpoint before/after rendering.
+const baseline={
+ money:'4d4e4b1cb59d15e2bc9e2927ec44c4eed56e12aefb6fb0bb5e7a5a35ecde02b5',
+ money00:'c2b74bbe843e2d8df696e048ca7016af61c323a7139f32e4e4090b30062517ce',
+ money64:'2359d241e07c875753863c64d206f2164a918b2bd4a8c754e7de64c9059e0f32',
+ money90:'181b86051293cc3647751c9c73f86b342167a962f1957917467e6753347ec17d',
+ money94entp:null,
+ pressure:'f9ca2d91b5a8dd4cf56caa69b61b6046b353279b5159093eaba9a9afe3d08550',
+ stress86:'7b4ec75b1d58840ab60024a3c4e115b5c3fc40f5f66b889535ee4a4547319782',
+ work62:'5adb11a4cc71d3857ac10cbedeea97e0854ad261f845d42ade021a4bbacdffd6',
+};
+function runtime(full){
+ const window={CHARACTER_ASSETS:{badge:()=>'',hero:()=>'',detail:()=>''},LIVE_REPORT_UI:{input:()=>({mbti:'ISFP'})},REPORT_SHARE:{mount(){},mountFull(){}},addEventListener(){},REPORT_VALIDATOR:{validate:()=>({pass:true,errors:[],scopeVerification:'fixture-only'})}};
+ const document={body:{classList:{add(){}}},getElementById(){return null}},ctx={window,document,console,Set,requestAnimationFrame:fn=>fn()};
+ for(const file of ['report-paid-reader-question-domain.js','report-readable-export.js',...(full?['report-validator.js']:[]),'report-renderer.js'])vm.runInNewContext(fs.readFileSync(file,'utf8'),ctx,{filename:file});
+ const reader=window.REPORT_READER_EXPORT,target={innerHTML:'',closest(){return null},querySelector(){return null},querySelectorAll(){return []}};
+ function render(report){const before=JSON.stringify(report);freeze(report);const gate=window.REPORT_RENDERER.render(report,target);assert.equal(gate.pass,true,JSON.stringify(gate.errors));const html=reader.build(report);assert.equal(JSON.stringify(report),before);return [target.innerHTML,html];}
+ return {reader,render};
+}
+const actual=runtime(true),annual=runtime(false),reader=actual.reader;
+const clone=structuredClone,core=r=>r.sections.find(s=>s.id==='saju_core'),year=r=>r.sections.find(s=>s.id==='year_2027');
+function verifyCore(report,q,c,raw,decoded){
+ assert.equal(report.meta.mbti,'ENTP');assert.equal(report.meta.targetYear,2027);
+ assert.equal(q.paidWholeNatalContext,true);assert.equal(q.separateReaderQuestionFromCore,true);assert(!Object.keys(q).some(k=>/^qa.*Preview$/.test(k)&&q[k]));
+ const p=F.build(q.facts.calculationInput,2027);assert(require('./report-calculation-integrity').verify(p).pass);for(const key of ['calculationInput','person','chart','targetYear','facts'])assert.deepEqual(q.facts[key],p[key]);assert.deepEqual(report.meta.chart,p.chart);assert.deepEqual(W.compile(q),c);
+ const t=c.task.chapters.saju_core.topics,source=c.source,ext=require('./report-paid-core-hour-extension').build(p,source),pair=require('./report-paid-core-hour-pair-meaning').build(p,source,ext);
+ assert.deepEqual(ext,t.temperament.sourceOwnedHourExtension);assert(ext.wholeNatalCategoryDistinct&&ext.repeatedExactStemNatalRefs.length===0&&!ext.premiumValueApproved);
+ assert.deepEqual(pair,t.temperament.sourceOwnedHourPairMeaning);assert.deepEqual([pair.hourVisibleRole,pair.hourHiddenRole,pair.elementDirection],['편인','편재','control-on-day']);
+ assert.deepEqual(pair.sourceRefs,['natal.hour.stem','natal.hour.hidden.己']);
+ const plan=require('./report-paid-core-reader-value-plan').build(p,t.strength.evidenceFocus,[...W.allowedRefs(c,t.strength,'saju_core','strength')],source);
+ assert.deepEqual([plan.twoSidedScope.visibleRole,plan.twoSidedScope.mainRole,plan.twoSidedScope.elementDirection],['비견','정인','resource']);
+ assert.deepEqual(plan.refs,['natal.month.stem','natal.month.hidden.壬']);
+ const month=require('./report-paid-core-day-clash-ownership').reader(plan);assert.deepEqual(month,raw.chapters.saju_core.paragraphs.strength);
+ const rawCopy=clone(raw);assert.deepEqual(D.decode(raw,q),decoded);assert.deepEqual(raw,rawCopy);
+ const s=core(report);assert.deepEqual(s,decoded.sections[0]);
+ assert.deepEqual(L.usedPaths(s,'temperament'),pair.sourceRefs);assert.deepEqual(L.usedPaths(s,'strength'),plan.refs);
+ const view=reader.coreReaderProjection(s,report);assert.notEqual(view,s);assert.deepEqual(view.evidence,s.evidence);assert.deepEqual(view.bodyTopics,s.bodyTopics);
+ assert.equal(view.title,'낯선 자료를 이해하기 위한 준비');assert.deepEqual(Array.from(view.bodyLabels),['오래된 사진을 정리하려면','내가 맡을 일과 배움의 도움']);
+ for(const term of ['필요한 도구나 자료를 구할 수 없다면','스캐너를 빌리거나','장소와 날짜까지 저절로','실제로 사진을 보관한 경험'])assert(view.body[0].includes(term));
+ for(const term of ['각자 맡을 일','도움을 받아 배우는','힘을 보탠다는','실제로 도움을 받았거나'])assert(view.body[1].includes(term));
+ assert.doesNotMatch(view.body.join(' '),/[甲乙丙丁戊己庚辛壬癸]|편인|편재|정인|비견/);
+ const newRaw=clone(raw);newRaw.chapters.saju_core.paragraphs.temperament.text=view.body[0];assert.throws(()=>D.decode(newRaw,q),/dropped the verified first-chapter comparison/);
+ const [live,html]=actual.render(report);
+ for(const x of [live,html]){for(let i=0;i<2;i++)assert(x.includes(reader.readerParagraphHtml(view.body[i],view.bodyLabels[i],true)));assert(x.includes(view.keyJudgment));assert(x.includes('별도 유료 가치로 보지 않음'));assert(!x.includes(s.body[0]));assert(!x.includes(s.body[1]));}
+ assert(live.includes('<details class="copy-block free-month-recap" id="topic-saju_core-1">'));assert(!live.includes('<details class="copy-block free-month-recap" id="topic-saju_core-1" open'));
+ assert(html.includes('class="topic free-month-recap" id="part-1-topic-2"'));
+ assert.equal(reader.coreReaderProjection(s),s);
+ const mutations=[
+  r=>r.meta.chart.year='乙丑',r=>r.meta.chart.month='甲子',r=>r.meta.chart.day='甲子',r=>r.meta.chart.hour='甲辰',r=>r.meta.chart.extra='x',r=>delete r.meta.chart.hour,r=>r.meta.targetYear=2026,r=>r.meta.targetYear='2027',r=>r.meta.mbti='INTP',
+  (r,x)=>x.title+='!',(r,x)=>x.keyJudgment+='!',(r,x)=>x.mood='serious',(r,x)=>x.id='money',
+  (r,x)=>x.body[0]+='!',(r,x)=>x.body[1]+='!',(r,x)=>x.bodyLabels[0]+='!',(r,x)=>x.bodyLabels[1]+='!',
+  (r,x)=>x.evidence[0]+='!',(r,x)=>x.evidence[1]+='!',(r,x)=>x.evidence.reverse(),(r,x)=>x.bodyTopics.reverse(),(r,x)=>x.body.reverse(),(r,x)=>x.bodyTopics.push('other'),(r,x)=>x.body.pop(),(r,x)=>{for(const k of ['bodyTopics','bodyLabels','body','evidence'])x[k].reverse()}
+ ];
+ for(const mutate of mutations){const r=clone(report),x=core(r);mutate(r,x);const snap=JSON.stringify(r);assert.equal(reader.coreReaderProjection(x,r),x);assert.equal(JSON.stringify(r),snap);}
+ const independent=reader.coreReaderProjection(s,report);independent.body[0]='changed';independent.bodyLabels[1]='changed';assert.notEqual(reader.coreReaderProjection(s,report).body[0],'changed');assert.notEqual(reader.coreReaderProjection(s,report).bodyLabels[1],'changed');
+ return mutations.length+1;
+}
+function verifyAnnual(report,input,expected){
+ const s=year(report),p=F.build(input,2027),proof=A.build(p),fixed=A.canonicalReader(proof),projection=reader.annualDayReaderProjection(s,report);
+ if(!expected){assert.equal(projection,null);return false;}
+ assert.equal(proof.mode,'secondary-table-only');assert.equal(proof.primary.length,0);
+ assert.deepEqual(report.meta.chart,p.chart);assert(projection&&fixed);const i=projection.index;assert.equal(s.bodyTopics[i],'impact');assert.equal(s.body[i],fixed.text);assert.equal(s.bodyLabels[i],fixed.label);
+ assert.equal(s.evidence[i],'impact: '+proof.sourceRef+' / 해석: '+fixed.interpretation+' / 조건: '+fixed.condition+' / 한계: '+fixed.limit);
+ const count=proof.secondary.length===1?'한 가지':'두 가지';assert(projection.text.includes('관계표의 세부 분류 '+count));assert(projection.text.includes('실제로 생길 일의 횟수가 아닙니다'));assert(projection.text.includes('실제 사람 사이에 어떤 변화가 생길지 판단할 수 없습니다'));
+ assert.equal(projection.label,'태어난 날과 2027년의 글자 조합');const animal={戌:'개',子:'쥐'}[proof.dayBranch];assert(animal);assert(projection.text.includes('태어난 날을 표시하는 동물은 '+animal));assert(projection.text.includes('2027년을 표시하는 동물은 양'));
+ const positions={year:'해',month:'달',hour:'시간'};
+ const pairs=proof.otherDayRelations.filter(r=>r.origin==='natal'&&r.positions?.length===2&&r.positions.includes('day'));
+ const repeat=Object.keys(positions).filter(pos=>{const matches=pairs.filter(r=>r.positions.includes(pos)&&r.branches?.[r.positions.indexOf(pos)]===proof.yearBranch&&r.branches?.[r.positions.indexOf('day')]===proof.dayBranch);return matches.length===proof.secondary.length&&proof.secondary.every(t=>matches.filter(r=>r.type===t).length===1);});
+ assert.equal(projection.text.includes('처음 생기는 분류로 보지 않습니다'),repeat.length>0);
+ if(repeat.length)assert(projection.text.includes(repeat.map(k=>positions[k]).join('·')+'을 표시하는 글자도 양'));
+ assert.doesNotMatch(projection.text,/[甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午未申酉戌亥]/);
+ return projection;
+}
+async function main(){
+ assert.equal(process.env.NODE_ENV,'test');assert(!Object.keys(process.env).some(k=>/^(OPENAI|TOSS|REPORT_MODEL|RENDER)/.test(k)));
+ let coreNeg=0,annualNeg=0,fullCore=0,fullAnnual=0,fullOthers=0;const full=[];
+ for(const name of Object.keys(baseline)){
+  const M=require('./qa-authored-'+name+'-full-rehearsal'),old=W.compile,dec=D.decode;let q,c,raw,d,run;
+  if(name==='money94entp'){
+   W.compile=function(p){const out=old(p);if(!q&&p.stage==='body'&&eq(p.requestedSections,['saju_core'])){q=clone(p);c=clone(out);}return out;};
+   D.decode=function(r,p){const out=dec(r,p);if(!raw&&p.stage==='body'&&eq(p.requestedSections,['saju_core'])){raw=clone(r);d=clone(out);}return out;};
+  }
+  try{run=await M.rehearse();}finally{W.compile=old;D.decode=dec;}
+  assert.equal(run.result.status,'ready');assert.equal(run.actualModelCalls,0);assert.equal(run.merchantCalls,0);assert.equal(run.saleApproved,false);
+  const report=run.result.report,archived=JSON.stringify(report),s=core(report);const sectionsHash=hash(report.sections),receiptHash=hash(report.meta.deliveryContract);
+  if(name==='money94entp'){coreNeg=verifyCore(report,q,c,raw,d);fullCore++;}
+  else {assert.equal(hash(reader.coreReaderProjection(s,report)),baseline[name],name+' other core view changed');fullOthers++;}
+  const a=verifyAnnual(report,M.INPUT,['money','pressure'].includes(name));if(a)fullAnnual++;
+  const ids=report.sections.flatMap(s=>s.bodyTopics.map(t=>s.id+'.'+t)),disclosure=reader.valueDisclosureText(report.meta.deliveryContract.valueDisclosure,'delivered',ids.length,new Set(ids));
+  for(const html of actual.render(report)){assert(html.includes(disclosure));assert(html.includes('별도 유료 가치로 보지 않음'));assert(html.includes(report.sections.length+'개 장 · 세부 풀이 '+ids.length+'개'));if(a){assert(html.includes(reader.readerParagraphHtml(a.text,a.label,true)));assert(html.includes(year(report).body[0]));assert(!html.includes(year(report).body[a.index]));}}
+  assert.equal(JSON.stringify(report),archived);assert.equal(hash(report.sections),sectionsHash);assert.equal(hash(report.meta.deliveryContract),receiptHash);full.push(name);
+ }
+ let annualPos=0;
+ for(const x of fixture.build()){
+  const report=x.report;report.finalJudgment={closingQuestion:'테스트 외곽 문구'};const s=year(report),before=JSON.stringify(report),expected=['94','96','one-no-repeat','one-repeat','two-repeat'].includes(x.id),a=verifyAnnual(report,x.input,expected);
+  if(!a){annualNeg++;continue;}
+  annualPos++;const i=a.index;
+  for(const html of annual.render(report)){assert(html.includes(reader.readerParagraphHtml(a.text,a.label,true)));assert(html.includes(s.body[0]));assert(!html.includes(s.body[i]));}
+  assert.equal(JSON.stringify(report),before);
+  for(const mutate of [r=>r.meta.chart.day='甲辰',r=>r.meta.targetYear=2026,r=>year(r).body[i]+='!',r=>year(r).bodyLabels[i]+='!',r=>year(r).evidence[i]+='!',r=>year(r).keyJudgment+='!']){
+   const copy=clone(report);mutate(copy);if(JSON.stringify(copy)===before)continue;assert.equal(reader.annualDayReaderProjection(year(copy),copy),null);annualNeg++;
+  }
+ }
+ assert.equal(annualPos,5);assert.equal(annualNeg,32);assert.equal(coreNeg,26);assert.equal(fullCore,1);assert.equal(fullAnnual,2);assert.equal(fullOthers,7);
+ console.log(JSON.stringify({status:'pass',wholeMocks:full.length,fullCore,otherCoreUnchanged:fullOthers,coreNeg,annualPos,annualNeg,fullAnnual,otherFullAnnualUnchanged:full.length-fullAnnual,rawArchiveAndReceiptImmutable:true,actualModelCalls:0,merchantCalls:0,saleApproved:false}));
+}
+main().catch(e=>{console.error(e.stack);process.exitCode=1});

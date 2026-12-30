@@ -12,6 +12,8 @@ for(const [id,spec] of Object.entries(H.specs)){
   assert(H.qualify(old,id));const canonical=W.compile(old),c=W.compile(p);
   const task=c.task.chapters[id].topics[spec.topic],proof=task[spec.key];
   assert(proof);assert.deepEqual(proof,H.build(p.facts,task,c.source,id));
+  assert.notEqual(proof.text.split('\n\n')[0],proof.interpretation,'reader opening must not repeat technical evidence');
+  assert.doesNotMatch(proof.text,/아랫글자에 담긴 한 글자|첫 번째 관점이 두 번째|앞의 역할과 뒤의 역할|첫 번째 역할이 두 번째/);
   const sc=W.schema(p,wire.schemaFor(p,schema)),oldSC=W.schema(old,wire.schemaFor(old,schema));
   assert.deepEqual(P.inspect(p,c,sc),[]);
   const oldClone=clone(c),scClone=clone(sc);
@@ -33,6 +35,7 @@ for(const [id,spec] of Object.entries(H.specs)){
  }
 }
 let cohorts={money:0,career:0},unsupported={money:0,career:0};
+let cohortStrict={money:0,career:0};
 for(const y of [1964,1973,1982,1994,1996,2000])for(const m of [2,5,8,11])for(const d of [10,15,20,25])for(const h of ['02:20','08:20','14:20','20:20']){
  const input={...base,birthDate:[y,String(m).padStart(2,'0'),String(d).padStart(2,'0')].join('-'),birthTime:h};
  const facts=F.build(input,2027),ids=['money','career'];
@@ -43,8 +46,21 @@ for(const y of [1964,1973,1982,1994,1996,2000])for(const m of [2,5,8,11])for(con
   if(!proof){unsupported[id]++;continue;}
   const old=spec.helper.build(facts,task,c.source);
   assert.deepEqual(proof.sourceRefs,old.sourceRefs);assert.equal(proof.condition,old.condition);assert.equal(proof.limit,old.limit);
-  cohorts[id]++;
+  assert.doesNotMatch(proof.text,/아랫글자에 담긴 한 글자|첫 번째 관점이 두 번째|앞의 역할과 뒤의 역할|첫 번째 역할이 두 번째/);
+  assert.equal(require('./report-paid-domain-reader-substance').inspect({text:proof.text},id,spec.topic,task.sourceOwnedInterpretiveThesis),null);
+  // Every eligible actual profile passes the native strict request, schema,
+  // preflight and canonical decoder rather than only the isolated helper.
+  const marked={...p,requestedSections:[id],[spec.flag]:true,
+   analysisGuidance:{...G.forRequest([id],facts.person.mbti),editorialBlueprint:G.preflight(facts)}};
+  const cc=W.compile(marked),strict=W.schema(marked,wire.schemaFor(marked,schema)),fixed=cc.task.chapters[id].topics[spec.topic][spec.key];
+  assert.deepEqual(fixed,proof);assert.deepEqual(P.inspect(marked,cc,strict),[]);
+  const f=strict.properties.chapters.properties[id].properties,paragraphs=Object.fromEntries(Object.keys(f.paragraphs.properties).map(k=>[k,null]));
+  paragraphs[spec.topic]=row(fixed);
+  const raw={chapters:{[id]:{title:f.title.enum?.[0]||'돈과 일의 조건',keyJudgment:f.keyJudgment.enum?.[0]||'일상에서 살펴볼 조건입니다.',mood:'reflective',paragraphs}},finalJudgment:null,cover:null};
+  const snapshot=clone(raw),sec=decoder.decode(raw,marked).sections[0],i=sec.bodyTopics.indexOf(spec.topic);
+  assert.equal(sec.body[i],proof.text);assert.deepEqual(require('./report-source-ledger').usedPaths(sec,spec.topic),proof.sourceRefs);assert.deepEqual(raw,snapshot);
+  cohortStrict[id]++;cohorts[id]++;
  }
 }
-assert.deepEqual(cohorts,{money:274,career:273});assert.deepEqual(unsupported,{money:110,career:111});
-console.log(JSON.stringify({status:'pass',representatives:reps,negatives,cohort:384,cohorts,unsupported,actualProviderCalls:0,saleApproved:false}));
+assert.deepEqual(cohorts,{money:274,career:273});assert.deepEqual(cohortStrict,cohorts);assert.deepEqual(unsupported,{money:110,career:111});
+console.log(JSON.stringify({status:'pass',representatives:reps,negatives,cohort:384,cohorts,cohortStrict,unsupported,actualProviderCalls:0,saleApproved:false}));

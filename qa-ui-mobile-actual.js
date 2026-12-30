@@ -272,18 +272,19 @@ async function probe(){
        const impactIndex=section.bodyTopics.indexOf('impact');
        assert(impactIndex>=0);
        const annual=page.locator('#topic-year_2027-'+impactIndex+' p');
-       const heading='태어난 날과 2027년의 관계';
+       const heading='태어난 날과 2027년의 글자 조합';
        const lines=[
-        '태어난 날과 2027년을 전통 사주 풀이에서 비교하면 서로 다른 두 가지 관계가 확인됩니다. 다만 직접 맞서거나 짝을 이루는 관계는 아닙니다.',
+        '전통 사주에서 태어난 날을 표시하는 동물은 개이고, 2027년을 표시하는 동물은 양입니다. 이 두 글자의 조합은 관계표의 세부 분류 두 가지에 해당합니다. 다만 글자가 마주 서는 조합이나 짝을 이루는 조합에는 해당하지 않습니다. 이 숫자는 실제로 생길 일의 횟수가 아닙니다.',
         expectedReport===pressureReport?
-         '태어난 날과 출생 당시의 해·달·시간 사이에도 별개의 관계가 나타납니다. 태어난 날과 출생 당시의 시간 사이에는 같은 두 가지 관계가 이미 나타납니다. 2027년에 새로 생긴 관계의 종류는 아닙니다.':
-         '태어난 날과 출생 당시의 시간 사이에도 별개의 관계가 나타납니다.',
-        '어느 관계가 더 강한지, 실제 갈등이나 만남·이별이 생길지는 이 계산만으로 알 수 없습니다.'
+         '출생 당시의 해·달·시간을 표시하는 글자와 태어난 날의 글자 사이에도 관계표에 기록된 조합이 있습니다.':
+         '출생 당시의 시간을 표시하는 글자와 태어난 날의 글자 사이에도 관계표에 기록된 조합이 있습니다.',
+        ...(expectedReport===pressureReport?['특히 출생 당시의 시간을 표시하는 글자도 양에 해당합니다. 태어난 날과 이 글자의 조합에는 같은 두 가지 분류가 이미 있어 2027년에 처음 생기는 분류로 보지 않습니다.']:[]),
+        '이 표만으로는 어느 조합의 영향이 더 큰지, 실제 사람 사이에 어떤 변화가 생길지 판단할 수 없습니다.'
        ];
        assert.equal(await annual.count(),1);
        assert.equal(await annual.locator('strong').textContent(),heading);
        assert.equal(await annual.textContent(),heading+lines.join(''));
-       assert.equal(await annual.locator('br').count(),6);
+       assert.equal(await annual.locator('br').count(),expectedReport===pressureReport?8:6);
        assert(!((await page.locator('#detail-year_2027 .copy-block').allTextContents()).join('')).includes('태어난 날의 아래 글자는 개, 2027년의 아래 글자는 양'));
        // Preserve the exact unprojected companion and its topic identity.
        for(let i=0;i<section.body.length;i++)if(i!==impactIndex)
@@ -300,6 +301,49 @@ async function probe(){
        },{selector,heading,lines});
        assert.equal((await annual.innerText()).replace(/\s+/g,' '),[heading,...lines].join(' '));
        await layout(width+' projected annual detail');
+      }
+      // Exact reviewed ENTP core projection on the real re-opened report.
+      // The free month stays one closed recap, never a new paid topic.
+      if(expectedReport===eighthReport){
+       stage='core-pair-reader-detail';
+       const detail=page.locator('#detail-saju_core');
+       const coreHeading=detail.locator('.detail-head h3');
+       assert.equal(await coreHeading.textContent(),'낯선 자료를 이해하기 위한 준비');
+       await revealDetail(coreHeading);
+       assert.equal(await coreHeading.innerText(),'낯선 자료를 이해하기 위한 준비');
+       assert.equal(await detail.locator('.copy-block').count(),2);
+       const items=[
+        ['오래된 사진을 정리하려면',[
+         '낯선 자료를 이해할 방법이 여러 가지라도 필요한 도구나 자료를 구할 수 없다면 실제로 선택할 수 있는 방법은 줄어듭니다. 태어난 시간에 해당하는 사주에서는 외부에서 필요한 자원을 마련하는 일이 새로운 자료를 이해하는 방법에 제한을 두는 관계로 풀이합니다.',
+         '예를 들어 오래된 사진을 정리하려는데 일부는 필름으로만 남았다고 해 볼까요. 사진을 파일로 저장하고 싶다면 스캐너를 빌리거나 사진을 파일로 바꿔 주는 곳을 찾아야 합니다. 여러 가지 정리 방법을 알고 있어도 필요한 장비를 구할 수 없으면 원하는 방법으로 살펴보기는 어렵습니다. 반대로 장비를 빌렸다고 사진에 찍힌 장소와 날짜까지 저절로 알 수 있는 것은 아닙니다.',
+         '사진 이야기는 전통 풀이를 이해하기 위한 예시입니다. 실제로 사진을 보관한 경험이나 자료를 이해하는 능력을 사주로 알아낸 것은 아닙니다.'
+        ]],
+        ['내가 맡을 일과 배움의 도움',[
+         '태어난 달의 전통 풀이에서는 각자 맡을 일을 정하는 뜻과 주변의 도움을 받아 배우는 뜻이 함께 나옵니다. 도움을 받아 익힌 내용이 스스로 맡은 일을 하는 데 힘을 보탠다는 관계로 풉니다. 실제로 도움을 받았거나 어떤 성과를 냈다는 뜻은 아닙니다.'
+        ]]
+       ];
+       const recap=detail.locator('#topic-saju_core-1'),summary=recap.locator('summary');
+       assert.equal(await recap.evaluate(e=>e.open),false);
+       assert.match(await summary.textContent(),/별도 유료 가치로 보지 않음/);
+       for(const [i,[label,lines]] of items.entries()){
+        stage=i===0?'core-pair-reader-hour':'core-pair-reader-recap';
+        if(i===1){await revealDetail(summary);await summary.click();assert.equal(await recap.evaluate(e=>e.open),true);}
+        const selector='#topic-saju_core-'+i+' p',p=page.locator(selector);
+        assert.equal(await p.count(),1);assert.equal(await p.locator('strong').textContent(),label);
+        assert.equal(await p.textContent(),label+lines.join(''));
+        assert.equal(await p.locator('br').count(),lines.length*2);
+        await revealDetail(p);
+        await page.waitForFunction(({selector,label,lines})=>{
+         const e=document.querySelector(selector);if(!e)return false;
+         const b=e.getBoundingClientRect();
+         return b.width>0&&b.height>0&&b.top<innerHeight&&b.bottom>0&&[label,...lines].every(t=>e.innerText.includes(t));
+        },{selector,label,lines});
+        assert.equal((await p.innerText()).replace(/\s+/g,' '),[label,...lines].join(' '));
+        await layout(width+' ENTP core detail');
+       }
+       await revealDetail(summary);await summary.click();assert.equal(await recap.evaluate(e=>e.open),false);
+       assert(!/natal\.|겉글자|안쪽 글자|오행|[\p{Script=Han}]/u.test(await detail.textContent()));
+       stage='annual-detail-content';
       }
       // Exact source-owned MBTI projections: all four dimensions are
       // checked here on actual normal, re-opened reports. Other rows stay raw.

@@ -1,6 +1,6 @@
 'use strict';
 // Keyless, ordinary source-owned generation test. Baseline fixture alone
-// removes internal authoring scope from the captured callback request. No
+// scopes private qualifiers before generation, never alters a callback request. No
 // public generation switch and no marked-preview contract in native path.
 const assert=require('node:assert/strict'),{generate}=require('./report-server-contract'),writer=require('./report-generation-request'),wire=require('./report-wire'),decoder=require('./report-response-decoder'),preflight=require('./report-provider-preflight'),audit=require('./report-instruction-audit');
 const original=require('./qa-authored-money-full-rehearsal'),{Q1,Q2}=require('./report-money-spending-reader-v2');
@@ -27,17 +27,21 @@ async function run(reverse=false,mode='both',resume=[]){
  assert(['legacy','spending','both'].includes(mode));
  const input={...original.INPUT,readerDecision:reverse?Q2:Q1},requests=[],checkpoints=[];
  let network=0;const oldFetch=global.fetch;global.fetch=()=>{network++;throw Error('UNEXPECTED_NETWORK')};
+ const spending=require('./report-native-buyer-spending'),summary=require('./report-paid-native-buyer-synthesis');
+ const oldSpending=spending.qualify,oldSummary=summary.qualify;
+ if(mode==='legacy')spending.qualify=()=>false;
+ if(mode!=='both')summary.qualify=()=>null;
  try{
   const result=await generate(input,async actual=>{
    assert.deepEqual(Reflect.ownKeys(actual).filter(k=>typeof k==='string'&&/^qa.*Preview$/.test(k)),[]);
    const q=structuredClone(actual);
-   if(mode==='legacy')delete q.paidNativeBuyerSpending;
-   if(mode!=='both')delete q.paidNativeBuyerSynthesis;
+   if(mode==='legacy')assert.equal(q.paidNativeBuyerSpending,undefined);
+   if(mode!=='both')assert.equal(q.paidNativeBuyerSynthesis,undefined);
    const {p,s}=compile(q),raw=response(p,s),decoded=decoder.decode(raw,q);
    requests.push({actual:structuredClone(actual),q,p,s,raw,decoded:structuredClone(decoded)});
    return decoded;
   },()=>{},b=>checkpoints.push(structuredClone(b)),resume,{paidWholeNatalContext:true,enforceBuyerRoute:true});
   return {result,requests,checkpoints,network,input};
- }finally{global.fetch=oldFetch;}
+ }finally{spending.qualify=oldSpending;summary.qualify=oldSummary;global.fetch=oldFetch;}
 }
 module.exports={run,compile,response};

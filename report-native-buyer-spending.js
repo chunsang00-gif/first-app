@@ -30,10 +30,14 @@ function build(packet,topic,source){
  if(proof.text.split(anchor).length!==2||proof.text.split(awkward).length!==3||
     proof.text.split(closing).length!==2)throw Error('NATIVE_BUYER_SPENDING_TEXT_DRIFT');
  const {candidateOnly,...fields}=proof;
- const text=proof.text.replace(anchor,anchor+FEE)
-  .replaceAll(awkward,'살펴볼 필요가 있습니다.')
-  .replace(closing,'두 전통적 관점만으로 적금과 대출 중 한쪽을 고를 수는 없습니다. 어느 선택에서든 정기적으로 들어갈 돈과 따로 마련할 돈을 구별해야 합니다.');
- return Object.freeze({...fields,kind:'verified-native-buyer-spending-v1',text});
+ const groups=proof.text.replace(anchor,anchor+FEE)
+  .replaceAll(awkward,'살펴볼 필요가 있습니다.').split('\n\n');
+ if(groups.length!==3||groups[2]!==closing)throw Error('NATIVE_BUYER_SPENDING_EDITORIAL_DRIFT');
+ // Keep exact ordered sourceRefs, traditional interpretation, condition and
+ // limit. The buyer sees the two actual choices in their original order.
+ groups[0]='적금과 대출을 두고 고민하실 때는 매달 들어가는 돈과 필요할 때 한꺼번에 마련해야 할 돈을 나눠 보는 편이 좋습니다. 전통 사주에서는 이 두 가지 돈 관리 방식을 같은 종류의 다른 관점으로 읽습니다. 계산상 한쪽이 다른 쪽에 영향을 주는 관계는 아니며 어느 쪽이 낫다는 뜻도 아닙니다.';
+ groups[2]='실제 적금 이율, 대출 이율과 수수료, 남길 비상금에 따라 결론이 달라집니다. 이 풀이만으로 어느 쪽이 더 유리한지 정할 수는 없습니다.';
+ return Object.freeze({...fields,kind:'verified-native-buyer-spending-v1',text:groups.join('\n\n')});
 }
 function qualify(p){
  if(!p||KEY in p||!scope(p))return false;

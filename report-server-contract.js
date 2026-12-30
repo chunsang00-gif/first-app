@@ -575,6 +575,51 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
   if(!eq(section.evidence?.filter(x=>typeof x==='string'&&x.startsWith('agreement: ')),[evidence]))
    throw Error('NATIVE_MBTI_COMPARISON_CHECKPOINT_ROW_DRIFT');
  };
+ // Current checkpoints for source-owned money/work rows must be exact as
+ // well: an otherwise fluent label or text edit is not a verified result.
+ // Optional source-qualified rows may still be omitted by the strict
+ // decoder; the existing anchor/buyer rules independently require delivery.
+ const qualifyNativeDomain=(req)=>{
+  const readers=require('./report-native-domain-readers');
+  if(require('./report-native-buyer-spending').qualify(req))
+   req={...req,paidNativeBuyerSpending:true};
+  for(const [id,flag] of [['money','paidNativeEarningReader'],['career','paidNativeWorkstyleReader']])
+   if(req.requestedSections.includes(id)&&readers.qualify(req,id))req={...req,[flag]:true};
+  return req;
+ };
+ const assertNativeDomainRows=(req,sections)=>{
+  if(!req)return;
+  const domain=require('./report-native-domain-readers'),buyer=require('./report-native-buyer-spending'),eq=require('node:util').isDeepStrictEqual;
+  const specs=[
+   ...Object.entries(domain.specs).map(([id,v])=>({id,topic:v.topic,flag:v.flag,key:v.key,enabled:()=>domain.enabled(req,id),build:(task,source)=>domain.build(req.facts,task,source,id)})),
+   {id:'money',topic:'spending',flag:'paidNativeBuyerSpending',key:'sourceOwnedBuyerSpendingReader',enabled:()=>buyer.enabled(req),build:(task,source)=>buyer.build(req.facts,task,source)}
+  ].filter(v=>Object.hasOwn(req,v.flag));
+  if(!specs.length)return;
+  const compiled=require('./report-generation-request').compile(req);
+  for(const v of specs){
+   if(!v.enabled())throw Error('NATIVE_DOMAIN_CHECKPOINT_SCOPE');
+   const task=compiled.task?.chapters?.[v.id]?.topics?.[v.topic],proof=v.build(task,compiled.source);
+   if(!proof||!eq(proof,task[v.key]))throw Error('NATIVE_DOMAIN_CHECKPOINT_PROOF');
+   const section=sections.find(row=>row.id===v.id),i=section?.bodyTopics?.indexOf(v.topic)??-1;
+   if(i<0){
+    // A null optional topic cannot retain a claimed delivered evidence row.
+    if(section?.evidence?.some(x=>typeof x==='string'&&x.startsWith(v.topic+': ')))
+     throw Error('NATIVE_DOMAIN_CHECKPOINT_ROW_DRIFT:'+v.id+':'+v.topic);
+    continue;
+   }
+   if(section.bodyTopics.filter(t=>t===v.topic).length!==1||
+      section.bodyLabels?.[i]!==proof.label||section.body?.[i]!==proof.text||
+      !eq(require('./report-source-ledger').usedPaths(section,v.topic),proof.sourceRefs))
+    throw Error('NATIVE_DOMAIN_CHECKPOINT_ROW_DRIFT:'+v.id+':'+v.topic);
+   const evidence=v.topic+': '+proof.sourceRefs.map(ref=>{
+    const row=compiled.source[ref];
+    if(!row)throw Error('NATIVE_DOMAIN_CHECKPOINT_SOURCE');
+    return row.position?ref+' ('+row.position+' '+row.stem+' '+row.tenGod+')':ref;
+   }).join('; ')+' / 해석: '+proof.interpretation+' / 조건: '+proof.condition+' / 한계: '+proof.limit;
+   if(!eq(section.evidence?.filter(x=>typeof x==='string'&&x.startsWith(v.topic+': ')),[evidence]))
+    throw Error('NATIVE_DOMAIN_CHECKPOINT_ROW_DRIFT:'+v.id+':'+v.topic);
+  }
+ };
  // Resume is opt-in. Only a contiguous prefix of the current generation plan
  // may be reused; every cached section must pass the same structural checks.
  if(!Array.isArray(resumeBatches)||resumeBatches.length>groups.length)throw Error('Invalid QA resume batch count');
@@ -595,6 +640,11 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
    const req=mbtiScopeRequest(ids);
    if(require('./report-native-mbti-comparison').qualify(req))
     assertNativeMbtiComparisonRow({...req,paidNativeMbtiComparisonReader:true},verified.sections);
+  }
+  if(wholeNatal&&ids.some(id=>id==='money'||id==='career')){
+   const req=qualifyNativeDomain({stage:'body',facts:packet,requestedSections:ids,paidCompactDomainContext:true,
+    analysisGuidance:{...analysisGuidance.forRequest(ids,packet.person?.mbti),editorialBlueprint:Object.fromEntries(ids.map(id=>[id,editorialBlueprint[id]]))}});
+   assertNativeDomainRows(req,verified.sections);
   }
   if(require('./report-grounding-review').inspect(verified,packet).blockingErrors.length)
    throw Error('QA resume has non-specific interpretation');
@@ -788,22 +838,15 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
   });
   // Internal ordinary spending writer selection is based on the exact
   // unmarked request and canonical source proof, never on a caller option.
-  if(wholeNatal&&(JSON.stringify(ids)==='["money"]'||JSON.stringify(ids)==='["money","career"]')&&
-     require('./report-native-buyer-spending').qualify(bodyRequest))
-   bodyRequest=require('./report-instruction-audit').assert({...bodyRequest,paidNativeBuyerSpending:true});
-  if(wholeNatal){
-   const readers=require('./report-native-domain-readers');
-   for(const [id,flag] of [['money','paidNativeEarningReader'],['career','paidNativeWorkstyleReader']])
-    if(ids.includes(id)&&readers.qualify(bodyRequest,id))
-     bodyRequest=require('./report-instruction-audit').assert({...bodyRequest,[flag]:true});
-  }
+  if(wholeNatal&&ids.some(id=>id==='money'||id==='career'))
+   bodyRequest=require('./report-instruction-audit').assert(qualifyNativeDomain(bodyRequest));
   if(wholeNatal&&JSON.stringify(ids)==='["year_2027"]'&&require('./report-native-annual-reader').qualify(bodyRequest))
    bodyRequest=require('./report-instruction-audit').assert({...bodyRequest,paidNativeAnnualChangeReader:true});
   if(wholeNatal&&JSON.stringify(ids)==='["mbti_contradiction"]'&&require('./report-native-mbti-comparison').qualify(bodyRequest))
    bodyRequest=require('./report-instruction-audit').assert({...bodyRequest,paidNativeMbtiComparisonReader:true});
   const nativeScope=wholeNatal&&ids.some(id=>id==="career"||id==="relationship");
   const nativeRequest=nativeScope?structuredClone(bodyRequest):null;
-  const concreteRequest=bodyRequest.paidNativeEarningReader===true||bodyRequest.paidNativeWorkstyleReader===true
+  const concreteRequest=bodyRequest.paidNativeBuyerSpending===true||bodyRequest.paidNativeEarningReader===true||bodyRequest.paidNativeWorkstyleReader===true
    ?structuredClone(bodyRequest):null;
   const annualRequest=bodyRequest.paidNativeAnnualChangeReader===true?structuredClone(bodyRequest):null;
   const mbtiComparisonRequest=bodyRequest.paidNativeMbtiComparisonReader===true?structuredClone(bodyRequest):null;
@@ -812,6 +855,7 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
   assertBatchFactual(result,ids);
   assertNativeAnnualRow(annualRequest,result.sections);
   assertNativeMbtiComparisonRow(mbtiComparisonRequest,result.sections);
+  assertNativeDomainRows(concreteRequest,result.sections);
   if(wholeNatal){
    const roles=new Map(require('./report-fact-bindings').build(packet).map(row=>[row.id,row.tenGod]));
    for(const section of result.sections)require('./report-paid-concrete-readings').edit(section,roles,concreteRequest);
