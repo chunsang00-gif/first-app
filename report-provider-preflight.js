@@ -32,6 +32,20 @@ function inspect(prompt,payload,schema){
   }
  }catch{return ['native-mbti-comparison-scope-unverified'];}
  try{
+  // This scope is additive only to the real normal MBTI-dimensions task.
+  // Independently reject a forged task with a nullable-but-writable slot,
+  // hidden citations, or any focus beyond the deliberate omission.
+  if(writer.ordinaryMbtiDifferenceOmitted(prompt)){
+   const chapter=payload.task?.chapters?.mbti_contradiction,t=chapter?.topics?.difference;
+   const canonical=writer.compile(prompt)?.task?.chapters?.mbti_contradiction?.topics?.difference;
+   const slot=schema.properties?.chapters?.properties?.mbti_contradiction?.properties?.paragraphs?.properties?.difference;
+   if(!eq(t,canonical)||chapter?.anchor==='difference'||t?.mode!=='state-limits'||
+      !eq(t?.allowedSourceRefs,[])||!eq(t?.citableFacts,[])||!eq(t?.fallbackPaths,[])||!eq(t?.requiredSourceKinds,[])||t.mbtiFocus!==null||
+      !eq(slot,{type:'null'})||writer.allowedRefs(payload,t,'mbti_contradiction','difference').size)
+    return ['native-mbti-difference-omission-contract-drift'];
+  }
+ }catch{return ['native-mbti-difference-omission-scope-unverified'];}
+ try{
   if(require('./report-native-buyer-spending').enabled(prompt)){
    const canonical=writer.compile(prompt);
    if(!require('node:util').isDeepStrictEqual(canonical.task?.chapters?.money?.topics?.spending,payload.task?.chapters?.money?.topics?.spending))
@@ -184,6 +198,8 @@ function inspect(prompt,payload,schema){
    const slot=slots[topic];
    if(!directive||!slot){note('body-topic-missing:'+id+'/'+topic);continue}
    const active=directive.mode!=='state-limits';
+   if(id==='mbti_contradiction'&&topic==='difference'&&prompt.paidNativeMbtiDimensions===true&&
+      directive.mode!==plan.topicTasks?.[topic]?.mode)note('mbti-difference-topic-mode-drift');
    if(Object.hasOwn(directive,'sourceOwnedNativeMbtiComparisonReader')&&(!active||id!=='mbti_contradiction'||topic!=='agreement'||!Object.hasOwn(prompt,'paidNativeMbtiComparisonReader')))
     note('native-mbti-comparison-scope-unverified:'+id+'/'+topic);
    if(Object.hasOwn(directive,'sourceOwnedNativeAnnualChangeReader')&&(!active||id!=='year_2027'||topic!=='change'||!Object.hasOwn(prompt,'paidNativeAnnualChangeReader')))

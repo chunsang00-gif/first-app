@@ -93,7 +93,8 @@ if(require.main===module)(async()=>{
    const [id,topic]=key.split('.'),idx=requests.findIndex(x=>x.q.requestedSections.includes(id));
    const r=legacy.requests[idx],old=oldSections.find(s=>s.id===id);
    const proof=writer.compile(r.q).task.chapters[id].topics[topic];
-   const candidate=require(id==='career'?'./report-career-teamwork-reader-v2':'./report-relationship-closeness-reader-v2').build(r.q.facts,proof,writer.compile(r.q).source);
+   const readerFirst=require('./report-native-fixed-reader-first');
+   const candidate=(id==='career'?readerFirst.buildTeamwork:readerFirst.buildCloseness)(r.q.facts,proof,writer.compile(r.q).source);
    const actual=result.report.sections.find(s=>s.id===id),i=actual.bodyTopics.indexOf(topic);
    assert.notEqual(old.body[i],actual.body[i]);
    assert.equal(actual.body[i],candidate.text);assert.equal(actual.bodyLabels[i],candidate.label);

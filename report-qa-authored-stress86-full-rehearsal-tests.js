@@ -37,7 +37,7 @@ async function reopen(result){
  assert.equal(x.providerGenerated,false);assert.equal(x.saleApproved,false);
  assert.equal(r.qa.releaseGate.releaseVerdict,'not-approved');
  const contract=r.report.meta.deliveryContract;
- assert.equal(contract.actualChapterCount,8);assert.equal(contract.actualTopicCount,13);assert.equal(contract.evidenceEligibleTopicUpperBound,20);
+ assert.equal(contract.actualChapterCount,8);assert.equal(contract.actualTopicCount,13);assert.equal(contract.evidenceEligibleTopicUpperBound,19);
  assert.deepEqual(r.report.finalJudgment,x.authoredSummary);
  assert.deepEqual(require('./report-paid-core-choice-application').alternatives(INPUT.readerDecision),{first:['휴식'],second:['계속']});
  assert.deepEqual(x.requests[0].chapters,['saju_core']);
@@ -104,5 +104,5 @@ async function reopen(result){
  for(const output of [target.innerHTML,window.REPORT_READER_EXPORT.build(report)]){
   assert(output.includes('8개 장 · 세부 풀이 13개'));assert(output.includes(triggerText));assert(output.includes(responseText));
  }
- console.log('PASS sixth normal authored full report: 8 chapters/13 delivered of 20; separate stress trigger and buyer response retained, owner 200/other 403, client/UI/export render, provider 0; sale HOLD');
+ console.log('PASS sixth normal authored full report: 8 chapters/13 delivered of 19; separate stress trigger and buyer response retained, owner 200/other 403, client/UI/export render, provider 0; sale HOLD');
 })().catch(e=>{console.error(e);process.exitCode=1});

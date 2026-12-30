@@ -537,9 +537,26 @@ function relationshipClosenessReaderPreview(prompt){
   throw Error('QA_RELATIONSHIP_CLOSENESS_READER_V2_SCOPE_UNVERIFIED');
  return true;
 }
+// In ordinary grouped MBTI batches the server carries the very same
+// deliberately omitted plan but no sole-MBTI dimension flag. Recognize
+// only the exact independently recomputed plan; prior historical plans
+// never match this boundary or change their source behavior.
+function ordinaryMbtiDifferenceOmitted(prompt){
+ if(!prompt)return false;
+ if('paidNativeMbtiDifferenceOmission' in prompt)
+  return require('./report-native-mbti-difference-omission').enabled(prompt);
+ if(prompt.stage!=='body'||!prompt.requestedSections?.includes('mbti_contradiction'))return false;
+ const plan=prompt.analysisGuidance?.editorialBlueprint?.mbti_contradiction;
+ if(plan?.topicTasks?.difference?.mode!=='state-limits'||!Array.isArray(plan.topicTasks.difference.allowedSourceRefs)||plan.topicTasks.difference.allowedSourceRefs.length||
+    !/^[EI][SN][TF][JP]$/.test(prompt.facts?.person?.mbti||''))return false;
+ const expected=require('./report-native-mbti-difference-omission').ordinaryPlan(prompt.facts,require('./report-analysis-guidance').preflight(prompt.facts)).mbti_contradiction;
+ return require('node:util').isDeepStrictEqual(plan,expected);
+}
 function compile(prompt){
  require('./report-paid-mbti-information-judgment-reader').nativeScope(prompt);
  const nativeMbtiComparison=require('./report-native-mbti-comparison'),mbtiComparison=nativeMbtiComparison.enabled(prompt);
+ const mbtiDifferenceOmitted=ordinaryMbtiDifferenceOmitted(prompt);
+ if('paidNativeMbtiDifferenceOmission' in prompt&&!mbtiDifferenceOmitted)throw Error('NATIVE_MBTI_DIFFERENCE_OMISSION_SCOPE_UNVERIFIED');
  const relationshipClosenessPreview=relationshipClosenessReaderPreview(prompt);
  const teamworkPreview=teamworkReaderPreview(prompt);
  const spendingSummaryPreview=require('./report-money-spending-summary-v2').enabled(prompt);
@@ -1237,6 +1254,15 @@ function compile(prompt){
     }
    }
   }
+  if(mbtiDifferenceOmitted){
+   const ch=task.chapters.mbti_contradiction,t=ch?.topics?.difference;
+   if(ch?.anchor==='difference'||t?.mode!=='state-limits'||!Array.isArray(t.citableFacts)||t.citableFacts.length||
+      !Array.isArray(t.allowedSourceRefs)||t.allowedSourceRefs.length||t.mbtiFocus!==null||
+      !Array.isArray(t.fallbackPaths)||t.fallbackPaths.length||!Array.isArray(t.requiredSourceKinds)||t.requiredSourceKinds.length||
+      allowedRefs(payload,t,'mbti_contradiction','difference').size||
+      Object.keys(t).some(key=>/^sourceOwned|^qa/.test(key)))
+    throw Error('NATIVE_MBTI_DIFFERENCE_OMISSION_TASK_DRIFT');
+  }
   if(mbtiComparison&&!task.chapters.mbti_contradiction?.topics?.agreement?.sourceOwnedNativeMbtiComparisonReader)
    throw Error('NATIVE_MBTI_COMPARISON_PROOF_REQUIRED');
   if(nativeAnnualChange&&!task.chapters.year_2027?.topics?.change?.sourceOwnedNativeAnnualChangeReader)
@@ -1316,6 +1342,9 @@ function nativePairOrDomain(prompt,task,source,id,topic,permitted){
 }
 function schema(prompt,transport){
  const payload=compile(prompt);
+ if(ordinaryMbtiDifferenceOmitted(prompt)&&
+    !require('node:util').isDeepStrictEqual(transport?.properties?.chapters?.properties?.mbti_contradiction?.properties?.paragraphs?.properties?.difference,{type:'null'}))
+  throw Error('NATIVE_MBTI_DIFFERENCE_OMISSION_SCHEMA_DRIFT');
  if(!payload)return transport;
  if(prompt.stage==='synthesis'){
   // Cover cards cannot link to a chapter excluded from this paid report.
@@ -3083,6 +3112,11 @@ function completeRootSummaryCitation(payload,refs){
 }
 function restoreEvidence(value,prompt){
  const payload=compile(prompt);
+ if(ordinaryMbtiDifferenceOmitted(prompt)){
+  const paragraphs=value?.chapters?.mbti_contradiction?.paragraphs;
+  if(!paragraphs||!Object.hasOwn(paragraphs,'difference')||paragraphs.difference!==null)
+   throw Error('NATIVE_MBTI_DIFFERENCE_OMISSION_RESPONSE_REQUIRED');
+ }
  const pressurePreview=require('./report-qa-pressure-buyer-route').enabled(prompt);
  if(payload?.task?.qaMoneySpendingSummaryV2){
   const candidate=payload.task.qaMoneySpendingSummaryV2;
@@ -3927,4 +3961,4 @@ function restoreEvidence(value,prompt){
  }
  return result;
 }
-module.exports={annualChangeReaderPreview,relationshipClosenessReaderPreview,teamworkReaderPreview,moneySpendingReaderPreview,coreHourReaderPreview,workstyleReaderPreview,moneyEarningReaderPreview,policy,policyFor,editorialGoalFor,scopedAnalysisGoal,compile,schema,restoreEvidence,allowedRefs,completeRootSummaryCitation};
+module.exports={ordinaryMbtiDifferenceOmitted,annualChangeReaderPreview,relationshipClosenessReaderPreview,teamworkReaderPreview,moneySpendingReaderPreview,coreHourReaderPreview,workstyleReaderPreview,moneyEarningReaderPreview,policy,policyFor,editorialGoalFor,scopedAnalysisGoal,compile,schema,restoreEvidence,allowedRefs,completeRootSummaryCitation};

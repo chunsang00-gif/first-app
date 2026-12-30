@@ -43,11 +43,18 @@ function inspect(input){
   const selected=chapterScope.includedInPlan;
   return Object.keys(defs).map(topic=>{
    const plan=blueprint[chapter]?.topicTasks?.[topic];
-   const mode=plan?.mode;
-   if(!['use-primary','use-verified-fallback','state-limits'].includes(mode))
+   const originalMode=plan?.mode;
+   if(!['use-primary','use-verified-fallback','state-limits'].includes(originalMode))
     throw Error('QA35_TOPIC_NO_EVIDENCE_PLAN:'+chapter+'.'+topic);
+   // The raw chart plan has a candidate difference slot, but current
+   // paid scope deliberately omits its unproved independent reading.
+   const withheld=selected&&chapter==='mbti_contradiction'&&topic==='difference'&&/^[EI][SN][FT][JP]$/.test(packet.person.mbti||'');
+   if(withheld&&(originalMode!=='use-primary'||!chapterScope.excludedTopics.some(t=>t.id===topic&&t.reason===require('./report-native-mbti-difference-omission').REASON)))
+    throw Error('QA35_UNVERIFIED_MBTI_DIFFERENCE_SCOPE_DRIFT');
+   const mode=withheld?'state-limits':originalMode;
    const eligible=selected&&mode!=='state-limits';
-   const reason=!selected?'chapter-not-selected':mode==='state-limits'?
+   if(eligible!==chapterScope.eligibleTopics.some(t=>t.id===topic))throw Error('QA35_PUBLIC_TOPIC_SCOPE_DRIFT:'+chapter+'.'+topic);
+   const reason=!selected?'chapter-not-selected':withheld?'independent-comparison-unverified':mode==='state-limits'?
     'topic-evidence-insufficient':'evidence-eligible-not-written';
    counts.definition++;
    if(eligible)counts.eligible++;

@@ -247,7 +247,14 @@ assert.equal(calendar.calculate(lunarCrossYear).source.solarTermClock,'Asia/Seou
 const offer=require('./report-checkout-offer'),coverage=require('./report-product-coverage');
 const oldOffer=offer.build({...historical,birthCountry:undefined});
 assert.equal(oldOffer.inputFingerprint,'a6c5197802978380002d3aa465fc928f3085805eec30f04f2bc4bd982b0ea052');
-assert.equal(oldOffer.digest,'d078355930712f5cfed6f898578cb79e4ce89591a544264752eddc0cac3f09f4');
+assert.equal(oldOffer.digest,'7348e24d879afa9982a257296c863bcc6e46ffceb920bb6bc3d24cfe8905c01e');
+// The old clock/input fingerprint remains exact. Current ordinary offer
+// drops one unsupported comparison; reconstruct the two old count fields
+// and verify the original frozen digest instead of losing that control.
+const {digest:currentLegacyClockDigest,...oldClockContent}=oldOffer;
+oldClockContent.candidateTopicUpperBound++;oldClockContent.additionalTopicCandidateUpperBound++;
+assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(oldClockContent)).digest('hex'),
+ 'd078355930712f5cfed6f898578cb79e4ce89591a544264752eddc0cac3f09f4');
 const corrected=offer.build(historical),estimate=coverage.calculate(historical).estimate;
 assert.notEqual(corrected.inputFingerprint,oldOffer.inputFingerprint);
 assert.equal(corrected.candidateTopicUpperBound,estimate.evidenceEligibleTopicUpperBound);

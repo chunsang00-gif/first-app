@@ -24,12 +24,18 @@ function candidates(input){
  return {r,d};
 }
 (async()=>{
- const prior=offers.build(money.INPUT);
- assert.equal(prior.inputFingerprint,'ddff0c4dd0b2318a23157ef9a278ca9fc7759b687d977b465f710b4376d68355');
- assert.equal(prior.digest,'672959c1f196cdcae3049490a31ed5a656bac7e00bbb89f6f256640b26f4f615');
- assert.equal(prior.candidateTopicUpperBound,17);assert.equal(prior.freeBaselineTopicCount,1);assert.equal(prior.additionalTopicCandidateUpperBound,16);
+ const current=offers.build(money.INPUT);
+ assert.equal(current.inputFingerprint,'ddff0c4dd0b2318a23157ef9a278ca9fc7759b687d977b465f710b4376d68355');
+ assert.equal(current.digest,'ff172693512a816c193dd2201d1549774d6e4ebaeeeb6d8b5bc647b8563e995b');
+ assert.equal(current.candidateTopicUpperBound,16);assert.equal(current.freeBaselineTopicCount,1);assert.equal(current.additionalTopicCandidateUpperBound,15);
+ // Preserve the exact old fingerprint/digest; only the two upper-bound
+ // fields change because an unproven MBTI comparison is not sold.
+ const {digest,...prior}=current;
+ prior.candidateTopicUpperBound++;prior.additionalTopicCandidateUpperBound++;
+ assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(prior)).digest('hex'),'672959c1f196cdcae3049490a31ed5a656bac7e00bbb89f6f256640b26f4f615');
  const original=candidates(money.INPUT);same(ids(original.d,'knownPublicSourceOverlap'),overlap);same(ids(original.d,'selfReportedOnly'),mbti);
- same(ids(original.d,'frameworkComparison'),['mbti_contradiction.agreement','mbti_contradiction.difference']);
+ same(ids(original.d,'frameworkComparison'),['mbti_contradiction.agreement']);
+ assert(original.r.estimate.chapters.find(c=>c.id==='mbti_contradiction').excludedTopics.some(t=>t.id==='difference'&&t.reason===require('./report-native-mbti-difference-omission').REASON));
  assert(!original.r.notice.includes('추가 풀이 후보는 최대 16개'));
  const unknown=candidates({...money.INPUT,mbti:'모름'});same(ids(unknown.d,'selfReportedOnly'),[]);same(ids(unknown.d,'frameworkComparison'),[]);
  for(const input of [{...money.INPUT,unknownBirthTime:true,birthTime:'12:00'},{...money.INPUT,birthDate:'2014-10-15'}]){

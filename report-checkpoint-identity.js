@@ -33,7 +33,8 @@ const files=[
  'report-annual-change-reader-v2.js','report-paid-annual-integrated-scope.js',
  'report-paid-annual-time-layer.js','report-paid-annual-reading.js','report-annual-personal-plan.js','report-native-mbti-comparison.js','report-native-mbti-comparison-copy.json','report-native-buyer-recap.js',
  'report-native-relationship-pair.js','report-native-relationship-pair-copy.json','report-native-annual-domain-reader.js','report-native-annual-domain-reader-copy.json',
- 'report-native-relationship-expression.js','report-paid-relationship-expression-reader.js','report-native-buyer-earning-recap.js'
+ 'report-native-relationship-expression.js','report-paid-relationship-expression-reader.js','report-native-buyer-earning-recap.js','report-native-mbti-difference-omission.js',
+ 'report-native-work-stress-synthesis.js','report-native-fixed-reader-first.js','report-delivery-scope.js','report-release-gate.js'
 ];
 const sha=x=>crypto.createHash('sha256').update(x).digest('hex');
 // Preserve exact historical no-context request ID bytes. Canonicalize only
@@ -59,7 +60,7 @@ function signature(input,env=process.env){
    material.push([f,sha(fs.readFileSync(path.join(__dirname,f)))]);
  const model=String(env.REPORT_MODEL_URL||'').trim()?
   'external:'+String(env.REPORT_MODEL_URL).trim():'openai:'+String(env.REPORT_MODEL||'');
- return sha(JSON.stringify({format:'validated-body-v8-relationship-annual-domain',input,model,material,targetYear:2027}));
+ return sha(JSON.stringify({format:'validated-body-v9-mbti-difference-omission',input,model,material,targetYear:2027}));
 }
 function resumeBatches(store,jobId,input,env=process.env){
  const record=store.loadCheckpoint(jobId);

@@ -190,7 +190,7 @@ const server=http.createServer(require('./server').handler);
    gender:'male',mbti:'ISFP',birthplace:'평택',
    readerDecision:'기존 일을 유지할지 새로운 기술을 배울지 고민 중입니다.'};
   const koreanScope=require('./report-product-coverage').calculate(koreanBoundary).estimate;
-  assert.equal(koreanScope.evidenceEligibleTopicUpperBound,19);
+  assert.equal(koreanScope.evidenceEligibleTopicUpperBound,18);
   const koreanOrder=await post('/api/checkout/start',
    {analysisInput:{status:'ready',calculationInput:koreanBoundary}});
   assert.equal(koreanOrder.code,201);
@@ -456,8 +456,12 @@ const server=http.createServer(require('./server').handler);
   // A historical wrong-clock offer is indistinguishable from the same
   // old no-city offer. Simulate that stored scope; never silently migrate
   // or regenerate a paid order with the corrected, different input clock.
-  const oldOffer=require('./report-checkout-offer').build({...koreanBoundary,birthplace:undefined});
-  assert.equal(oldOffer.candidateTopicUpperBound,17);
+  const currentLegacy=require('./report-checkout-offer').build({...koreanBoundary,birthplace:undefined});
+  assert.equal(currentLegacy.candidateTopicUpperBound,16);
+  const {digest:legacyCurrentDigest,...oldFields}=currentLegacy;
+  oldFields.candidateTopicUpperBound++;oldFields.additionalTopicCandidateUpperBound++;
+  const oldOffer={...oldFields,digest:require('node:crypto').createHash('sha256').update(JSON.stringify(oldFields)).digest('hex')};
+  assert.equal(oldOffer.candidateTopicUpperBound,17);assert.notEqual(oldOffer.digest,legacyCurrentDigest);
   const oldLedger=require('./report-purchase-ledger').create({
    dir:path.join(dir,'purchases'),priceKRW:9900,salesApproved:true,
    secretKey:env.TOSS_SECRET_KEY});
@@ -487,7 +491,8 @@ const server=http.createServer(require('./server').handler);
    gender:'female',mbti:'ISFP',birthplace:'서울',birthCountry:'KR'};
   const currentKst=require('./report-checkout-offer').build(changedKst);
   const {digest:currentDigest,...oldKstFields}=currentKst;
-  assert.equal(currentKst.candidateTopicUpperBound,19);
+  assert.equal(currentKst.candidateTopicUpperBound,18);
+  oldKstFields.candidateTopicUpperBound++;oldKstFields.additionalTopicCandidateUpperBound++;
   oldKstFields.inputFingerprint='caa932443ed08d4d3716ba578c249f8c7f3f078908ba2eae5f4c89cf1f73450c';
   const oldKstDigest=require('node:crypto').createHash('sha256').update(JSON.stringify(oldKstFields)).digest('hex');
   assert.equal(oldKstDigest,'167fe91c40d9a13973befd0fc8bb135eb7d281c2511d3000da8bd90f6096057c');

@@ -43,7 +43,7 @@ async function reopen(result){
  assert.match(annualRel.body[0],/태어난 시간의 아래 글자에도 양이 있습니다/);
  assert.match(annualRel.body[0],/새로운 종류의 관계가 생겼다고 보지 않습니다/);
  const contract=r.report.meta.deliveryContract;
- assert.equal(contract.actualChapterCount,8);assert.equal(contract.actualTopicCount,13);assert.equal(contract.evidenceEligibleTopicUpperBound,20);
+ assert.equal(contract.actualChapterCount,8);assert.equal(contract.actualTopicCount,13);assert.equal(contract.evidenceEligibleTopicUpperBound,19);
  assert.deepEqual(r.report.finalJudgment,x.authoredSummary);
  assert.equal(x.requests[0].buyerQuestionInWire,false);
  assert(x.requests.some(a=>a.chapters.includes('money')&&a.buyerQuestionInWire));
@@ -92,5 +92,5 @@ async function reopen(result){
  for(const output of [target.innerHTML,window.REPORT_READER_EXPORT.build(report)]){
   assert(output.includes('8개 장 · 세부 풀이 13개'));for(const [,,fixed] of expected)assert(output.includes(fixed.text));
  }
- console.log('PASS fourth normal authored full report: 8 chapters/13 delivered of 20; three new distinct source topics retained, owner 200/other 403, client/UI/export render, provider 0; sale HOLD');
+ console.log('PASS fourth normal authored full report: 8 chapters/13 delivered of 19; three new distinct source topics retained, owner 200/other 403, client/UI/export render, provider 0; sale HOLD');
 })().catch(e=>{console.error(e);process.exitCode=1});

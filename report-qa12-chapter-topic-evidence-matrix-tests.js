@@ -112,10 +112,23 @@ const keys=['NODE_ENV','RENDER','PAID_CORE_DEPTH_V2',
    const shown=coverage.calculate(input), measured=require('./report-qa11-premium-scope-audit').scope(packet,snapshot.prompt), ledger=audit.inspect(packet,snapshot.prompt);
    const expected=shown.estimate.chapters.filter(c=>c.includedInPlan).map(c=>c.id);
    assert.equal(measured.chartSelectedChapters,shown.estimate.plannedChapters);
-   assert.equal(measured.chartEvidenceEligibleTopicUpperBound,shown.estimate.evidenceEligibleTopicUpperBound);
+   // capture() is the deliberately historical unmarked chart-evidence
+   // matrix. Current ordinary product scope omits exactly the unproved
+   // MBTI difference candidate, never any other topic or chapter.
+   const chartMbti=ledger.byChapter.mbti_contradiction,publicMbti=shown.estimate.chapters.find(c=>c.id==='mbti_contradiction');
+   const legacyDifference=chartMbti.entries.find(x=>x.topicId==='difference');
+   const removed=mbti==='ISFP'?1:0;
+   assert.equal(legacyDifference.eligibleForModelDraft,removed===1);
+   assert(!publicMbti.eligibleTopics.some(t=>t.id==='difference'));
+   if(removed)assert(publicMbti.excludedTopics.some(t=>t.id==='difference'&&t.reason===require('./report-native-mbti-difference-omission').REASON));
+   assert.equal(measured.chartEvidenceEligibleTopicUpperBound,shown.estimate.evidenceEligibleTopicUpperBound+removed);
    assert.deepEqual(measured.chartOmittedChapters.slice().sort(),shown.estimate.chapters.filter(c=>!c.includedInPlan).map(c=>c.id).sort());
    assert.deepEqual(ledger.selectedChapters,expected);
-   assert.equal(ledger.eligibleSlots,shown.estimate.evidenceEligibleTopicUpperBound);
+   assert.equal(ledger.eligibleSlots,shown.estimate.evidenceEligibleTopicUpperBound+removed);
+   for(const chapter of shown.estimate.chapters){
+    const raw=ledger.byChapter[chapter.id].entries.filter(x=>x.eligibleForModelDraft).map(x=>x.topicId);
+    assert.deepEqual(chapter.eligibleTopics.map(t=>t.id),raw.filter(t=>!(chapter.id==='mbti_contradiction'&&t==='difference'&&removed)));
+   }
    assert.equal(ledger.byChapter.mbti_contradiction.selected,mbti==='ISFP');
    if(mbti!=='ISFP'){
     assert.equal(ledger.byChapter.mbti_contradiction.eligible,0);

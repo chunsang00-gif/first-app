@@ -144,7 +144,8 @@ function calculate(input){
  const verified=integrity.verify(packet);
  if(!verified.pass)return {status:'blocked',code:'CALCULATION_NOT_VERIFIED'};
  const readingSample=require('./report-reading-sample').build(packet);
- const blueprint=guidance.preflight(packet);
+ const mbtiDifference=require('./report-native-mbti-difference-omission');
+ const blueprint=mbtiDifference.ordinaryPlan(packet,guidance.preflight(packet));
  // The customer-visible pre-purchase composition MUST match the real
  // adaptive-v1 paid generator, including buyer-neutral editorial omissions.
  const choice=selection.select(groups,blueprint,{mode:'adaptive-v1',
@@ -248,7 +249,7 @@ function calculate(input){
   const noMbti=omitted?.reason==='mbti-type-not-entered';
   const excludedTopics=selected||noMbti?entries.filter(key=>noMbti||modes[key]==='state-limits')
    .map(key=>({id:key,title:scopedTitle(id,key),
-    reason:noMbti?WHY['mbti-type-not-entered']:id==='mbti_contradiction'&&['information','judgment','energy','planning'].includes(key)?
+    reason:noMbti?WHY['mbti-type-not-entered']:id==='mbti_contradiction'&&key==='difference'?mbtiDifference.REASON:id==='mbti_contradiction'&&['information','judgment','energy','planning'].includes(key)?
      '해당 MBTI 선호가 확인되지 않아 이 질문을 제외했습니다.':
      '이 질문에만 사용할 별도의 계산 근거가 확인되지 않았습니다.'
    })):[];

@@ -37,7 +37,7 @@ async function reopen(result){
  assert.equal(x.providerGenerated,false);assert.equal(x.saleApproved,false);
  assert.equal(r.qa.releaseGate.releaseVerdict,'not-approved');
  const contract=r.report.meta.deliveryContract;
- assert.equal(contract.actualChapterCount,7);assert.equal(contract.actualTopicCount,14);assert.equal(contract.evidenceEligibleTopicUpperBound,19);
+ assert.equal(contract.actualChapterCount,7);assert.equal(contract.actualTopicCount,14);assert.equal(contract.evidenceEligibleTopicUpperBound,18);
  assert.deepEqual(r.report.finalJudgment,x.authoredSummary);
  const kst=x.requests.find(q=>q.stage==='synthesis').nativeKstSynthesis;
  assert(kst?.kstHeadlines);assert.equal(r.report.cover.headline,kst.kstHeadlines.coverHeadline);
@@ -122,5 +122,5 @@ async function reopen(result){
   assert(output.includes(mbti.body[0]),'unaffected comparison companion missing');
  }
  assert.equal(JSON.stringify(report),storedBefore,'stored report mutated during presentation');
- console.log('PASS eighth normal authored full report: 7 chapters/14 delivered of 19; expression and standalone N/T retained, owner 200/other 403, client/UI/export render, provider 0; sale HOLD');
+ console.log('PASS eighth normal authored full report: 7 chapters/14 delivered of 18; expression and standalone N/T retained, owner 200/other 403, client/UI/export render, provider 0; sale HOLD');
 })().catch(e=>{console.error(e);process.exitCode=1});

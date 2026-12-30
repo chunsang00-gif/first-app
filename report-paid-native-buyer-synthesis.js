@@ -27,7 +27,7 @@ function scope(prompt){
 function canonical(prompt){
  validateScope(prompt);
  const packet=prompt.facts,question=packet?.person?.readerDecision;
- if(![helper.Q1,helper.Q2].includes(question))return null;
+ if(![helper.Q1,helper.Q2].includes(question))return require('./report-native-work-stress-synthesis').build(prompt);
  if(!packet?.calculationInput||!require('./report-calculation-integrity').verify(packet).pass)fail('PACKET');
  // Reuse existing verified KST headings, not a new interpretation.
  const kstHeadlines=require('./report-kst-synthesis-headlines').canonicalHeadlines(prompt);
@@ -89,22 +89,25 @@ function bindSchema(schema,candidate){
  }
  c.description.enum=[candidate.coverDescription];f.body.enum=[candidate.body];
  f.closingQuestion.enum=[candidate.closingQuestion];
- if(candidate.recap){
+ const recap=candidate.recap??(candidate.kind==='source-owned-native-work-stress-synthesis-v1'?candidate:null);
+ if(recap){
   if(!f.strengths||!f.watchouts)fail('RECAP_SCHEMA_MISSING');
-  f.strengths.enum=[candidate.recap.strengths];f.watchouts.enum=[candidate.recap.watchouts];
+  f.strengths.enum=[recap.strengths];f.watchouts.enum=[recap.watchouts];
  }
 }
 function schemaMatches(schema,candidate){
  const c=schema.properties?.cover?.properties,f=schema.properties?.finalJudgment?.properties;
+ const recap=candidate.recap??(candidate.kind==='source-owned-native-work-stress-synthesis-v1'?candidate:null);
  return eq(c?.headline?.enum,[candidate.coverHeadline])&&eq(c?.description?.enum,[candidate.coverDescription])&&
   eq(f?.headline?.enum,[candidate.finalHeadline])&&eq(f?.body?.enum,[candidate.body])&&eq(f?.closingQuestion?.enum,[candidate.closingQuestion])&&
-  (candidate.recap?(eq(f?.strengths?.enum,[candidate.recap.strengths])&&eq(f?.watchouts?.enum,[candidate.recap.watchouts])):
+  (recap?(eq(f?.strengths?.enum,[recap.strengths])&&eq(f?.watchouts?.enum,[recap.watchouts])):
    f?.strengths?.enum===undefined&&f?.watchouts?.enum===undefined);
 }
 function assertResponse(value,candidate){
  if(value?.cover?.headline!==candidate.coverHeadline||value?.cover?.description!==candidate.coverDescription||
     value?.finalJudgment?.headline!==candidate.finalHeadline||!eq(value?.finalJudgment?.body,candidate.body)||
     value?.finalJudgment?.closingQuestion!==candidate.closingQuestion)fail('RESPONSE_DRIFT');
- if(candidate.recap&&(!eq(value?.finalJudgment?.strengths,candidate.recap.strengths)||!eq(value?.finalJudgment?.watchouts,candidate.recap.watchouts)))fail('RECAP_RESPONSE_DRIFT');
+ const recap=candidate.recap??(candidate.kind==='source-owned-native-work-stress-synthesis-v1'?candidate:null);
+ if(recap&&(!eq(value?.finalJudgment?.strengths,recap.strengths)||!eq(value?.finalJudgment?.watchouts,recap.watchouts)))fail('RECAP_RESPONSE_DRIFT');
 }
 module.exports={MARK,qualify,build,scope,bindSchema,schemaMatches,assertResponse};

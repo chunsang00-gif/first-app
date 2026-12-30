@@ -45,6 +45,7 @@ function responseFor(p,s,summaryVariant){
    watchouts:['공동 비용을 정하고 맡을 일을 정하지 않는 경우'],
    routines:[],closingQuestion:'두 선택에 필요한 실제 금액과 비용을 확인했는지부터 판단할 수 있습니다.',afterClosingText:''};
   if(c.description.enum)response.cover.description=c.description.enum[0];
+  for(const k of ['strengths','watchouts'])if(f[k].enum)response.finalJudgment[k]=structuredClone(f[k].enum[0]);
   if(f.body.enum)response.finalJudgment.body=structuredClone(f.body.enum[0]);
   if(f.closingQuestion.enum)response.finalJudgment.closingQuestion=f.closingQuestion.enum[0];
   if(summaryVariant==='one-sided')response.finalJudgment.body=['대출을 상환할 때는 수수료를 빼고 남길 금액과 기간을 먼저 확인합니다. 먼저 갚은 경우에는 늦게 갚은 경우와 실제 이자 차이를 별도로 확인하는 것이 기준입니다.'];

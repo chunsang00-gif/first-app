@@ -275,6 +275,8 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
   throw Error('NATIVE_BUYER_WRITER_NOT_GENERATION_OPTION');
  if(options!=null&&['paidNativeEarningReader','paidNativeWorkstyleReader'].some(k=>k in Object(options)))
   throw Error('NATIVE_DOMAIN_WRITER_NOT_GENERATION_OPTION');
+ if(options!=null&&'paidNativeMbtiDifferenceOmission' in Object(options))
+  throw Error('NATIVE_MBTI_DIFFERENCE_OMISSION_NOT_GENERATION_OPTION');
  if(options!=null&&'paidNativeMbtiComparisonReader' in Object(options))
   throw Error('NATIVE_MBTI_COMPARISON_WRITER_NOT_GENERATION_OPTION');
  if(options!=null&&['paidNativeRelationshipPairReader','paidNativeRelationshipExpressionReader'].some(k=>k in Object(options)))
@@ -370,7 +372,16 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
  base.rules.tone += ' 계산 사실과 전통 해석을 구별하고 사주 해석을 실제 관찰 사실처럼 단정하지 않는다.';
  base.rules.narrativeRule += ' 실제 계산 근거가 부족한 장에는 문단 수를 강요하지 않는다. 지원되지 않는 세부 항목은 null로 남긴다.';
  base.rules.avoidPhrases=quality.forbiddenPhrases;summaryRules.avoidPhrases=quality.forbiddenPhrases;
- const editorialBlueprint=analysisGuidance.preflight(packet);
+ // The normal paid report does not sell a second unproved MBTI comparison.
+ // Legacy unmarked and isolated diagnostic requests retain their exact plan.
+ const applyOrdinaryMbtiOmission=options.paidWholeNatalContext===true&&options.enforceBuyerRoute===true&&
+  /^[EI][SN][TF][JP]$/.test(packet.person?.mbti||'');
+ const mbtiOmissionHelper=require('./report-native-mbti-difference-omission');
+ const baseBlueprint=analysisGuidance.preflight(packet);
+ const editorialBlueprint=applyOrdinaryMbtiOmission?mbtiOmissionHelper.ordinaryPlan(packet,baseBlueprint):baseBlueprint;
+ const ordinaryMbtiOmission=applyOrdinaryMbtiOmission&&
+  editorialBlueprint.mbti_contradiction?.topicTasks?.difference?.mode==='state-limits'&&
+  !editorialBlueprint.mbti_contradiction?.activeTopicKeys?.includes('difference');
  // Cross-check the FINAL, not preliminary, interpretation plan before any
  // paid model work. A stale source ID or fabricated topic fails closed.
  const interpretationIntegrity=require('./report-interpretation-invariants').verify(packet,editorialBlueprint);
@@ -388,6 +399,7 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
   groups,editorialBlueprint,{mode:'adaptive-v1',
    readerQuestion:packet.person?.readerDecision,
    ...(options.paidWholeNatalContext===true?{mbti:packet.person?.mbti}:{})});
+ if(ordinaryMbtiOmission)coverage.nativeMbtiDifferenceOmission=true;
  groups=coverage.groups;
  const plannedIds=coverage.plannedIds;
  if(!coverage.canGenerate)return {status:'blocked',packet,coverage,
@@ -504,7 +516,7 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
  const request=(ids,extra={})=>require('./report-instruction-audit').assert({...base,...extra,
  // Ordinary new paid MBTI body requests use the native dimension writer.
  // Historical requests and every other stage preserve their exact shape.
- ...(wholeNatal&&extra.stage==='body'&&ids.length===1&&ids[0]==='mbti_contradiction'?{paidNativeMbtiDimensions:true}:{}),
+ ...(wholeNatal&&extra.stage==='body'&&ids.length===1&&ids[0]==='mbti_contradiction'?{paidNativeMbtiDimensions:true,...(ordinaryMbtiOmission?{paidNativeMbtiDifferenceOmission:true}:{})}:{}),
  ...(wholeNatal&&extra.stage==='body'&&ids.length>0&&
      ids.every(id=>id==='money'||id==='career'||id==='relationship')?{paidCompactDomainContext:true}:{}),
  ...(wholeNatal&&extra.stage==='body'&&ids.includes('year_2027')?{paidAnnualNatalRepeat:true}:{}),
@@ -569,9 +581,26 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
  // Re-derive ordinary MBTI comparison source from the same packet and
  // blueprint, including on a validated checkpoint restore.
  const mbtiScopeRequest=ids=>({
-  stage:'body',facts:packet,requestedSections:ids,paidNativeMbtiDimensions:true,
+  stage:'body',facts:packet,requestedSections:ids,...(JSON.stringify(ids)==='["mbti_contradiction"]'?{paidNativeMbtiDimensions:true,...(ordinaryMbtiOmission?{paidNativeMbtiDifferenceOmission:true}:{})}:{}),
   analysisGuidance:{...analysisGuidance.forRequest(ids,packet.person?.mbti),editorialBlueprint:Object.fromEntries(ids.map(id=>[id,editorialBlueprint[id]]))}
  });
+ // An omitted topic is not a paid paragraph or an evidence-only row.
+ // Re-derive the exact plan from the packet on both fresh and restore paths.
+ const assertNativeMbtiDifferenceOmitted=(req,sections)=>{
+  if(!req||!ordinaryMbtiOmission||!req.requestedSections.includes('mbti_contradiction'))return;
+  // The normal seven-call stress path shares its MBTI chapter with stress;
+  // the older dimension marker remains sole-batch only. Verify the same
+  // independently omitted chapter plan in either actual batch shape.
+  const single=JSON.stringify(req.requestedSections)==='["mbti_contradiction"]';
+  const expected=mbtiOmissionHelper.ordinaryPlan(req.facts,analysisGuidance.preflight(req.facts)).mbti_contradiction;
+  if(!require('node:util').isDeepStrictEqual(req.analysisGuidance?.editorialBlueprint?.mbti_contradiction,expected)||
+     (single?!mbtiOmissionHelper.enabled(req):'paidNativeMbtiDifferenceOmission' in req))
+   throw Error('NATIVE_MBTI_DIFFERENCE_OMISSION_CHECKPOINT_SCOPE');
+  const section=sections.find(s=>s.id==='mbti_contradiction');
+  if(!section||section.bodyTopics?.includes('difference')||
+     section.evidence?.some(e=>typeof e==='string'&&/^\s*difference\s*:/i.test(e)))
+   throw Error('NATIVE_MBTI_DIFFERENCE_OMISSION_CHECKPOINT_ROW_DRIFT');
+ };
  const assertNativeMbtiComparisonRow=(req,sections)=>{
   if(!req)return;
   const helper=require('./report-native-mbti-comparison'),eq=require('node:util').isDeepStrictEqual;
@@ -697,6 +726,43 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
    if(!eq(matching,[evidence]))throw Error('NATIVE_ADDITIONAL_CHECKPOINT_ROW_DRIFT:'+v.id+':'+v.topic);
   }
  };
+ // A current checkpoint cannot claim an adapted fixed-reader row merely
+ // because the old sources still look plausible. The archived v8 contract
+ // is rejected by identity. For explicit HOLD only, the exact old original
+ // decoded row is allowed; never silently rewrite it on restore.
+ const assertFixedReaderCheckpoint=(req,sections,hold)=>{
+  if(!req)return;
+  const eq=require('node:util').isDeepStrictEqual;
+  const compiled=require('./report-generation-request').compile(req);
+  const helper=require('./report-native-fixed-reader-first');
+  const specs={career:{topic:'teamwork',key:'sourceOwnedTeamworkHandover',build:helper.buildTeamwork},
+   relationship:{topic:'closeness',key:'sourceOwnedClosenessTriad',build:helper.buildCloseness}};
+  let originalRows=0;
+  for(const s of sections){
+   const v=specs[s.id];if(!v)continue;
+   const chapter=compiled.task.chapters[s.id],task=chapter?.topics?.[v.topic],old=task?.[v.key];
+   if(!old)continue; // ordinary pair and unrelated legacy rows stay unchanged
+   const i=s.bodyTopics.indexOf(v.topic),matching=s.evidence?.filter(e=>typeof e==='string'&&e.startsWith(v.topic+': '));
+   if(i<0){
+    if(matching?.length)throw Error('NATIVE_FIXED_CHECKPOINT_ROW_DRIFT');
+    continue; // optional null, normal anchor rules remain
+   }
+   const held=hold?.chapters?.includes(s.id)===true;
+   const proof=held?old:v.build(req.facts,task,compiled.source);
+   if(!proof||!eq(old.sourceRefs,proof.sourceRefs))throw Error('NATIVE_FIXED_CHECKPOINT_PROOF');
+   const h=s.id==='career'?require('./report-paid-career-decade-reading').canonicalCareerChapterHeader(req.facts,chapter):old;
+   const evidence=v.topic+': '+proof.sourceRefs.map(ref=>{
+    const r=compiled.source[ref];if(!r)throw Error('NATIVE_FIXED_CHECKPOINT_SOURCE');
+    return r.position?ref+' ('+r.position+' '+r.stem+' '+r.tenGod+')':ref;
+   }).join('; ')+' / 해석: '+proof.interpretation+' / 조건: '+proof.condition+' / 한계: '+proof.limit;
+   if(!h||s.title!==h.title||s.keyJudgment!==h.keyJudgment||
+      s.bodyTopics.filter(t=>t===v.topic).length!==1||s.bodyLabels[i]!==proof.label||
+      s.body[i]!==proof.text||!eq(require('./report-source-ledger').usedPaths(s,v.topic),proof.sourceRefs)||
+      !eq(matching,[evidence]))throw Error('NATIVE_FIXED_CHECKPOINT_ROW_DRIFT');
+   if(held)originalRows++;
+  }
+  if(hold&&!originalRows)throw Error('NATIVE_FIXED_CHECKPOINT_HOLD_UNVERIFIED');
+ };
  // Resume is opt-in. Only a contiguous prefix of the current generation plan
  // may be reused; every cached section must pass the same structural checks.
  if(!Array.isArray(resumeBatches)||resumeBatches.length>groups.length)throw Error('Invalid QA resume batch count');
@@ -715,9 +781,10 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
   }
   if(wholeNatal&&options.enforceBuyerRoute===true&&JSON.stringify(ids)==='["relationship"]')
    assertCanonicalAdditionalRows(qualifyNativeRelationship(relationshipScopeRequest(ids)),verified.sections);
-  if(wholeNatal&&JSON.stringify(ids)==='["mbti_contradiction"]'){
+  if(wholeNatal&&ids.includes('mbti_contradiction')){
    const req=mbtiScopeRequest(ids);
-   if(require('./report-native-mbti-comparison').qualify(req))
+   assertNativeMbtiDifferenceOmitted(req,verified.sections);
+   if(JSON.stringify(ids)==='["mbti_contradiction"]'&&require('./report-native-mbti-comparison').qualify(req))
     assertNativeMbtiComparisonRow({...req,paidNativeMbtiComparisonReader:true},verified.sections);
   }
   if(wholeNatal&&ids.some(id=>id==='money'||id==='career')){
@@ -775,6 +842,15 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
       JSON.stringify(hold.chapters)!==JSON.stringify(permitted))
     throw Error('QA resume native reader diagnostic mismatch');
    nativeReaderHolds.push(...hold.chapters);
+  }
+  if(wholeNatal&&options.enforceBuyerRoute===true&&
+     (!applyOrdinaryMbtiOmission||ordinaryMbtiOmission)&&ids.some(id=>id==='career'||id==='relationship')){
+   // Same source roles and chapter-local plan as the accepted body request.
+   // No provider, edits, or replay of the local adapter on a stored row.
+   let req=relationshipScopeRequest(ids);
+   if(ids.some(id=>id==='money'||id==='career'))req=qualifyNativeDomain(req);
+   if(JSON.stringify(ids)==='["relationship"]')req=qualifyNativeRelationship(req);
+   assertFixedReaderCheckpoint(req,verified.sections,batch.nativeReaderAdaptation);
   }
   restored.push(verified);
   priorSections.push(...verified.sections.map(s=>({id:s.id,keyJudgment:s.keyJudgment,bodyLabels:s.bodyLabels,bodyTopics:s.bodyTopics,topicConclusions:s.body.slice(),evidence:s.evidence.slice()})));
@@ -931,11 +1007,13 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
    ?structuredClone(bodyRequest):null;
   const annualRequest=bodyRequest.paidNativeAnnualChangeReader===true?structuredClone(bodyRequest):null;
   const mbtiComparisonRequest=bodyRequest.paidNativeMbtiComparisonReader===true?structuredClone(bodyRequest):null;
+  const mbtiOmissionRequest=ordinaryMbtiOmission&&ids.includes('mbti_contradiction')?structuredClone(bodyRequest):null;
   const additionalRequest=bodyRequest.paidNativeRelationshipPairReader===true||bodyRequest.paidNativeRelationshipExpressionReader===true||bodyRequest.paidNativeAnnualDomainReader===true?structuredClone(bodyRequest):null;
   const modelResult=await callModel(bodyRequest);
   let result=validateBatch(enforceAnnualEvidenceLimits(modelResult,editorialBlueprint,packet),ids);
   assertBatchFactual(result,ids);
   assertNativeAnnualRow(annualRequest,result.sections);
+  assertNativeMbtiDifferenceOmitted(mbtiOmissionRequest,result.sections);
   assertNativeMbtiComparisonRow(mbtiComparisonRequest,result.sections);
   assertNativeDomainRows(concreteRequest,result.sections);
   assertCanonicalAdditionalRows(additionalRequest,result.sections);
@@ -997,7 +1075,9 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
  onProgress({stage:'synthesis',completed:0,total:1});
  // Only the actual delivered native spending row can authorize this
  // deterministic summary wording; otherwise preserve the ordinary schema.
- if(wholeNatal&&require('./report-paid-native-buyer-synthesis').qualify(summaryPrompt))
+ const oldMoneySummary=require('./report-money-spending-reader-v2');
+ const oldMoneyScope=[oldMoneySummary.Q1,oldMoneySummary.Q2].includes(packet.person?.readerDecision);
+ if(wholeNatal&&(options.enforceBuyerRoute===true||oldMoneyScope)&&require('./report-paid-native-buyer-synthesis').qualify(summaryPrompt))
   summaryPrompt.paidNativeBuyerSynthesis=true;
  require('./report-instruction-audit').assert(summaryPrompt);
  let summary=await callModel(summaryPrompt);

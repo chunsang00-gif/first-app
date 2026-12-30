@@ -38,7 +38,7 @@ async function audit(){
  assert.equal(x.result.qa.releaseGate.deliveryScope.actualAdditionalDeliveredTopics,11);
  assert.equal(x.result.qa.releaseGate.deliveryScope.saleApproved,false);
  assert.match(row('year_2027.impact').text,/개, 2027년의 아래 글자는 양/);
- assert.match(row('career.teamwork').text,/최종 확인 책임까지 자동으로 넘어가지는 않습니다/);
+ assert.match(row('career.teamwork').text,/동료끼리 담당 작업을 바꿔도 마지막 검사를 맡은 사람까지 저절로 달라지지는 않습니다/);
  assert.match(row('career.teamwork').text,/결과를 확인할 책임을 바꾸는 합의는 별개/);
  assert.deepEqual(row('career.teamwork').refs,['natal.year.stem','natal.year.hidden.辛']);
  assert.deepEqual(row('relationship.closeness').refs,['natal.day.hidden.戊','natal.day.hidden.辛','natal.day.hidden.丁']);

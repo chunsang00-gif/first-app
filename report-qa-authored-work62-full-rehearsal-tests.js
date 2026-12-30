@@ -37,7 +37,7 @@ async function reopen(result){
  assert.equal(x.providerGenerated,false);assert.equal(x.saleApproved,false);
  assert.equal(r.qa.releaseGate.releaseVerdict,'not-approved');
  const contract=r.report.meta.deliveryContract;
- assert.equal(contract.actualChapterCount,7);assert.equal(contract.actualTopicCount,13);assert.equal(contract.evidenceEligibleTopicUpperBound,19);
+ assert.equal(contract.actualChapterCount,7);assert.equal(contract.actualTopicCount,13);assert.equal(contract.evidenceEligibleTopicUpperBound,18);
  assert.deepEqual(r.report.finalJudgment,x.authoredSummary);
  assert.equal(x.requests[0].buyerQuestionInWire,false);
  const wire=x.requests.find(a=>a.chapters.includes('money'));assert(wire.buyerQuestionInWire);
@@ -87,5 +87,5 @@ async function reopen(result){
  for(const output of [target.innerHTML,window.REPORT_READER_EXPORT.build(report)]){
   assert(output.includes('7개 장 · 세부 풀이 13개'));assert(output.includes(risk.text));assert(output.includes(growth.text));
  }
- console.log('PASS seventh normal authored full report: 7 chapters/13 delivered of 19; money risk and career growth retained, owner 200/other 403, client/UI/export render, provider 0; sale HOLD');
+ console.log('PASS seventh normal authored full report: 7 chapters/13 delivered of 18; money risk and career growth retained, owner 200/other 403, client/UI/export render, provider 0; sale HOLD');
 })().catch(e=>{console.error(e);process.exitCode=1});

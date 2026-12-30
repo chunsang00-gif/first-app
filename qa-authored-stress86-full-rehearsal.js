@@ -44,6 +44,8 @@ function responseFor(p,s,summaryVariant){
    strengths:['익힌 장비의 기능과 변경 뒤 모습을 구별하는 관점'],
    watchouts:['한 번의 구입 가격만 보고 이후 반복 비용을 놓치는 경우'],
    routines:[],closingQuestion:'아직 답하지 못한 부분을 따로 남길 수 있는지와 지금 도움을 받아 내용을 더 이해할 수 있는지는 서로 다른 조건입니다.',afterClosingText:''};
+  if(c.description.enum)response.cover.description=c.description.enum[0];
+  for(const k of ['body','closingQuestion','strengths','watchouts'])if(f[k].enum)response.finalJudgment[k]=structuredClone(f[k].enum[0]);
   if(summaryVariant==='one-sided')response.finalJudgment.body=['잠시 휴식을 취할 때 다시 시작할 안내나 도움을 받을 수 있는지 살핍니다.'];
   if(summaryVariant==='generic-both')response.finalJudgment.body=['잠시 휴식을 취할 때는 조건을 확인합니다. 계속할 때도 필요한 조건을 확인합니다.'];
   if(summaryVariant==='closing-repair'){
@@ -109,4 +111,11 @@ async function rehearse(summaryVariant='authored',reverse=false){
  }
 }
 if(require.main===module)rehearse(process.argv[2]||'authored').then(x=>console.log(JSON.stringify(x,null,2))).catch(e=>{console.error(e);process.exitCode=1;});
-module.exports={rehearse,INPUT,REVERSE_INPUT};
+// Legacy final-QA negatives retain their original deliberately open synthesis contract.
+async function historical(summaryVariant='authored',reverse=false){
+ if(!['one-sided', 'generic-both', 'closing-repair', 'guaranteed-summary'].includes(summaryVariant))return rehearse(summaryVariant,reverse);
+ assert.equal(process.env.NODE_ENV,'test');
+ const summary=require('./report-paid-native-buyer-synthesis'),qualify=summary.qualify;summary.qualify=()=>false;
+ try{return await rehearse(summaryVariant,reverse);}finally{summary.qualify=qualify;}
+}
+module.exports={rehearse:historical,INPUT,REVERSE_INPUT};

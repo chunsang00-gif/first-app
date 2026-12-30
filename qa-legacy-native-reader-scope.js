@@ -13,6 +13,7 @@ async function historical(fn){
  const relationship=require('./report-native-relationship-pair'),priorRelationship=relationship.qualify;
  const expression=require('./report-native-relationship-expression'),priorExpression=expression.qualify;
  const annualDomain=require('./report-native-annual-domain-reader'),priorAnnualDomain=annualDomain.qualify;
+ const mbtiOmission=require('./report-native-mbti-difference-omission'),priorOmission=mbtiOmission.ordinaryPlan;
  m.adapt=(_request,result)=>({result,changed:[]});
  // The historical preview intentionally measures its pre-promotion baseline;
  // its explicit preview scope must never be combined with ordinary authoring.
@@ -24,6 +25,7 @@ async function historical(fn){
  relationship.qualify=()=>false;
  expression.qualify=()=>false;
  annualDomain.qualify=()=>false;
- try{return await fn();}finally{m.adapt=previous;spending.qualify=priorSpending;summary.qualify=priorSummary;domains.qualify=priorDomains;annual.qualify=priorAnnual;comparison.qualify=priorComparison;relationship.qualify=priorRelationship;expression.qualify=priorExpression;annualDomain.qualify=priorAnnualDomain;}
+ mbtiOmission.ordinaryPlan=(_packet,plan)=>plan;
+ try{return await fn();}finally{m.adapt=previous;spending.qualify=priorSpending;summary.qualify=priorSummary;domains.qualify=priorDomains;annual.qualify=priorAnnual;comparison.qualify=priorComparison;relationship.qualify=priorRelationship;expression.qualify=priorExpression;annualDomain.qualify=priorAnnualDomain;mbtiOmission.ordinaryPlan=priorOmission;}
 }
 module.exports={historical};

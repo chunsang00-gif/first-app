@@ -43,6 +43,8 @@ function responseFor(p,s,summaryVariant){
    strengths:['생소한 설명을 이해하는 일과 새 연결 방법을 제안하는 문제를 구별하는 관점'],
    watchouts:['공동으로 쓰는 자료에서 이용을 그만둘 때 남은 구독료를 어떻게 나눌지 놓치는 경우'],
    routines:[],closingQuestion:'두 경우에는 기존 작업에서 다시 익힐 부분과 처음 접한 예제의 이해를 확인받을 기회를 각각 살핍니다.',afterClosingText:''};
+  if(c.description.enum)response.cover.description=c.description.enum[0];
+  for(const k of ['body','closingQuestion','strengths','watchouts'])if(f[k].enum)response.finalJudgment[k]=structuredClone(f[k].enum[0]);
   if(summaryVariant==='one-sided')response.finalJudgment.body=['기존 일을 유지할 때는 잘 모르는 부분을 물어볼 사람과 도움받을 시간을 살펴봅니다.'];
   if(summaryVariant==='generic-both')response.finalJudgment.body=['기존 일을 유지할 때는 조건을 확인합니다. 새로운 기술을 배울 때도 필요한 조건을 확인합니다.'];
   if(summaryVariant==='generic-long')response.finalJudgment.body=['기존 일을 유지할 때는 필요한 조건과 관련 정보를 정리하여 충분히 검토한 다음 결정할 수 있는지 살펴봅니다. 새로운 기술을 배울 때는 필요한 조건과 관련 정보를 정리하여 충분히 검토한 다음 결정할 수 있는지 살펴봅니다.'];
@@ -112,4 +114,11 @@ async function rehearse(summaryVariant='authored'){
  }
 }
 if(require.main===module)rehearse(process.argv[2]||'authored').then(x=>console.log(JSON.stringify(x,null,2))).catch(e=>{console.error(e);process.exitCode=1;});
-module.exports={rehearse,INPUT};
+// Legacy final-QA negatives retain their original deliberately open synthesis contract.
+async function historical(summaryVariant='authored',reverse=false){
+ if(!['one-sided', 'generic-both', 'generic-long', 'closing-repair', 'guaranteed-summary'].includes(summaryVariant))return rehearse(summaryVariant,reverse);
+ assert.equal(process.env.NODE_ENV,'test');
+ const summary=require('./report-paid-native-buyer-synthesis'),qualify=summary.qualify;summary.qualify=()=>false;
+ try{return await rehearse(summaryVariant,reverse);}finally{summary.qualify=qualify;}
+}
+module.exports={rehearse:historical,INPUT};

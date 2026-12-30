@@ -94,5 +94,8 @@ assert.equal(hash.requestBytes,21135);assert.equal(hash.requestSha256,'445e2c830
 assert.equal(hash.actualModelCalls,0);
 const offer=require('./report-checkout-offer').build(require('./qa-authored-money-full-rehearsal').INPUT);
 assert.equal(offer.inputFingerprint,'ddff0c4dd0b2318a23157ef9a278ca9fc7759b687d977b465f710b4376d68355');
-assert.equal(offer.digest,'672959c1f196cdcae3049490a31ed5a656bac7e00bbb89f6f256640b26f4f615');
+assert.equal(offer.digest,'ff172693512a816c193dd2201d1549774d6e4ebaeeeb6d8b5bc647b8563e995b');
+const {digest,...oldOffer}=offer;oldOffer.candidateTopicUpperBound++;oldOffer.additionalTopicCandidateUpperBound++;
+assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(oldOffer)).digest('hex'),
+ '672959c1f196cdcae3049490a31ed5a656bac7e00bbb89f6f256640b26f4f615');
 console.log('PASS independent month exact KST boundaries, 100 subtype pairs, 112 actual profiles; strict count',strict,'strict + precharge',strictPrecharge,'no sale or outcome claims');

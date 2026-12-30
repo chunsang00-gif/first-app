@@ -108,7 +108,7 @@ async function boundaryWiring(){
  assert.equal(explicit.packet.calculationInput.birthCountry,'KR');
  assert.equal(explicit.packet.calculationPolicy.solarTermClock,'Asia/Seoul');
  const countryOffer=require('./report-checkout-offer').build(countryInput);
- assert.equal(countryOffer.candidateTopicUpperBound,18);
+ assert.equal(countryOffer.candidateTopicUpperBound,17);
  assert.deepEqual(countryOffer,require('./report-checkout-offer').build({...countryInput,birthplace:'서울'}));
  const coverage=await invoke('/api/report-coverage',{method:'POST',body:JSON.stringify(countryInput)});
  assert.equal(coverage.status,200);

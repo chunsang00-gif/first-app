@@ -37,7 +37,7 @@ async function reopen(result){
  assert.equal(x.providerGenerated,false);assert.equal(x.saleApproved,false);
  assert.equal(r.qa.releaseGate.releaseVerdict,'not-approved');
  const contract=r.report.meta.deliveryContract;
- assert.equal(contract.actualChapterCount,6);assert.equal(contract.actualTopicCount,12);assert.equal(contract.evidenceEligibleTopicUpperBound,19);
+ assert.equal(contract.actualChapterCount,6);assert.equal(contract.actualTopicCount,12);assert.equal(contract.evidenceEligibleTopicUpperBound,18);
  assert.deepEqual(r.report.finalJudgment,x.authoredSummary);
  assert.equal(x.requests[0].buyerQuestionInWire,false);
  assert(x.requests.some(a=>a.chapters.includes('money')&&a.buyerQuestionInWire));
@@ -77,5 +77,5 @@ async function reopen(result){
   assert(bad.result.qa.buyerChoiceFinalReview.blockingCodes.includes('paid-final-delivered-two-choice-contrast-not-explained'));
   assert.equal(bad.actualModelCalls,0);assert.equal(bad.merchantCalls,0);
  }
- console.log('PASS third normal authored full report: 6 chapters/12 delivered of 19; both annual proofs retained, owner 200/other 403, client/UI/export render, provider 0; sale HOLD');
+ console.log('PASS third normal authored full report: 6 chapters/12 delivered of 18; both annual proofs retained, owner 200/other 403, client/UI/export render, provider 0; sale HOLD');
 })().catch(e=>{console.error(e);process.exitCode=1});

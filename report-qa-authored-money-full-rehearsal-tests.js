@@ -59,8 +59,8 @@ function clientRender(report){
 }
 (async()=>{
  const m=scope.examine();
- assert.equal(m.definedTopicCount,35);assert.equal(m.selectedUnionCount,28);
- assert.equal(m.firstGateEligibleUnionCount,17);
+ assert.equal(m.definedTopicCount,35);assert.equal(m.selectedUnionCount,27);
+ assert.equal(m.firstGateEligibleUnionCount,16);
  assert.equal(m.rows.filter(r=>r.firstChapterEligible).length,1);
  assert(m.rows.every(r=>r.priorFreeSamePair.length===2&&r.publicPreviewScopeOnly));
  for(const reverse of [false,true]){
@@ -102,14 +102,15 @@ function clientRender(report){
  assert.deepEqual(a.result.qa.warnings,[]);
  const career=a.result.report.sections.find(s=>s.id==='career');
  const teamwork=career.body[career.bodyTopics.indexOf('teamwork')];
- assert.match(teamwork,/미리 정해 놓은 책임 범위 안에서 서로 작업을 나눌 수 있다/);
- assert.match(teamwork,/최종 확인 책임까지 자동으로 넘어가지는 않습니다/);
+ assert.match(teamwork,/미리 정한 책임에 따라 동료끼리 나눌 수 있는 일의 범위가 달라지는 관계/);
+ assert.match(teamwork,/마지막 검사를 맡은 사람까지 저절로 달라지지는 않습니다/);
  assert.match(teamwork,/결과를 확인할 책임을 바꾸는 합의는 별개/);
  assert.deepEqual(require('./report-source-ledger').usedPaths(career,'teamwork'),['natal.year.stem','natal.year.hidden.辛']);
  const delivered=a.result.qa.releaseGate.deliveryScope;
  assert.equal(delivered.actualDeliveredChapters,6);
  assert.equal(delivered.actualDeliveredTopics,12);
- assert.equal(delivered.omittedEligibleTopicCount,5);
+ assert.equal(a.result.report.meta.deliveryContract.evidenceEligibleTopicUpperBound,16);
+ assert.equal(delivered.omittedEligibleTopicCount,4);
  assert.equal(a.result.qa.releaseGate.releaseVerdict,'not-approved');
  assert.equal(a.result.qa.releaseGate.technicalChecks,'passed');
  assert.deepEqual(a.result.report.finalJudgment,a.authoredSummary,

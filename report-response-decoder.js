@@ -17,6 +17,11 @@ function decode(value,prompt){
  }
  if(!value||typeof value!=='object'||Array.isArray(value))
   throw Error('AI report service returned invalid report data');
+ if(generation.ordinaryMbtiDifferenceOmitted(prompt)){
+  const paragraphs=value.chapters?.mbti_contradiction?.paragraphs;
+  if(!paragraphs||!Object.hasOwn(paragraphs,'difference')||paragraphs.difference!==null)
+   throw Error('NATIVE_MBTI_DIFFERENCE_OMISSION_RESPONSE_REQUIRED');
+ }
  // This semantic gate is explicitly limited to operator QA: the live
  // first-chapter decoder and every other paid chapter remain unchanged.
  // First verify strict basis and source IDs, then check what the reader sees.

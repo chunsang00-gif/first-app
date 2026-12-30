@@ -34,9 +34,16 @@ function fixture(id,scope,token,bound=null){
  try{
  const old=offer.build(baseInput),oldLegacy=offer.build(legacy),ao=offer.build(a),bo=offer.build(b);
  assert.equal(old.inputFingerprint,'decdd5dc8cdb0eeea18c4a13e64c2d3a4d1708133acb1ef76ea28fc7fceab709');
- assert.equal(old.digest,'da82c00b690dada2d71adc07b07fd6b7868b4eff738f2ba2cc43910257274df9');
+ assert.equal(old.digest,'aff03e6a79c59626dd379c364a889cc33ea28fd96b16b38784565ec10891be04');
  assert.equal(oldLegacy.inputFingerprint,'ad212392de0b95a4f79a9bf04f5ded5227a6fbe735cb6a4067fcdbe364e0300c');
- assert.equal(oldLegacy.digest,'e1ef918737dd1196bed30d12403ad1e761215a2602953f3363372cb337f50186');
+ assert.equal(oldLegacy.digest,'081b326439f148c18105a345fcb0f99ee2cfebb85acfa9419d5fcdfbcceaba00');
+ // Exact pre-v9 scope had one unsubstantiated MBTI comparison candidate.
+ // Keep input fingerprints byte-identical but reject the different offer.
+ const priorOffer=current=>{const {digest,...scope}=current;scope.candidateTopicUpperBound++;scope.additionalTopicCandidateUpperBound++;return {...scope,digest:hash(scope)};};
+ const prior=priorOffer(old),priorLegacy=priorOffer(oldLegacy);
+ assert.equal(prior.digest,'da82c00b690dada2d71adc07b07fd6b7868b4eff738f2ba2cc43910257274df9');
+ assert.equal(priorLegacy.digest,'e1ef918737dd1196bed30d12403ad1e761215a2602953f3363372cb337f50186');
+ assert.equal(prior.inputFingerprint,old.inputFingerprint);assert.equal(priorLegacy.inputFingerprint,oldLegacy.inputFingerprint);
  assert.equal(checkpoint.requestFingerprint(baseInput),hash(baseInput));assert.equal(checkpoint.requestFingerprint(legacy),hash(legacy));
  for(const key of ['inputFingerprint','digest']){assert.notEqual(ao[key],old[key]);assert.notEqual(ao[key],bo[key]);assert.equal(ao[key],offer.build(reversed)[key]);}
  assert.deepEqual(offer.customerSummary(ao),offer.customerSummary(old));
@@ -69,13 +76,14 @@ function fixture(id,scope,token,bound=null){
   for(const p of ['/api/calculate','/api/report-coverage'])assert.equal((await post(p,inp))[0],422);
   const [status,error]=await post('/api/checkout/start',request(inp));assert.equal(status,422);assert.equal(error.code,'ANNUAL_PERSONAL_PLAN_INVALID');
  }
- const oldId=crypto.randomUUID(),newId=crypto.randomUUID(),boundId=crypto.randomUUID(),jobId=crypto.randomUUID(),token='a'.repeat(64);
- const oldFile=fixture(oldId,old,token),newFile=fixture(newId,ao,token),boundFile=fixture(boundId,old,token,jobId);
+ const oldId=crypto.randomUUID(),newId=crypto.randomUUID(),boundId=crypto.randomUUID(),jobId=crypto.randomUUID(),priorId=crypto.randomUUID(),priorLegacyId=crypto.randomUUID(),token='a'.repeat(64);
+ const oldFile=fixture(oldId,old,token),newFile=fixture(newId,ao,token),boundFile=fixture(boundId,prior,token,jobId);
+ const priorFile=fixture(priorId,prior,token),priorLegacyFile=fixture(priorLegacyId,priorLegacy,token);
  const report={meta:{mock:true},sections:[],finalJudgment:{}};
  require('./report-job-store').create(dir).save(jobId,{status:'ready',createdAt:Date.now(),accessHash:access.digest(token),paidOrderId:boundId,result:{report,qa:{releaseGate:{technicalChecks:'passed',releaseVerdict:'not-approved'}}}});
  const snapshot=()=>[...fs.readdirSync(dir).sort(),...fs.readdirSync(path.join(dir,'purchases')).sort()];
  const before=snapshot();
- for(const [id,inp,expected,code] of [[oldId,a,409,'PAYMENT_ORDER_REPORT_SCOPE_MISMATCH'],[newId,b,409,'PAYMENT_ORDER_REPORT_SCOPE_MISMATCH'],[newId,baseInput,409,'PAYMENT_ORDER_REPORT_SCOPE_MISMATCH'],[newId,a,422,'ANNUAL_PERSONAL_PLAN_PREVIEW_ONLY'],[newId,reversed,422,'ANNUAL_PERSONAL_PLAN_PREVIEW_ONLY']]){
+ for(const [id,inp,expected,code] of [[priorId,baseInput,409,'PAYMENT_ORDER_REPORT_SCOPE_MISMATCH'],[priorLegacyId,legacy,409,'PAYMENT_ORDER_REPORT_SCOPE_MISMATCH'],[oldId,a,409,'PAYMENT_ORDER_REPORT_SCOPE_MISMATCH'],[newId,b,409,'PAYMENT_ORDER_REPORT_SCOPE_MISMATCH'],[newId,baseInput,409,'PAYMENT_ORDER_REPORT_SCOPE_MISMATCH'],[newId,a,422,'ANNUAL_PERSONAL_PLAN_PREVIEW_ONLY'],[newId,reversed,422,'ANNUAL_PERSONAL_PLAN_PREVIEW_ONLY']]){
   const [status,data]=await post('/api/report',{...request(inp),purchase:{orderId:id,ownerToken:token}});
   assert.equal(status,expected);assert.equal(data.code,code);
  }
@@ -83,8 +91,8 @@ function fixture(id,scope,token,bound=null){
  assert.equal((await get('/api/report-status?id='+jobId,{'x-report-access-token':'b'.repeat(64)}))[0],403);
  process.env.RENDER='false';process.env.REPORT_MODEL_URL='http://127.0.0.1:1/report';
  const [status,blocked]=await post('/api/report',request(a));assert.equal(status,422);assert.equal(blocked.code,'ANNUAL_PERSONAL_PLAN_PREVIEW_ONLY');
- assert.deepEqual(snapshot(),before);assert.equal(fs.existsSync(oldFile+'.delivery.json'),false);assert.equal(fs.existsSync(newFile+'.delivery.json'),false);assert.equal(fs.existsSync(boundFile+'.delivery.json'),true);
+ assert.deepEqual(snapshot(),before);assert.equal(fs.existsSync(oldFile+'.delivery.json'),false);assert.equal(fs.existsSync(newFile+'.delivery.json'),false);assert.equal(fs.existsSync(priorFile+'.delivery.json'),false);assert.equal(fs.existsSync(priorLegacyFile+'.delivery.json'),false);assert.equal(fs.existsSync(boundFile+'.delivery.json'),true);
  assert.deepEqual([transport,reserve,bind,confirm,callback],[0,0,0,0,0]);
- console.log(JSON.stringify({status:'PASS',validContext:3,invalidContext:6,offerScopeCases:5,ownerReadCases:2,legacyFingerprints:4,requestCheckpointBinding:true,merchantCalls:0,providerCalls:0,reservations:0,deliveryBindings:0,paidTopics:0}));
+ console.log(JSON.stringify({status:'PASS',validContext:3,invalidContext:6,offerScopeCases:7,ownerReadCases:2,legacyFingerprints:4,preV9OfferDigestControls:2,requestCheckpointBinding:true,merchantCalls:0,providerCalls:0,reservations:0,deliveryBindings:0,paidTopics:0}));
  }finally{await new Promise(resolve=>server.close(resolve));global.fetch=originalFetch;ledger.create=create;readiness.assessAdaptive=assess;for(const [k,v] of Object.entries(prev))if(v===undefined)delete process.env[k];else process.env[k]=v;fs.rmSync(dir,{recursive:true,force:true})}
 })().catch(e=>{console.error(e.stack);process.exitCode=1});

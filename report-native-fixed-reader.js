@@ -5,12 +5,11 @@
 const eq=require('node:util').isDeepStrictEqual;
 const writer=require('./report-generation-request');
 const ledger=require('./report-source-ledger');
-const teamwork=require('./report-career-teamwork-reader-v2');
-const closeness=require('./report-relationship-closeness-reader-v2');
+const readerFirst=require('./report-native-fixed-reader-first');
 const careerHeader=require('./report-paid-career-decade-reading').canonicalCareerChapterHeader;
 const targets=Object.freeze({
- career:{topic:'teamwork',oldKey:'sourceOwnedTeamworkHandover',build:teamwork.build,kind:'verified-career-teamwork-reader-v2'},
- relationship:{topic:'closeness',oldKey:'sourceOwnedClosenessTriad',build:closeness.build,kind:'verified-relationship-closeness-reader-v2'}
+ career:{topic:'teamwork',oldKey:'sourceOwnedTeamworkHandover',build:readerFirst.buildTeamwork,kind:'verified-career-teamwork-reader-v2'},
+ relationship:{topic:'closeness',oldKey:'sourceOwnedClosenessTriad',build:readerFirst.buildCloseness,kind:'verified-relationship-closeness-reader-v2'}
 });
 function fail(code){throw Error('NATIVE_FIXED_'+code);}
 function adapt(request,result){
@@ -44,9 +43,9 @@ function adapt(request,result){
   const basis=x=>prefix+' / 해석: '+x.interpretation+' / 조건: '+x.condition+' / 한계: '+x.limit;
   const h=section.id==='career'?careerHeader(packet,chapter):old;
   if(!h||section.title!==h.title||section.keyJudgment!==h.keyJudgment)fail('HEADER');
-  // An already verified native row is not a fresh adaptation. This also
-  // allows existing internally marked test rehearsals to exercise their
-  // stricter decoder without counting a second change.
+  // An already verified current native row is not a fresh adaptation.
+  // Older preview/native manuscripts do not match the original fixed row
+  // and are never silently upgraded by this local writer.
   if(section.body[index]===proof.text&&section.bodyLabels[index]===proof.label&&e===basis(proof))continue;
   if(section.body[index]!==old.text||section.bodyLabels[index]!==old.label||e!==basis(old))fail('ORIGINAL_ROW');
   section.body[index]=proof.text;

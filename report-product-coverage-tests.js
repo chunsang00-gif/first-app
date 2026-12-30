@@ -23,7 +23,15 @@ const names=['NODE_ENV','RENDER','PAID_CORE_DEPTH_V2',
    gender:'male',mbti:'ISFP'};
   const legacy=offer.build(boundary);
   assert.equal(legacy.inputFingerprint,'68a6e4eb80c17767d85fda3fbdd13fa38ec2c6eaa7a462badc90f2da4e748baf');
-  assert.equal(legacy.digest,'384a10f319f947162eb2b636b4280862efd0f65ddb36654a362278fb56637a27');
+  // The clock fingerprint is preserved. The old scope is reconstructed
+  // exactly; only the unsupported comparison candidate is removed in the
+  // new ordinary offer, so old reserved orders cannot silently rebind.
+  const {digest:newDigest,...oldScope}=legacy;
+  oldScope.candidateTopicUpperBound++;oldScope.additionalTopicCandidateUpperBound++;
+  assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(oldScope)).digest('hex'),
+   '384a10f319f947162eb2b636b4280862efd0f65ddb36654a362278fb56637a27');
+  assert.equal(newDigest,'cdc20a472702c4faa9776c530bd9513ece2fcfaad89653f15778331d0f52783d');
+  assert.equal(legacy.candidateTopicUpperBound,16);
   assert.deepEqual(offer.build({...boundary,birthplace:'도쿄'}),legacy);
   let koreanOffer;
   for(const birthplace of ['서울','평택','경기도 안성','대한민국']){
@@ -31,7 +39,7 @@ const names=['NODE_ENV','RENDER','PAID_CORE_DEPTH_V2',
    const actual=offer.build(d);
    assert.equal(actual.candidateTopicUpperBound,estimate.evidenceEligibleTopicUpperBound,
     'checkout must reflect the verified Korean solar-term clock');
-   assert.equal(actual.candidateTopicUpperBound,18);
+   assert.equal(actual.candidateTopicUpperBound,17);
    assert.notEqual(actual.inputFingerprint,legacy.inputFingerprint);
    assert.deepEqual(actual.plannedChapterIds,estimate.chapters.filter(c=>c.includedInPlan).map(c=>c.id));
    if(koreanOffer)assert.deepEqual(actual,koreanOffer);else koreanOffer=actual;
@@ -117,7 +125,10 @@ const names=['NODE_ENV','RENDER','PAID_CORE_DEPTH_V2',
    // of the ACTUAL adaptive writer's active topics, not historic 9-chapter
    // arithmetic that silently includes three now-omitted editorial chapters.
    const packet=facts.build(input,2027);
-   const writerPlan=require('./report-analysis-guidance').preflight(packet);
+   const historicalPlan=require('./report-analysis-guidance').preflight(packet);
+   const writerPlan=require('./report-native-mbti-difference-omission').ordinaryPlan(packet,historicalPlan);
+   assert.equal(historicalPlan.mbti_contradiction.topicTasks.difference.mode,'use-primary');
+   assert.equal(writerPlan.mbti_contradiction.topicTasks.difference.mode,'state-limits');
    const chosen=require('./report-chapter-selection').select(
     require('./report-qa11-premium-scope-audit').GROUPS,writerPlan,
     {mode:'adaptive-v1',readerQuestion:packet.person?.readerDecision});
@@ -126,8 +137,8 @@ const names=['NODE_ENV','RENDER','PAID_CORE_DEPTH_V2',
    assert.deepEqual(result.estimate.chapters.filter(x=>x.includedInPlan)
     .map(x=>x.id),chosen.plannedIds,
     'public chapter labels must match the real generator selection');
-   if(expectedEligible!==null)assert.equal(eligible,expectedEligible,
-    'a previously verified customer chart must not silently gain/loss paid-topic candidates');
+   if(expectedEligible!==null)assert.equal(eligible+1,expectedEligible,
+    'historical source-candidate count remains exact; only one unverified comparison is now unavailable');
    assert.equal(JSON.stringify(input),before,'never rewrite caller birth data');
    assert.equal(result.status,'ready');
    assert.equal(result.kind,'prepurchase-report-scope-v1');
@@ -259,7 +270,7 @@ const names=['NODE_ENV','RENDER','PAID_CORE_DEPTH_V2',
     ...result.productProposal.conditional2027ChapterIds].sort(),
     result.estimate.chapters.filter(x=>x.includedInPlan).map(x=>x.id).sort(),
     'the product proposal may never contain a section not selected by the actual paid writer');
-   const blueprint=require('./report-analysis-guidance').preflight(facts.build(input,2027));
+   const blueprint=writerPlan;
    const outline=require('./report-outline').topics;
    for(const chapter of result.estimate.chapters){
     const allowed=chapter.includedInPlan?Object.keys(outline[chapter.id]).filter(topic=>

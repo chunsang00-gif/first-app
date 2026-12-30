@@ -37,7 +37,7 @@ async function reopen(result){
  assert.equal(x.providerGenerated,false);assert.equal(x.saleApproved,false);
  assert.equal(r.qa.releaseGate.releaseVerdict,'not-approved');
  const contract=r.report.meta.deliveryContract;
- assert.equal(contract.actualChapterCount,7);assert.equal(contract.actualTopicCount,12);assert.equal(contract.evidenceEligibleTopicUpperBound,19);
+ assert.equal(contract.actualChapterCount,7);assert.equal(contract.actualTopicCount,12);assert.equal(contract.evidenceEligibleTopicUpperBound,18);
  assert.deepEqual(r.report.finalJudgment,x.authoredSummary);
  const kst=x.requests.find(q=>q.stage==='synthesis').nativeKstSynthesis;
  assert(kst?.kstHeadlines);assert.equal(r.report.cover.headline,kst.kstHeadlines.coverHeadline);
@@ -102,5 +102,5 @@ async function reopen(result){
  for(const output of [target.innerHTML,window.REPORT_READER_EXPORT.build(report)]){
   assert(output.includes('7개 장 · 세부 풀이 12개'));assert(output.includes(coordinationText));assert(output.includes(fixed.text));
  }
- console.log('PASS fifth normal authored full report: 7 chapters/12 delivered of 19; isolated harmony and annual money retained, owner 200/other 403, client/UI/export render, provider 0; sale HOLD');
+ console.log('PASS fifth normal authored full report: 7 chapters/12 delivered of 18; isolated harmony and annual money retained, owner 200/other 403, client/UI/export render, provider 0; sale HOLD');
 })().catch(e=>{console.error(e);process.exitCode=1});

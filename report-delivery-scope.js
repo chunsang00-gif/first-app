@@ -6,6 +6,20 @@ const outline=require('./report-outline');
 const guidance=require('./report-analysis-guidance');
 const quality=require('./report-quality-node');
 const freeScope=require('./report-paid-free-recap-scope');
+// Current ordinary coverage carries an internal plan marker. Never use a
+// browser or historical report field to infer this reduced scope. Rebuild
+// the exact permitted plan from the calculated packet; unmarked old receipts
+// retain their original structural count contract.
+function deliveryBlueprint(packet,coverage){
+ const original=guidance.preflight(packet);
+ if(!('nativeMbtiDifferenceOmission' in Object(coverage)))return original;
+ if(!Object.hasOwn(coverage,'nativeMbtiDifferenceOmission')||coverage.nativeMbtiDifferenceOmission!==true||
+    !coverage.plannedIds.includes('mbti_contradiction'))throw Error('MBTI_DIFFERENCE_DELIVERY_SCOPE_MARKER_INVALID');
+ const updated=require('./report-native-mbti-difference-omission').ordinaryPlan(packet,original);
+ if(updated.mbti_contradiction?.topicTasks?.difference?.mode!=='state-limits'||updated.mbti_contradiction?.activeTopicKeys?.includes('difference'))
+  throw Error('MBTI_DIFFERENCE_DELIVERY_SCOPE_PLAN_INVALID');
+ return updated;
+}
 function inspect({report,packet,coverage}={}){
  const errors=[];
  if(!packet?.chart||!packet?.facts?.tenGods||
@@ -13,7 +27,8 @@ function inspect({report,packet,coverage}={}){
   return {status:'unavailable',errors:['verified-preflight-scope-required'],
    saleApproved:false,independentHumanReviewCompleted:false};
  }
- const blueprint=guidance.preflight(packet);
+ let blueprint;
+ try{blueprint=deliveryBlueprint(packet,coverage)}catch{return {status:'inconsistent',errors:['mbti-difference-delivery-scope-invalid'],saleApproved:false,independentHumanReviewCompleted:false};}
  const expected=coverage.plannedIds.slice();
  const actual=Array.isArray(report?.sections)?report.sections:[];
  const actualIds=actual.map(s=>s?.id);
@@ -109,7 +124,7 @@ function clientContract({report,packet,coverage,qa}={}){
  if(checked.status!=='verified-structural-counts'||
     !require('node:util').isDeepStrictEqual(checked,qa.releaseGate.deliveryScope))
   throw Error('DELIVERY_CONTRACT_SCOPE_MISMATCH');
- const blueprint=guidance.preflight(packet),plannedIds=coverage.plannedIds.slice();
+ const blueprint=deliveryBlueprint(packet,coverage),plannedIds=coverage.plannedIds.slice();
  const chapters=plannedIds.map(id=>{
   const plan=blueprint[id],actual=report.sections.find(s=>s.id===id);
   const allowedTopicIds=Object.keys(outline.topics[id]).filter(key=>

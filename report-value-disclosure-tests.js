@@ -10,9 +10,9 @@ const inputContext=input=>{
 };
  (async()=>{
  const ctx=inputContext(INPUT),c=candidate(ctx);
- assert.equal(c.topicCount,17);
+ assert.equal(c.topicCount,16);
  assert.deepEqual(c.knownPublicSourceOverlapTopicIds,['saju_core.strength','money.earning','career.workstyle','year_2027.change']);
- assert.equal(c.selfReportedOnlyTopicCount,4);assert.equal(c.frameworkComparisonTopicCount,2);
+ assert.equal(c.selfReportedOnlyTopicCount,4);assert.equal(c.frameworkComparisonTopicCount,1);assert.deepEqual(c.frameworkComparisonTopicIds,['mbti_contradiction.agreement']);
  assert.equal(c.independentPaidValueApproved,false);
  const {result}=await rehearse(),d=delivered({...ctx,report:result.report});
  assert.equal(d.kind,'report-value-disclosure-v2');

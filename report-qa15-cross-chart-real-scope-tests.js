@@ -44,8 +44,15 @@ for(const day of days)for(const birthTime of times){
  let valid=0;
  for(const group of shown.estimate.chapters){
   if(group.includedInPlan)chapters[group.id]++;
-  const exact=group.includedInPlan?Object.entries(plan[group.id].topicTasks)
+  const chartExact=group.includedInPlan?Object.entries(plan[group.id].topicTasks)
    .filter(([,task])=>task.mode!=='state-limits').map(([key])=>key):[];
+  // Historical chart evidence can suggest this slot, but it is not an
+  // independently verified current paid comparison. Only this topic drops.
+  const exact=group.id==='mbti_contradiction'?chartExact.filter(t=>t!=='difference'):chartExact;
+  if(group.id==='mbti_contradiction'){
+   assert(chartExact.includes('difference'));
+   assert(group.excludedTopics.some(t=>t.id==='difference'&&t.reason===require('./report-native-mbti-difference-omission').REASON));
+  }
   assert.deepEqual(group.eligibleTopics.map(t=>t.id),exact,
    'customer preview must not advertise disabled or unselected topics');
   for(const name of exact){eligible[group.id+'.'+name]++;valid++}
@@ -89,7 +96,7 @@ for(const day of days)for(const birthTime of times){
  const shared=new Map();
  for(const id of chosen.plannedIds){
   for(const [t,task] of Object.entries(plan[id].topicTasks)){
-   if(task.mode==='state-limits')continue;
+   if(task.mode==='state-limits'||id==='mbti_contradiction'&&t==='difference')continue;
    for(const ref of task.allowedSourceRefs||[]){
     if(!shared.has(ref))shared.set(ref,[]);
     shared.get(ref).push(id+'.'+t);
