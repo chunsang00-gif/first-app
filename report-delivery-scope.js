@@ -11,6 +11,7 @@ const freeScope=require('./report-paid-free-recap-scope');
 // the exact permitted plan from the calculated packet; unmarked old receipts
 // retain their original structural count contract.
 function deliveryBlueprint(packet,coverage,report){
+ const relation=require("./qa-annual-relation-action-local").coverageProof(coverage,packet,report);if(relation)return relation;
  const money=require("./qa-annual-money-action-local").coverageProof(coverage,packet,report);if(money)return money;
  const marked=require('./report-native-mbti-reflection-offline').coverageProof(coverage,packet,report);if(marked)return marked;
  const original=guidance.preflight(packet);
@@ -140,7 +141,7 @@ function clientContract({report,packet,coverage,qa}={}){
  if(chapters.reduce((n,ch)=>n+ch.allowedTopicIds.length,0)!==checked.evidenceEligibleTopicUpperBound)
   throw Error('DELIVERY_CONTRACT_ELIGIBLE_SCOPE_MISMATCH');
  const admission=require('./report-native-mbti-reflection-offline').admissionReceipt(coverage,packet,report);
- return {kind:require('./qa-annual-money-action-local').coverageProof(coverage,packet,report)?'offline-annual-money-shared-structural-v1':'verified-adaptive-delivery-v1',mode:'adaptive-v1',catalogVersion:outline.version,
+ return {kind:require('./qa-annual-relation-action-local').coverageProof(coverage,packet,report)?'offline-annual-relationship-conditions-structural-v1':require('./qa-annual-money-action-local').coverageProof(coverage,packet,report)?'offline-annual-money-shared-structural-v1':'verified-adaptive-delivery-v1',mode:'adaptive-v1',catalogVersion:outline.version,
   plannedIds,chapters,evidenceEligibleTopicUpperBound:checked.evidenceEligibleTopicUpperBound,
   actualChapterCount:checked.actualDeliveredChapters,actualTopicCount:checked.actualDeliveredTopics,
   valueDisclosure:checked.valueDisclosure,saleApproved:false,...(admission?{reflectionAdmission:admission}:{})};
