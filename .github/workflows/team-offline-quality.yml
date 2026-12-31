@@ -199,6 +199,7 @@ jobs:
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test PLAYWRIGHT_MODULE=playwright CHROME_PATH="$CHROME_BIN" node qa-normal-native-annual-mobile-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test PLAYWRIGHT_MODULE=playwright CHROME_PATH="$CHROME_BIN" node qa-annual-personal-plan-mobile-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test PLAYWRIGHT_MODULE=playwright CHROME_PATH="$CHROME_BIN" node qa-normal-native-mbti-comparison-mobile-tests.js
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test PLAYWRIGHT_MODULE=playwright CHROME_PATH="$CHROME_BIN" node share-report-folds-tests.js --browser
   offline-quality:
     runs-on: ubuntu-latest
     timeout-minutes: 40

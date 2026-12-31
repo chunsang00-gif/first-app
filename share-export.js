@@ -2,7 +2,32 @@
 (function(root){
 'use strict';
 async function dataURL(url){const response=await fetch(url);if(!response.ok)throw Error('이미지를 불러오지 못했습니다');const blob=await response.blob();return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(blob)})}
-async function capture(element){
+// Full ZIP/image sharing promises the complete delivered reading, even if
+// the buyer left the reader-only folds collapsed. Expand only known public
+// report folds in a detached clone, AFTER excluding private/share controls.
+function expandReportFolds(clone){
+ for(const detail of clone.querySelectorAll('details.free-month-recap,details.report-source-fold,details.report-scope-details')){
+  detail.setAttribute('open','');
+  // The style-copy pass may preserve a closed detail's measured height.
+  // Reflow its text in the detached width; never expand the live page.
+  const reflowHeight=node=>{
+   node.style.height='auto';node.style.blockSize='auto';
+   node.style.maxHeight='none';node.style.maxBlockSize='none';
+  };
+  for(const node of [detail,...detail.querySelectorAll('*')]){
+   reflowHeight(node);
+   node.style.overflow='visible';node.style.overflowY='visible';
+   node.style.width='auto';node.style.inlineSize='auto';
+  }
+  // The detail can be inside a measured chapter/body/final wrapper whose
+  // old fixed height would otherwise clip the newly opened content.
+  for(let parent=detail.parentElement;parent;parent=parent.parentElement){
+   reflowHeight(parent);
+   if(parent===clone)break;
+  }
+ }
+}
+async function capture(element,{fullReport=false}={}){
  await document.fonts?.ready;
  const original=[element,...element.querySelectorAll('*')],clone=element.cloneNode(true),copies=[clone,...clone.querySelectorAll('*')],cache=new Map();
  const inline=async url=>{const absolute=new URL(url,location.href).href;if(!cache.has(absolute))cache.set(absolute,dataURL(absolute));return cache.get(absolute)};
@@ -13,6 +38,7 @@ async function capture(element){
   if(source.tagName==='IMG'){copy.setAttribute('src',await inline(source.currentSrc||source.src));copy.removeAttribute('srcset');copy.removeAttribute('loading')}
  }
  clone.querySelectorAll('[data-share-exclude],.result-nav,.full-analysis-cta,.chart-explanation').forEach(el=>el.remove());
+ if(fullReport)expandReportFolds(clone);
  const width=Math.ceil(element.getBoundingClientRect().width),host=document.createElement('div');host.style.cssText=`position:fixed;left:-20000px;top:0;width:${width}px;pointer-events:none;`;clone.style.height='auto';clone.style.margin='0';host.append(clone);document.body.append(host);
  const height=Math.ceil(clone.getBoundingClientRect().height);host.remove();
  // The hero's existing ::before gradient is a native CSS layer; reproduce it in the clone.
@@ -43,7 +69,7 @@ async function zipPages(files){
 function mountFull(element){
  const share=element.querySelector('#shareFullReport'),save=element.querySelector('#saveFullReport'),status=element.querySelector('#fullShareStatus');if(!share||!save||!status)return;
  let files=null,archive=null,pending=null;
- const prepare=()=>pending||(pending=(async()=>{try{share.disabled=save.disabled=true;const sections=[...element.querySelectorAll('.approved-cover,.detail-section,.final-card')],pages=[];for(let i=0;i<sections.length;i++){status.textContent=`전체 풀이 이미지 준비 중 · ${i+1}/${sections.length}`;const blob=await capture(sections[i]);pages.push(new File([blob],`saju-report-${String(i+1).padStart(2,'0')}.png`,{type:'image/png'}))}archive=await zipPages(pages);files=pages;status.textContent=`${files.length}장 준비 완료 · 전체 사주 공유하기를 눌러주세요`;return files}catch(e){status.textContent='전체 이미지 준비에 실패했습니다. 다시 눌러주세요.';throw e}finally{share.disabled=save.disabled=false;pending=null}})());
+ const prepare=()=>pending||(pending=(async()=>{try{share.disabled=save.disabled=true;const sections=[...element.querySelectorAll('.approved-cover,.detail-section,.final-card')],pages=[];for(let i=0;i<sections.length;i++){status.textContent=`전체 풀이 이미지 준비 중 · ${i+1}/${sections.length}`;const blob=await capture(sections[i],{fullReport:true});pages.push(new File([blob],`saju-report-${String(i+1).padStart(2,'0')}.png`,{type:'image/png'}))}archive=await zipPages(pages);files=pages;status.textContent=`${files.length}장 준비 완료 · 전체 사주 공유하기를 눌러주세요`;return files}catch(e){status.textContent='전체 이미지 준비에 실패했습니다. 다시 눌러주세요.';throw e}finally{share.disabled=save.disabled=false;pending=null}})());
  share.addEventListener('click',async()=>{try{if(!files){await prepare();if(navigator.share&&navigator.canShare?.({files}))return}if(navigator.share&&navigator.canShare?.({files})){await navigator.share({title:'나의 전체 사주 풀이',files});status.textContent='전체 사주 공유 메뉴를 열었습니다'}else{download(archive,'saju-mbti-full-report.zip');status.textContent='전체 풀이 ZIP 저장 완료 · 압축을 풀면 순서대로 된 이미지를 볼 수 있습니다'}}catch(e){if(e.name!=='AbortError')status.textContent='공유를 지원하지 않는 기기에서는 전체 사주 저장하기를 이용해주세요'}});
  save.addEventListener('click',async()=>{try{if(!archive)await prepare();download(archive,'saju-mbti-full-report.zip');status.textContent='전체 풀이 ZIP 저장 완료 · 압축을 풀어 원하는 앱에 이미지를 첨부하세요'}catch(e){/* prepare displays the recoverable error */}});
 }
