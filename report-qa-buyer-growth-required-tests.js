@@ -48,7 +48,7 @@ function response(p,s){
 }
 async function test(){
  const W=R('report-generation-request'),D=R('report-response-decoder'),P=R('report-provider-preflight'),wire=R('report-wire'),schema=R('report-schema.json'),domain=R('report-paid-reader-question-domain'),precharge=R('report-paid-core-precharge-value'),offer=R('report-checkout-offer'),native=R('report-paid-native-buyer-synthesis'),context=R('report-buyer-decision-context'),apply=R('report-buyer-decision-context-application');
- let positives=0,rawNeg=0,sourceNeg=0,preflightNeg=0,staleNeg=0;
+ let positives=0,rawNeg=0,sourceNeg=0,preflightNeg=0,staleNeg=0,decadeNeg=0;
  for(const reverse of [false,true])for(const withContext of [false,true]){
   const x=await rehearse(reverse,withContext),r=x.result.report;A.equal(x.result.status,'ready');A.equal(x.actualProviderCalls,0);A.equal(r.meta.deliveryContract.actualTopicCount,10);A.equal(r.meta.deliveryContract.actualChapterCount,7);A.equal(r.meta.deliveryContract.saleApproved,false);A.equal(r.meta.deliveryContract.valueDisclosure.independentPaidValueApproved,false);A.equal(domain.locateDelivered(r).related.topicId,'growth');A.equal(offer.build(x.input).candidateTopicUpperBound,r.meta.deliveryContract.evidenceEligibleTopicUpperBound);A(precharge.inspect(x.input).eligible);
   const expected=reverse?['natal.year.hidden.辛','natal.day.hidden.庚']:['natal.month.hidden.丙','natal.day.hidden.丁'];
@@ -59,6 +59,43 @@ async function test(){
     const bad=structuredClone(req.raw);bad.chapters.career.paragraphs.growth=null;A.throws(()=>D.decode(bad,p));rawNeg++;
     const swap=structuredClone(req.raw);swap.chapters.career.paragraphs.growth.basis.refs.reverse();A.throws(()=>D.decode(swap,p));rawNeg++;
     if(withContext)A.deepEqual(apply.inspect({text:g.text},context.readerTask(x.input.decisionContext),x.input.readerDecision),[]);
+    // Reuse the exact current ordinary career request, not a second mock
+    // generation or a separate hand-built task. The natal role and 10-year
+    // interval are independently recomputed, and every altered task/schema
+    // is rejected before any provider call.
+    const decadeReader=R('report-paid-career-decade-reading'),decade=decadeReader.candidate(p.facts);
+    const task=c.task.chapters.career.topics.change;
+    const expectedRefs=reverse?['fortune.activeDecade','natal.year.hidden.戊']:['fortune.activeDecade','natal.year.stem'];
+    A(decade);A.deepEqual(task.sourceOwnedDecadeCareer,decade);A.deepEqual(decade.sourceRefs,expectedRefs);
+    A.deepEqual([decade.natalSubtype,decade.decadeSubtype],reverse?['편관','정관']:['정관','편관']);
+    A.equal(decade.decadeStartLocal,reverse?'2020-05-25 08:20:00':'2023-05-10 02:20:00');
+    A.equal(decade.decadeEndLocalExclusive,reverse?'2030-05-25 08:20:00':'2033-05-10 02:20:00');
+    A.deepEqual(c.source['fortune.activeDecade'],p.facts.fortune.activeDecade);
+    A.deepEqual(c.source[expectedRefs[1]],R('report-fact-bindings').build(p.facts).find(row=>row.id===expectedRefs[1]));
+    const fixed=decadeReader.canonicalCareerReader(decade),rawChange=req.raw.chapters.career.paragraphs.change,actualCareer=r.sections.find(s=>s.id==='career'),changeIndex=actualCareer.bodyTopics.indexOf('change');
+    A(fixed);A(changeIndex>=0);A.deepEqual(rawChange.basis.refs,expectedRefs);
+    A.equal(rawChange.basis.condition,decade.computedCondition);
+    A.equal(rawChange.label,fixed.label);A.equal(rawChange.text,fixed.text);
+    A.equal(rawChange.basis.interpretation,fixed.interpretation);A.equal(rawChange.basis.limit,fixed.limit);
+    A.equal(actualCareer.body[changeIndex],fixed.text);A.equal(actualCareer.bodyLabels[changeIndex],fixed.label);
+    A.deepEqual(R('report-source-ledger').usedPaths(actualCareer,'change'),expectedRefs);
+    const slot=v=>v.properties.chapters.properties.career.properties.paragraphs.properties.change;
+    const leaf=v=>slot(v).anyOf.find(z=>z.type==='object');
+    A.deepEqual(slot(s).anyOf.map(z=>z.type),['object','null']);
+    A.deepEqual(leaf(s).properties.basis.properties.refs.items.enum,[...W.allowedRefs(c,task,'career','change')]);
+    for(const [mutate,denial] of [
+     [v=>v.source['fortune.activeDecade'].startLocal='2001-01-01 00:00:00','career-decade-source-drift'],
+     [v=>v.source['fortune.activeDecade'].stemTenGod='정재','career-decade-source-drift'],
+     [v=>v.task.chapters.career.topics.change.sourceOwnedDecadeCareer.decadeSubtype='정재','career-decade-canonical-task-drift'],
+     [v=>delete v.task.chapters.career.topics.change.sourceOwnedDecadeCareer,'career-decade-canonical-task-drift']
+    ]){const b=structuredClone(c);mutate(b);A(P.inspect(p,b,s).includes(denial),denial);decadeNeg++;}
+    for(const mutate of [
+     v=>leaf(v).properties.basis.properties.refs.items.enum.push('person.mbti'),
+     v=>leaf(v).properties.basis.properties.refs.items.enum.reverse(),
+     v=>slot(v).anyOf.reverse(),
+     v=>leaf(v).properties.basis.properties.refs.maxItems=1
+    ]){const b=structuredClone(s);mutate(b);A(P.inspect(p,c,b).includes('career-decade-schema-drift'));decadeNeg++;}
+
    }
    if(p.stage==='synthesis'&&withContext){const candidate=c.task.sourceOwnedBuyerSynthesis;A.equal(p.paidNativeBuyerSynthesis,true);A.equal(candidate.contextualWorkSummary,true);A.equal(candidate.contextualDecadeProof.decadeSubtype,reverse?'정관':'편관');A.deepEqual(candidate.body,r.finalJudgment.body);A(candidate.body[0].includes('지도자의 감독 아래 안전하게'));A.equal(candidate.body[0].indexOf('출하 전 품질 검수')<candidate.body[0].indexOf('지게차 실습'),!reverse);A.deepEqual(apply.inspect({text:candidate.body.join(' ')},context.readerTask(x.input.decisionContext),x.input.readerDecision),[]);
     for(const mutate of [v=>v.body=['처음 보는 과제를 혼자 풀어 보세요.'],v=>v.closingQuestion='실제 하는 일과 배우려는 기술을 모릅니다.',v=>v.routines=[{trigger:'실습',action:'혼자 해 보기',reason:'연습'}],v=>v.afterClosingText='승진합니다.',v=>v.body=[v.body[0].replace('지게차 실습','제빵 실습')]]){const b=structuredClone(req.raw);mutate(b.finalJudgment);A.throws(()=>D.decode(b,p));rawNeg++;}
@@ -69,6 +106,7 @@ async function test(){
   },()=>{},()=>{},[],{paidWholeNatalContext:true,enforceBuyerRoute:true});A.equal(rerun.status,'ready');A.deepEqual(rerun.report,r);
   const old=structuredClone(x.checkpoints),h=old.find(b=>b.ids.includes('career')).sections.find(s=>s.id==='career'),i=h.bodyTopics.indexOf('growth');for(const k of ['bodyTopics','bodyLabels','body','evidence'])h[k].splice(i,1);let calls=0;await A.rejects(generate(x.input,()=>{calls++;throw Error('UNEXPECTED_PROVIDER')},()=>{},()=>{},old,{paidWholeNatalContext:true,enforceBuyerRoute:true}));A.equal(calls,0);staleNeg++;positives++;
  }
- console.log(JSON.stringify({actualNormalMockProfiles:positives,rawNeg,sourceNeg,preflightNeg,staleNeg,actualProviderCalls:0,merchantCalls:0,saleApproved:false}));
+ A.equal(decadeNeg,32);
+ console.log(JSON.stringify({actualNormalMockProfiles:positives,rawNeg,sourceNeg,preflightNeg,staleNeg,decadeNeg,actualProviderCalls:0,merchantCalls:0,saleApproved:false}));
 }
 if(require.main===module)test().catch(e=>{console.error(e.stack);process.exitCode=1});module.exports={rehearse,rehearseContext:reverse=>rehearse(reverse,true),test};
