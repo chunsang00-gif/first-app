@@ -22,7 +22,7 @@ module.exports=Object.freeze({
   "money90": [
     [
       "relationship",
-      "태어난 날의 아래 글자는 말을 나타냅니다. 태어난 달의 아래 글자는 쥐를 나타냅니다"
+      "태어난 날의 말과 태어난 달의 쥐가 서로 반대편에 있는 배치"
     ],
     [
       "year_2027_career",

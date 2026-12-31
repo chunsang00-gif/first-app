@@ -39,7 +39,12 @@ function render(r,patched){const window={addEventListener(){},CHARACTER_ASSETS:{
  }
  const unchanged=r=>{const a=render(r,false),b=render(r,true);A(!b.projection);A.equal(a.html,b.html);A.equal(a.live,b.live);};
  for(const [d,t,variant] of [['1964-09-15','02:20','context'],['1976-02-15','14:20','reverse']]){unchanged((await rehearse(d,t,variant)).result.report);context++;}
- unchanged((await rehearse('1976-02-15','14:20','reverse-generic')).result.report);unchanged((await W.rehearseReversed()).result.report);reverse+=2;
+ const rReverse=(await rehearse('1976-02-15','14:20','reverse-generic')).result.report,pr=render(rReverse,false),nr=render(rReverse,true);A(nr.projection,'verified reverse MBTI still has repetitive original heading');A.deepEqual(Object.keys(nr.projection.topics),['mbti_contradiction']);A.equal(nr.projection.final,null);
+ const rv=nr.projection.topics.mbti_contradiction,rs=sec(rReverse,'mbti_contradiction');A.equal(rv.subtitle,'함께하기로 한 일이 계속될 때');A.equal(rv.keyJudgment,'함께할 마음이 있는 것과 계속 부담할 비용이 마련되는 것은 다른 문제입니다.');A.equal(rv.label,'참여 여부와 매번 드는 비용');
+ for(const [before,after] of [[pr.html,nr.html],[pr.live,nr.live]]){let expected=before;expected=replace(expected,'<h3 class="report-topic-heading">'+esc(rs.bodyLabels[0])+'</h3>'+p(rs.body[0]),'<p><strong>'+esc(rv.label)+'</strong><br><br>'+rv.text.split('\n\n').map(esc).join('<br><br>')+'</p>');expected=replace(expected,'<h3 class="report-chapter-subtitle">'+esc(rs.title)+'</h3>','<h3 class="report-chapter-subtitle">'+esc(rv.subtitle)+'</h3>');expected=replace(expected,p(rs.keyJudgment),p(rv.keyJudgment));A.equal(after,expected);}
+ for(const [d,t] of [['1964-09-15','02:20'],['1964-09-15','14:20'],['1976-02-15','02:20']])unchanged((await rehearse(d,t,'reverse-generic')).result.report);
+ for(const mutate of [r=>r.meta.mbti='ENTP',r=>r.meta.chart.month='甲寅',r=>r.meta.chart.day='丙午',r=>sec(r,'mbti_contradiction').body[0]+=' 실제 성격입니다.',r=>sec(r,'mbti_contradiction').keyJudgment='다른 주장',r=>sec(r,'mbti_contradiction').evidence[0]=sec(r,'mbti_contradiction').evidence[0].replace('person.mbti; natal.month.stem','natal.month.stem; person.mbti'),r=>r.meta.deliveryContract.valueDisclosure.frameworkComparisonTopicIds=[],r=>r.meta.deliveryContract.saleApproved=true]){const bad=structuredClone(rReverse);mutate(bad);A.equal(nr.probe(bad),null);}
+ unchanged((await W.rehearseReversed()).result.report);reverse+=2;
  unchanged(require('./qa-reverse-work62-legacy-1800.json'));old++;
  for(const r of require('./qa-career-decade-legacy-old9.json')){unchanged(r);old++;}
  for(const rev of [false,true]){unchanged((await require('./qa-authored-career-decade-full-rehearsal').rehearse(rev)).result.report);other++;}

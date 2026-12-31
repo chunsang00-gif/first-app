@@ -580,8 +580,50 @@ const genericFinalSummary={
  "closingQuestion": "현재 할 수 있는 배움과 새 기술을 위해 따로 마련해야 할 여건 중 어떤 쪽이 현실적으로 준비돼 있나요?",
  "afterClosingText": ""
 };
+// Independent editorial review 19:00: only the existing verified reverse
+// learning receipt is eligible. This changes the visible MBTI topic, not the
+// original source, total assessment, report scope or any paid-value claim.
+const reverseGenericMbtiReviewed={
+ "old": {
+  "id": "mbti_contradiction",
+  "title": "행사에 계속 참여하려면 드는 비용",
+  "keyJudgment": "입력하신 MBTI 유형은 구체적인 사실과 참가자에게 미칠 영향을 먼저 살피는 방식을 뜻합니다. 사주에서는 그와 별도로 정기적으로 열릴 때 부담할 참가비와 교통비가 얼마인지도 살핍니다.",
+  "evidence": [
+   "agreement: person.mbti; natal.month.stem (월간 庚 정재) / 해석: 직접 입력한 정보·판단 선호와 태어난 달의 전통 분류 정재 (일정하게 들어가는 비용을 관리하는 문제)는 서로 별개의 해석입니다. / 조건: 가정한 행사 준비에서 참여 조건과 별도로 확인할 준비 사항을 살피는 경우입니다. / 한계: 사주와 MBTI가 실제 성격에서 일치하는지, 어떤 선택을 했는지는 이 풀이로 알 수 없습니다."
+  ],
+  "mood": "reflective",
+  "bodyTopics": [
+   "agreement"
+  ],
+  "bodyLabels": [
+   "참여 여부와 반복해서 드는 비용"
+  ],
+  "body": [
+   "지인이 주말 행사 준비를 같이하자고 했다고 해 볼까요. 입력하신 ISFP의 S와 F는 구체적인 사실과 사람에게 미칠 영향을 먼저 살피는 선호를 뜻합니다. 행사에서 실제로 맡을 일이 무엇인지 살펴본 뒤 가족이나 함께 준비하는 사람이 받을 부담도 생각해 볼 수 있겠지요.\n\n태어난 달의 전통 사주 풀이에서는 일정하게 들어가는 비용을 관리하는 문제에 주목합니다. 행사가 한 번으로 끝나지 않고 정기적으로 열린다면 매번 부담할 참가비나 교통비부터 계산해 보세요. 첫 회 비용이 괜찮다고 해서 다음 회차까지 같은 부담을 감당할 수 있다는 뜻은 아닙니다.\n\n사주와 MBTI가 실제 성격에서 일치하는지, 어떤 선택을 했는지는 이 풀이로 알 수 없습니다."
+  ]
+ },
+ "view": {
+  "subtitle": "함께하기로 한 일이 계속될 때",
+  "keyJudgment": "함께할 마음이 있는 것과 계속 부담할 비용이 마련되는 것은 다른 문제입니다.",
+  "label": "참여 여부와 매번 드는 비용",
+  "text": "입력하신 ISFP에서 S와 F는 구체적인 상황과 다른 사람에게 미칠 영향을 살피는 선호를 뜻합니다. 전통 사주에서는 이와 별개로 반복해서 드는 비용을 관리하는 문제를 봅니다.\n\n가령 함께 일하는 사람이 주말마다 열리는 모임을 준비하자고 했다면 맡게 될 일과 다른 사람의 일정을 먼저 확인해 볼 수 있습니다. 매번 드는 교통비나 참가비를 누가 부담할지도 정해 볼 수 있겠지요. 한 번 참여할 수 있다고 해서 이후 비용도 계속 감당할 수 있다는 뜻은 아닙니다.\n\n이는 서로 다른 풀이 기준입니다. 실제 성격이나 어떤 선택을 했는지는 확인한 것이 아닙니다."
+ }
+};
+function reverseGenericMbtiReader(report,gate){
+ const m=report?.meta,c=m?.deliveryContract,v=c?.valueDisclosure,s=report?.sections?.find(r=>r.id==='mbti_contradiction');
+ if(m?.readerDecision!=='새로운 기술을 배울지 기존 일을 유지할지 고민입니다.'||m.mbti!=='ISFP'||c?.actualChapterCount!==6||c.actualTopicCount!==8||
+   !genericLearningScopeProjection(report,gate)||!genericLearningCoreProjection(report.sections.find(x=>x.id==='saju_core'),report,gate)||
+   !genericLearningFollowthrough(report.sections.find(x=>x.id==='career'),report,gate)||
+   JSON.stringify(v?.frameworkComparisonTopicIds)!=='["mbti_contradiction.agreement"]'||JSON.stringify(v?.selfReportedOnlyTopicIds)!=='[]')return null;
+ const receipt=c.chapters.find(x=>x.id==='mbti_contradiction');
+ if(JSON.stringify(receipt?.deliveredTopicIds)!=='["agreement"]'||JSON.stringify(s)!==JSON.stringify(reverseGenericMbtiReviewed.old))return null;
+ const chart=m.chart,stems='甲乙丙丁戊己庚辛壬癸',d=stems.indexOf(chart?.day?.[0]),p=stems.indexOf(chart?.month?.[0]);
+ if(d<0||p!==6||d%2===p%2||(Math.floor(p/2)-Math.floor(d/2)+5)%5!==2)return null;
+ return {topics:{mbti_contradiction:{index:0,...reverseGenericMbtiReviewed.view}},final:null};
+}
 function genericLearningFinalReader(report,gate){
  try{
+  if(report?.meta?.readerDecision==='새로운 기술을 배울지 기존 일을 유지할지 고민입니다.')return reverseGenericMbtiReader(report,gate);
   const m=report?.meta,c=m?.deliveryContract,v=c?.valueDisclosure,secs=report?.sections;
   if(m?.readerDecision!=='기존 일을 유지할지 새로운 기술을 배울지 고민입니다.'||m.mbti!=='ISFP'||
     c?.actualChapterCount!==6||c.actualTopicCount!==8||
@@ -641,6 +683,36 @@ function genericLearningFinalReader(report,gate){
  }catch{return null;}
 }
 
+// Reader-only rephrasing of the existing, independently computed day-branch
+// conflict topic. Reconstruct every ordered source location and exact old
+// canonical body/evidence from the delivered chart; do not add a paid topic.
+function natalClashReaderProjection(section,report,gate){
+ try{
+  if(!verifiedReaderFlowGate(report,gate)||section?.id!=='relationship'||report.sections.filter(s=>s.id==='relationship').length!==1||report.sections.find(s=>s.id==='relationship')!==section)return null;
+  const topics=section.bodyTopics,receipt=report.meta.deliveryContract.chapters.find(x=>x.id==='relationship');
+  if(!Array.isArray(topics)||topics.filter(x=>x==='conflict').length!==1||JSON.stringify(topics)!==JSON.stringify(receipt?.deliveredTopicIds)||!receipt.allowedTopicIds?.includes('conflict')||!['body','bodyLabels','evidence'].every(k=>Array.isArray(section[k])&&section[k].length===topics.length))return null;
+  const index=topics.indexOf('conflict'),chart=report.meta.chart,branches='子丑寅卯辰巳午未申酉戌亥',stems='甲乙丙丁戊己庚辛壬癸';
+  const animals=['쥐','소','호랑이','토끼','용','뱀','말','양','원숭이','닭','개','돼지'],positions={year:'태어난 해',month:'태어난 달',hour:'태어난 시간'};
+  const valid=p=>typeof p==='string'&&p.length===2&&stems.includes(p[0])&&branches.includes(p[1]);
+  if(!valid(chart?.day)||!valid(chart?.year)||!valid(chart?.month)||(chart.hour!=null&&!valid(chart.hour)))return null;
+  const db=branches.indexOf(chart.day[1]),day=animals[db],other=Object.entries(positions).filter(([k])=>valid(chart[k])&&(branches.indexOf(chart[k][1])-db+12)%12===6).map(([k,position])=>({position,branch:chart[k][1],animal:animals[branches.indexOf(chart[k][1])]}));
+  const count=['','한','두','세'][other.length];if(!count)return null;
+  const object=word=>(word.charCodeAt(word.length-1)-0xAC00)%28?'을':'를';
+  const interpretation='태어난 날의 아래 글자는 '+day+object(day)+' 나타냅니다. '+other.map(r=>r.position+'의 아래 글자는 '+r.animal+object(r.animal)+' 나타냅니다.').join(' ')+' 전통 관계표에서는 태어난 날과 '+other.map(r=>r.position).join('·')+' 사이에 각각 마주 보는 배치가 확인됩니다. 전체 '+count+' 쌍입니다.';
+  const oldScene='가령 두 사람이 함께 쓰는 물건을 한 사람은 그대로 보관하고 싶고, 다른 사람은 처분하고 싶다면 두 요구를 같은 물건에 동시에 그대로 적용할 수 없습니다. 어떤 요청을 먼저 처리할지 정하려면 실제 두 사람의 권한과 뜻을 따로 알아야 합니다.';
+  const oldLimit='다른 배치와 비교해 어느 쪽이 더 강한지는 정하지 않았습니다. 실제 다툼이나 관계의 끝을 예측하는 것도 아닙니다.';
+  const condition='출생일 '+chart.day[1]+'와 출생 당시 '+other.map(r=>r.position+' '+r.branch).join(' / ')+' 사이의 직접 충 '+count+' 쌍만 비교합니다. 실제 인간관계의 강약이나 사건은 판단하지 않습니다.';
+  const label=other.length===1?'태어난 날과 '+other[0].position.replace('태어난 ','')+'의 마주 보는 배치':'태어난 날과 '+count+' 자리의 마주 보는 배치';
+  if(section.bodyLabels[index]!==label||section.body[index]!==interpretation+' '+oldScene+' '+oldLimit||section.evidence[index]!=='conflict: facts.natalClashes / 해석: '+interpretation+' / 조건: '+condition+' / 한계: '+oldLimit)return null;
+  const hasFinal=word=>(word.charCodeAt(word.length-1)-0xAC00)%28!==0;
+  const pairs=other.map(r=>'태어난 날의 '+day+(hasFinal(day)?'과 ':'와 ')+r.position+'의 '+r.animal);
+  const subject=pairs.join(', ')+(hasFinal(other.at(-1).animal)?'이':'가')+(other.length>1?' 각각':'');
+  const first='전통 사주에서는 '+subject+' 서로 반대편에 있는 배치로 풀이됩니다.';
+  const scene='가령 함께 쓰는 물건을 한 사람은 남겨 두고 싶고 다른 사람은 정리하고 싶다면, 두 사람이 원하는 대로 동시에 할 수는 없겠지요. 누가 결정할 수 있는 물건인지, 서로 왜 그렇게 생각하는지 먼저 이야기해 볼 수 있습니다.';
+  const limit=other.length===1?'이 풀이에서 확인한 것은 태어난 날과 '+other[0].position.replace('태어난 ','')+'의 글자 배치입니다. 실제로 다투거나 헤어질 일을 예측한 것은 아닙니다.':'이 풀이에서 확인한 것은 출생 때의 글자 배치입니다. 어느 관계가 더 강하거나 실제로 다투고 헤어질지는 알 수 없습니다.';
+  return {index,label:'서로 다른 요구를 받아들일 때',text:[first,scene,limit].join('\n\n'),pairCount:other.length};
+ }catch{return null;}
+}
 function coreReaderProjection(section,report){
  if(section?.id==='saju_core'&&report?.meta?.readerDecision==='새로운 기술을 배울지 기존 일을 유지할지 고민입니다.'&&
     report.meta.deliveryContract?.actualChapterCount===7&&root.REPORT_VALIDATOR?.validate&&
@@ -1266,7 +1338,7 @@ function build(report){
      s.body.some(t=>typeof t!=='string'||!t.trim()))
    throw Error('READABLE_EXPORT_INVALID_COMPLETED_CHAPTER:'+(i+1));
   const projected=coreReaderProjection(s,report);
-  return {...projected,position:i+1,readerProjected:projected!==s,genericCore:genericLearningCoreProjection(s,report,headingGate),genericFollowthrough:genericLearningFollowthrough(s,report,headingGate),genericFinalTopic:genericFinal?.topics?.[s.id]||null,chapterSubtitle:genericFinal?.topics?.[s.id]?.subtitle?'<h3 class="report-chapter-subtitle">'+esc(genericFinal.topics[s.id].subtitle)+'</h3>':verifiedChapterSubtitle(s,report,headingGate),mbtiMoneyContext:mbtiMoneyContextProjection(s,report,headingGate),annualProjection:annualDayReaderProjection(s,report),careerDecadeProjection:careerDecadeProjection(s,report,headingGate),annualContinuation:annualContinuationProjection(s,report,headingGate),mbtiProjections:mbtiReaderProjections(s,report)};
+  return {...projected,position:i+1,readerProjected:projected!==s,genericCore:genericLearningCoreProjection(s,report,headingGate),genericFollowthrough:genericLearningFollowthrough(s,report,headingGate),genericFinalTopic:genericFinal?.topics?.[s.id]||null,natalClashProjection:natalClashReaderProjection(s,report,headingGate),chapterSubtitle:genericFinal?.topics?.[s.id]?.subtitle?'<h3 class="report-chapter-subtitle">'+esc(genericFinal.topics[s.id].subtitle)+'</h3>':verifiedChapterSubtitle(s,report,headingGate),mbtiMoneyContext:mbtiMoneyContextProjection(s,report,headingGate),annualProjection:annualDayReaderProjection(s,report),careerDecadeProjection:careerDecadeProjection(s,report,headingGate),annualContinuation:annualContinuationProjection(s,report,headingGate),mbtiProjections:mbtiReaderProjections(s,report)};
  });
  if(new Set(sections.map(s=>s.id)).size!==sections.length)
   throw Error('READABLE_EXPORT_DUPLICATE_CHAPTER');
@@ -1337,7 +1409,7 @@ function build(report){
    esc(report.meta.readerDecision.trim())+'</p><small>직접 적어 주신 고민입니다. 사주로 알아낸 내용은 아닙니다.</small></div>':'';
   const paragraphs=s.body.map((text,i)=>{
    const recap=freeMonthRecap(s,i),repeat=annualRepeatNote(report,s.id,s.bodyTopics?.[i]);
-   const projection=s.genericFinalTopic?.index===i?s.genericFinalTopic:s.genericFollowthrough?.index===i?s.genericFollowthrough:s.genericCore?{text:s.genericCore.body[i],label:s.genericCore.bodyLabels[i]}:s.careerDecadeProjection?.index===i?s.careerDecadeProjection:s.annualProjection?.index===i?s.annualProjection:s.mbtiMoneyContext?.projection?.index===i?s.mbtiMoneyContext.projection:s.mbtiProjections.find(p=>p.index===i);
+   const projection=s.genericFinalTopic?.index===i?s.genericFinalTopic:s.genericFollowthrough?.index===i?s.genericFollowthrough:s.genericCore?{text:s.genericCore.body[i],label:s.genericCore.bodyLabels[i]}:s.careerDecadeProjection?.index===i?s.careerDecadeProjection:s.annualProjection?.index===i?s.annualProjection:s.mbtiMoneyContext?.projection?.index===i?s.mbtiMoneyContext.projection:s.natalClashProjection?.index===i?s.natalClashProjection:s.mbtiProjections.find(p=>p.index===i);
    return '<section class="topic'+(recap?' free-month-recap':'')+'" id="part-'+s.position+'-topic-'+(i+1)+'">'+
     (recap?'<div class="recap-notice">기존 무료 설계의 출생월 설명 · 별도 유료 가치로 보지 않음</div>':'')+
     (s.annualContinuation?.index===i?annualContinuationHtml(s.annualContinuation,true,repeat):
@@ -1399,5 +1471,5 @@ function save(report){
  anchor.click();
  setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
-root.REPORT_READER_EXPORT={build,save,careerDecadeProjection,answeredWorkCoreProjection,balancedRecapProjection,balancedRecapHtml,annualContinuationProjection,moneyQuestionFlowProjection,annualContinuationHtml,moneyQuestionFlowHtml,valueDisclosureText,verifiedScopeDisclosureHtml,annualRepeatNote,coreReaderProjection,annualDayReaderProjection,mbtiReaderProjections,readerParagraphHtml,verifiedTopicHeadingHtml,verifiedChapterSubtitle,verifiedConditionalRecapLabels,genericLearningScopeProjection,genericLearningCoreProjection,genericLearningFollowthrough,genericLearningFinalReader,mbtiMoneyContextProjection};
+root.REPORT_READER_EXPORT={build,save,careerDecadeProjection,answeredWorkCoreProjection,balancedRecapProjection,balancedRecapHtml,annualContinuationProjection,moneyQuestionFlowProjection,annualContinuationHtml,moneyQuestionFlowHtml,valueDisclosureText,verifiedScopeDisclosureHtml,annualRepeatNote,coreReaderProjection,annualDayReaderProjection,mbtiReaderProjections,readerParagraphHtml,verifiedTopicHeadingHtml,verifiedChapterSubtitle,verifiedConditionalRecapLabels,genericLearningScopeProjection,genericLearningCoreProjection,genericLearningFollowthrough,genericLearningFinalReader,mbtiMoneyContextProjection,natalClashReaderProjection};
 })(window);

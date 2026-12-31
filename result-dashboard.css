@@ -66,3 +66,8 @@ body.has-report{background:#f5f7fa}.has-report .app{max-width:1000px}.has-report
 .report-contents small{font-size:10px;color:#64748b;white-space:nowrap}
 @media(max-width:760px){.report-contents ol{grid-template-columns:repeat(2,minmax(0,1fr))}.approved-cover .report-contents{margin:0 18px 22px}}
 @media(max-width:540px){.approved-cover .report-contents{margin:0 14px 19px;padding:16px 13px}.report-contents ol{grid-template-columns:1fr;gap:6px}.report-contents a{min-height:46px;padding:9px 11px}}
+
+/* The final summary is not counted as a delivered chapter. Keep its link
+   usable below the chapter cells and leave space under the sticky header. */
+.report-contents a.report-summary-shortcut{margin-top:8px;min-height:46px}
+#report-final-summary{scroll-margin-top:75px}
