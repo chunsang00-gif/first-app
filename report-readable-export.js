@@ -828,8 +828,94 @@ const nativeHourRoleFamilyCopy={
   direction:1,oldLabel:'새 계획과 반복 비용',
   oldBody:'태어난 시간의 겉글자가 안쪽 글자를 뒷받침합니다. 겉글자는 기존 방법을 바꿔 제안하는 뜻이고, 안쪽 글자는 반복 비용을 꾸준히 관리하는 질문입니다. 가령 난방 시간을 바꾸는 계획을 세워도 바뀐 요금의 월별 차이를 비교하지 않으면 반복해서 낼 비용은 알 수 없습니다. 실제 지출 내역은 알 수 없습니다.',
   label:'새로운 계획과 계속 드는 비용',text:'전통 사주에서는 기존 방법을 바꾸어 제안하는 일이 반복해서 드는 비용을 관리하는 데 도움이 되는 관계로 풀이합니다.\n\n예를 들어 집의 난방 시간을 바꾸려 한다면, 바뀐 시간에 생활하기 불편한 점은 없는지와 이후 난방비가 얼마나 달라지는지를 함께 확인해 볼 수 있습니다. 시간을 바꾸었다고 비용이 반드시 줄어드는 것은 아닙니다.\n\n이는 방법과 지출 조건을 비교하는 가상의 예이며 실제 지출이나 절약 효과를 확인한 것은 아닙니다.'
+ },
+ // Same-role public month recap + a separately verified hour pair. The
+ // original authored evidence is matched verbatim, not the older generic
+ // evidence grammar. This is reader display only.
+ '편인:정재':{
+   "direction": 3,
+   "oldLabel": "이해한 조건과 계속 감당할 비용",
+   "oldBody": "태어난 시간의 안쪽 글자가 겉글자를 제약합니다. 태어난 시간의 안쪽 글자는 반복해서 드는 비용을 관리하는 뜻이고, 겉글자는 처음 접하는 내용을 스스로 이해하는 뜻입니다. 가령 매달 이용료를 내는 외국어 수업을 알아본다고 해 봅시다. 수업 설명을 읽고 수업 방식을 충분히 이해하더라도, 매달 정해진 비용을 내며 원하는 기간 동안 참여할 수 있을지는 별도로 확인해야 합니다. 비용을 마련할 수 있다면 수업에서 배우는 내용이 내가 필요한 것과 맞는지도 확인해 보세요. 이처럼 이해한 내용과 계속 이용할 수 있는 조건은 구별해서 살피는 풀이입니다. 실제로 수업을 듣거나 비용을 냈다는 뜻은 아닙니다.",
+   "evidenceSuffix": " / 해석: 태어난 시간의 안쪽에 있는 반복 비용 관리의 뜻이 겉에 있는 독자적 이해의 뜻을 제약하는 전통 관계입니다. / 조건: 매달 이용료를 내는 수업에서 수업 설명을 이해하는 일과 계속 비용을 감당할 조건을 구별하는 가상 상황입니다. / 한계: 실제 수업 참여, 지출 기록, 능력이나 선택 결과를 확인하지 않았습니다.",
+   "label": "이해한 내용과 감당할 비용",
+   "text": "전통 사주에서는 매달 감당할 비용이 처음 접하는 내용을 이해하고 적용할 때 고려해야 할 조건이 된다고 풀이합니다.\n\n예를 들어 매달 수업료를 내는 외국어 강좌를 알아본다면, 수업 방식이 필요한 배움과 맞는지 설명을 읽어 볼 수 있습니다. 그 비용을 원하는 기간 동안 계속 감당할 수 있는지도 확인해야 합니다. 반대로 수업료를 낼 수 있어도 필요한 내용을 배울 수 있는지는 별도로 확인해야 합니다.\n\n이는 어떤 조건을 검토할지 설명하는 예이지 실제 수업 참여나 지출, 학습 결과를 확인한 내용은 아닙니다.",
+   "deferredFreeRecap": {
+     "role": "상관",
+     "oldLabel": "태어난 달의 두 글자 복습",
+     "oldBody": "태어난 달의 겉글자와 중심 안쪽 글자는 모두 기존 방식과 다른 방법을 제안하는 질문을 다룹니다. 전통 계산에서는 같은 성질에 속하는 글자지만 실제 능력이 더 강하다는 뜻은 아닙니다. 이 계산으로 실제 행동이나 성과를 확인하지는 않습니다.",
+     "evidenceSuffix": " / 해석: 태어난 달의 겉글자와 중심 안쪽 글자는 모두 기존 방식과 다른 방법을 제안하는 질문을 다룹니다. 전통 계산에서는 같은 성질에 속하는 글자지만 실제 능력이 더 강하다는 뜻은 아닙니다. / 조건: 태어난 달에 계산된 두 글자의 뜻만 비교하는 복습입니다. / 한계: 이 계산으로 실제 행동이나 성과를 확인하지는 않습니다.",
+     "label": "출생월 풀이: 새로운 방법 제안",
+     "text": "태어난 달의 겉글자와 중심 안쪽 글자에서는 모두 익숙한 방식을 바꾸거나 새로운 방법을 제안하는 뜻을 읽습니다. 같은 뜻이 반복되더라도 실제로 변화를 잘 만들거나 더 강한 성격을 가졌다는 뜻은 아닙니다. 기존 무료 풀이의 복습입니다."
+   }
  }
 };
+// Check all delivered natal citations against the chart before this more
+// exact family is selected. The report does not contain a birth date to
+// reconstruct, so this is citation/role consistency, not a calendar audit.
+function nativeHourDeferredNatalCitations(report,chart,hidden,role){
+ const names={year:'연',month:'월',day:'일',hour:'시'};
+ for(const s of report.sections){
+  if(!Array.isArray(s.evidence)||s.evidence.length!==s.bodyTopics.length)return false;
+  for(let i=0;i<s.evidence.length;i++){
+   const e=s.evidence[i],prefix=s.bodyTopics[i]+': ';
+   if(typeof e!=='string'||!e.startsWith(prefix)||!e.includes(' / 해석: '))return false;
+   const refs=e.slice(prefix.length,e.indexOf(' / 해석: ')).split('; '),seen=new Set();
+   const add=id=>{if(seen.has(id))return false;seen.add(id);return true;};
+   // Every citation must be a nonempty unique known source ID. This family
+   // only has three verified non-natal source shapes; an unrecognized or
+   // out-of-topic reference is not silently ignored.
+   for(const citation of refs){
+    if(!citation)return false;
+    if(citation==='person.mbti'){
+     if(s.id!=='mbti_contradiction'||!/^[EI][SN][TF][JP]$/.test(report.meta.mbti)||!add(citation))return false;
+     continue;
+    }
+    if(citation==='facts.annualTenGods'){
+     if(s.id!=='year_2027'||s.bodyTopics[i]!=='change'||!add(citation))return false;
+     continue;
+    }
+    if(citation.startsWith('annual.')){
+     const annualStem='甲乙丙丁戊己庚辛壬癸'[(report.meta.targetYear-4)%10],annualRole=role(annualStem);
+     if(s.id!=='year_2027_career'||s.bodyTopics[i]!=='change'||!annualRole||
+      citation!=='annual.stem ('+report.meta.targetYear+'년 천간 '+annualStem+' '+annualRole+')'||!add('annual.stem'))return false;
+     continue;
+    }
+    const m=/^natal\.(year|month|day|hour)\.(stem|hidden\.([甲乙丙丁戊己庚辛壬癸])) \(([연월일시][간지]) ([甲乙丙丁戊己庚辛壬癸]) ([가-힣]+)\)$/.exec(citation);
+    if(!m)return false;
+    const [,pos,layer,h,position,stem,sourceRole]=m,visible=layer==='stem',pillar=chart[pos];
+    if(!add('natal.'+pos+'.'+layer))return false;
+    if(position!==names[pos]+(visible?'간':'지')||
+     (visible?pillar[0]!==stem:h!==stem||!hidden[pillar[1]]?.includes(stem))||
+     sourceRole!==(visible&&pos==='day'?'일간':role(stem)))return false;
+   }
+  }
+ }
+ return true;
+}
+function nativeHourDeferredFreeRecap(section,report,chart,hidden,role,inner,row){
+ const f=row.deferredFreeRecap,stems='甲乙丙丁戊己庚辛壬癸',branches='子丑寅卯辰巳午未申酉戌亥';
+ if(!f||report.meta.targetYear!==2027||report.meta.readerDecision!=='적금을 유지할지 대출을 상환할지 고민입니다.')return null;
+ // A legal sexagenary pair can still be inconsistent with the year/month
+ // or day/hour stem relationship. Reject those forged combinations.
+ const yearStem=stems.indexOf(chart.year[0]),dayStem=stems.indexOf(chart.day[0]),monthOffset=(branches.indexOf(chart.month[1])-2+12)%12,hourBranch=branches.indexOf(chart.hour[1]);
+ if(stems.indexOf(chart.month[0])!==(yearStem%5*2+2+monthOffset)%10||
+   stems.indexOf(chart.hour[0])!==(dayStem%5*2+hourBranch)%10)return null;
+ // The paid extension's hidden stem was not already present anywhere else
+ // in the natal chart. A merely public-visible role check is insufficient.
+ if(['year','month','day'].some(k=>chart[k][0]===inner||hidden[chart[k][1]].includes(inner))||chart.hour[0]===inner)return null;
+ // The particular already-public authoring proof was a same-role month
+ // with an unambiguous sole hidden stem, and a separate optional day-clash
+ // question. Do not promote that question or claim it was delivered.
+ const monthStem=chart.month[0],monthHidden=hidden[chart.month[1]];
+ if(monthHidden.length!==1||monthStem!==monthHidden[0]||role(monthStem)!==f.role)return null;
+ const opposite=branches[(branches.indexOf(chart.day[1])+6)%12];
+ if(!['year','month','hour'].some(k=>chart[k][1]===opposite))return null;
+ const relationship=report.meta.deliveryContract.chapters.find(c=>c.id==='relationship');
+ if(!relationship?.allowedTopicIds?.includes('conflict')||!nativeHourDeferredNatalCitations(report,chart,hidden,role))return null;
+ const expected='strength: natal.month.stem (월간 '+monthStem+' '+f.role+'); natal.month.hidden.'+monthHidden[0]+' (월지 '+monthHidden[0]+' '+f.role+')'+f.evidenceSuffix;
+ if(section.bodyLabels[1]!==f.oldLabel||section.body[1]!==f.oldBody||section.evidence[1]!==expected)return null;
+ return {index:1,label:f.label,text:f.text};
+}
 function nativeHourRoleFamilyProjection(section,report,gate){
  try{
   if(!verifiedReaderFlowGate(report,gate)||section?.id!=='saju_core'||report.sections.filter(s=>s.id==='saju_core').length!==1||report.sections.find(s=>s.id==='saju_core')!==section||
@@ -851,8 +937,14 @@ function nativeHourRoleFamilyProjection(section,report,gate){
   const candidates=hidden[chart.hour[1]].filter(x=>['정재','편재'].includes(role(x))&&!publicRoles.includes(role(x)));
   if(candidates.length!==1)return null;const inner=candidates[0],b=role(inner),row=nativeHourRoleFamilyCopy[a+':'+b];
   if(!row||(Math.floor(stems.indexOf(inner)/2)-Math.floor(stems.indexOf(outer)/2)+5)%5!==row.direction)return null;
-  const expected='temperament: natal.hour.stem (시간 '+outer+' '+a+'); natal.hour.hidden.'+inner+' (시지 '+inner+' '+b+') / 해석: 두 출처의 전통적 의미를 구별합니다. / 조건: 제시한 가상 상황에서만 비교합니다. / 한계: 실제 사건을 예측하지 않습니다.';
+  const expected='temperament: natal.hour.stem (시간 '+outer+' '+a+'); natal.hour.hidden.'+inner+' (시지 '+inner+' '+b+')'+
+   (row.evidenceSuffix||' / 해석: 두 출처의 전통적 의미를 구별합니다. / 조건: 제시한 가상 상황에서만 비교합니다. / 한계: 실제 사건을 예측하지 않습니다.');
   if(section.bodyLabels[0]!==row.oldLabel||section.body[0]!==row.oldBody||section.evidence[0]!==expected)return null;
+  if(row.deferredFreeRecap){
+   const freeRecap=nativeHourDeferredFreeRecap(section,report,chart,hidden,role,inner,row);
+   if(!freeRecap)return null;
+   return {index:0,label:row.label,text:row.text,freeRecap};
+  }
   return {index:0,label:row.label,text:row.text};
  }catch{return null;}
 }
@@ -1944,7 +2036,7 @@ function build(report){
    esc(report.meta.readerDecision.trim())+'</p><small>직접 적어 주신 고민입니다. 사주로 알아낸 내용은 아닙니다.</small></div>':'';
   const paragraphs=s.body.map((text,i)=>{
    const recap=freeMonthRecap(s,i),repeat=annualRepeatNote(report,s.id,s.bodyTopics?.[i]);
-   const projection=s.genericFinalTopic?.index===i?s.genericFinalTopic:s.genericFollowthrough?.index===i?s.genericFollowthrough:s.genericCore?{text:s.genericCore.body[i],label:s.genericCore.bodyLabels[i]}:s.nativeHourRoleFamily?.index===i?s.nativeHourRoleFamily:s.careerDecadeProjection?.index===i?s.careerDecadeProjection:s.careerWorkstyleProjection?.index===i?s.careerWorkstyleProjection:s.annualProjection?.index===i?s.annualProjection:s.annualRepeatFamilyProjection?.index===i?s.annualRepeatFamilyProjection:s.mbtiMoneyContext?.projection?.index===i?s.mbtiMoneyContext.projection:s.nativeMbtiRoleFamily?.index===i?s.nativeMbtiRoleFamily:s.natalClashProjection?.index===i?s.natalClashProjection:s.relationshipExpressionProjection?.index===i?s.relationshipExpressionProjection:s.mbtiProjections.find(p=>p.index===i);
+   const projection=s.genericFinalTopic?.index===i?s.genericFinalTopic:s.genericFollowthrough?.index===i?s.genericFollowthrough:s.genericCore?{text:s.genericCore.body[i],label:s.genericCore.bodyLabels[i]}:s.nativeHourRoleFamily?.index===i?s.nativeHourRoleFamily:s.nativeHourRoleFamily?.freeRecap?.index===i?s.nativeHourRoleFamily.freeRecap:s.careerDecadeProjection?.index===i?s.careerDecadeProjection:s.careerWorkstyleProjection?.index===i?s.careerWorkstyleProjection:s.annualProjection?.index===i?s.annualProjection:s.annualRepeatFamilyProjection?.index===i?s.annualRepeatFamilyProjection:s.mbtiMoneyContext?.projection?.index===i?s.mbtiMoneyContext.projection:s.nativeMbtiRoleFamily?.index===i?s.nativeMbtiRoleFamily:s.natalClashProjection?.index===i?s.natalClashProjection:s.relationshipExpressionProjection?.index===i?s.relationshipExpressionProjection:s.mbtiProjections.find(p=>p.index===i);
    return '<section class="topic'+(recap?' free-month-recap':'')+'" id="part-'+s.position+'-topic-'+(i+1)+'">'+
     (recap?'<div class="recap-notice">기존 무료 설계의 출생월 설명 · 별도 유료 가치로 보지 않음</div>':'')+
     (s.annualContinuation?.index===i?annualContinuationHtml(s.annualContinuation,true,repeat):
