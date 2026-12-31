@@ -46,7 +46,18 @@ function tossKeysMatch(env){
  const lookup=/^(test|live)_sk_[A-Za-z0-9_-]{8,}$/.exec(env.TOSS_LOOKUP_SECRET_KEY||'')?.[1];
  return Boolean(mode&&mode===confirm&&mode===lookup);
 }
+// Operator explicitly designates a PUBLIC support mailbox after verifying it.
+// This is configuration attestation, not proof of delivery or staffing.
+function supportContact(){
+ const email=process.env.PREMIUM_SUPPORT_EMAIL;
+ if(process.env.PREMIUM_SUPPORT_CONTACT_APPROVED!=='true'||
+    typeof email!=='string'||email.length>254||
+    !/^[A-Za-z0-9_+-]+(?:\.[A-Za-z0-9_+-]+)*@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+$/.test(email)||
+    /[\r\n]/.test(email))return {};
+ return {supportEmail:email};
+}
 const paymentSalesReady=()=>Boolean(paymentLedger&&
+ supportContact().supportEmail&&
  adaptiveProductAuthorized()&&
  process.env.PREMIUM_SALES_APPROVED==='true'&&
  process.env.PREMIUM_EDITORIAL_REVIEW_APPROVED==='true'&&
@@ -336,7 +347,7 @@ async function handler(req,res){try{if(req.url.split('?')[0]===V6_PREVIEW_PATH)r
  return json(res,200,{enabled:true,productMode:'adaptive-v1',
   clientKey:process.env.TOSS_CLIENT_KEY,
   amount:Number(process.env.PREMIUM_REPORT_PRICE_KRW),currency:'KRW',
-  scopeMustMatchOrder:true,fixed12x35Promised:false});
+  scopeMustMatchOrder:true,fixed12x35Promised:false,...supportContact()});
 }
 if(req.method==='POST'&&req.url==='/api/checkout/start'){
  if(!paymentSalesReady())return json(res,403,{status:'blocked',code:'PREMIUM_SALES_NOT_APPROVED'});
@@ -408,7 +419,7 @@ if(req.method==='POST'&&req.url==='/api/checkout/status'){
    require('./report-paid-delivery-state').assess(
     JOBS.get(info.jobId)||reportStore.load(info.jobId),
     {inActiveMemory:JOBS.has(info.jobId)}):null;
-  return json(res,200,{status:'ready',...info,...(delivery||{})});
+  return json(res,200,{status:'ready',...info,...(delivery||{}),...supportContact()});
  }catch{
   // Avoid distinguishing a missing order from an invalid owner token.
   return json(res,403,{status:'blocked',code:'PAYMENT_ORDER_OWNER_DENIED'});
@@ -533,6 +544,7 @@ if(!jobAccess.valid(req.headers?.['x-report-access-token'],job.accessHash))
    console.warn('[Paid stored report unavailable]');
    return json(res,422,{status:'unavailable',code:'PAID_REPORT_STORED_UNAVAILABLE',
     jobId:id,canRetryExisting:true,
+    ...supportContact(),...(supportContact().supportEmail?{orderId:job.paidOrderId}:{}),
     message:'저장된 보고서를 확인하는 과정에서 문제가 발견됐습니다. 다시 결제하지 말고 기존 주문을 확인해 주세요.'});
   }
   return json(res,422,{status:'rejected',code:'REPORT_TECHNICAL_GATE_INCOMPLETE',
@@ -551,6 +563,7 @@ if(!jobAccess.valid(req.headers?.['x-report-access-token'],job.accessHash))
   console.warn('[Paid report quality unavailable]',{errorCount:job.result?.qa?.errors?.length||0,issueCount:job.result?.qa?.issues?.length||0});
   return json(res,422,{status:'unavailable',code:'PAID_REPORT_QUALITY_UNAVAILABLE',
    jobId:id,canRetryExisting:true,
+   ...supportContact(),...(supportContact().supportEmail?{orderId:job.paidOrderId}:{}),
    message:'보고서 품질 검사를 통과하지 못해 아직 제공할 수 없습니다. 다시 결제하지 말고 기존 주문을 확인해 주세요.'});
  }
  console.warn('[Report quality rejected]',{errors:job.result?.qa?.errors||[],issues:job.result?.qa?.issues||[]});
@@ -559,6 +572,7 @@ if(!jobAccess.valid(req.headers?.['x-report-access-token'],job.accessHash))
  console.warn('[Paid report generation unavailable]');
  return json(res,422,{status:'unavailable',code:'PAID_REPORT_GENERATION_UNAVAILABLE',
   jobId:id,canRetryExisting:true,
+  ...supportContact(),...(supportContact().supportEmail?{orderId:job.paidOrderId}:{}),
   message:'보고서 작성 과정에서 문제가 발생해 완료하지 못했습니다. 다시 결제하지 말고 기존 주문을 확인해 주세요.'});
 }console.error('[Report quality failure]',job.message||job.result?.qa?.errors||'report generation failed');const code=job.code||'REPORT_GENERATION_FAILED';return json(res,422,{status:'failed',code,progress:job.progress||null,message:diagnostics.messageFor(code)})}if(req.method==='GET'){const file=resolvePublic(ROOT,req.url);if(!file||!fs.existsSync(file)||fs.statSync(file).isDirectory()){res.writeHead(404);return res.end('Not found')}res.writeHead(200,staticHeaders(mime(file)));return fs.createReadStream(file).pipe(res)}res.writeHead(405);res.end('Method not allowed')}catch(e){const safe=/^(AI report service|invalid json|request too large)/.test(String(e.message||''))?e.message:'server error';json(res,500,{status:'error',message:safe})}}
 if(require.main===module)http.createServer(handler).listen(PORT,()=>console.log(`saju-mbti server listening on ${PORT}`));

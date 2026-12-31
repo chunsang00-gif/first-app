@@ -5,6 +5,12 @@ function acceptTiming(value){if(!value||typeof value!=='object')return;timing=va
 function timingText(){if(!timing||!Number.isFinite(timing.averageSeconds)||timing.sampleCount<1)return '평균 소요시간: 아직 완료된 분석 기록이 없습니다. 상세 분석에는 여러 분이 걸릴 수 있습니다.';const seconds=Math.max(1,Math.round(timing.averageSeconds));const minutes=Math.floor(seconds/60),rest=seconds%60;const duration=minutes?minutes+'분'+(rest?' '+rest+'초':''):seconds+'초';return '최근 분석 평균 약 '+duration+' · '+timing.sampleCount+'건 기준 (현재 서버 가동 이후, 최근 24시간). 대기 시간이 포함된 평균이며 실제 완료 시간은 달라질 수 있습니다.';}
 function elapsedSeconds(fallback=0){return timing?Math.max(0,Number(timing.elapsedSeconds)||0)+Math.floor((Date.now()-timingReceivedAt)/1000):fallback;}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function supportFields(email,orderId){
+ return typeof email==='string'&&email.length<=254&&
+  /^[A-Za-z0-9_+-]+(?:\.[A-Za-z0-9_+-]+)*@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+$/.test(email)&&
+  !/[\r\n]/.test(email)&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(orderId||'')?
+  {supportEmail:email,orderId}:{};
+}
 async function errorDetail(res){try{const x=await res.json();return x?.qa?.errors?.join(' / ')||x?.errors?.join(' / ')||x?.message||x?.error||x?.status||''}catch{return ''}}
 // A completed result is never regenerated or cached as ready after a
 // failed delivery-scope check. The original owner-only response is kept
@@ -74,7 +80,7 @@ async function poll(jobId){
        info.state==='delivery-bound'&&info.deliveryStatus==='missing'&&
        info.humanSupportRequired===true&&info.automaticRetryAllowed===false&&info.refundCompleted===false){
      sessionStorage.removeItem('reportQualityDraft');sessionStorage.removeItem('reportCompleted');
-     return {status:'paid-missing',jobId,orderId:p.orderId,canRetryExisting:true};
+     return {status:'paid-missing',jobId,orderId:p.orderId,canRetryExisting:true,...supportFields(info.supportEmail,p.orderId)};
     }
     if(lookup.status===429||lookup.status>=500)return interrupted();
    }
@@ -92,7 +98,7 @@ async function poll(jobId){
      if(rejected.status!=='unavailable'||rejected.jobId!==jobId||rejected.canRetryExisting!==true)
       return {status:'error',errors:['기존 보고서의 응답 정보를 확인할 수 없습니다.']};
      sessionStorage.removeItem('reportQualityDraft');sessionStorage.removeItem('reportCompleted');
-     return {status:'unavailable',code:rejected.code,jobId,canRetryExisting:true};
+     return {status:'unavailable',code:rejected.code,jobId,canRetryExisting:true,...supportFields(rejected.supportEmail,rejected.orderId)};
     }
     if(rejected?.code==='REPORT_QUALITY_REJECTED'&&rejected.report){
      try{sessionStorage.setItem('reportQualityDraft',JSON.stringify(rejected))}catch{}

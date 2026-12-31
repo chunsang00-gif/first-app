@@ -8,6 +8,8 @@ for(const k of ['RENDER','REPORT_STORAGE_DIR','TOSS_SECRET_KEY','REPORT_MODEL_UR
 let externalCalls=0;global.fetch=async()=>{externalCalls++;throw Error('external fetch blocked')};
 async function main(){
  process.env.REPORT_STORAGE_DIR=dir;process.env.RENDER='true';process.env.TOSS_SECRET_KEY='test_gsk_offline_reconcile_only';
+ const contact='support@example.invalid';
+ process.env.PREMIUM_SUPPORT_CONTACT_APPROVED='true';process.env.PREMIUM_SUPPORT_EMAIL=contact;
  const access=require('./report-job-access');
  const ledger=require('./report-purchase-ledger').create({dir:path.join(dir,'purchases'),priceKRW:9900,salesApproved:true,secretKey:process.env.TOSS_SECRET_KEY});
  const offer=require('./report-checkout-offer').build(require('./qa-authored-money94entp-full-rehearsal').INPUT),store=require('./report-job-store').create(dir);
@@ -52,8 +54,9 @@ async function main(){
    assert.equal(owner.status,422);assert.equal(owner.body.status,'unavailable');
    assert.equal(owner.body.code,{corruptedReady:'PAID_REPORT_STORED_UNAVAILABLE',failed:'PAID_REPORT_GENERATION_UNAVAILABLE',quality:'PAID_REPORT_QUALITY_UNAVAILABLE'}[name]);
    assert.equal(owner.body.jobId,x.jobId);assert.equal(owner.body.canRetryExisting,true);
-   assert.deepEqual(Object.keys(owner.body).sort(),['status','code','jobId','canRetryExisting','message'].sort());
-   assert.equal(wrong.status,403);
+   assert.deepEqual(Object.keys(owner.body).sort(),['status','code','jobId','canRetryExisting','message','supportEmail','orderId'].sort());
+   assert.equal(owner.body.supportEmail,contact);assert.equal(owner.body.orderId,x.order.orderId);
+   assert.equal(wrong.status,403);assert(!wrong.body.supportEmail);
    assert.equal((await get(x.jobId,null)).status,403);
    for(const forbidden of ['synthetic failed body','SYNTHETIC_INTERNAL_FAILURE_CODE','synthetic internal progress','synthetic rejected draft','synthetic internal quality','corrupted old manuscript'])assert(!JSON.stringify(owner).includes(forbidden));
    // An authenticated owner with a different order still cannot retrieve this job.
@@ -88,6 +91,7 @@ async function main(){
   if(['corruptedReady','failed','quality'].includes(name)){
    const msg={corruptedReady:'저장된 보고서를 확인하는 과정에서 문제가 발견됐습니다.',failed:'보고서 작성 과정에서 문제가 발생해 완료하지 못했습니다.',quality:'보고서의 품질 확인을 통과하지 못했습니다.'}[name];
    assert(body.innerHTML.includes(msg));assert(body.innerHTML.includes('추가 결제나 새 보고서 생성은 하지 않습니다.'));
+   assert(body.innerHTML.includes('고객 문의 이메일: '+contact));assert(body.innerHTML.includes('주문 번호: '+x.order.orderId));assert(!body.innerHTML.includes(x.order.ownerToken));
    assert(body.innerHTML.includes('기존 보고서 다시 조회'));assert(!body.innerHTML.includes('retryReport'));assert(!body.innerHTML.includes('saveReviewDraft'));assert(!body.innerHTML.includes('returnToInput'));
    assert(entries.get('reportJobId')===x.jobId);assert(entries.get('reportJobAccessToken')===x.order.ownerToken);
    await listeners['#retryExistingReport']();assert.equal(calls.length,2);assert(calls.every(c=>c.method==='GET'&&c.token===x.order.ownerToken));
@@ -109,6 +113,7 @@ async function main(){
   }
   if(name==='missing'){
    assert(body.innerHTML.includes('주문 번호: '+x.order.orderId));
+   assert(body.innerHTML.includes('고객 문의 이메일: '+contact));
    assert(body.innerHTML.includes('다시 결제하거나 새 보고서를 생성하지 마세요.'));
    assert(!body.innerHTML.includes(x.order.ownerToken));
    assert(!body.innerHTML.includes('returnToInput'));assert(body.innerHTML.includes('retryExistingReport'));
@@ -118,7 +123,7 @@ async function main(){
    // Invalid owner hints, unknown job/response binding, refund state, missing flags:
    // no paid-support claim, no new order/confirm/generate.
    const reset=()=>{entries.set('reportJobId',x.jobId);entries.set('reportJobAccessToken',x.order.ownerToken);entries.set('sajuAdaptiveCheckoutPendingV1',existing);};
-   const real=await checkout(x.order.orderId,x.order.ownerToken);assert.equal(real.status,200);assert.equal(real.body.deliveryStatus,'missing');
+   const real=await checkout(x.order.orderId,x.order.ownerToken);assert.equal(real.status,200);assert.equal(real.body.deliveryStatus,'missing');assert.equal(real.body.supportEmail,contact);
    const wrongOrder=await checkout(seeded.ready.order.orderId,x.order.ownerToken);assert.equal(wrongOrder.status,403);
    for(const reply of [wrongOrder,...[
     {orderId:seeded.ready.order.orderId},{jobId:seeded.ready.jobId},{state:'refunded'},
@@ -127,6 +132,9 @@ async function main(){
     reset();choiceOverride=reply;await ctx.LIVE_REPORT_UI.resume();
     assert(body.innerHTML.includes('이전 분석 작업이 만료됐습니다.'));assert(!body.innerHTML.includes('주문 번호:'));
    }
+   // Invalid contact cannot become an HTML fragment or forged recipient.
+   reset();choiceOverride={status:200,body:{...real.body,supportEmail:'<img src=x onerror=alert(1)>'}};
+   await ctx.LIVE_REPORT_UI.resume();assert(body.innerHTML.includes('주문 번호: '+x.order.orderId));assert(!body.innerHTML.includes('고객 문의 이메일:'));assert(!body.innerHTML.includes('<img'));
    // Unverified local hint (no order, wrong owner or unconfirmed) remains old path.
    choiceOverride=null;
    for(const hint of [null,{orderId:x.order.orderId,ownerToken:seeded.ready.order.ownerToken,confirmed:true},{orderId:x.order.orderId,ownerToken:x.order.ownerToken,confirmed:false}]){
@@ -149,6 +157,12 @@ async function main(){
  assert.deepEqual(out.map(x=>x.retainedClientJob),[true,true,true,true,true]);
  assert.deepEqual(out.map(x=>x.retainedClientToken),[true,true,true,true,true]);
  assert.equal(out[2].retryExistingShown,true);assert.equal(out[3].inputReturnShown,false);
+ // Removing contact approval must strip public contact without disabling prior valid ownership.
+ process.env.PREMIUM_SUPPORT_CONTACT_APPROVED='false';
+ const stillOwner=await get(seeded.failed.jobId,seeded.failed.order.ownerToken);
+ assert.equal(stillOwner.status,422);assert.equal(stillOwner.body.supportEmail,undefined);
+ const stillMissing=await checkout(seeded.missing.order.orderId,seeded.missing.order.ownerToken);
+ assert.equal(stillMissing.status,200);assert.equal(stillMissing.body.deliveryStatus,'missing');assert.equal(stillMissing.body.supportEmail,undefined);
  // Explicit local non-production loopback retains prior diagnostics exactly.
  process.env.REPORT_MODEL_URL='http://127.0.0.1:12345/never-called';
  assert.equal((await get(seeded.failed.jobId,seeded.failed.order.ownerToken)).body.code,'PAID_REPORT_GENERATION_UNAVAILABLE');

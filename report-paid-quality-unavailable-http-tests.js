@@ -3,7 +3,7 @@
 // local-only QA. All orders and receipts are fabricated in a private temporary
 // directory. No provider/merchant/network I/O beyond this loopback server.
 const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),http=require('node:http'),crypto=require('node:crypto');
-const clean=['RENDER','OPENAI_API_KEY','REPORT_MODEL','REPORT_MODEL_KEY','REPORT_MODEL_URL','TOSS_SECRET_KEY','REPORT_STORAGE_DIR','PREMIUM_SALES_APPROVED','PREMIUM_EDITORIAL_REVIEW_APPROVED'];
+const clean=['RENDER','OPENAI_API_KEY','REPORT_MODEL','REPORT_MODEL_KEY','REPORT_MODEL_URL','TOSS_SECRET_KEY','REPORT_STORAGE_DIR','PREMIUM_SALES_APPROVED','PREMIUM_EDITORIAL_REVIEW_APPROVED','PREMIUM_SUPPORT_CONTACT_APPROVED','PREMIUM_SUPPORT_EMAIL'];
 assert.equal(process.env.NODE_ENV,'test');for(const v of clean)assert(!Object.hasOwn(process.env,v));
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'saju-paid-quality-owner-'));
 let externalCalls=0;

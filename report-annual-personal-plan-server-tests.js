@@ -4,7 +4,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),http=require('node:http'),crypto=require('node:crypto');
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'personal-plan-preview-'));
 const originalFetch=global.fetch;
-const env={REPORT_STORAGE_DIR:dir,PREMIUM_REPORT_PRICE_KRW:'9900',PREMIUM_SALES_APPROVED:'true',PREMIUM_EDITORIAL_REVIEW_APPROVED:'true',PREMIUM_PRODUCT_MODE:'adaptive-v1',PREMIUM_ADAPTIVE_CONTRACT_APPROVED:'true',TOSS_SECRET_KEY:'test_gsk_offline_confirm_123456',TOSS_CLIENT_KEY:'test_gck_offline_checkout_123456',TOSS_LOOKUP_SECRET_KEY:'test_sk_offline_lookup_123456',RENDER:'true',REPORT_MODEL_URL:'https://offline-model.invalid/report'};
+const env={PREMIUM_SUPPORT_CONTACT_APPROVED:'true',PREMIUM_SUPPORT_EMAIL:'support@example.invalid',REPORT_STORAGE_DIR:dir,PREMIUM_REPORT_PRICE_KRW:'9900',PREMIUM_SALES_APPROVED:'true',PREMIUM_EDITORIAL_REVIEW_APPROVED:'true',PREMIUM_PRODUCT_MODE:'adaptive-v1',PREMIUM_ADAPTIVE_CONTRACT_APPROVED:'true',TOSS_SECRET_KEY:'test_gsk_offline_confirm_123456',TOSS_CLIENT_KEY:'test_gck_offline_checkout_123456',TOSS_LOOKUP_SECRET_KEY:'test_sk_offline_lookup_123456',RENDER:'true',REPORT_MODEL_URL:'https://offline-model.invalid/report'};
 const prev=Object.fromEntries(Object.keys(env).map(k=>[k,process.env[k]]));Object.assign(process.env,env);
 let transport=0,reserve=0,bind=0,confirm=0,callback=0;
 global.fetch=()=>{transport++;throw Error('Unexpected provider or merchant transport')};

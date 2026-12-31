@@ -13,6 +13,22 @@ const find=id=>document.getElementById(id);
 const read=()=>{try{return JSON.parse(sessionStorage.getItem(KEY)||'null')}catch{return null}};
 const save=v=>sessionStorage.setItem(KEY,JSON.stringify(v));
 const safeText=(node,message)=>{if(node)node.textContent=String(message)};
+function validSupportEmail(email){
+ return typeof email==='string'&&email.length<=254&&
+  /^[A-Za-z0-9_+-]+(?:\.[A-Za-z0-9_+-]+)*@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+$/.test(email)&&
+  !/[\r\n]/.test(email);
+}
+// Contact comes only from a successful, exact-order status response.
+function verifiedSupport(info,orderId){
+ return info?.status==='ready'&&info.orderId===orderId&&
+  validSupportEmail(info.supportEmail)?info.supportEmail:null;
+}
+function supportNotice(email){
+ if(!validSupportEmail(email))return null;
+ const p=document.createElement('p');p.className='meta';
+ p.textContent='고객 문의 이메일: '+email+' (주문 번호만 알려 주세요. 복구 코드는 보내지 마세요.)';
+ return p;
+}
 
 // A buyer must see the same chapters the server later reserves. Counts
 // alone are not a binding description of a chart-scoped paid product.
@@ -80,7 +96,7 @@ async function config(){
     !/^(test|live)_gck_[A-Za-z0-9_-]{8,}$/.test(x?.clientKey||'')||
     !Number.isSafeInteger(x?.amount)||x.amount<=0||
     x.currency!=='KRW'||x.scopeMustMatchOrder!==true||
-    x.fixed12x35Promised!==false)return null;
+    x.fixed12x35Promised!==false||!validSupportEmail(x.supportEmail))return null;
  return x;
 }
 // Recover an existing OWNER-BOUND order from server state, never from a URL.
@@ -151,12 +167,16 @@ async function recoverWithCode(code){
     response.data.orderId!==secret.orderId)
   return {ok:false,reason:'verification-failed'};
  const info=response.data;
+ const email=verifiedSupport(info,secret.orderId);
+ // Return only the non-secret order number and validated public contact.
+ // No token, new entitlement or original input leaves this path.
+ const contact={orderId:secret.orderId,...(email?{supportEmail:email}:{})};
  if(info.state!=='delivery-bound'){
   return {ok:false,reason:info.state==='refunded'?'refunded':
-    'no-existing-report'};
+    'no-existing-report',...contact};
  }
  if(!ORDER_ID.test(info.jobId||''))
-  return {ok:false,reason:'missing-server-job'};
+  return {ok:false,reason:'missing-server-job',...contact};
  const p={...secret,amount:info.amount,
   // Original birth input deliberately does not travel in the recovery code.
   analysisInput:null,confirmed:true,confirmAttempted:true,
@@ -188,11 +208,15 @@ function renderRecoveryEntry(){
    const result=await recoverWithCode(secret.value);
    secret.value='';
    if(result.ok){form.hidden=true;return}
-   safeText(notice,result.reason==='refunded'?
+   const message=result.reason==='refunded'?
     '해당 주문은 환불 처리됐습니다. 새 보고서를 생성할 수 없습니다.':
-    result.reason==='no-existing-report'?
-    '주문은 확인됐지만 연결된 기존 보고서가 없습니다. 다시 결제하지 말고 운영자에게 문의해 주세요.':
-    '주문 조회에 실패했습니다. 복구 코드가 정확한지 확인하고, 반복 결제하지 마세요.');
+    result.reason==='no-existing-report'||result.reason==='missing-server-job'?
+    '주문은 확인했지만 연결된 보고서 작업을 찾지 못했습니다. 다시 결제하지 말고 운영자에게 문의해 주세요.':
+    '주문 조회에 실패했습니다. 복구 코드가 정확한지 확인하고, 반복 결제하지 마세요.';
+   const order=ORDER_ID.test(result.orderId||'')?' 주문 번호: '+result.orderId+'.':'';
+   const contact=order&&validSupportEmail(result.supportEmail)?
+    ' 고객 문의 이메일: '+result.supportEmail+' (주문 번호만 알려 주세요. 복구 코드는 보내지 마세요.)':'';
+   safeText(notice,message+order+contact);
   }finally{findOrder.disabled=false}
  });
  button.addEventListener('click',()=>{form.hidden=!form.hidden});
@@ -227,11 +251,13 @@ function showPaidState(p,info){
    const notice=document.createElement('p');
    notice.textContent='결제된 주문의 기존 작업 번호를 확인하지 못했습니다. 재결제하거나 재생성하지 말고 주문 번호로 운영자에게 문의해 주세요.';
    section.append(notice);
+   const support=supportNotice(verifiedSupport(info,p.orderId));if(support)section.append(support);
   }
  }else if(p.generationStarted){
   const notice=document.createElement('p');
   notice.textContent='보고서 생성 요청의 완료 여부가 불확실합니다. 중복 생성하지 말고 주문 번호로 운영자에게 확인해 주세요.';
   section.append(notice);
+  const support=supportNotice(verifiedSupport(info,p.orderId));if(support)section.append(support);
  }else{
   const button=document.createElement('button');
   button.className='btn primary';button.textContent='내 유료 보고서 작성 시작';
@@ -249,7 +275,7 @@ function showPaidState(p,info){
  }
  body.append(section);
 }
-function showIssue(message,p){
+function showIssue(message,p,email){
  window.LIVE_REPORT_UI?.openResult?.();
  const body=find('reportBody');if(!body)return;
  body.replaceChildren();
@@ -262,6 +288,7 @@ function showIssue(message,p){
   order.textContent='주문 번호: '+p.orderId;
   section.append(order);
  }
+ const support=supportNotice(email);if(support)section.append(support);
  body.append(section);
 }
 async function status(p){
@@ -270,6 +297,7 @@ async function status(p){
 function showOrderState(p,response){
  const state=response?.ok?response.data?.state:null;
  const delivery=response?.ok?response.data?.deliveryStatus:null;
+ const email=response?.ok?verifiedSupport(response.data,p?.orderId):null;
  if(state==='delivery-bound'&&
     ['failed','rejected','interrupted','missing','review-required'].includes(delivery)){
   if(!p.confirmed){p.confirmed=true;save(p)}
@@ -284,18 +312,18 @@ function showOrderState(p,response){
    '보고서의 완료 검증이 확인되지 않았습니다.':
    '보고서 작성에 실패했습니다.';
   showIssue(explanation+
-   ' 결제는 자동 환불된 상태가 아닙니다. 다시 결제하거나 자동 재생성하지 마세요. 주문 번호를 보관하고 운영자에게 확인 및 환불 처리를 요청해 주세요.',p);
+   ' 결제는 자동 환불된 상태가 아닙니다. 다시 결제하거나 자동 재생성하지 마세요. 주문 번호를 보관하고 운영자에게 확인 및 환불 처리를 요청해 주세요.',p,email);
  }else if(state==='verified-paid'||state==='delivery-bound'){
   if(!p.confirmed){p.confirmed=true;save(p)}
   showPaidState(p,response.data);
  }else if(state==='refunded'){
-  showIssue('해당 주문은 환불 처리되었습니다. 이 결제로 보고서를 새로 생성할 수 없습니다.',p);
+  showIssue('해당 주문은 환불 처리되었습니다. 이 결제로 보고서를 새로 생성할 수 없습니다.',p,email);
  }else if(state==='confirmation-uncertain'){
-  showIssue('결제 승인 결과가 아직 확인되지 않았습니다. 자동 재승인이나 재결제를 진행하지 말고 주문 번호로 상태를 확인해 주세요.',p);
+  showIssue('결제 승인 결과가 아직 확인되지 않았습니다. 자동 재승인이나 재결제를 진행하지 말고 주문 번호로 상태를 확인해 주세요.',p,email);
  }else if(state==='awaiting-provider-confirmation'){
-  showIssue('이 주문에 대한 결제 승인이 아직 요청되지 않았습니다. 중복 결제에 주의해 주세요.',p);
+  showIssue('이 주문에 대한 결제 승인이 아직 요청되지 않았습니다. 중복 결제에 주의해 주세요.',p,email);
  }else{
-  showIssue('주문 상태를 확인할 수 없습니다. 새로운 결제를 진행하지 말고 주문 번호로 문의해 주세요.',p);
+  showIssue('주문 상태를 확인할 수 없습니다. 새로운 결제를 진행하지 말고 주문 번호로 문의해 주세요.',p,email);
  }
 }
 async function restore(){
@@ -389,7 +417,7 @@ async function mount({container,analysisInput,proposal,isCurrent,valueDisclosure
  start.textContent='결제수단 확인하기';
  const message=document.createElement('p');message.className='meta';
  message.setAttribute('aria-live','polite');
- panel.append(heading,description,chapterTitle,chapterList,price,ack,start,message);
+ panel.append(heading,description,chapterTitle,chapterList,price,supportNotice(cfg.supportEmail),ack,start,message);
  container.append(panel);
  start.addEventListener('click',async()=>{
   if(opening)return;

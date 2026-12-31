@@ -9,6 +9,7 @@ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'saju-scope-sales-closed-'));
 const keys=['REPORT_STORAGE_DIR','PREMIUM_REPORT_PRICE_KRW',
  'PREMIUM_SALES_APPROVED','PREMIUM_EDITORIAL_REVIEW_APPROVED',
  'PREMIUM_PRODUCT_MODE','PREMIUM_ADAPTIVE_CONTRACT_APPROVED',
+ 'PREMIUM_SUPPORT_CONTACT_APPROVED','PREMIUM_SUPPORT_EMAIL',
  'TOSS_SECRET_KEY','TOSS_CLIENT_KEY','TOSS_LOOKUP_SECRET_KEY',
  'RENDER','REPORT_MODEL_URL','OPENAI_API_KEY','REPORT_MODEL'];
 const previous=Object.fromEntries(keys.map(k=>[k,process.env[k]]));
@@ -16,6 +17,7 @@ Object.assign(process.env,{
  REPORT_STORAGE_DIR:dir,PREMIUM_REPORT_PRICE_KRW:'9900',
  PREMIUM_SALES_APPROVED:'true',PREMIUM_EDITORIAL_REVIEW_APPROVED:'true',
  PREMIUM_PRODUCT_MODE:'adaptive-v1',PREMIUM_ADAPTIVE_CONTRACT_APPROVED:'true',
+ PREMIUM_SUPPORT_CONTACT_APPROVED:'true',PREMIUM_SUPPORT_EMAIL:'support@example.invalid',
  TOSS_SECRET_KEY:'test_gsk_offline_confirm_123456',
  TOSS_CLIENT_KEY:'test_gck_offline_checkout_123456',
  TOSS_LOOKUP_SECRET_KEY:'test_sk_offline_lookup_123456',
@@ -59,6 +61,8 @@ global.fetch=async()=>{throw Error('PRODUCTION_GATE_MUST_NOT_CONTACT_PAYMENT_OR_
   const config=await get('/api/checkout/config');
   assert.equal(config.code,200);
   assert.equal(config.json.enabled,false,'unreviewed actual manuscript must not open buyer checkout');
+  assert.equal(config.json.supportEmail,undefined,'real editorial gate remains closed even with approved synthetic support');
+  assert(!JSON.stringify(config.json).includes(process.env.PREMIUM_SUPPORT_EMAIL));
   assert(!JSON.stringify(config.json).includes(process.env.TOSS_CLIENT_KEY),
    'merchant checkout token must not appear before editorial approval');
   // Valid, source-qualified input cannot bypass the unresolved real paid

@@ -5,7 +5,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),http=require('node:http');
 const nativeFetch=global.fetch;
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'saju-paid-order-http-'));
-const env={REPORT_STORAGE_DIR:dir,PREMIUM_REPORT_PRICE_KRW:'9900',
+const env={PREMIUM_SUPPORT_CONTACT_APPROVED:'false',PREMIUM_SUPPORT_EMAIL:'',REPORT_STORAGE_DIR:dir,PREMIUM_REPORT_PRICE_KRW:'9900',
  PREMIUM_SALES_APPROVED:'true',PREMIUM_EDITORIAL_REVIEW_APPROVED:'true',
  PREMIUM_PRODUCT_MODE:'adaptive-v1',PREMIUM_ADAPTIVE_CONTRACT_APPROVED:'true',
  TOSS_SECRET_KEY:'test_gsk_offline_confirm_123456',
@@ -69,6 +69,19 @@ const server=http.createServer(require('./server').handler);
     body:JSON.stringify(value||{})});
    return {code:r.status,data:await r.json()};
   };
+  const support='support@example.invalid';
+  for(const [approval,email] of [[null,null],['true',null],['false',support],['true','support@example.invalid\nBcc:other@example.invalid'],['true','https://example.invalid'],['true','x@y']]){
+   if(approval===null)delete process.env.PREMIUM_SUPPORT_CONTACT_APPROVED;else process.env.PREMIUM_SUPPORT_CONTACT_APPROVED=approval;
+   if(email===null)delete process.env.PREMIUM_SUPPORT_EMAIL;else process.env.PREMIUM_SUPPORT_EMAIL=email;
+   const config=await nativeFetch(base+'/api/checkout/config').then(r=>r.json());
+   assert.equal(config.enabled,false,'support gate must block sales');
+   assert.equal(config.supportEmail,undefined);
+   assert.equal((await post('/api/checkout/start',{})).code,403);
+   assert.equal((await post('/api/checkout/confirm',{})).code,403);
+   assert.equal(fs.readdirSync(path.join(dir,'purchases')).length,0);
+  }
+  process.env.PREMIUM_SUPPORT_CONTACT_APPROVED='true';process.env.PREMIUM_SUPPORT_EMAIL=support;
+  assert.equal((await nativeFetch(base+'/api/checkout/config').then(r=>r.json())).supportEmail,support);
   const thinInput={calendar:'solar',birthDate:'1994-07-15',
    birthTime:'14:20',gender:'male',mbti:'ISFP',name:'testing'};
   // Even the synthetic configured merchant cannot reserve money for a
@@ -295,12 +308,13 @@ const server=http.createServer(require('./server').handler);
   assert.equal(final.data.status,'unavailable');
   assert.equal(final.data.code,'PAID_REPORT_GENERATION_UNAVAILABLE');
   assert.equal(final.data.jobId,jobId);assert.equal(final.data.canRetryExisting,true);
-  assert.deepEqual(Object.keys(final.data).sort(),['status','code','jobId','canRetryExisting','message'].sort());
+  assert.deepEqual(Object.keys(final.data).sort(),['status','code','jobId','canRetryExisting','message','supportEmail','orderId'].sort());
   // One paid order can be delivery-bound while its model report FAILED.
   // Buyer-facing status must never claim successful delivery or refund.
   const failedOrder=await post('/api/checkout/status',{orderId,ownerToken});
   assert.equal(failedOrder.code,200);
   assert.equal(failedOrder.data.state,'delivery-bound');
+  assert.equal(failedOrder.data.supportEmail,support);assert.equal(final.data.supportEmail,support);assert.equal(final.data.orderId,orderId);
   assert.equal(failedOrder.data.deliveryStatus,'failed');
   assert.equal(failedOrder.data.humanSupportRequired,true);
   assert.equal(failedOrder.data.automaticRetryAllowed,false);
@@ -309,7 +323,7 @@ const server=http.createServer(require('./server').handler);
   const failedOtherOwner=await post('/api/checkout/status',{
    orderId,ownerToken:'f'.repeat(64)});
   assert.equal(failedOtherOwner.code,403);
-  assert.equal(failedOtherOwner.data.deliveryStatus,undefined);
+  assert.equal(failedOtherOwner.data.deliveryStatus,undefined);assert.equal(failedOtherOwner.data.supportEmail,undefined);
   assert(modelAttempts<=1,
     'no automatic second billable attempt; the evidence gate may reject before a model request');
   // The second buyer pays before new sales are deliberately paused, but
@@ -377,11 +391,11 @@ const server=http.createServer(require('./server').handler);
   assert.equal(fulfillmentOutcome.data.code,'PAID_REPORT_GENERATION_UNAVAILABLE');
   assert.equal(fulfillmentOutcome.data.jobId,paidFulfillment.data.jobId);
   assert.equal(fulfillmentOutcome.data.canRetryExisting,true);
-  assert.deepEqual(Object.keys(fulfillmentOutcome.data).sort(),['status','code','jobId','canRetryExisting','message'].sort());
+  assert.deepEqual(Object.keys(fulfillmentOutcome.data).sort(),['status','code','jobId','canRetryExisting','message','supportEmail','orderId'].sort());
   const failedAfterSalesClose=await post('/api/checkout/status',{
    orderId:prepaidInfo.orderId,ownerToken:prepaidInfo.ownerToken});
   assert.equal(failedAfterSalesClose.data.state,'delivery-bound');
-  assert.equal(failedAfterSalesClose.data.deliveryStatus,'failed');
+  assert.equal(failedAfterSalesClose.data.deliveryStatus,'failed');assert.equal(failedAfterSalesClose.data.supportEmail,support);
   assert.equal(failedAfterSalesClose.data.humanSupportRequired,true,
    'buyers still need operator help after new checkout closes');
   assert(modelAttempts<=2,'no automatic provider retry after paused-sales fulfillment');

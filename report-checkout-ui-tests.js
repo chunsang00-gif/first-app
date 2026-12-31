@@ -12,7 +12,7 @@ const OWNER='a'.repeat(64),ORDER='12345678-1234-1234-1234-123456789012';
 const JOB='af12bc34-1234-4123-8123-123456789abc';
 const input={status:'ready',calculationInput:{calendar:'solar',
  birthDate:'1994-07-15',birthTime:'14:20',gender:'male',mbti:'ISFP'}};
-function scenario({kind='success',amount='9900',confirm='ok',state='verified-paid',deliveryStatus=null,jobId=null,generationStarted=false,statusOk=true}={}){
+function scenario({kind='success',amount='9900',confirm='ok',state='verified-paid',deliveryStatus=null,jobId=null,generationStarted=false,statusOk=true,supportEmail=null,responseOrder=ORDER,responseStatus="ready"}={}){
  const entries=new Map();
  entries.set('sajuAdaptiveCheckoutPendingV1',JSON.stringify({
   orderId:ORDER,ownerToken:OWNER,amount:9900,analysisInput:input,
@@ -20,8 +20,10 @@ function scenario({kind='success',amount='9900',confirm='ok',state='verified-pai
  }));
  const body={children:[],replaceChildren(){this.children=[]},
   append(...args){this.children.push(...args)}};
+ const home={children:[],append(...x){this.children.push(...x)}};
  const document={
   getElementById(id){return id==='reportBody'?body:null},
+  querySelector(){return home},addEventListener(name,cb){if(name==='DOMContentLoaded')cb()},
   createElement(tag){return {tagName:tag,children:[],handlers:{},
    append(...parts){this.children.push(...parts)},
    setAttribute(){},addEventListener(event,cb){this.handlers[event]=cb},textContent:''}}
@@ -36,8 +38,8 @@ function scenario({kind='success',amount='9900',confirm='ok',state='verified-pai
   if(url==='/api/checkout/status')
    return {ok:statusOk&&JSON.parse(init.body).ownerToken===OWNER&&
      JSON.parse(init.body).orderId===ORDER,status:statusOk?200:403,
-    json:async()=>({status:'ready',amount:9900,state,orderId:ORDER,
-    ...(deliveryStatus?{deliveryStatus}: {}),...(jobId?{jobId}:{})})};
+    json:async()=>({status:responseStatus,amount:9900,state,orderId:responseOrder,
+    ...(deliveryStatus?{deliveryStatus}: {}),...(supportEmail?{supportEmail}:{}),...(jobId?{jobId}:{})})};
   throw Error('UNEXPECTED_NETWORK_PATH:'+url);
  };
  const params=kind==='no-redirect'?new URLSearchParams():
@@ -52,9 +54,47 @@ function scenario({kind='success',amount='9900',confirm='ok',state='verified-pai
   setItem(k,v){entries.set(k,v)},removeItem(k){entries.delete(k)}};
  const sandbox={window,document,sessionStorage,fetch,URL,console};
  vm.runInNewContext(source,sandbox,{filename:'report-checkout-ui.js'});
- return {ui:window.REPORT_CHECKOUT_UI,calls,entries,body,history,window,getResumes:()=>resumes};
+ return {ui:window.REPORT_CHECKOUT_UI,calls,entries,body,home,history,window,getResumes:()=>resumes};
 }
 (async()=>{
+ const contact='support@example.invalid',wrongOrder='99999999-9999-4999-8999-999999999999';
+ const textOf=n=>[n.textContent||'',...(n.children||[]).map(textOf)].join(' ');
+ const paidCases=[{state:'delivery-bound',jobId:null},{state:'delivery-bound',jobId:'wrong-job'},
+  {state:'verified-paid',generationStarted:true}];
+ for(const opts of paidCases){
+  for(const invalid of [null,{supportEmail:'<img src=x>'},{responseOrder:wrongOrder},{responseStatus:'blocked'},{statusOk:false}]){
+   const t=scenario({kind:'no-redirect',...opts,supportEmail:contact,...invalid});
+   const p=JSON.parse(t.entries.get('sajuAdaptiveCheckoutPendingV1'));p.confirmed=true;t.entries.set('sajuAdaptiveCheckoutPendingV1',JSON.stringify(p));
+   await t.ui.restore();
+   const text=textOf(t.body);assert.equal(text.includes(contact),!invalid);
+   assert(!text.includes(OWNER));assert(!text.includes('<img'));
+   assert(t.calls.every(c=>c.url==='/api/checkout/status'));
+   assert(!text.includes('내 유료 보고서 작성 시작'));
+  }
+ }
+ // Exercise the actual recovery entry's click handler, not just its API.
+ for(const [opts,shouldShow] of [
+  [{state:'verified-paid'},true],[{state:'delivery-bound',jobId:null},true],
+  [{state:'refunded'},true],[{state:'confirmation-uncertain'},true],
+  [{state:'awaiting-provider-confirmation'},true],
+  [{state:'verified-paid',supportEmail:'<img src=x>'},false],
+  [{state:'verified-paid',responseOrder:wrongOrder},false],
+  [{state:'verified-paid',responseStatus:'blocked'},false],
+  [{state:'verified-paid',statusOk:false},false]
+ ]){
+  const t=scenario({kind:'no-redirect',supportEmail:contact,...opts});t.entries.clear();
+  const result=await t.ui.recoverWithCode('SMB1:'+ORDER+':'+OWNER);
+  assert.equal(result.ok,false);assert.equal(result.supportEmail===contact,shouldShow);
+  assert(!JSON.stringify(result).includes(OWNER));assert(!JSON.stringify(result).includes('<img'));
+  const form=t.home.children[0].children[1],secret=form.children[1],click=form.children[2],notice=form.children[3];
+  secret.value='SMB1:'+ORDER+':'+OWNER;
+  await click.handlers.click();
+  const text=textOf(notice);
+  assert.equal(text.includes(contact),shouldShow);
+  if(shouldShow){assert(text.includes(ORDER));assert(text.includes('복구 코드는 보내지 마세요'));}
+  assert(!text.includes(OWNER));assert(!text.includes('<img'));assert.equal(secret.value,'');
+  assert.equal(t.entries.size,0);assert(t.calls.every(c=>c.url==='/api/checkout/status'));
+ }
  let s=scenario();
  assert.equal(await s.ui.restore(),true);
  assert.equal(s.calls.filter(c=>c.url==='/api/checkout/confirm').length,1);
@@ -97,7 +137,7 @@ function scenario({kind='success',amount='9900',confirm='ok',state='verified-pai
  // Paid report failure is not payment failure and must not show a
  // "retry generation" CTA or falsely claim the customer was refunded.
  for(const delivery of ['failed','rejected','interrupted','missing','review-required']){
-  s=scenario({kind:'no-redirect',state:'delivery-bound',deliveryStatus:delivery});
+  s=scenario({kind:'no-redirect',state:'delivery-bound',deliveryStatus:delivery,supportEmail:'support@example.invalid'});
   retained=JSON.parse(s.entries.get('sajuAdaptiveCheckoutPendingV1'));
   retained.confirmed=true;
   s.entries.set('sajuAdaptiveCheckoutPendingV1',JSON.stringify(retained));
@@ -105,6 +145,8 @@ function scenario({kind='success',amount='9900',confirm='ok',state='verified-pai
   const panel=s.body.children[0];
   assert(panel.children[1].textContent.includes('환불 처리를 요청'));
   assert(panel.children[1].textContent.includes('자동 환불된 상태가 아닙니다'));
+  assert(panel.children.some(x=>x.textContent.includes('고객 문의 이메일: support@example.invalid')));
+  assert(!panel.children.some(x=>x.textContent.includes(OWNER)));
   assert.equal(panel.children.filter(x=>x.tagName==='button').length,0);
   assert.equal(s.calls.filter(x=>x.url==='/api/checkout/confirm').length,0);
  }
@@ -248,7 +290,7 @@ function scenario({kind='success',amount='9900',confirm='ok',state='verified-pai
     ok:true,json:async()=>({
      enabled:true,productMode:'adaptive-v1',
      clientKey:'test_gck_offline_checkout_123456',
-     amount:9900,currency:'KRW',scopeMustMatchOrder:true,
+     amount:9900,currency:'KRW',scopeMustMatchOrder:true,supportEmail:"support@example.invalid",
      fixed12x35Promised:false
     })
    };

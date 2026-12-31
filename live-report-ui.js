@@ -181,7 +181,14 @@ async function run(verifiedResult,verifiedInput){
  }catch(e){
   if(!isCurrent())return;
   clearInterval(timer);showScopeError(e);
- }}function showPaidMissing(out){
+ }}function paidSupportNotice(out){
+ const email=out?.supportEmail,id=out?.orderId;
+ if(typeof email!=='string'||email.length>254||
+  !/^[A-Za-z0-9_+-]+(?:\.[A-Za-z0-9_+-]+)*@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+$/.test(email)||
+  /[\r\n]/.test(email)||!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id||''))return '';
+ return '<p class="meta">고객 문의 이메일: '+esc(email)+' (주문 번호만 알려 주세요. 복구 코드는 보내지 마세요.)</p>';
+}
+function showPaidMissing(out){
  if(out?.status!=='paid-missing')return false;
  if(out.canRetryExisting!==true||
     out.jobId!==sessionStorage.getItem('reportJobId')||
@@ -191,7 +198,7 @@ async function run(verifiedResult,verifiedInput){
     !/^[a-f0-9]{64}$/.test(p.ownerToken||''))return true;
  openResult();
  const body=$('#reportBody');
- body.innerHTML=`<section class="section analysis-error">${window.CHARACTER_ASSETS.state('error')}<h2>주문에 연결된 보고서를 찾을 수 없습니다.</h2><p>기존 주문은 확인했으나 보고서 기록이 없습니다. 결제는 자동 환불된 상태가 아닙니다. 다시 결제하거나 새 보고서를 생성하지 마세요.</p><p class="meta">주문 번호: ${esc(out.orderId)}</p><p>주문 번호를 보관하고 운영자에게 확인 및 환불 가능 여부를 문의해 주세요.</p><button class="btn primary" type="button" id="retryExistingReport">기존 보고서 다시 조회</button></section>`;
+ body.innerHTML=`<section class="section analysis-error">${window.CHARACTER_ASSETS.state('error')}<h2>주문에 연결된 보고서를 찾을 수 없습니다.</h2><p>기존 주문은 확인했으나 보고서 기록이 없습니다. 결제는 자동 환불된 상태가 아닙니다. 다시 결제하거나 새 보고서를 생성하지 마세요.</p><p class="meta">주문 번호: ${esc(out.orderId)}</p><p>주문 번호를 보관하고 운영자에게 확인 및 환불 가능 여부를 문의해 주세요.</p>${paidSupportNotice(out)}<button class="btn primary" type="button" id="retryExistingReport">기존 보고서 다시 조회</button></section>`;
  $('#retryExistingReport')?.addEventListener('click',()=>resume(),{once:true});
  return true;
 }
@@ -206,7 +213,7 @@ function showPaidUnavailable(out){
   !/^[a-f0-9]{64}$/.test(sessionStorage.getItem('reportJobAccessToken')||''))return false;
  openResult();
  const body=$('#reportBody');
- body.innerHTML=`<section class="section analysis-error">${window.CHARACTER_ASSETS.state('error')}<h2>보고서를 아직 제공할 수 없습니다.</h2><p>${reasons[out.code]} 기존 결제 내역과 보고서 작업은 유지됩니다. 아래 버튼은 기존 보고서만 조회하며 추가 결제나 새 보고서 생성은 하지 않습니다.</p><p>수정 또는 환불 가능 여부는 기존 주문 번호로 운영자에게 확인해 주세요.</p><button class="btn primary" type="button" id="retryExistingReport">기존 보고서 다시 조회</button></section>`;
+ body.innerHTML=`<section class="section analysis-error">${window.CHARACTER_ASSETS.state('error')}<h2>보고서를 아직 제공할 수 없습니다.</h2><p>${reasons[out.code]} 기존 결제 내역과 보고서 작업은 유지됩니다. 아래 버튼은 기존 보고서만 조회하며 추가 결제나 새 보고서 생성은 하지 않습니다.</p><p>수정 또는 환불 가능 여부는 기존 주문 번호로 운영자에게 확인해 주세요.</p>${out.supportEmail&&paidSupportNotice(out)?'<p class="meta">주문 번호: '+esc(out.orderId)+'</p>'+paidSupportNotice(out):''}<button class="btn primary" type="button" id="retryExistingReport">기존 보고서 다시 조회</button></section>`;
  $('#retryExistingReport')?.addEventListener('click',()=>resume(),{once:true});
  return true;
 }
