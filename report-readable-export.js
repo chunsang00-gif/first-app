@@ -1594,6 +1594,10 @@ function valueDisclosureText(value,scope,topicCount,allowedIds){
   if(count)lines.push((scope==='candidate'&&key==='knownPublicSourceOverlap'?'기본 풀이 초안과 근거 일부가 겹치는 항목':label)+' '+count+'개');
  }
  if(v2){
+  // The delivered strength topic is always the existing free birth-month
+  // recap in both reader layouts. An internally consistent count that omits
+  // this proven overlap is not safe to quantify; keep the report readable.
+  if(allowedIds.has('saju_core.strength')&&!value.knownPublicSourceOverlapTopicIds.includes('saju_core.strength'))return fallback;
   const map=value.sameNatalPairPriorTopics,ids=value.sameNatalPairAlreadyDeliveredTopicIds,ordered=[...allowedIds];
   if(!map||typeof map!=='object'||Array.isArray(map)||Object.keys(map).length!==ids.length||
     !ids.every(id=>Object.hasOwn(map,id)&&value.annualRoleAlreadyNatalTopicIds.includes(id)&&
