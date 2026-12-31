@@ -252,7 +252,33 @@ jobs:
               exit 1
             fi
           done
-  offline-quality:
+  offline-npm-shards:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Install pinned test dependencies
+        run: npm install --no-save --ignore-scripts --no-audit --no-fund --no-package-lock playwright@1.65.2
+      - name: Exact npm test shard
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: node team-offline-shards.js run "$SHARD" "$RUNNER_TEMP/shard-$SHARD.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: offline-npm-shard-${{ matrix.shard }}
+          path: ${{ runner.temp }}/shard-${{ matrix.shard }}.json
+          if-no-files-found: error
+          retention-days: 1
+  offline-smoke-browser:
     runs-on: ubuntu-latest
     # Runner maximum: npm 26m + HTTP 10m + Chromium 10m; leave 9m
     # for dependency/browser setup and safe evidence. Mobile job unchanged.
@@ -273,8 +299,9 @@ jobs:
           node qa-ui-mobile-route-policy-tests.js
           node team-quality-runner.js --self-test
           node team-offline-failure-hint-tests.js
+          node team-offline-shards-tests.js
           code=0
-          node team-quality-runner.js > "$RUNNER_TEMP/team-quality-result.json" || code=$?
+          node team-quality-runner.js --ci-smoke-browser-only > "$RUNNER_TEMP/team-quality-result.json" || code=$?
           node - "$RUNNER_TEMP/team-quality-result.json" "$code" <<'NODE'
           const fs = require('node:fs');
           const os = require('node:os');
@@ -326,7 +353,34 @@ jobs:
           }
           // Exit 2 means manual release gates are open, not ready for sale.
           assert.equal(code, 2, 'offline technical checks did not complete');
-          assert.ok(e.technicalStatus === 'PASS', 'technical status is not PASS');
+          assert.equal(e.scope, 'smoke-browser-only', 'wrong evidence scope');
+          assert.deepEqual(e.checks.map(x=>x.id), ['app-http-smoke','app-chromium-emulation']);
+          assert.ok(e.technicalStatus === 'PASS', 'smoke/browser technical status is not PASS');
           assert.ok(e.evidenceCommit === process.env.GITHUB_SHA, 'evidence commit mismatch');
           assert.ok(e.chromiumEmulation === 'PASS', 'Chromium emulation did not pass');
           NODE
+
+  offline-quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs: [offline-npm-shards, offline-smoke-browser]
+    if: ${{ always() }}
+    steps:
+      - name: Fail if any shard or browser check was skipped or failed
+        env:
+          SHARDS: ${{ needs.offline-npm-shards.result }}
+          SMOKE_BROWSER: ${{ needs.offline-smoke-browser.result }}
+        run: test "$SHARDS" = success && test "$SMOKE_BROWSER" = success
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: offline-npm-shard-*
+          path: ${{ runner.temp }}/offline-npm-evidence
+          merge-multiple: true
+      - name: Verify exact complete npm test manifest evidence
+        run: node team-offline-shards.js aggregate "$RUNNER_TEMP/offline-npm-evidence" "$GITHUB_SHA"

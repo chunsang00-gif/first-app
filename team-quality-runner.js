@@ -43,11 +43,11 @@ function isolatedEnv(parent,home){
   npm_config_audit:'false',npm_config_fund:'false',npm_config_update_notifier:'false',
   npm_config_userconfig:path.join(home,'empty-npmrc')};
 }
-function resultFor(before,after,rows){
+function resultFor(before,after,rows,required=checks){
  const exact=Boolean(before?.commit&&before.clean&&after?.clean&&before.commit===after.commit);
  const failed=rows.some(row=>row.status==='fail');
  return {status:failed?'REWORK':'HOLD',exitCode:failed?1:2,
-  technicalStatus:failed?'FAIL':exact&&checks.every(item=>rows.find(row=>row.id===item.id)?.status==='pass')?'PASS':'UNVERIFIED',
+  technicalStatus:failed?'FAIL':exact&&required.every(item=>rows.find(row=>row.id===item.id)?.status==='pass')?'PASS':'UNVERIFIED',
   chromiumEmulation:exact&&rows.find(row=>row.id===browserId)?.status==='pass'?'PASS':'UNVERIFIED',
   evidenceCommit:exact?before.commit:null,
   releaseGates:{freshGeneratedReport:'UNVERIFIED',mobileBrowser:'UNVERIFIED',independentReleaseReview:'UNVERIFIED',commercialApproval:'NOT_RUN'}};
@@ -64,7 +64,8 @@ function checkRow(item,done,log,testScript){
   ...(commandHint?{commandHint}:{}),
   exitCode:done.status,signal:done.signal||null,executionError:done.error?.code||null,log:path.basename(log)};
 }
-function run(){
+function run(browserOnly=false){
+ const required=browserOnly?checks.filter(c=>c.id!=='offline-suite'):checks;
  const startedAt=new Date().toISOString();
  const runnerSHA256=createHash('sha256').update(fs.readFileSync(__filename)).digest('hex');
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'saju-team-quality-'));
@@ -72,7 +73,7 @@ function run(){
  const env=isolatedEnv(process.env,home);
  fs.writeFileSync(env.npm_config_userconfig,'',{mode:0o600});
  const before=snapshot(env),rows=[];
- for(const item of [...checks,browserCheck(env)]){
+ for(const item of [...required,browserCheck(env)]){
   if(!before.clean){rows.push({id:item.id,status:'not_run_dirty_candidate'});continue;}
   if(item.hold){rows.push({id:item.id,status:'hold',reason:item.hold});continue;}
   const log=path.join(dir,item.id+'.log'),fd=fs.openSync(log,'wx',0o600);
@@ -81,8 +82,8 @@ function run(){
   finally{fs.closeSync(fd);}
   rows.push(checkRow(item,done,log,require('./package.json').scripts.test));
  }
- const after=snapshot(env),decision=resultFor(before,after,rows);
- const evidence={schemaVersion:1,startedAt,finishedAt:new Date().toISOString(),
+ const after=snapshot(env),decision=resultFor(before,after,rows,required);
+ const evidence={schemaVersion:1,scope:browserOnly?'smoke-browser-only':'full-offline-suite',startedAt,finishedAt:new Date().toISOString(),
   candidate:{before,after},runnerSHA256,
   networkIntent:'offline application tests only; no provider/payment/deploy credentials passed',
   checks:rows,...decision};
@@ -148,6 +149,7 @@ if(require.main===module){
  try{
   if(process.argv.length===2)process.exitCode=run();
   else if(process.argv.length===3&&process.argv[2]==='--self-test')selfTest();
+  else if(process.argv.length===3&&process.argv[2]==='--ci-smoke-browser-only')process.exitCode=run(true);
   else throw Error('usage: node team-quality-runner.js [--self-test]');
  }catch(e){console.error(e.message);process.exitCode=1;}
 }
