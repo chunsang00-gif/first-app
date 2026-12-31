@@ -269,6 +269,31 @@ function enforceAnnualEvidenceLimits(result,plans,packet){
  })};
 }
 async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{},resumeBatches=[],options={}){
+ return generateInternal(input,callModel,onProgress,onValidatedBatch,resumeBatches,options,null);
+}
+// Dedicated, non-HTTP QA entry: accepts only an injected raw response
+// factory and runs the real normal strict compiler/decoder. No live model
+// adapter, resume archive or caller-supplied options.
+async function generateMarkedReflectionForOfflineQA(input,rawMockFactory,onProgress=()=>{},onValidatedBatch=()=>{}){
+ const offline=require('./report-native-mbti-reflection-offline'),token=Symbol('marked-reflection-normal-engine'),state=offline.begin(input,token);
+ if(typeof rawMockFactory!=='function')throw Error('REFLECTION_MOCK_FACTORY_REQUIRED');
+ const W=require('./report-generation-request'),P=require('./report-provider-preflight'),D=require('./report-response-decoder'),T=require('./report-wire'),S=require('./report-schema.json');
+ function strict(value){if(Array.isArray(value))return value.map(strict);if(!value||typeof value!=='object')return value;const out={};for(const [k,v] of Object.entries(value)){if(['$schema','minLength','maxLength','minItems','maxItems','minimum','maximum','pattern','format'].includes(k)||(k==='title'&&typeof v==='string'))continue;out[k]=strict(v);}return out;}
+ const rawOnly=async q=>{
+  offline.registerMockPrompt(state,token,q);
+  const p=W.compile(q);require('./report-instruction-audit').assertTransport(q,p);
+  const s=W.schema(q,T.schemaFor(q,strict(S))),errors=P.inspect(q,p,s);if(errors.length)throw Error('REFLECTION_PREFLIGHT_DRIFT:'+errors.join(','));
+  const provider=require('./report-paid-core-v2-provider-projection').project(q,p),compact=require('./report-paid-core-compact-transport').project(q,provider,s),domain=require('./report-paid-domain-compact-transport').project(q,provider,s);
+  const wire=compact?.payload||domain||q,wireSchema=compact?.schema||s;
+  const raw=await rawMockFactory({wire:structuredClone(wire),wireSchema:structuredClone(wireSchema),reflection:offline.build(q)?.row||null,stage:q.stage,ids:q.requestedSections.slice()});
+  return offline.decodeNormalMock(state,token,q,raw);
+ };
+ try{return await generateInternal(input,rawOnly,onProgress,onValidatedBatch,[],{paidWholeNatalContext:true,enforceBuyerRoute:true},state);}
+ finally{offline.close(state);}
+}
+async function generateInternal(input,callModel,onProgress,onValidatedBatch,resumeBatches,options,offlineState){
+ const offlineReflection=require('./report-native-mbti-reflection-offline');
+ if(offlineState)input=offlineState.plan.g1Packet.calculationInput;
  if(input&&typeof input==='object'&&!Array.isArray(input)&&require('./report-reader-reflection-context').fromInput(input))throw Error('READER_REFLECTION_PREVIEW_ONLY');
  // Native buyer wording is a derived internal request semantic, not a
  // customer-supplied generation mode (including inherited/false values).
@@ -416,6 +441,11 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
  // ten-chapter sample the dense Saju and MBTI chapters can be isolated without
  // exceeding six body calls plus one final synthesis.
  groups=require('./report-paid-batch-plan').plan(groups,options.paidWholeNatalContext===true?packet.person?.readerDecision:undefined);
+ if(offlineState){
+  if(!require('node:util').isDeepStrictEqual(packet,offlineState.plan.g1Packet)||!require('node:util').isDeepStrictEqual(plannedIds,offlineState.plan.coverage.plannedIds))throw Error('OFFLINE_LATE_PLAN_DRIFT');
+  groups=offlineState.plan.groups;
+ }
+
 
  const noMbti=packet.person?.mbti==='모름';
  const unknownMbtiGoals={
@@ -918,6 +948,7 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
    if(JSON.stringify(ids)==='["relationship"]')req=qualifyNativeRelationship(req);
    assertFixedReaderCheckpoint(req,verified.sections,batch.nativeReaderAdaptation);
   }
+  if(offlineState)offlineReflection.accept(offlineState,{...batch,sections:verified.sections});
   restored.push(verified);
   priorSections.push(...verified.sections.map(s=>({id:s.id,keyJudgment:s.keyJudgment,bodyLabels:s.bodyLabels,bodyTopics:s.bodyTopics,topicConclusions:s.body.slice(),evidence:s.evidence.slice()})));
  }
@@ -1069,13 +1100,23 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
    bodyRequest=require('./report-instruction-audit').assert({...bodyRequest,paidNativeMbtiComparisonReader:true});
   if(wholeNatal&&options.enforceBuyerRoute===true&&isNativeStressGroup(ids))
    bodyRequest=require('./report-instruction-audit').assert(qualifyNativeStress(bodyRequest));
+  let originalMbti=null;
+  if(offlineState&&JSON.stringify(ids)==='["mbti_contradiction"]'){
+   originalMbti=bodyRequest;
+   if(!bodyRequest.paidNativeMbtiDifferenceOmission||!bodyRequest.paidNativeMbtiComparisonReader)throw Error('OFFLINE_LATE_MBTI_NATIVE_SCOPE');
+   const marked=offlineState.marked,mbtiPlan=analysisGuidance.preflight(marked).mbti_contradiction;
+   bodyRequest={...bodyRequest,facts:marked,analysisGuidance:{...bodyRequest.analysisGuidance,editorialBlueprint:{mbti_contradiction:mbtiPlan}},[offlineReflection.FLAG]:true};
+   delete bodyRequest.paidNativeMbtiDifferenceOmission;
+   offlineReflection.register(bodyRequest,offlineState,originalMbti);
+   editorialBlueprint.mbti_contradiction=mbtiPlan;
+  }
   const nativeScope=wholeNatal&&ids.some(id=>id==="career"||id==="relationship");
   const nativeRequest=nativeScope?structuredClone(bodyRequest):null;
   const concreteRequest=bodyRequest.paidNativeBuyerSpending===true||bodyRequest.paidNativeEarningReader===true||bodyRequest.paidNativeWorkstyleReader===true||bodyRequest.paidNativeRelationshipPairReader===true
    ?structuredClone(bodyRequest):null;
   const annualRequest=bodyRequest.paidNativeAnnualChangeReader===true?structuredClone(bodyRequest):null;
-  const mbtiComparisonRequest=bodyRequest.paidNativeMbtiComparisonReader===true?structuredClone(bodyRequest):null;
-  const mbtiOmissionRequest=ordinaryMbtiOmission&&ids.includes('mbti_contradiction')?structuredClone(bodyRequest):null;
+  const mbtiComparisonRequest=bodyRequest.paidNativeMbtiComparisonReader===true?structuredClone(originalMbti||bodyRequest):null;
+  const mbtiOmissionRequest=!originalMbti&&ordinaryMbtiOmission&&ids.includes('mbti_contradiction')?structuredClone(bodyRequest):null;
   const additionalRequest=bodyRequest.paidNativeRelationshipPairReader===true||bodyRequest.paidNativeRelationshipExpressionReader===true||bodyRequest.paidNativeAnnualDomainReader===true?structuredClone(bodyRequest):null;
   const stressRequest=bodyRequest.paidNativeStressReader===true?structuredClone(bodyRequest):null;
   const newRowsRequest=bodyRequest.paidNativeCareerGrowthReader===true||bodyRequest.paidNativeNonbuyerMoneyReader===true||bodyRequest.paidNativeRelationshipSingletonReader===true?structuredClone(bodyRequest):null;
@@ -1084,7 +1125,12 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
   assertBatchFactual(result,ids);
   assertNativeAnnualRow(annualRequest,result.sections);
   assertNativeMbtiDifferenceOmitted(mbtiOmissionRequest,result.sections);
-  assertNativeMbtiComparisonRow(mbtiComparisonRequest,result.sections);
+  if(originalMbti){
+   offlineReflection.exactNewRow(bodyRequest,result.sections);
+   const old=structuredClone(result.sections),s=old.find(x=>x.id==='mbti_contradiction'),i=s.bodyTopics.indexOf('difference');
+   for(const k of ['bodyTopics','body','bodyLabels','evidence'])s[k].splice(i,1);
+   assertNativeMbtiComparisonRow(mbtiComparisonRequest,old);
+  }else assertNativeMbtiComparisonRow(mbtiComparisonRequest,result.sections);
   assertNativeStressRows(stressRequest,result.sections);
   assertNativeDomainRows(concreteRequest,result.sections);
   assertCanonicalAdditionalRows(additionalRequest,result.sections);
@@ -1118,12 +1164,19 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
   // or its exact source-owned career chapter header.
   assertNativeDomainRows(concreteRequest,result.sections);
   assertNativeAnnualRow(annualRequest,result.sections);
-  assertNativeMbtiComparisonRow(mbtiComparisonRequest,result.sections);
+  if(originalMbti){
+   offlineReflection.exactNewRow(bodyRequest,result.sections);
+   const old=structuredClone(result.sections),s=old.find(x=>x.id==='mbti_contradiction'),i=s.bodyTopics.indexOf('difference');
+   for(const k of ['bodyTopics','body','bodyLabels','evidence'])s[k].splice(i,1);
+   assertNativeMbtiComparisonRow(mbtiComparisonRequest,old);
+  }else assertNativeMbtiComparisonRow(mbtiComparisonRequest,result.sections);
   assertNativeStressRows(stressRequest,result.sections);
   assertCanonicalAdditionalRows(additionalRequest,result.sections);
   assertNativeNewRows(newRowsRequest,result.sections);
   priorSections.push(...result.sections.map(s=>({id:s.id,keyJudgment:s.keyJudgment,bodyLabels:s.bodyLabels,bodyTopics:s.bodyTopics,topicConclusions:s.body.slice(),evidence:s.evidence.slice()})));
-  await onValidatedBatch({ids:ids.slice(),sections:result.sections,completedSections:priorSections.length,...(batchNativeHold?{nativeReaderAdaptation:batchNativeHold}:{})});
+  const checkpoint={ids:ids.slice(),sections:result.sections,completedSections:priorSections.length,...(batchNativeHold?{nativeReaderAdaptation:batchNativeHold}:{})};
+  if(offlineState)offlineReflection.accept(offlineState,checkpoint);
+  await onValidatedBatch(checkpoint);
   onProgress({stage:'body',completed:done+=ids.length,total:plannedIds.length});return result;
  })];
  const meta={calculationNote:'입력한 출생 시각을 그대로 사용하며 출생지에 따른 시간 차이는 보정하지 않습니다. 밤 11시대도 입력한 날짜로 계산합니다. 2027년 풀이는 전통적인 사주 계산에 따른 참고 해석이며, 실제 사건을 예측한 결과는 아닙니다. 여러 해에 걸친 변화는 연도별로 비교하며 바뀌는 정확한 날짜까지 구분하지 않습니다.',characterGender:input.gender||'male',name:input.name||'',mbti:input.mbti||'모름',...(packet.person.readerDecision?{readerDecision:packet.person.readerDecision}:{}),chart:packet.chart,profileBalance:packet.profileBalance,targetYear:2027,versions:{ruleset:'premium-v2',prompt:'reader-depth-v2',schema:outline.version}};
@@ -1210,6 +1263,7 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
  // review. Never let status:'ready' imply that premium release was approved.
  // An actual final draft must never reach 'ready' when its retained
  // paragraphs disagree with the pre-billing source-eligible scope.
+ if(offlineState)offlineReflection.permitCoverage(offlineState,coverage,report,packet);
  const delivered=require('./report-delivery-scope').inspect({report,packet,coverage});
  if(delivered.status!=='verified-structural-counts'){
   qa={...qa,pass:false,
@@ -1221,10 +1275,10 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
  qa=require('./report-release-gate').finalize({report,qa,packet,coverage});
  if(qa.pass){
   const deliveryContract=require('./report-delivery-scope').clientContract({report,packet,coverage,qa});
-  report={...report,meta:{...report.meta,versions:{...report.meta.versions,deliveryContract:deliveryContract.kind},deliveryContract}};
+  report={...report,meta:{...report.meta,versions:{...report.meta.versions,deliveryContract:deliveryContract.kind,...(deliveryContract.reflectionAdmission?{reflectionAdmission:deliveryContract.reflectionAdmission.kind}:{})},deliveryContract}};
  }
  return qa.pass?{status:'ready',report,qa,headingRepairs,coverage,deliveryContractRequired:true}:{status:'rejected',report,qa,headingRepairs,coverage};
 }
-module.exports={earlyPaidCoreChoiceProblems,earlyPaidCoreHourMeaningProblems,earlyPaidCoreMinimumValueProblems,earlyFreePreviewCopyProblems,earlyMbtiReaderProblems,findReusedEvidenceConclusions,enforceAnnualEvidenceLimits,narrativeMotifLedger,IDS,validateShape,buildPrompt,generate,findRepeatedTopicContent,findRecycledThemes,findParaphrasedTopicContent,findRepeatedAdvice,findRepeatedSubstantiveSentences,earlySubstantiveDuplicateErrors,preSynthesisDuplicateErrors};
+module.exports={earlyPaidCoreChoiceProblems,earlyPaidCoreHourMeaningProblems,earlyPaidCoreMinimumValueProblems,earlyFreePreviewCopyProblems,earlyMbtiReaderProblems,findReusedEvidenceConclusions,enforceAnnualEvidenceLimits,narrativeMotifLedger,IDS,validateShape,buildPrompt,generate,generateMarkedReflectionForOfflineQA,findRepeatedTopicContent,findRecycledThemes,findParaphrasedTopicContent,findRepeatedAdvice,findRepeatedSubstantiveSentences,earlySubstantiveDuplicateErrors,preSynthesisDuplicateErrors};
 
 

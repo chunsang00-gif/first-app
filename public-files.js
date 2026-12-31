@@ -1,7 +1,7 @@
 'use strict';
 const path=require('path');
 const files=new Set(['index.html','character-assets.css','result-dashboard.css',
- 'report-validator.js','report-prompt.js','character-assets.js','share-export.js',
+ 'report-validator.js','report-mbti-reflection-receipt-proof.js','report-prompt.js','character-assets.js','share-export.js',
  'report-renderer.js','report-api-contract.js','report-checkout-ui.js','live-report-ui.js',
  // Every LOCAL script referenced by the actual index.html must be allowed.
  // The explicit allowlist protects source and private QA files from GET.

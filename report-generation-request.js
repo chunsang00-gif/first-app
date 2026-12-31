@@ -553,6 +553,7 @@ function ordinaryMbtiDifferenceOmitted(prompt){
  return require('node:util').isDeepStrictEqual(plan,expected);
 }
 function compile(prompt){
+ const reflection=require('./report-native-mbti-reflection-offline').build(prompt);
  const nativeStress=require('./report-native-stress-reader'),nativeStressScope=nativeStress.enabled(prompt);
  const nonbuyer='paidNativeNonbuyerMoneyReader' in prompt?require('./report-native-nonbuyer-money-reader'):null;
  const singleton='paidNativeRelationshipSingletonReader' in prompt?require('./report-native-relationship-singleton-reader'):null;
@@ -1258,6 +1259,14 @@ function compile(prompt){
      if(candidate)selected.sourceOwnedBuyerSpendingReader=candidate;
     }
    }
+  }
+  if(reflection){
+   const t=task.chapters.mbti_contradiction?.topics?.difference;
+   if(t?.mode!=='use-primary'||!reflection.sourceRefs.every(id=>Object.hasOwn(source,id)))throw Error('OFFLINE_REFLECTION_TASK_DRIFT');
+   t.allowedSourceRefs=reflection.sourceRefs.slice();
+   const exactCitable=reflection.sourceRefs.map(id=>t.citableFacts.find(x=>x.id===id));
+   if(exactCitable.some(x=>!x))throw Error('OFFLINE_REFLECTION_CITABLE_MISSING');
+   t.citableFacts=exactCitable;t.sourceOwnedNativeMbtiReflectionOffline=reflection;
   }
   if(mbtiDifferenceOmitted){
    const ch=task.chapters.mbti_contradiction,t=ch?.topics?.difference;
@@ -1981,6 +1990,15 @@ function schema(prompt,transport){
    if(chapterId==='mbti_contradiction'&&topic==='agreement'&&payload.source['person.mbti']){
     p.properties.text.description+=
      ' 같은 선택을 놓고 직접 입력한 MBTI 선호가 보는 조건과 태어난 달의 계산 근거에서 전통적으로 읽는 조건이 어떤 다른 질문에 답하는지 한 문단에서 연결한다. 사주 근거는 제목이나 인용란에만 두지 않는다. 실제 성격과 결과를 단정하지 않는다.';
+   }
+   if(task.sourceOwnedNativeMbtiReflectionOffline){
+    const expected=require('./report-native-mbti-reflection-offline').build(prompt);
+    if(!require('node:util').isDeepStrictEqual(expected,task.sourceOwnedNativeMbtiReflectionOffline))throw Error('OFFLINE_REFLECTION_SCHEMA_DRIFT');
+    const row=expected.row;
+    p.properties.label.enum=[row.label];p.properties.text.enum=[row.text];basis.properties.refs.items.enum=expected.sourceRefs;basis.properties.refs.minItems=3;basis.properties.refs.maxItems=3;
+    for(const k of ['interpretation','condition','limit'])basis.properties[k].enum=[row.basis[k]];
+    chapter.properties.title.enum=[expected.header.title];chapter.properties.keyJudgment.enum=[expected.header.keyJudgment];
+    chapter.properties.paragraphs.properties[topic]=p;
    }
    if(task.sourceOwnedNativeMbtiComparisonReader){
     const h=require('./report-native-mbti-comparison'),fixed=task.sourceOwnedNativeMbtiComparisonReader;
@@ -3005,6 +3023,11 @@ function schema(prompt,transport){
 }
 // Source relevance is checked against the canonical per-topic plan, not merely source existence.
 function allowedRefs(payload,task,chapterId,topic){
+ if(task?.sourceOwnedNativeMbtiReflectionOffline){
+  const p=task.sourceOwnedNativeMbtiReflectionOffline;
+  if(chapterId!=='mbti_contradiction'||topic!=='difference'||p.kind!=='offline-native-mbti-reflection-v1'||p.saleApproved!==false||!p.sourceRefs.every(x=>Object.hasOwn(payload.source,x)))throw Error('OFFLINE_REFLECTION_REFS_DRIFT');
+  return new Set(p.sourceRefs);
+ }
  const explicit=Array.isArray(task?.allowedSourceRefs);
  // Domain topics carry strict natal IDs. They must remain the ONLY Saju
  // sources, but an optional user-entered MBTI comparison may be appended.
@@ -3205,6 +3228,11 @@ function completeRootSummaryCitation(payload,refs){
 }
 function restoreEvidence(value,prompt){
  const payload=compile(prompt);
+ const reflection=require('./report-native-mbti-reflection-offline').build(prompt);
+ if(reflection){
+  const ch=value?.chapters?.mbti_contradiction;
+  if(!require('node:util').isDeepStrictEqual(ch?.paragraphs?.difference,reflection.row)||ch.title!==reflection.header.title||ch.keyJudgment!==reflection.header.keyJudgment)throw Error('OFFLINE_REFLECTION_RESPONSE_DRIFT');
+ }
  if(payload?.task?.chapters?.career?.topics?.growth?.sourceOwnedNativeCareerGrowthReader?.requiredBuyerRoute===true){
   const raw=value?.chapters?.career?.paragraphs?.growth;
   if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('PAID_CAREER_GROWTH_RESPONSE_REQUIRED');

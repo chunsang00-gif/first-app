@@ -10,7 +10,8 @@ const freeScope=require('./report-paid-free-recap-scope');
 // browser or historical report field to infer this reduced scope. Rebuild
 // the exact permitted plan from the calculated packet; unmarked old receipts
 // retain their original structural count contract.
-function deliveryBlueprint(packet,coverage){
+function deliveryBlueprint(packet,coverage,report){
+ const marked=require('./report-native-mbti-reflection-offline').coverageProof(coverage,packet,report);if(marked)return marked;
  const original=guidance.preflight(packet);
  if(!('nativeMbtiDifferenceOmission' in Object(coverage)))return original;
  if(!Object.hasOwn(coverage,'nativeMbtiDifferenceOmission')||coverage.nativeMbtiDifferenceOmission!==true||
@@ -28,7 +29,7 @@ function inspect({report,packet,coverage}={}){
    saleApproved:false,independentHumanReviewCompleted:false};
  }
  let blueprint;
- try{blueprint=deliveryBlueprint(packet,coverage)}catch{return {status:'inconsistent',errors:['mbti-difference-delivery-scope-invalid'],saleApproved:false,independentHumanReviewCompleted:false};}
+ try{blueprint=deliveryBlueprint(packet,coverage,report)}catch{return {status:'inconsistent',errors:['mbti-difference-delivery-scope-invalid'],saleApproved:false,independentHumanReviewCompleted:false};}
  const expected=coverage.plannedIds.slice();
  const actual=Array.isArray(report?.sections)?report.sections:[];
  const actualIds=actual.map(s=>s?.id);
@@ -124,7 +125,7 @@ function clientContract({report,packet,coverage,qa}={}){
  if(checked.status!=='verified-structural-counts'||
     !require('node:util').isDeepStrictEqual(checked,qa.releaseGate.deliveryScope))
   throw Error('DELIVERY_CONTRACT_SCOPE_MISMATCH');
- const blueprint=deliveryBlueprint(packet,coverage),plannedIds=coverage.plannedIds.slice();
+ const blueprint=deliveryBlueprint(packet,coverage,report),plannedIds=coverage.plannedIds.slice();
  const chapters=plannedIds.map(id=>{
   const plan=blueprint[id],actual=report.sections.find(s=>s.id===id);
   const allowedTopicIds=Object.keys(outline.topics[id]).filter(key=>
@@ -137,9 +138,10 @@ function clientContract({report,packet,coverage,qa}={}){
  });
  if(chapters.reduce((n,ch)=>n+ch.allowedTopicIds.length,0)!==checked.evidenceEligibleTopicUpperBound)
   throw Error('DELIVERY_CONTRACT_ELIGIBLE_SCOPE_MISMATCH');
+ const admission=require('./report-native-mbti-reflection-offline').admissionReceipt(coverage,packet,report);
  return {kind:'verified-adaptive-delivery-v1',mode:'adaptive-v1',catalogVersion:outline.version,
   plannedIds,chapters,evidenceEligibleTopicUpperBound:checked.evidenceEligibleTopicUpperBound,
   actualChapterCount:checked.actualDeliveredChapters,actualTopicCount:checked.actualDeliveredTopics,
-  valueDisclosure:checked.valueDisclosure,saleApproved:false};
+  valueDisclosure:checked.valueDisclosure,saleApproved:false,...(admission?{reflectionAdmission:admission}:{})};
 }
 module.exports={inspect,clientContract};

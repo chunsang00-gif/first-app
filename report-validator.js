@@ -55,6 +55,11 @@ const norm=s=>typeof s==='string'?s.replace(/\s+/g,' ').trim():'';
   }
   return Object.keys(value).length===allowed.length&&Object.keys(value).every(key=>allowed.includes(key));
  }
+function validReflectionAdmission(r,contract){
+ // Dev structural proof only. Missing proof helper or old unverifiable
+ // marked receipt must fail closed, not be treated as a paid receipt.
+ return typeof window.REPORT_MBTI_REFLECTION_RECEIPT_PROOF?.check==='function'&&window.REPORT_MBTI_REFLECTION_RECEIPT_PROOF.check(r,contract);
+}
 function validate(r){
  const errors=[],warnings=[],structural=[];
  const issue=x=>{errors.push(x);structural.push(x);};
@@ -91,6 +96,7 @@ function validate(r){
    }
    if(contract.actualChapterCount!==ids.length||contract.actualTopicCount!==actual||
       contract.evidenceEligibleTopicUpperBound!==eligible)issue('verified delivery contract count mismatch');
+   if((own(contract,'reflectionAdmission')||own(r.meta?.versions,'reflectionAdmission'))&&!validReflectionAdmission(r,contract))issue('marked reflection admission malformed');
    if(own(contract,'valueDisclosure')&&!validateValueDisclosure(contract.valueDisclosure,'delivered',
       contractRows.flatMap(row=>Array.isArray(row?.deliveredTopicIds)?row.deliveredTopicIds.map(topic=>row.id+'.'+topic):[])))
     issue('verified delivery value disclosure malformed');

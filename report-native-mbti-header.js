@@ -24,6 +24,11 @@ function build(prompt,chapter,source){
  return Object.freeze({kind:'verified-native-mbti-anchor-header-v1',anchor:'agreement',sourceRefs:Object.freeze([...REFS]),inputType:proof.inputType,monthStem:proof.monthStem,monthRole:proof.monthRole,priorHeader:Object.freeze({...oldHeader}),...header,additionalPaidTopic:false,observedBehavior:false,sajuAgreementVerified:false});
 }
 function effective(prompt,chapter,source){
+ if(prompt&&'paidNativeMbtiReflectionOffline' in prompt){
+  const proof=require('./report-native-mbti-reflection-offline').build(prompt);
+  if(!eq(proof,chapter?.topics?.difference?.sourceOwnedNativeMbtiReflectionOffline))throw Error('OFFLINE_REFLECTION_HEADER_DRIFT');
+  return proof.header;
+ }
  const fresh=build(prompt,chapter,source),present=chapter&&marker in chapter;
  if(present&&!Object.hasOwn(chapter,marker)||!eq(fresh,chapter?.[marker]??null))throw Error('NATIVE_MBTI_HEADER_PROOF_DRIFT');
  return fresh?{title:fresh.title,keyJudgment:fresh.keyJudgment}:dimensions.header(chapter?.topics);

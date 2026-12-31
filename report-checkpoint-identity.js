@@ -57,7 +57,7 @@ function signature(input,env=process.env){
  // Only the separately verified Korean clock gets the calculation code
  // fingerprint extension. Keep the prior unverified-clock identity intact
  // for historical offline fixtures; a changed KST policy cannot resume.
- if(Object.hasOwn(input,'readerReflection'))material.push(['report-reader-reflection-context.js',sha(fs.readFileSync(path.join(__dirname,'report-reader-reflection-context.js')))]);
+ if(Object.hasOwn(input,'readerReflection'))for(const f of ['report-reader-reflection-context.js','report-mbti-reflection-source.js','report-mbti-reflection-receipt-proof.js','report-mbti-late-offline-planner.js','report-native-mbti-reflection-offline.js'])material.push([f,sha(fs.readFileSync(path.join(__dirname,f)))]);
  const computed=require('./calendar-provider-node').calculate({
   ...input,birthTime:input.unknownBirthTime?'12:00':input.birthTime
  });

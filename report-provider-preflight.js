@@ -19,6 +19,14 @@ const ordinaryExtensions=[
 ];
 const eq=require('node:util').isDeepStrictEqual;
 function inspect(prompt,payload,schema){
+ if('paidNativeMbtiReflectionOffline' in prompt){
+  try{
+   const x=require('./report-native-mbti-reflection-offline').build(prompt),canonical=require('./report-generation-request').compile(prompt),eq=require('node:util').isDeepStrictEqual;
+   if(!eq(canonical,payload)||!eq(canonical.task.chapters.mbti_contradiction.topics.difference.sourceOwnedNativeMbtiReflectionOffline,x))return ['offline-reflection-task-drift'];
+   const slot=schema.properties.chapters.properties.mbti_contradiction.properties.paragraphs.properties.difference,leaf=slot.anyOf?.find(z=>z.type==='object')||slot,b=leaf.properties.basis.properties,exact=(f,v)=>eq(f.enum,[v]);
+   if(slot.type!=='object'||Object.hasOwn(slot,'anyOf')||!eq(b.refs.items.enum,x.sourceRefs)||b.refs.minItems!==3||b.refs.maxItems!==3||!exact(leaf.properties.label,x.row.label)||!exact(leaf.properties.text,x.row.text)||!['interpretation','condition','limit'].every(k=>exact(b[k],x.row.basis[k])))return ['offline-reflection-schema-drift'];
+  }catch{return ['offline-reflection-scope-unverified'];}
+ }
  const errors=[];
  const note=(v)=>errors.push(v);
  if(!payload||!schema||!['body','synthesis'].includes(prompt?.stage))
