@@ -34,6 +34,10 @@ function inspect({storageDir,orderId}={}){
  if(job?.paidOrderId!==orderId||
     !['failed','rejected'].includes(job.status))
   throw Error('REFUND_DELIVERY_NOT_FAILED_OR_REJECTED');
+ // A paid-order label and job ID are insufficient if the persisted
+ // access credential doesn't belong to this order's actual owner.
+ if(typeof order.ownerHash!=='string'||!/^[a-f0-9]{64}$/.test(order.ownerHash)||
+    job.accessHash!==order.ownerHash)throw Error('REFUND_DELIVERY_OWNER_MISMATCH');
  return {order,paid,base,alreadyDone:!!read(base+'.refunded.json'),
   attempted:!!read(base+'.refund-started.json')};
 }

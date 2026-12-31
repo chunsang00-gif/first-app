@@ -30,12 +30,13 @@ function section(s,hasMbti,report,choiceLinks,gate,genericFinal){
  const annualContinuation=window.REPORT_READER_EXPORT?.annualContinuationProjection?.(s,report,gate);
  const mbtiProjections=window.REPORT_READER_EXPORT?.mbtiReaderProjections?.(s,report)||[];
  const mbtiMoneyContext=window.REPORT_READER_EXPORT?.mbtiMoneyContextProjection?.(s,report,gate)||null;
+ const nativeMbtiRoleFamily=window.REPORT_READER_EXPORT?.nativeMbtiRoleFamilyProjection?.(s,report,gate)||null;
  const natalClash=window.REPORT_READER_EXPORT?.natalClashReaderProjection?.(s,report,gate)||null;
  const expressionFamily=window.REPORT_READER_EXPORT?.relationshipExpressionFamilyProjection?.(s,report,gate)||null;
  const chapterSubtitle=genericFinal?.topics?.[s.id]?.subtitle?'<h3 class="report-chapter-subtitle">'+esc(genericFinal.topics[s.id].subtitle)+'</h3>':window.REPORT_READER_EXPORT?.verifiedChapterSubtitle?.(s,report,gate)||'';
  const readerProjected=projected!==s;s=projected;
  const topicParagraph=(text,index)=>{
-  const projection=genericFinal?.topics?.[s.id]?.index===index?genericFinal.topics[s.id]:genericFollowthrough?.index===index?genericFollowthrough:genericCore?{text:genericCore.body[index],label:genericCore.bodyLabels[index]}:careerDecade?.index===index?careerDecade:careerWorkstyle?.index===index?careerWorkstyle:annualProjection?.index===index?annualProjection:mbtiMoneyContext?.projection?.index===index?mbtiMoneyContext.projection:natalClash?.index===index?natalClash:expressionFamily?.index===index?expressionFamily:mbtiProjections.find(p=>p.index===index);
+  const projection=genericFinal?.topics?.[s.id]?.index===index?genericFinal.topics[s.id]:genericFollowthrough?.index===index?genericFollowthrough:genericCore?{text:genericCore.body[index],label:genericCore.bodyLabels[index]}:careerDecade?.index===index?careerDecade:careerWorkstyle?.index===index?careerWorkstyle:annualProjection?.index===index?annualProjection:mbtiMoneyContext?.projection?.index===index?mbtiMoneyContext.projection:nativeMbtiRoleFamily?.index===index?nativeMbtiRoleFamily:natalClash?.index===index?natalClash:expressionFamily?.index===index?expressionFamily:mbtiProjections.find(p=>p.index===index);
   return projection?window.REPORT_READER_EXPORT.readerParagraphHtml(projection.text,projection.label,true):readerProjected?window.REPORT_READER_EXPORT.readerParagraphHtml(text,s.bodyLabels[index],true):
    (window.REPORT_READER_EXPORT?.verifiedTopicHeadingHtml?.(s,index,report,gate)||'')+paragraph(text);
  };
@@ -45,7 +46,7 @@ function section(s,hasMbti,report,choiceLinks,gate,genericFinal){
  const withArt=new Set(['saju_core','money','career','relationship','stress','integrated_judgment','year_2027']);
  const character=withArt.has(s.id)?window.CHARACTER_ASSETS.detail(s.id,report,window.LIVE_REPORT_UI?.input?.()||{},s):'';
  const chapterTitle=readableChapterTitle(s.id,hasMbti);
- const judgment=String(genericFinal?.topics?.[s.id]?.keyJudgment||mbtiMoneyContext?.keyJudgment||careerWorkstyle?.keyJudgment||s.keyJudgment||'').trim();
+ const judgment=String(genericFinal?.topics?.[s.id]?.keyJudgment||mbtiMoneyContext?.keyJudgment||nativeMbtiRoleFamily?.keyJudgment||careerWorkstyle?.keyJudgment||s.keyJudgment||'').trim();
  const questionOwner=s.id==='decision'||
   (choiceLinks?.decisionChapterId===null&&
    (choiceLinks?.related?.chapterId===s.id||

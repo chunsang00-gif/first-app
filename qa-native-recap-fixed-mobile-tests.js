@@ -62,6 +62,9 @@ const reviewedSubtitles={
  work62:{career:'기존 방법을 바꿔 볼 때'},
  stress86:{career:'새 방법을 제안하기 전에',year_2027:'2027년에 다시 나온 주제: 뜻밖의 부탁'}
 };
+// These two reader-only career headings supersede the raw snapshot heading;
+// raw source titles remain verified above and are not rewritten.
+const currentCareerSubtitles={work62:'새 방법을 검토할 때',stress86:'기존 지침을 바꾸기 전에'};
 function exactFixtures(name,report){
  const expected=known[name],contract=report.meta.deliveryContract,ids=report.sections.flatMap(s=>s.bodyTopics.map(t=>s.id+'.'+t));
  assert.equal(report.sections.length,expected.chapters);assert.equal(ids.length,expected.topics);
@@ -87,7 +90,9 @@ function exactFixtures(name,report){
  if(moneyContext){assert.equal(moneyContext.title,'함께 쓰는 돈이라면 누구와 상의할까');assert.equal(moneyContext.projection.label,'내가 비교할 돈과 함께 쓰기로 한 돈');assert.equal(moneyContext.keyJudgment,'내 돈을 비교하는 기준과 함께 내기로 한 비용은 별개의 문제입니다.');}
  const workContext=require('./report-native-mbti-work-context-view').project(section,report),stressContext=require('./report-native-mbti-grouped-stress-view').project(section,report);
  assert.equal(Boolean(workContext),name==='work62');assert.equal(Boolean(stressContext),name==='stress86');
- return {summary,final,fixed,core,subtitles,moneyContext,workContext,stressContext};
+ const careerSubtitle=currentCareerSubtitles[name]||null;
+ if(careerSubtitle)assert(subtitles.career);
+ return {summary,final,fixed,core,subtitles,careerSubtitle,moneyContext,workContext,stressContext};
 }
 function renderVM(report,expectation){
  const win={};stubs(win);const target={innerHTML:'',closest(){return null},querySelector(){return null},querySelectorAll(){return []}},ctx={window:win,document:{body:{classList:{add(){}}},getElementById(){return null}},console,requestAnimationFrame:f=>f()};
@@ -100,8 +105,14 @@ function renderVM(report,expectation){
   assert.equal([...x.matchAll(/class="conditional-recap-note"/g)].length,1);
   assert(x.includes('<strong>살려 볼 점</strong>')&&x.includes('<strong>주의할 점</strong>'));
   for(const f of expectation.fixed)for(const line of f.fragments)assert(x.includes(esc(line)));
-  assert.equal([...x.matchAll(/class="report-chapter-subtitle report-reviewed-chapter-subtitle"/g)].length,Object.keys(expectation.subtitles).length);
-  for(const title of Object.values(expectation.subtitles))assert(x.includes('<h3 class="report-chapter-subtitle report-reviewed-chapter-subtitle">'+esc(title)+'</h3>'));
+  assert.equal([...x.matchAll(/class="report-chapter-subtitle report-reviewed-chapter-subtitle"/g)].length,Object.keys(expectation.subtitles).length-Number(!!expectation.careerSubtitle));
+  for(const [id,title] of Object.entries(expectation.subtitles)){
+   const old='<h3 class="report-chapter-subtitle report-reviewed-chapter-subtitle">'+esc(title)+'</h3>';
+   if(id==='career'&&expectation.careerSubtitle){
+    const current='<h3 class="report-chapter-subtitle">'+esc(expectation.careerSubtitle)+'</h3>';
+    assert.equal(x.split(current).length-1,1);assert(!x.includes(old));
+   }else assert(x.includes(old));
+  }
   if(expectation.moneyContext){
    const c=expectation.moneyContext;
    assert(x.includes('<h3 class="report-chapter-subtitle">'+esc(c.title)+'</h3>'));assert(x.includes(esc(c.keyJudgment)));
@@ -127,7 +138,7 @@ function renderVM(report,expectation){
   const report=run.result.report,expectation=exactFixtures(name,report);fixtures.push({name,report,expectation,...renderVM(report,expectation)});
  }
  assert.equal(network,0);
- if(process.argv.includes('--fixture-only')){console.log(JSON.stringify({status:'fixture-only',reports:fixtures.length,newFixedBodies:2,newCoreViewRows:4,reviewedChapterSubtitles:7,contextualMbtiBodies:2,actualProviderCalls:0,merchantCalls:0,browserVerified:false,saleApproved:false}));return;}
+ if(process.argv.includes('--fixture-only')){console.log(JSON.stringify({status:'fixture-only',reports:fixtures.length,newFixedBodies:2,newCoreViewRows:4,reviewedChapterSubtitles:5,sourceBoundCareerSubtitles:2,rawSubtitleAssertions:7,contextualMbtiBodies:2,actualProviderCalls:0,merchantCalls:0,browserVerified:false,saleApproved:false}));return;}
  const chrome=process.env.CHROME_PATH||'/usr/bin/chromium',version=spawnSync(chrome,['--version'],{encoding:'utf8'});
  if(version.error||version.status!==0)throw Error('QA_NATIVE_RECAP_FIXED_BROWSER_UNAVAILABLE');
  const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright-core'),browser=await chromium.launch({executablePath:chrome,headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--disable-background-networking']});
@@ -182,9 +193,12 @@ function renderVM(report,expectation){
      for(const li of await section.locator('li').all())await layout(li,f.name+' '+kind+' strength/caution');
      for(const [index,s] of f.report.sections.entries()){
       const chapter=page.locator(kind==='live'?'#detail-'+s.id:'#part-'+(index+1));
-      const subtitle=chapter.locator('.report-reviewed-chapter-subtitle');
-      const expected=f.expectation.subtitles[s.id];
+      const override=s.id==='career'&&f.expectation.careerSubtitle;
+      const selector=override?'.report-chapter-subtitle:not(.report-reviewed-chapter-subtitle)':'.report-reviewed-chapter-subtitle';
+      const subtitle=chapter.locator(selector);
+      const expected=override||f.expectation.subtitles[s.id];
       assert.equal(await subtitle.count(),expected?1:0,f.name+' '+kind+' reviewed subtitle count');
+      if(override)assert.equal(await chapter.locator('.report-reviewed-chapter-subtitle').count(),0);
       if(expected){
        const h2=chapter.locator(kind==='live'?'.detail-head h2':':scope > h2');
        const generic=s.id==='career'?'일':s.id==='relationship'?'관계':'2027년 풀이';
@@ -192,7 +206,7 @@ function renderVM(report,expectation){
        if(kind==='live')await chapter.scrollIntoViewIfNeeded();
        assert.equal(await subtitle.textContent(),expected);
        await layout(subtitle,f.name+' '+kind+' reviewed subtitle','subtitle');
-       await page.waitForFunction(({id,text})=>{const e=document.querySelector(id+' .report-reviewed-chapter-subtitle');if(!e)return false;const b=e.getBoundingClientRect();return e.innerText===text&&b.width>0&&b.height>0&&b.top<innerHeight&&b.bottom>0;},{id:kind==='live'?'#detail-'+s.id:'#part-'+(index+1),text:expected});
+       await page.waitForFunction(({id,text,selector})=>{const e=document.querySelector(id+' '+selector);if(!e)return false;const b=e.getBoundingClientRect();return e.innerText===text&&b.width>0&&b.height>0&&b.top<innerHeight&&b.bottom>0;},{id:kind==='live'?'#detail-'+s.id:'#part-'+(index+1),text:expected,selector});
       }
      }
      if(f.expectation.moneyContext){

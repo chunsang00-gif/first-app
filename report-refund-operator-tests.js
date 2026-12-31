@@ -14,12 +14,12 @@ function record(orderId,paymentMode){
  fs.mkdirSync(path.join(root,'purchases'),{recursive:true});
  const base=path.join(root,'purchases','purchase-'+orderId);
  fs.writeFileSync(base+'.json',JSON.stringify({orderId,
-  amount,paymentMode,currency:'KRW',productId:'saju-mbti-adaptive-report-v1'}));
+  amount,paymentMode,ownerHash:digest('owner-'+orderId),currency:'KRW',productId:'saju-mbti-adaptive-report-v1'}));
  fs.writeFileSync(base+'.paid.json',JSON.stringify({orderId,amount,
   status:'verified-paid',paymentKeyHash:digest(pkey)}));
  fs.writeFileSync(base+'.delivery.json',JSON.stringify({orderId,jobId}));
  fs.writeFileSync(path.join(root,jobId+'.json'),
-  JSON.stringify({paidOrderId:orderId,status:'failed'}));
+  JSON.stringify({paidOrderId:orderId,status:'failed',accessHash:digest('owner-'+orderId)}));
  return base;
 }
 (async()=>{try{

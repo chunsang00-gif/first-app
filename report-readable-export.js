@@ -1273,14 +1273,53 @@ function careerWorkstyleProjection(section,report,gate){
  }catch{return null;}
 }
 
+// Reader-only fallback for independently edited native MBTI role families.
+// Existing more specific context/generic projections keep precedence. The
+// original native shared proof verifies exact header, text, ordered evidence,
+// chart legality and receipt; this does not infer actual personality.
+const nativeMbtiRoleFamilyCopy={
+ "편인": {
+  "subtitle": "처음 보는 안내를 이해할 때",
+  "keyJudgment": "다른 사람에게 도움이 되려면 필요한 내용을 제대로 이해하는 과정도 중요합니다.",
+  "label": "어떤 내용인지 파악하고 확인하기",
+  "text": "입력하신 ISFP에서 S와 F는 구체적인 상황과 사람에게 미칠 영향을 살피는 선호를 뜻합니다. 전통 사주에서는 이와 별개로 익숙하지 않은 설명을 스스로 이해하는 과정에 주목합니다.\n\n가령 모임에 처음 오는 사람에게 찾아오는 길을 알려 주기로 했다면, 실제 주소와 오는 사람이 이용할 교통편을 먼저 확인해 볼 수 있습니다. 새로 보는 노선 안내라면 어느 곳에서 갈아타야 하는지 제대로 이해했는지도 살펴보세요. 이해한 내용을 상대가 이용할 수 있는 안내로 전달할 때는 실제 경로와 맞는지 확인하는 편이 좋습니다.\n\n이는 입력한 선호와 전통 풀이를 같은 가상 상황에서 살펴본 예입니다. 실제 성격이나 어떤 선택을 했는지 확인한 것은 아닙니다."
+ },
+ "식신": {
+  "subtitle": "함께하기로 했다면 무엇을 준비할까",
+  "keyJudgment": "참여하려는 마음과 약속한 준비를 끝내는 것은 다른 문제입니다.",
+  "label": "전달할 결과물과 준비 시간",
+  "text": "입력하신 ISFP에서 S와 F는 구체적인 상황과 사람에게 미칠 영향을 살피는 선호를 뜻합니다. 전통 사주에서는 이와 별개로 준비한 것을 실제 결과물로 내놓는 과정에 주목합니다.\n\n가령 친구들과 독서 모임을 준비하며 책을 소개하기로 했다면, 어떤 이야기를 들으면 함께 책을 읽는 데 도움이 될지 생각해 볼 수 있습니다. 모임에서 다룰 분량과 소개할 자료를 언제까지 준비할지도 함께 확인해 보세요. 모임의 취지에 공감하는 것만으로 준비가 끝나는 것은 아니기 때문입니다.\n\n이는 입력한 선호와 전통 풀이를 같은 가상 상황에서 살펴본 예입니다. 실제 성격이나 어떤 선택을 했는지 확인한 것은 아닙니다."
+ },
+ "편관": {
+  "subtitle": "뜻밖의 부탁을 받았을 때",
+  "keyJudgment": "상대의 사정을 이해하는 것과 내가 맡을 몫을 정하는 것은 다른 문제입니다.",
+  "label": "도움이 필요한 상황과 내가 맡을 일",
+  "text": "입력하신 ISFP에서 S와 F는 구체적인 상황과 사람에게 미칠 영향을 살피는 선호를 뜻합니다. 전통 사주에서는 이와 별개로 예상하지 못한 부탁을 받았을 때 맡을 책임을 살핍니다.\n\n가령 가까운 사람들과 모임을 준비하던 중 한 사람이 갑자기 빠졌다면, 어떤 준비가 남았는지 알아보고 다른 사람에게 어떤 도움이 필요한지 생각해 볼 수 있습니다. 대신 맡을 일과 아직 다른 사람의 도움이 필요한 일을 구분하면 어디까지 약속할지 정하는 데 도움이 됩니다. 상대가 어려운 상황이라고 해서 모든 일을 대신 맡을 수 있는 것은 아닙니다.\n\n이는 입력한 선호와 전통 풀이를 같은 가상 상황에서 살펴본 예입니다. 실제 성격이나 어떤 선택을 했는지 확인한 것은 아닙니다."
+ }
+};
+function nativeMbtiRoleFamilyProjection(section,report,gate){
+ try{
+  if(!verifiedReaderFlowGate(report,gate)||section?.id!=='mbti_contradiction'||!root.REPORT_VALIDATOR?.validate||
+    !verifiedReaderFlowGate(report,root.REPORT_VALIDATOR.validate(report))||root.REPORT_NATIVE_MBTI_HEADER_VIEW?.verified(section,report)!==true||
+    mbtiMoneyContextProjection(section,report,gate)||genericLearningFinalReader(report,gate)?.topics?.mbti_contradiction)return null;
+  const {mbti:type,chart,deliveryContract:c}=report.meta,v=c.valueDisclosure;
+  if(c.mode!=='adaptive-v1'||c.catalogVersion!=='concise-v8'||c.actualChapterCount!==report.sections.length||
+    !Array.isArray(c.chapters)||c.chapters.length!==report.sections.length||c.chapters.some((r,i)=>r.id!==report.sections[i].id||JSON.stringify(r.deliveredTopicIds)!==JSON.stringify(report.sections[i].bodyTopics))||
+    c.actualTopicCount!==report.sections.reduce((n,s)=>n+s.bodyTopics.length,0)||v?.independentPaidValueApproved!==false||v.topicCount!==c.actualTopicCount)return null;
+  const role=root.REPORT_NATIVE_MBTI_HEADER_VIEW.chartRole(chart.day[0],chart.month[0]);
+  if(type!=='ISFP'&&!(type==='ESFP'&&role==='편관'))return null;
+  const row=nativeMbtiRoleFamilyCopy[role];if(!row)return null;
+  return {index:0,...row,text:row.text.replace('입력하신 ISFP에서 S와 F','입력하신 '+type+'에서 S와 F')};
+ }catch{return null;}
+}
 function verifiedChapterSubtitle(section,report,gate){
  if(gate?.pass!==true||gate.structuralPass!==true||gate.scopeVerification!=='verified-delivery-contract'||
     report?.meta?.deliveryContract?.kind!=='verified-adaptive-delivery-v1')return '';
  const workstyle=careerWorkstyleProjection(section,report,gate);
  if(workstyle)return '<h3 class="report-chapter-subtitle">'+esc(workstyle.subtitle)+'</h3>';
  if(section?.id==='mbti_contradiction'&&root.REPORT_NATIVE_MBTI_HEADER_VIEW?.verified(section,report)===true){
-  const view=mbtiMoneyContextProjection(section,report,gate);
-  return '<h3 class="report-chapter-subtitle">'+esc(view?.title||section.title)+'</h3>';
+  const view=mbtiMoneyContextProjection(section,report,gate),family=nativeMbtiRoleFamilyProjection(section,report,gate);
+  return '<h3 class="report-chapter-subtitle">'+esc(view?.title||family?.subtitle||section.title)+'</h3>';
  }
  const meta=Object.fromEntries(['chart','targetYear','mbti','readerDecision','deliveryContract'].map(k=>[k,report.meta[k]])),fields=['id','title','keyJudgment','mood','bodyTopics','bodyLabels','body','evidence'];
  const matched=section&&reviewedNativeChapterSubtitles.find(r=>JSON.stringify(r.meta)===JSON.stringify(meta)&&JSON.stringify(report.sections?.map(s=>s.id))===JSON.stringify(r.ids)&&fields.every(k=>JSON.stringify(section[k])===JSON.stringify(r.section[k])));
@@ -1552,7 +1591,7 @@ function build(report){
      s.body.some(t=>typeof t!=='string'||!t.trim()))
    throw Error('READABLE_EXPORT_INVALID_COMPLETED_CHAPTER:'+(i+1));
   const projected=coreReaderProjection(s,report);
-  return {...projected,position:i+1,readerProjected:projected!==s,genericCore:genericLearningCoreProjection(s,report,headingGate),genericFollowthrough:genericLearningFollowthrough(s,report,headingGate),genericFinalTopic:genericFinal?.topics?.[s.id]||null,natalClashProjection:natalClashReaderProjection(s,report,headingGate),relationshipExpressionProjection:relationshipExpressionFamilyProjection(s,report,headingGate),chapterSubtitle:genericFinal?.topics?.[s.id]?.subtitle?'<h3 class="report-chapter-subtitle">'+esc(genericFinal.topics[s.id].subtitle)+'</h3>':verifiedChapterSubtitle(s,report,headingGate),mbtiMoneyContext:mbtiMoneyContextProjection(s,report,headingGate),annualProjection:annualDayReaderProjection(s,report),careerDecadeProjection:careerDecadeProjection(s,report,headingGate),careerWorkstyleProjection:careerWorkstyleProjection(s,report,headingGate),annualContinuation:annualContinuationProjection(s,report,headingGate),mbtiProjections:mbtiReaderProjections(s,report)};
+  return {...projected,position:i+1,readerProjected:projected!==s,genericCore:genericLearningCoreProjection(s,report,headingGate),genericFollowthrough:genericLearningFollowthrough(s,report,headingGate),genericFinalTopic:genericFinal?.topics?.[s.id]||null,natalClashProjection:natalClashReaderProjection(s,report,headingGate),relationshipExpressionProjection:relationshipExpressionFamilyProjection(s,report,headingGate),chapterSubtitle:genericFinal?.topics?.[s.id]?.subtitle?'<h3 class="report-chapter-subtitle">'+esc(genericFinal.topics[s.id].subtitle)+'</h3>':verifiedChapterSubtitle(s,report,headingGate),mbtiMoneyContext:mbtiMoneyContextProjection(s,report,headingGate),nativeMbtiRoleFamily:nativeMbtiRoleFamilyProjection(s,report,headingGate),annualProjection:annualDayReaderProjection(s,report),careerDecadeProjection:careerDecadeProjection(s,report,headingGate),careerWorkstyleProjection:careerWorkstyleProjection(s,report,headingGate),annualContinuation:annualContinuationProjection(s,report,headingGate),mbtiProjections:mbtiReaderProjections(s,report)};
  });
  if(new Set(sections.map(s=>s.id)).size!==sections.length)
   throw Error('READABLE_EXPORT_DUPLICATE_CHAPTER');
@@ -1611,7 +1650,7 @@ function build(report){
   (hourUnknown?'<tr><th scope="row">태어난 시간</th><td>시간 모름 — 출생시간을 입력하지 않아 계산하지 않음</td></tr>':'')+
   '</tbody></table>':'';
  const body=sections.map(s=>{
-  const judgment=String(s.genericFinalTopic?.keyJudgment||s.mbtiMoneyContext?.keyJudgment||s.careerWorkstyleProjection?.keyJudgment||s.keyJudgment||'').trim();
+  const judgment=String(s.genericFinalTopic?.keyJudgment||s.mbtiMoneyContext?.keyJudgment||s.nativeMbtiRoleFamily?.keyJudgment||s.careerWorkstyleProjection?.keyJudgment||s.keyJudgment||'').trim();
   const questionOwner=s.id==='decision'||
    (buyerChoice?.decisionChapterId===null&&
     (buyerChoice?.related?.chapterId===s.id||
@@ -1623,7 +1662,7 @@ function build(report){
    esc(report.meta.readerDecision.trim())+'</p><small>직접 적어 주신 고민입니다. 사주로 알아낸 내용은 아닙니다.</small></div>':'';
   const paragraphs=s.body.map((text,i)=>{
    const recap=freeMonthRecap(s,i),repeat=annualRepeatNote(report,s.id,s.bodyTopics?.[i]);
-   const projection=s.genericFinalTopic?.index===i?s.genericFinalTopic:s.genericFollowthrough?.index===i?s.genericFollowthrough:s.genericCore?{text:s.genericCore.body[i],label:s.genericCore.bodyLabels[i]}:s.careerDecadeProjection?.index===i?s.careerDecadeProjection:s.careerWorkstyleProjection?.index===i?s.careerWorkstyleProjection:s.annualProjection?.index===i?s.annualProjection:s.mbtiMoneyContext?.projection?.index===i?s.mbtiMoneyContext.projection:s.natalClashProjection?.index===i?s.natalClashProjection:s.relationshipExpressionProjection?.index===i?s.relationshipExpressionProjection:s.mbtiProjections.find(p=>p.index===i);
+   const projection=s.genericFinalTopic?.index===i?s.genericFinalTopic:s.genericFollowthrough?.index===i?s.genericFollowthrough:s.genericCore?{text:s.genericCore.body[i],label:s.genericCore.bodyLabels[i]}:s.careerDecadeProjection?.index===i?s.careerDecadeProjection:s.careerWorkstyleProjection?.index===i?s.careerWorkstyleProjection:s.annualProjection?.index===i?s.annualProjection:s.mbtiMoneyContext?.projection?.index===i?s.mbtiMoneyContext.projection:s.nativeMbtiRoleFamily?.index===i?s.nativeMbtiRoleFamily:s.natalClashProjection?.index===i?s.natalClashProjection:s.relationshipExpressionProjection?.index===i?s.relationshipExpressionProjection:s.mbtiProjections.find(p=>p.index===i);
    return '<section class="topic'+(recap?' free-month-recap':'')+'" id="part-'+s.position+'-topic-'+(i+1)+'">'+
     (recap?'<div class="recap-notice">기존 무료 설계의 출생월 설명 · 별도 유료 가치로 보지 않음</div>':'')+
     (s.annualContinuation?.index===i?annualContinuationHtml(s.annualContinuation,true,repeat):
@@ -1685,5 +1724,5 @@ function save(report){
  anchor.click();
  setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
-root.REPORT_READER_EXPORT={build,save,careerDecadeProjection,careerWorkstyleProjection,answeredWorkCoreProjection,balancedRecapProjection,balancedRecapHtml,annualContinuationProjection,moneyQuestionFlowProjection,annualContinuationHtml,moneyQuestionFlowHtml,valueDisclosureText,verifiedScopeDisclosureHtml,annualRepeatNote,coreReaderProjection,annualDayReaderProjection,mbtiReaderProjections,readerParagraphHtml,verifiedTopicHeadingHtml,verifiedChapterSubtitle,verifiedConditionalRecapLabels,genericLearningScopeProjection,genericLearningCoreProjection,genericLearningFollowthrough,genericLearningFinalReader,mbtiMoneyContextProjection,natalClashReaderProjection,relationshipExpressionFamilyProjection,unlinkedQuestionNoticeHtml};
+root.REPORT_READER_EXPORT={build,save,careerDecadeProjection,careerWorkstyleProjection,answeredWorkCoreProjection,balancedRecapProjection,balancedRecapHtml,annualContinuationProjection,moneyQuestionFlowProjection,annualContinuationHtml,moneyQuestionFlowHtml,valueDisclosureText,verifiedScopeDisclosureHtml,annualRepeatNote,coreReaderProjection,annualDayReaderProjection,mbtiReaderProjections,readerParagraphHtml,verifiedTopicHeadingHtml,verifiedChapterSubtitle,verifiedConditionalRecapLabels,genericLearningScopeProjection,genericLearningCoreProjection,genericLearningFollowthrough,genericLearningFinalReader,mbtiMoneyContextProjection,natalClashReaderProjection,relationshipExpressionFamilyProjection,nativeMbtiRoleFamilyProjection,unlinkedQuestionNoticeHtml};
 })(window);
