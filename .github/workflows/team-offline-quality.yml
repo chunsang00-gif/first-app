@@ -138,6 +138,20 @@ jobs:
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-mbti-difference-omission-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-mbti-difference-decoder-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-mbti-difference-server-tests.js
+  isolated-node-3:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Install pinned test dependencies
+        run: npm install --no-save --ignore-scripts --no-audit --no-fund --no-package-lock playwright@1.65.2
+      - name: Isolated factual comparison preview
+        run: |
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-fixed-checkpoint-guard-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-career-header-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-mbti-header-view-tests.js
@@ -239,16 +253,17 @@ jobs:
   isolated-preview:
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    needs: [isolated-node-1, isolated-node-2, isolated-browser]
+    needs: [isolated-node-1, isolated-node-2, isolated-node-3, isolated-browser]
     if: ${{ always() }}
     steps:
       - name: Require every isolated preview shard to succeed
         env:
           SHARD_1: ${{ needs.isolated-node-1.result }}
           SHARD_2: ${{ needs.isolated-node-2.result }}
-          SHARD_3: ${{ needs.isolated-browser.result }}
+          SHARD_3: ${{ needs.isolated-node-3.result }}
+          SHARD_4: ${{ needs.isolated-browser.result }}
         run: |
-          for result in "$SHARD_1" "$SHARD_2" "$SHARD_3"; do
+          for result in "$SHARD_1" "$SHARD_2" "$SHARD_3" "$SHARD_4"; do
             if [[ "$result" != success ]]; then
               echo "An isolated preview shard did not succeed."
               exit 1
