@@ -530,7 +530,20 @@ reportContract.generate(a.calculationInput,prompt=>enqueueModel(async()=>{
  if(!localMock&&(!paymentLedger||
    !/^[a-f0-9]{64}$/.test(req.headers?.['x-report-access-token']||'')))
   return json(res,403,{status:'blocked',code:'PURCHASE_VERIFICATION_REQUIRED'});
- cleanupJobs();const id=new URL(req.url,'http://localhost').searchParams.get('id'),job=JOBS.get(id)||reportStore.load(id);
+ cleanupJobs();const id=new URL(req.url,'http://localhost').searchParams.get('id');
+ // Preserve the explicit local QA path, but paid owner retrieval must use
+ // the same non-following persisted-entry read as checkout owner status.
+ // Unsafe/corrupt entries cannot establish ownership; only a true absence
+ // retains the historical 404 recovery. In-memory jobs are unchanged.
+ let job=JOBS.get(id);
+ if(!job){
+  if(localMock)job=reportStore.load(id);
+  else{
+   if(!/^[a-f0-9-]{36}$/.test(id||''))return json(res,404,{status:'missing'});
+   try{job=reportStore.loadForOwnerStatus(id)}
+   catch{return json(res,403,{status:'blocked',code:'PURCHASE_VERIFICATION_REQUIRED'})}
+  }
+ }
 if(!job)return json(res,404,{status:'missing'});
 if(!localMock){
  // Previously paid reports remain recoverable even if new sales are closed.
