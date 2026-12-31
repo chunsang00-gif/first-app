@@ -39,6 +39,7 @@ function section(s,hasMbti,report,choiceLinks,gate,genericFinal){
  const readerProjected=projected!==s;s=projected;
  const topicParagraph=(text,index)=>{
   const projection=genericFinal?.topics?.[s.id]?.index===index?genericFinal.topics[s.id]:genericFollowthrough?.index===index?genericFollowthrough:genericCore?{text:genericCore.body[index],label:genericCore.bodyLabels[index]}:nativeHourRoleFamily?.index===index?nativeHourRoleFamily:nativeHourRoleFamily?.freeRecap?.index===index?nativeHourRoleFamily.freeRecap:careerDecade?.index===index?careerDecade:careerWorkstyle?.index===index?careerWorkstyle:annualProjection?.index===index?annualProjection:annualRepeatFamily?.index===index?annualRepeatFamily:mbtiMoneyContext?.projection?.index===index?mbtiMoneyContext.projection:nativeMbtiRoleFamily?.index===index?nativeMbtiRoleFamily:natalClash?.index===index?natalClash:expressionFamily?.index===index?expressionFamily:mbtiProjections.find(p=>p.index===index);
+  if(projection?.formatOnly&&!readerProjected)return (window.REPORT_READER_EXPORT?.verifiedTopicHeadingHtml?.(s,index,report,gate)||'')+paragraph(projection.text);
   return projection?window.REPORT_READER_EXPORT.readerParagraphHtml(projection.text,projection.label,true):readerProjected?window.REPORT_READER_EXPORT.readerParagraphHtml(text,s.bodyLabels[index],true):
    (window.REPORT_READER_EXPORT?.verifiedTopicHeadingHtml?.(s,index,report,gate)||'')+paragraph(text);
  };

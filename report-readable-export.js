@@ -1889,7 +1889,11 @@ function verifiedReaderFlowGate(report,gate){
   gate.customerSaleApproved===false&&report?.meta?.deliveryContract?.kind==='verified-adaptive-delivery-v1'&&report.meta.deliveryContract.saleApproved===false;
 }
 function careerDecadeProjection(section,report,gate){
- return verifiedReaderFlowGate(report,gate)?root.REPORT_NATIVE_CAREER_DECADE_VIEW?.project(section,report)||null:null;
+ if(!verifiedReaderFlowGate(report,gate))return null;
+ const view=root.REPORT_NATIVE_CAREER_DECADE_VIEW;
+ const reviewed=view?.project(section,report);
+ if(reviewed)return reviewed;
+ return root.REPORT_VALIDATOR?.validate&&verifiedReaderFlowGate(report,root.REPORT_VALIDATOR.validate(report))?view?.localizeVerifiedPeriod?.(section,report)||null:null;
 }
 function annualContinuationProjection(section,report,gate){
  return verifiedReaderFlowGate(report,gate)?root.REPORT_NATIVE_ANNUAL_CONTINUATION_VIEW?.project(section,report)||null:null;
@@ -2041,8 +2045,8 @@ function build(report){
     (recap?'<div class="recap-notice">기존 무료 설계의 출생월 설명 · 별도 유료 가치로 보지 않음</div>':'')+
     (s.annualContinuation?.index===i?annualContinuationHtml(s.annualContinuation,true,repeat):
       (repeat?'<small class="annual-repeat-note">'+esc(repeat)+'</small>':'')+
-      (s.readerProjected||projection?'':verifiedTopicHeadingHtml(s,i,report,headingGate))+
-      readerParagraphHtml(projection?projection.text:text,projection?projection.label:s.bodyLabels?.[i],s.readerProjected||!!projection))+'</section>';
+      (s.readerProjected||projection&&!projection.formatOnly?'':verifiedTopicHeadingHtml(s,i,report,headingGate))+
+      readerParagraphHtml(projection?projection.text:text,projection?projection.label:s.bodyLabels?.[i],s.readerProjected||!!projection&&!projection.formatOnly))+'</section>';
   }).join('');
   return '<article id="part-'+s.position+'"><h2>'+esc(chapterLabel(s.id))+'</h2>'+
    (s.readerProjected?'<h3>'+esc(s.title)+'</h3>':s.chapterSubtitle)+

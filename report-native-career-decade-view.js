@@ -33,7 +33,51 @@
    return Object.freeze({index,label:row.career.bodyLabels[index],text:row.text,additionalPaidTopic:false,saleApproved:false});
   }catch{return null;}
  }
- const api=Object.freeze({project});
+ // Reader-only formatting of a complete minute-precision KST period.
+ // This does not rederive or certify a fortune row: it displays the
+ // exact same retained interval, only when the canonical body and evidence
+ // agree and the current delivery contract owns the change topic.
+ function localizeVerifiedPeriod(section,report){
+  try{
+   const meta=data(report,'meta'),sections=data(report,'sections'),receipt=data(meta,'deliveryContract'),v=data(receipt,'valueDisclosure'),year=data(meta,'targetYear');
+   if(data(section,'id')!=='career'||year!==2027||!Array.isArray(sections)||
+      sections.filter(s=>data(s,'id')==='career').length!==1||sections.find(s=>data(s,'id')==='career')!==section||
+      data(receipt,'kind')!=='verified-adaptive-delivery-v1'||data(receipt,'mode')!=='adaptive-v1'||data(receipt,'saleApproved')!==false||
+      data(v,'kind')!=='report-value-disclosure-v2'||data(v,'scope')!=='delivered'||data(v,'independentPaidValueApproved')!==false)return null;
+   const chapters=data(receipt,'chapters'),topics=data(section,'bodyTopics');
+   if(!Array.isArray(chapters)||chapters.length!==sections.length||data(receipt,'actualChapterCount')!==sections.length||
+      chapters.some((r,i)=>data(r,'id')!==data(sections[i],'id')||!exact(data(r,'deliveredTopicIds'),data(sections[i],'bodyTopics')))||
+      !sections.every(s=>Array.isArray(data(s,'bodyTopics')))||data(receipt,'actualTopicCount')!==sections.reduce((n,s)=>n+data(s,'bodyTopics').length,0)||
+      data(v,'topicCount')!==data(receipt,'actualTopicCount')||!Array.isArray(topics)||topics.filter(t=>t==='change').length!==1)return null;
+   const chapter=chapters.find(c=>data(c,'id')==='career'),allowed=data(chapter,'allowedTopicIds'),index=topics.indexOf('change');
+   if(!Array.isArray(allowed)||!allowed.includes('change')||!['body','bodyLabels','evidence'].every(k=>Array.isArray(data(section,k))&&data(section,k).length===topics.length))return null;
+   const text=data(section,'body')[index],label=data(section,'bodyLabels')[index],evidence=data(section,'evidence')[index];
+   if(typeof text!=='string'||typeof label!=='string'||!label.trim()||typeof evidence!=='string'||
+     !/^change: fortune\.activeDecade; natal\.(?:year|month|day|hour)\.(?:stem|hidden\.[甲乙丙丁戊己庚辛壬癸]) \([^)]*\) \/ 해석: /.test(evidence))return null;
+   const datePattern='(\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2})';
+   const pattern=new RegExp('해당 10년 주기\\('+datePattern+'부터 '+datePattern+' 직전까지\\)는 '+year+'년을 포함하는 기간으로, 사주에서 한 해의 시작으로 보는 입춘부터 다음 입춘 직전까지가 모두 들어갑니다\\.','g');
+   const matches=[...text.matchAll(pattern)];
+   if(matches.length!==1)return null;
+   const [,start,end]=matches[0],period=start+'부터 '+end+' 직전까지';
+   if(text.split(period).length!==2||evidence.split(period).length!==2||
+      !evidence.includes(period+'의 대운 (해당 연도 입춘부터 다음 입춘 직전까지 포함)')||
+      /\d{4}-\d{2}-\d{2}/.test(text.replace(period,'')))return null;
+   const parse=s=>{
+    const m=/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})$/.exec(s);
+    if(!m)return null;
+    const [y,mo,d,h,mi]=m.slice(1).map(Number);
+    if(y<1900||y>2100||mo<1||mo>12||d<1||d>31||h>23||mi>59)return null;
+    const dt=new Date(Date.UTC(y,mo-1,d,h,mi));
+    if(dt.getUTCFullYear()!==y||dt.getUTCMonth()+1!==mo||dt.getUTCDate()!==d||dt.getUTCHours()!==h||dt.getUTCMinutes()!==mi)return null;
+    return {y,mo,d,h,mi};
+   };
+   const a=parse(start),b=parse(end);
+   if(!a||!b||b.y-a.y!==10||a.y>=year||b.y<=year||['mo','d','h','mi'].some(k=>a[k]!==b[k]))return null;
+   const ko=d=>d.y+'년 '+d.mo+'월 '+d.d+'일 '+(d.h<12?'오전 ':'오후 ')+(d.h%12||12)+'시 '+d.mi+'분';
+   return Object.freeze({index,label,text:text.replace(period,ko(a)+'부터 '+ko(b)+' 직전까지'),formatOnly:true,additionalPaidTopic:false,saleApproved:false});
+  }catch{return null;}
+ }
+ const api=Object.freeze({project,localizeVerifiedPeriod});
  if(typeof module==='object'&&module.exports)module.exports=api;
  else root.REPORT_NATIVE_CAREER_DECADE_VIEW=api;
 })(typeof window==='object'?window:globalThis);
