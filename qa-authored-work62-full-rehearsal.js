@@ -74,7 +74,8 @@ function responseFor(p,s,summaryVariant){
  }
  return response;
 }
-async function rehearse(summaryVariant='authored'){
+async function rehearse(summaryVariant='authored',_legacyReverse=false,readerQuestion=INPUT.readerDecision){
+ const input=readerQuestion===INPUT.readerDecision?INPUT:Object.freeze({...INPUT,readerDecision:readerQuestion});
  assert.equal(process.env.NODE_ENV,'test');
  assert.notEqual(process.env.RENDER,'true');
  for(const key of ['OPENAI_API_KEY','REPORT_MODEL','REPORT_MODEL_KEY','REPORT_MODEL_URL'])
@@ -87,8 +88,8 @@ async function rehearse(summaryVariant='authored'){
    assert.equal(u,'https://api.openai.com/v1/responses');
    const q=JSON.parse(o.body),p=JSON.parse(q.input[1].content),s=q.text.format.schema;
    calls++;assert(calls<=8,'Unexpected extra provider attempt in exact fixture');
-   requests.push({stage:p.stage,chapters:Object.keys(p.task.chapters||{}),buyerQuestionInWire:o.body.includes(INPUT.readerDecision),
-    buyerQuestionChapters:Object.entries(p.task.chapters||{}).filter(([,c])=>JSON.stringify(c).includes(INPUT.readerDecision)).map(([id])=>id),
+   requests.push({stage:p.stage,chapters:Object.keys(p.task.chapters||{}),buyerQuestionInWire:o.body.includes(input.readerDecision),
+    buyerQuestionChapters:Object.entries(p.task.chapters||{}).filter(([,c])=>JSON.stringify(c).includes(input.readerDecision)).map(([id])=>id),
     ...(p.task.chapters?.money?{riskProof:p.task.chapters.money.topics.risk.sourceOwnedWealthClash??null,riskLock:p.task.chapters.money.topics.risk.sourceOwnedNativeStorageRiskReader??p.task.chapters.money.topics.risk.sourceOwnedStorageWealthReader??null,
      priorRiskLock:p.task.chapters.money.topics.risk.sourceOwnedStorageWealthReader??null,nativeSpending:p.task.chapters.money.topics.spending.sourceOwnedNativeNonbuyerSpendingReader??null,
      nativeMoneyRequest:structuredClone(moneyPrompt),
@@ -99,7 +100,7 @@ async function rehearse(summaryVariant='authored'){
    return {ok:true,json:async()=>({output_text:JSON.stringify(response)})};
   };
   let result;
-  try{result=await generate(INPUT,(q,...args)=>{if(q.stage==='body'&&q.requestedSections.includes('money'))moneyPrompt=structuredClone(q);return callOpenAI(q,...args);},()=>{},b=>checkpoints.push(structuredClone(b)),[],{
+  try{result=await generate(input,(q,...args)=>{if(q.stage==='body'&&q.requestedSections.includes('money'))moneyPrompt=structuredClone(q);return callOpenAI(q,...args);},()=>{},b=>checkpoints.push(structuredClone(b)),[],{
    paidWholeNatalContext:true,enforceBuyerRoute:true});}
   catch(err){
    if(summaryVariant!=='omit-growth')throw err;
@@ -108,7 +109,7 @@ async function rehearse(summaryVariant='authored'){
   }
   assert.equal(calls,7);assert.equal(checkpoints.length,6);
   assert(authoredSummary);
-  return {kind:'hand-authored-offline-normal-pipeline-rehearsal',fixture:INPUT,summaryVariant,
+  return {kind:'hand-authored-offline-normal-pipeline-rehearsal',fixture:input,summaryVariant,
    mockedProviderAttempts:calls,actualModelCalls:0,merchantCalls:0,requests,checkpoints,authoredSummary,result,
    providerGenerated:false,saleApproved:false};
  }finally{
@@ -123,4 +124,4 @@ async function historical(summaryVariant='authored',reverse=false){
  const summary=require('./report-paid-native-buyer-synthesis'),qualify=summary.qualify;summary.qualify=()=>false;
  try{return await rehearse(summaryVariant,reverse);}finally{summary.qualify=qualify;}
 }
-module.exports={rehearse:historical,INPUT};
+module.exports={rehearse:historical,INPUT,rehearseReversed:()=>rehearse('authored',false,'새로운 기술을 배울지 기존 일을 유지할지 고민입니다.')};

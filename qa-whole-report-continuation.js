@@ -31,7 +31,15 @@ async function inspect(){
  const nativeFetch=global.fetch;
  try{
   Object.assign(process.env,{OPENAI_API_KEY:'OFFLINE_FAKE_KEY',REPORT_MODEL:model});
-  assert.equal(require('./report-paid-core-precharge-value').inspect(INPUT).eligible,true);
+  // The first-chapter source remains useful for a historical offline
+  // transport/checkpoint diagnostic, but the actual paid buyer path must
+  // not reserve or generate when its specific work question is unsupported.
+  const route=require('./report-paid-core-precharge-value').inspect(INPUT);
+  assert.equal(route.eligible,false);
+  assert.equal(route.reason,'buyer-work-skill-comparison-route-unavailable');
+  let blockedCallbacks=0;
+  const blocked=await contract.generate(INPUT,()=>{blockedCallbacks++;throw Error('unexpected customer callback')},()=>{},()=>{},[],{paidWholeNatalContext:true,enforceBuyerRoute:true});
+  assert.equal(blocked.status,'blocked');assert.equal(blockedCallbacks,0);
   const {prompt:original}=await capture(INPUT);
   assert(original,'selected input must reach the normal writer');
   const candidate=draft.build(original);
@@ -164,7 +172,7 @@ async function inspect(){
   const outputCeiling=rows.reduce((sum,row)=>sum+row.outputCeiling,synthesisTokens);
   return {body:rows,domain,synthesis:{outputCeiling:synthesisTokens},
    maxCalls:rows.length+1,outputCeiling,
-   verifiedFirstBatchAdvanced:true,rejectedFirstBatchStopped:true,resumedFirstBatchWithoutAnotherCall:true,
+   historicalDiagnosticOnly:true,actualCustomerRouteBlocked:true,verifiedFirstBatchAdvanced:true,rejectedFirstBatchStopped:true,resumedFirstBatchWithoutAnotherCall:true,
    modelNetworkCalls:0,realReportCompleted:false,saleApproved:false};
  }finally{
   global.fetch=nativeFetch;

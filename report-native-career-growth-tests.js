@@ -26,12 +26,32 @@ for(const birthDate of ['1962-04-10','1962-04-20'])for(const place of [{birthCou
  for(const v of [false,1,null]){A.throws(()=>W.compile({...q,[h.FLAG]:v}));neg++;}
  A(!h.qualify({...p,qaCoreReaderPreview:true}));A.throws(()=>W.compile({...q,qaCoreReaderPreview:true}));neg++;
 }
-for(const question of ['적금을 유지할지 대출을 상환할지 고민입니다.','새로운 기술을 배울지 기존 일을 유지할지 고민입니다.']){
+for(const question of ['적금을 유지할지 대출을 상환할지 고민입니다.']){
  const p=setup({...fix.INPUT,readerDecision:question},['career']);
  A(!h.qualify(p));A.throws(()=>W.compile({...p,[h.FLAG]:true}));neg++;
 }
 (async()=>{
- const qual=h.qualify;h.qualify=()=>false;let old;try{old=await fix.rehearse();}finally{h.qualify=qual;}const cur=await fix.rehearse();
+ // New generic route is proved by exact normal generation, not qualifier alone.
+ const reversed=await fix.rehearseReversed(),rr=reversed.result.report,revCareer=rr.sections.find(x=>x.id==='career');
+ A.equal(reversed.result.status,'ready');A.equal(reversed.actualModelCalls,0);A.equal(reversed.merchantCalls,0);
+ A.equal(rr.meta.readerDecision,'새로운 기술을 배울지 기존 일을 유지할지 고민입니다.');
+ A.equal(rr.meta.deliveryContract.actualChapterCount,7);A.equal(rr.meta.deliveryContract.actualTopicCount,13);
+ A.equal(rr.meta.deliveryContract.saleApproved,false);A.deepEqual(reversed.result.qa.errors,[]);
+ const revProof=reversed.requests.find(x=>x.growthLock).growthLock;
+ A.equal(revProof.requiredBuyerRoute,true);A.deepEqual(revProof.sourceRefs,['natal.hour.hidden.丁','natal.year.hidden.丙']);
+ A.deepEqual(R('report-source-ledger').usedPaths(revCareer,'growth'),revProof.sourceRefs);
+ A.equal(revCareer.body[revCareer.bodyTopics.indexOf('growth')],revProof.text);
+ A(rr.finalJudgment.body.join(' ').includes('기존 일을 유지할 경우'));
+ A(rr.finalJudgment.body.join(' ').includes('새로운 기술을 배울 경우'));
+ A(rr.finalJudgment.body.join(' ').includes('단정하지 않습니다.'));
+ // Synthetic archived output from exact published 92cf024 (local 7c30806),
+ // recorded through its normal mock transport with the legacy qualifier
+ // turned off. Do not bypass the current mandatory buyer-route precharge.
+ const old=require('./qa-native-career-growth-legacy-92cf.json'),cur=await fix.rehearse();
+ A.equal(old.mockedProviderAttempts,7);A.equal(old.actualModelCalls,0);A.equal(old.merchantCalls,0);
+ const prior=cur.requests.find(r=>r.priorGrowthLock).priorGrowthLock;
+ const archivedCareer=old.result.report.sections.find(s=>s.id==='career');
+ A.equal(archivedCareer.body[archivedCareer.bodyTopics.indexOf('growth')],prior.text);
  const O=structuredClone(old.result.report),C=structuredClone(cur.result.report),oc=O.sections.find(x=>x.id==='career'),cc=C.sections.find(x=>x.id==='career'),i=cc.bodyTopics.indexOf('growth');
  A.notEqual(cc.body[i],oc.body[i]);A.deepEqual(cc.evidence,oc.evidence);cc.body[i]=oc.body[i];
  A.deepEqual(O.finalJudgment.body,['기존 일을 유지할 경우에는 받은 설명과 실제 작업 기록을 함께 보세요. 같은 실수가 반복된다면 어디에서 막혔는지 찾는 데 도움이 됩니다. 새로운 기술을 배울 경우에는 시범을 따라 하는 것만으로 끝내지 마세요. 처음 보는 연습 문제도 왜 그렇게 푸는지 설명해 보고, 가르치는 사람에게 이해가 맞는지 확인받을 기회가 있는지 알아보세요. 이 풀이만으로 어느 선택이 나을지는 알 수 없습니다. 지금 일을 하면서 새 기술을 배우는 방법도 있습니다.']);A.equal(O.finalJudgment.closingQuestion,'실제로 어떤 업무를 하고 있고 어떤 기술을 새로 배우려는지, 배울 시간과 도움을 받을 수 있는지를 확인하면 두 선택을 더 구체적으로 비교할 수 있습니다.');

@@ -20,8 +20,9 @@ function runtime(enabled){
   if(!enabled&&f==='report-readable-export.js'){
    // Test-only historical presentation: remove exactly the added label
    // branch, leaving all existing source and body rendering unchanged.
-   const old="return matched?{strengths:'살려 볼 점',watchouts:'주의할 점',note:'실제 성격을 확인한 결과가 아니라, 풀이를 생활에 적용할 때 살펴볼 점입니다.'}:null;";
-   assert.equal(code.split(old).length,2);code=code.replace(old,'return null;');
+   const variants=['(matched||answeredWorkCoreProjection(report,gate))','(matched||answeredWorkCoreProjection(report,gate)||genericLearningScopeProjection(report,gate))'].map(pred=>"return "+pred+"?{strengths:'살려 볼 점',watchouts:'주의할 점',note:'실제 성격을 확인한 결과가 아니라, 풀이를 생활에 적용할 때 살펴볼 점입니다.'}:null;");
+   const matched=variants.filter(old=>code.includes(old));
+   assert.equal(matched.length,1);assert.equal(code.split(matched[0]).length,2);code=code.replace(matched[0],'return null;');
   }
   vm.runInNewContext(code,ctx,{filename:f});
  }
