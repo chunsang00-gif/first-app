@@ -19,6 +19,12 @@ const ordinaryExtensions=[
 ];
 const eq=require('node:util').isDeepStrictEqual;
 function inspect(prompt,payload,schema){
+ if('qaAnnualCareerPeerExceptionLocalV1' in Object(prompt)){
+  try{const H=require('./qa-annual-career-peer-action-local'),row=H.row(prompt),c=writer.compile(prompt),slot=schema.properties.chapters.properties.year_2027_career.properties.paragraphs.properties.action,p=slot.properties,b=p.basis.properties,exact=(x,v)=>eq(x?.enum,[v]);
+  if(!eq(payload,c)||!eq(c.task.chapters.year_2027_career.topics.action[H.KEY],row)||slot.type!=='object'||slot.anyOf||!exact(p.label,row.label)||!exact(p.text,row.text)||!eq(b.refs.items.enum,row.sourceRefs)||b.refs.minItems!==3||b.refs.maxItems!==3||!['interpretation','condition','limit'].every(k=>exact(b[k],row[k])))return ['qa-career-peer-local-schema-drift'];
+  }catch{return ['qa-career-peer-local-scope-unverified'];}
+ }
+
  if('qaAnnualRelationshipConditionsLocalV1' in prompt){
   try{const H=require('./qa-annual-relation-action-local'),row=H.row(prompt),c=writer.compile(prompt),slot=schema.properties.chapters.properties.year_2027_relationship.properties.paragraphs.properties.action,p=slot.properties,b=p.basis.properties,exact=(x,v)=>eq(x?.enum,[v]);
   if(!eq(payload,c)||!eq(c.task.chapters.year_2027_relationship.topics.action[H.KEY],row)||slot.type!=='object'||slot.anyOf||!exact(p.label,row.label)||!exact(p.text,row.text)||!eq(b.refs.items.enum,row.sourceRefs)||b.refs.minItems!==2||b.refs.maxItems!==2||!['interpretation','condition','limit'].every(k=>exact(b[k],row[k])))return ['qa-relation-annual-local-schema-drift'];

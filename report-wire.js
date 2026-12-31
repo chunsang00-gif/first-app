@@ -140,6 +140,7 @@ function coreReaderRoles(prompt){
 }
 const object=properties=>({type:'object',additionalProperties:false,required:Object.keys(properties),properties});
 function schemaFor(prompt,reportSchema){
+ prompt=require('./qa-annual-career-peer-action-local').prepare(prompt);
  prompt=require("./qa-annual-relation-action-local").prepare(prompt);
  prompt=require("./qa-annual-money-action-local").prepare(prompt);
  if(!Array.isArray(prompt?.requestedSections))return reportSchema;
@@ -218,6 +219,7 @@ function schemaFor(prompt,reportSchema){
  return object({chapters:object(chapters),finalJudgment:prompt.includeFinal?visible(reportSchema.properties.finalJudgment):{type:'null'},cover:prompt.includeCover?visible(reportSchema.properties.cover):{type:'null'}});
 }
 function decode(value,prompt){
+ prompt=require('./qa-annual-career-peer-action-local').prepare(prompt);
  prompt=require("./qa-annual-relation-action-local").prepare(prompt);
  prompt=require("./qa-annual-money-action-local").prepare(prompt);
  if(!Array.isArray(prompt?.requestedSections))return value;
