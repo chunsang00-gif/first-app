@@ -53,10 +53,26 @@ const close=contract.preSynthesisDuplicateErrors(nearPair);
 assert(close.some(x=>x.includes('high lexical topic overlap')),
  'prior stored prose and close paraphrase must be rejected before paid synthesis');
 const code=fs.readFileSync(path.join(__dirname,'report-server-contract.js'),'utf8');
-const resume=code.indexOf('QA resume repeated substantive paid content');
-const fresh=code.indexOf('const substantiveDuplicates=earlySubstantiveDuplicateErrors([...priorSections,...result.sections])');
-const spending=code.indexOf('await onValidatedBatch({ids:ids.slice()');
-assert(resume>0&&fresh>resume&&spending>fresh,
- 'the strict check must be used for both resumed and fresh batches BEFORE announcing/purchasing subsequent batches');
+// The fresh path now names the exact ordinary checkpoint so that the
+// isolated marked mock may validate it before the callback. Verify the
+// actual guard invocation/order, not the old inline object spelling.
+const restored=code.indexOf('const restored=[]');
+const resumeCheck=code.indexOf('if(earlySubstantiveDuplicateErrors([...priorSections,...verified.sections]).length)',restored);
+const resumeReject=code.indexOf("throw Error('QA resume repeated substantive paid content')",resumeCheck);
+const resumeAccepted=code.indexOf('restored.push(verified)',resumeReject);
+const readerGuard=code.indexOf('const assertBatchReaderQuality=(result,ids)=>',resumeAccepted);
+const freshCheck=code.indexOf('const substantiveDuplicates=earlySubstantiveDuplicateErrors([...priorSections,...result.sections])',readerGuard);
+const freshReject=code.indexOf("throw Error('AI report service returned a copied substantive sentence')",freshCheck);
+const mapper=code.indexOf('const drafts=[...restored,...await mapLimited(groups.slice(restored.length),async ids=>',freshReject);
+const model=code.indexOf('const modelResult=await callModel(bodyRequest)',mapper);
+const freshGuardCall=code.indexOf('assertBatchReaderQuality(result,ids);',model);
+const retained=code.indexOf('priorSections.push(...result.sections.map(',freshGuardCall);
+const checkpoint=code.indexOf('const checkpoint={ids:ids.slice(),sections:result.sections,completedSections:priorSections.length,...(batchNativeHold?{nativeReaderAdaptation:batchNativeHold}:{})};',retained);
+const markedAccept=code.indexOf('if(offlineState)offlineReflection.accept(offlineState,checkpoint);',checkpoint);
+const spending=code.indexOf('await onValidatedBatch(checkpoint);',markedAccept);
+const progress=code.indexOf("onProgress({stage:'body',completed:done+=ids.length,total:plannedIds.length});return result;",spending);
+assert([restored,resumeCheck,resumeReject,resumeAccepted,readerGuard,freshCheck,freshReject,mapper,model,freshGuardCall,retained,checkpoint,markedAccept,spending,progress]
+ .every((pos,i,all)=>pos>=0&&(i===0||pos>all[i-1])),
+ 'the strict check must reject resumed and fresh duplicate content BEFORE accepting checkpoint, announcing progress or purchasing subsequent batches');
 assert.equal(typeof contract.generate,'function');
 console.log('PASS paid report novelty timing: repeated substantive sentences fail across chapters and within one chapter, including resume; close paraphrases checked pre-synthesis, provider calls=0');
