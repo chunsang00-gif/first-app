@@ -92,6 +92,11 @@ const previousV16='ce0414b3482ded74d07abce1518b7527ff0f0b6e22830571cfc7248a1bb3d
 const previousV16KST='151eb7a16c9634279d486a1cf6544759524e45c531ec33c65f60c3b87bc44bd2';
 assert.throws(()=>identity.resumeBatches({loadCheckpoint:()=>({identity:previousV16,batches:[]})},'previous-v16',input,env),/contract changed/);
 assert.throws(()=>identity.resumeBatches({loadCheckpoint:()=>({identity:previousV16KST,batches:[]})},'previous-v16-kst',{...input,birthCountry:'KR',birthplace:'서울'},env),/contract changed/);
+// Exact previous v17 signatures of published d6f9d9c, both calculation clocks.
+const previousV17='2888d79c11a25c22c890ae81368267225f456fa73c95618a50c7e27b78675135';
+const previousV17KST='afdf952b05f68dc4b7d2d711dbb7804d8c23aa916f6a8c57fd2ba54e0744174e';
+assert.throws(()=>identity.resumeBatches({loadCheckpoint:()=>({identity:previousV17,batches:[]})},'previous-v17',input,env),/contract changed/);
+assert.throws(()=>identity.resumeBatches({loadCheckpoint:()=>({identity:previousV17KST,batches:[]})},'previous-v17-kst',{...input,birthCountry:'KR',birthplace:'서울'},env),/contract changed/);
 const batches=[{ids:['money','career'],sections:[]}];
 const resumed=identity.resumeBatches({loadCheckpoint:()=>({identity:actual,batches})},'current',input,env);
 assert.deepEqual(resumed,batches);assert.notEqual(resumed,batches);

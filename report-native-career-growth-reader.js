@@ -8,10 +8,6 @@ const TEXT=[
  '새로운 기술을 배울 경우 시범을 보고 직접 연습할 기회가 있는지 알아보세요. 처음 보는 예제도 직접 풀어 보고, 왜 그렇게 풀었는지 설명한 뒤 가르쳐 준 사람에게 이해한 내용이 맞는지 확인받을 수 있다면 더 구체적으로 비교할 수 있습니다. 설명을 들었다고 혼자서도 할 수 있는 것은 아니고, 혼자 이해했다고 제대로 배웠는지까지 알 수 있는 것도 아닙니다.',
  '이 사주 풀이만으로 업무 능력이나 앞으로의 학습 성과, 자격 취득·취업 여부를 알 수는 없습니다.'
 ].join('\n\n');
-const NEW_PAIRS=Object.freeze([
- ['natal.month.hidden.丙','natal.day.hidden.丁'],
- ['natal.year.hidden.辛','natal.day.hidden.庚']
-]);
 const NEW_TEXT=[
  '전통 사주에서는 설명이나 도움을 받아 배우는 일과 낯선 자료를 스스로 이해하는 일을 구별합니다. 어느 쪽이 더 강하다고 보지는 않습니다.',
  '기존 일을 유지한다면 지금 하는 일 가운데 설명을 들으면 해결할 수 있는 부분과, 혼자 판단하기 어려운 부분을 나눠 보세요. 모르는 것을 누구에게 물어볼 수 있는지, 받은 설명을 다음 작업에 적용할 수 있는지도 살펴볼 수 있습니다.',
@@ -27,11 +23,29 @@ function additionalProof(actual,t,source){
  if(!acceptedQuestion(q))return null;
  const p=R('report-analysis-guidance').preflight(actual).career,plan=p.topicTasks.growth,rows=R('report-fact-bindings').build(actual),bridge=R('report-paid-interpretive-bridge');
  const rebuilt=bridge.build({chapterId:'career',topicId:'growth',topic:{...plan,citableFacts:plan.allowedSourceRefs.map(ref=>rows.find(r=>r.id===ref)).filter(Boolean)},packet:actual});
- if(!rebuilt||!NEW_PAIRS.some(refs=>eq(refs,rebuilt.sourceRoles?.map(r=>r.ref))))return null;
- const refs=rebuilt.sourceRoles.map(r=>r.ref),roleRows=refs.map(ref=>rows.find(r=>r.id===ref)),route=t.buyerCurrentQuestion;
+ const roles=rebuilt?.sourceRoles;
+ // Semantic expansion is verified only under the civil Korean clock.
+ // Preserve the prior exact source contracts (not profile whitelists)
+ // on the legacy clock; introduce no new legacy-clock eligibility.
+ const kst=actual.calculationInput?.birthCountry==='KR'&&
+   actual.calculationPolicy?.solarTermClock==='Asia/Seoul'&&
+   actual.calculationPolicy?.birthplaceUsedForCalculation===true;
+ const previousExact=Array.isArray(roles)&&[
+  ['natal.month.hidden.丙','natal.day.hidden.丁'],
+  ['natal.year.hidden.辛','natal.day.hidden.庚']
+ ].some(refs=>eq(refs,roles.map(r=>r.ref)));
+ if(!kst&&!previousExact)return null;
+ if(!Array.isArray(roles)||roles.length!==2||!eq(roles.map(r=>r.tenGod),['정인','편인'])||
+    new Set(roles.map(r=>r.ref)).size!==2||!roles.every(r=>/^natal\.(year|month|day|hour)\.(?:stem|hidden\.[甲乙丙丁戊己庚辛壬癸])$/.test(r.ref))||
+    rebuilt.sourceElementRelation?.elementalDirection!=='same-element'||rebuilt.exactStemBridge!==null||
+    rebuilt.classicalMonthQuestion!==null||rebuilt.traditionalPriorityAssessed!==false||rebuilt.claimedRealWorldOutcome!==false)return null;
+ const refs=roles.map(r=>r.ref),roleRows=refs.map(ref=>rows.find(r=>r.id===ref)),route=t.buyerCurrentQuestion;
  if(!eq(rebuilt,t.sourceOwnedInterpretiveThesis)||!eq(roleRows.map(r=>r.tenGod),['정인','편인'])||rebuilt.sourceElementRelation?.elementalDirection!=='same-element'||rebuilt.sourceElementRelation.relativeStrength!=='not-assessed'||rebuilt.sourceElementRelation.realizedEffect!==false||rebuilt.sourceElementRelation.predictedIncomeOrBehavior!==false||rebuilt.classicalMonthQuestion!==null||rebuilt.exactStemBridge!==null||rebuilt.traditionalPriorityAssessed!==false||rebuilt.claimedRealWorldOutcome!==false||!eq(bridge.exactElementRelation(...roleRows),rebuilt.sourceElementRelation)||!roleRows.every(r=>eq(r,source[r.id])&&t.allowedSourceRefs.includes(r.id)&&t.citableFacts.some(x=>x.id===r.id&&['stem','tenGod','position','layer','traditionalMeaning'].every(k=>x[k]===r[k])))||route?.kind!=='buyer-current-question-grounded-domain-v1'||route.question!==q||route.chapterId!=='career'||route.topicId!=='growth'||!eq(route.sourceRefs,refs)||route.verifiedRoleMode!=='two-verified-traditional-roles'||route.customerInputAsNatalProof!==false||route.observedCustomerOutcome!==false||route.extraPaidTopic!==false||route.roleOrPriorityInferred!==false)throw Error('NATIVE_ADDITIONAL_GROWTH_SOURCE_DRIFT');
  const work=p.topicTasks.workstyle,prior=bridge.build({chapterId:'career',topicId:'workstyle',topic:{...work,citableFacts:work.allowedSourceRefs.map(ref=>rows.find(r=>r.id===ref)).filter(Boolean)},packet:actual});
  if(refs.every(ref=>prior?.careerWorkstyleCondition?.sourceRefs?.includes(ref)))return null;
+ const month=R('report-chart-contrast').build(actual)?.monthTenGodContext;
+ if(!previousExact&&refs.every(ref=>[month?.monthStem?.sourceId,month?.monthMainHidden?.sourceId].includes(ref)))return null;
+ if(!previousExact&&R('report-product-coverage').alreadyPublicDomainReadings(actual,{includeSourceRefs:true}).some(reading=>refs.every(ref=>reading.sourceRefs.includes(ref))))return null;
  let text=NEW_TEXT;
  const context=R('report-buyer-decision-context').readerTask(actual.person.decisionContext);
  if(context){

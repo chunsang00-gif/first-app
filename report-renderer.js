@@ -109,7 +109,7 @@ function render(report,target){
 <div class="eyebrow">${hasMbti?'사주 × MBTI 분석 결과':'사주 분석 결과'}</div>
 <h1 class="hero-name">${esc(name||'당신')}<small>님</small></h1>
 <div class="hero-badges">${hasMbti?`<span class="mbti-badge">${esc(mbti)}</span>`:''}<span class="zodiac-badge">${window.CHARACTER_ASSETS.badge(report,input)}${esc(animal)}</span></div>
-<h2 class="hero-quote">${esc(cover.headline||integrated?.title||first?.title||integrated?.keyJudgment||'')}</h2><p class="hero-description">${esc(moneyFlow?.coverDescription||cover.description||integrated?.keyJudgment||first?.keyJudgment||'')}</p>
+<h2 class="hero-quote">${esc(cover.headline||integrated?.title||first?.title||integrated?.keyJudgment||'')}</h2><p class="hero-description">${esc(moneyFlow?.coverDescription||window.REPORT_READER_EXPORT?.genericLearningScopeProjection?.(report,gate)?.coverDescription||cover.description||integrated?.keyJudgment||first?.keyJudgment||'')}</p>
 ${deliveredTopics===null?'':`<p class="meta report-delivered-scope">실제로 작성된 분석: ${deliveredChapters}개 장 · 세부 풀이 ${deliveredTopics}개${alreadyFreeTopics?' · 그중 출생월 복습 '+alreadyFreeTopics+'개':''}</p>${scopeReader||`<p class="meta">위 숫자는 전체 풀이 항목 수입니다. 무료 풀이와 일부 내용이 겹치므로 모두 새로운 유료 해석이라는 뜻은 아닙니다.</p><p class="meta report-value-disclosure">${esc(disclosure)}</p>`}`}
 </div>
 <div class="hero-character" aria-label="사주 결과 캐릭터">${window.CHARACTER_ASSETS.hero(report,input)}</div>
