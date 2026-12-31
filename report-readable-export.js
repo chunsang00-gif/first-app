@@ -835,7 +835,8 @@ function nativeHourRoleFamilyProjection(section,report,gate){
   if(!verifiedReaderFlowGate(report,gate)||section?.id!=='saju_core'||report.sections.filter(s=>s.id==='saju_core').length!==1||report.sections.find(s=>s.id==='saju_core')!==section||
     !root.REPORT_VALIDATOR?.validate||!verifiedReaderFlowGate(report,root.REPORT_VALIDATOR.validate(report))||coreReaderProjection(section,report)!==section||genericLearningCoreProjection(section,report,gate))return null;
   const {chart,deliveryContract:c,readerDecision:q}=report.meta,v=c.valueDisclosure,links=root.REPORT_BUYER_QUESTION_LINKS,linked=links?.locateDelivered?.(report);
-  if(!legalDeliveredNatalPillars(chart)||!chart.hour||links?.chosenDomain?.(q)!=='money'||linked?.related?.chapterId!=='money'||linked?.related?.topicId!=='spending'||
+  if(!chart||typeof chart!=='object'||Array.isArray(chart)||Reflect.ownKeys(chart).length!==4||!['year','month','day','hour'].every(k=>Object.hasOwn(chart,k))||
+    !legalDeliveredNatalPillars(chart)||!chart.hour||links?.chosenDomain?.(q)!=='money'||linked?.related?.chapterId!=='money'||linked?.related?.topicId!=='spending'||
     c.mode!=='adaptive-v1'||c.catalogVersion!=='concise-v8'||c.actualChapterCount!==report.sections.length||!Array.isArray(c.chapters)||c.chapters.length!==report.sections.length||
     c.chapters.some((r,i)=>r.id!==report.sections[i].id||JSON.stringify(r.deliveredTopicIds)!==JSON.stringify(report.sections[i].bodyTopics))||c.actualTopicCount!==report.sections.reduce((n,s)=>n+s.bodyTopics.length,0)||
     v?.independentPaidValueApproved!==false||v.topicCount!==c.actualTopicCount||!v.knownPublicSourceOverlapTopicIds?.includes('saju_core.strength')||v.knownPublicSourceOverlapTopicIds.includes('saju_core.temperament')||
