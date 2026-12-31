@@ -90,7 +90,14 @@ function runtime(registry){
   let code=fs.readFileSync(base+file,'utf8');
   vm.runInNewContext(code,ctx,{filename:file});
  }
- const priorWindow={};const source=fs.readFileSync(base+'report-readable-export.js','utf8'),marker='reviewedWorkStressCore.find(x=>';assert.equal(source.split(marker).length,2);vm.runInNewContext(source.replace(marker,'reviewedWorkStressCore.filter(x=>!['+JSON.stringify(views['work62-full'].title)+','+JSON.stringify(views['stress86-full'].title)+'].includes(x.view.title)).find(x=>'),{window:priorWindow});
+ // Disable only the original forward exact-row projection in the historical
+ // comparison VM. The independently verified reverse-work helper now uses
+ // the same registry; it must not be replaced by this forward-only fixture.
+ const priorWindow={};const source=fs.readFileSync(base+'report-readable-export.js','utf8'),marker='reviewedWorkStressCore.find(x=>report.meta.targetYear===x.targetYear',reverseMarker='const row=reviewedWorkStressCore.find(x=>x.readerDecision===';
+ assert.equal(source.split(marker).length,2);assert.equal(source.split(reverseMarker).length,2);
+ const priorSource=source.replace(marker,'reviewedWorkStressCore.filter(x=>!['+JSON.stringify(views['work62-full'].title)+','+JSON.stringify(views['stress86-full'].title)+'].includes(x.view.title)).find(x=>report.meta.targetYear===x.targetYear');
+ assert.equal(priorSource.split(marker).length,1);assert.equal(priorSource.split(reverseMarker).length,2);
+ vm.runInNewContext(priorSource,{window:priorWindow});
  const prior=priorWindow.REPORT_READER_EXPORT;
  const reader=window.REPORT_READER_EXPORT,target={innerHTML:'',closest(){return null},querySelector(){return null},querySelectorAll(){return []}};
  function render(report){const snapshot=JSON.stringify(report),gate=window.REPORT_RENDERER.render(report,target);assert.equal(gate.pass,true,JSON.stringify(gate.errors));const exp=reader.build(report);assert.equal(JSON.stringify(report),snapshot);return [target.innerHTML,exp];}
