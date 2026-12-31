@@ -26,7 +26,19 @@ A(s.evidence[i].includes('전통 계산과 본인 기억을 분리하며 성격,
 const previous=structuredClone({sections:r.sections,cover:r.cover,finalJudgment:r.finalJudgment}),old=previous.sections.find(x=>x.id==='mbti_contradiction');for(const k of ['bodyTopics','bodyLabels','body','evidence'])old[k].splice(i,1);
 A.equal(f.priorSectionsCoverFinalSha256,'32c24ed7e4a312fa27c4430a41c7716eade6f6f671af03a7fb382227ae6cf495');A.equal(sha(JSON.stringify(previous)),f.priorSectionsCoverFinalSha256);
 const c=r.meta.deliveryContract,v=c.valueDisclosure;A.equal(c.actualChapterCount,7);A.equal(c.actualTopicCount,13);A.equal(c.evidenceEligibleTopicUpperBound,19);A.equal(c.saleApproved,false);A.equal(v.independentPaidValueApproved,false);A.equal(v.frameworkComparisonTopicCount,2);A.deepEqual(v.frameworkComparisonTopicIds,['mbti_contradiction.agreement','mbti_contradiction.difference']);A.deepEqual(v.selfReportedOnlyTopicIds,['mbti_contradiction.energy','mbti_contradiction.planning']);A.equal(v.knownPublicSourceOverlapTopicCount,4);A.deepEqual(c.plannedIds,r.sections.map(x=>x.id));A.deepEqual(c.chapters.map(x=>x.deliveredTopicIds),r.sections.map(x=>x.bodyTopics));
-const q=require('./report-quality-node').validate(r,packet);A(q.pass);A.deepEqual(q.errors,[]);A.deepEqual(q.warnings,[])
+// This fixture predates private same-run marked admission. Preserve its exact
+// historical raw bytes; never mint a v2 receipt or reuse it in marked QA.
+// Marked final quality evaluation must reject this historical replay. The
+// separate unmarked packet below audits only existing natal/free-copy content;
+// the historical reflection paragraph is checked explicitly above.
+A(!Object.hasOwn(c,'reflectionAdmission'));A(!Object.hasOwn(r.meta.versions,'reflectionAdmission'));
+const quality=require('./report-quality-node');
+A.throws(()=>quality.validate(r,packet),/OFFLINE_REFLECTION_SCOPE/);
+const {readerReflection:historicReflection,...historicUnmarkedInput}=f.input,unmarkedPacket=F.build(historicUnmarkedInput,2027);
+A.deepEqual(historicReflection,packet.calculationInput.readerReflection);
+const projected=structuredClone(packet);delete projected.calculationInput.readerReflection;delete projected.person.readerReflection;
+A.deepEqual(unmarkedPacket,projected);A(require('./report-calculation-integrity').verify(unmarkedPacket).pass);
+const q=quality.validate(r,unmarkedPacket);A(q.pass);A.deepEqual(q.errors,[]);A.deepEqual(q.warnings,[]);
 // Counterfactual metadata records an independently completed strict decoder experiment,
 // not a generated whole report. Recalculate both source charts and the precharge denial.
 A.deepEqual(f.counterfactual,{kind:'strict-compiler-decoder-only-not-full-generated-report',sourceProofSha256:'0c35fd807d0bcbbde3cbc7457ae9a05391f0afe2e01e3ca1827b1320887bfdad',birthDate:'2000-06-15',genders:['male','female'],chart:{year:'庚辰',month:'壬午',day:'甲辰',hour:'辛未'},monthVisibleRole:'편인',monthHiddenRequiredRole:'정관',monthHiddenRequiredRolePresent:false,markedAndUnmarkedDifference:null,agreementAndPlanningUnchanged:true,fullPrechargeEligible:false,fullPrechargeReason:'hour-role-already-in-other-natal-pillar-unreviewed-positional-meaning'});
@@ -39,4 +51,4 @@ for(const gate of [g,rendered]){A(gate.pass&&gate.structuralPass);A.equal(gate.s
 const link=win.REPORT_BUYER_QUESTION_LINKS.locateDelivered(r);A.equal(link.related.chapterId,'money');A.equal(link.related.topicId,'spending');
 for(const html of [live,saved]){A(html.includes(s.bodyLabels[i]));for(const text of [traditional,reported,limit])A(html.includes(text));A(html.includes('사주와 입력하신 MBTI를 비교한 항목 2개'));A(html.includes('별도의 유료 풀이로서의 가치와 검수 승인은 아직 확인되지 않았습니다.'));}
 A.equal(JSON.stringify(r),raw);A.equal(sha(JSON.stringify(r)),f.reportSha256);
-console.log(JSON.stringify({syntheticReportOnly:1,chapters:7,topics:13,refs:23,prior12Same:true,liveAndSaved:true,frameworkComparison:2,counterfactualRecalculated:2,qaErrors:0,qaWarnings:0,provider:0,merchant:0,officialCoverageExpansionApproved:false,saleApproved:false}));
+console.log(JSON.stringify({syntheticReportOnly:1,historicUnmarkedAudit:true,markedReplayRejected:true,authenticatedPaidReceipt:false,chapters:7,topics:13,refs:23,prior12Same:true,liveAndSaved:true,frameworkComparison:2,counterfactualRecalculated:2,qaErrors:0,qaWarnings:0,provider:0,merchant:0,officialCoverageExpansionApproved:false,saleApproved:false}));
