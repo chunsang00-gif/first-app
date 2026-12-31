@@ -270,6 +270,7 @@ function enforceAnnualEvidenceLimits(result,plans,packet){
 }
 async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{},resumeBatches=[],options={}){
  if([input,options].some(o=>o!=null&&'qaAnnualCareerPeerExceptionLocalV1' in Object(o)))throw Error('QA_CAREER_PEER_LOCAL_NOT_GENERATION_OPTION');
+ if([input,options].some(o=>o!=null&&'qaIntegratedSharedOutputLocalV1' in Object(o)))throw Error('QA_INTEGRATED_LOCAL_NOT_GENERATION_OPTION');
  return generateInternal(input,callModel,onProgress,onValidatedBatch,resumeBatches,options,null);
 }
 // Dedicated, non-HTTP QA entry: accepts only an injected raw response
@@ -435,6 +436,7 @@ async function generateInternal(input,callModel,onProgress,onValidatedBatch,resu
    readerQuestion:packet.person?.readerDecision,
    ...(options.paidWholeNatalContext===true?{mbti:packet.person?.mbti}:{})});
  if(ordinaryMbtiOmission)coverage.nativeMbtiDifferenceOmission=true;
+ if(moneyRun?.chapter==='integrated_judgment')Object.assign(coverage,moneyLocal.extendCoverageForEngine(moneyRun.state,moneyRun.token,coverage,packet));
  groups=coverage.groups;
  const plannedIds=coverage.plannedIds;
  if(!coverage.canGenerate)return {status:'blocked',packet,coverage,
@@ -447,6 +449,7 @@ async function generateInternal(input,callModel,onProgress,onValidatedBatch,resu
   if(!require('node:util').isDeepStrictEqual(packet,offlineState.plan.g1Packet)||!require('node:util').isDeepStrictEqual(plannedIds,offlineState.plan.coverage.plannedIds))throw Error('OFFLINE_LATE_PLAN_DRIFT');
   groups=offlineState.plan.groups;
  }
+ if(moneyRun?.chapter==='integrated_judgment')groups=moneyRun.state.groups;
 
 
  const noMbti=packet.person?.mbti==='모름';
@@ -1292,6 +1295,12 @@ async function generateAnnualMoneyOfflineQA(input,context,author,onBatch=()=>{})
  const cb=async q=>{H.registerRun(state,token,q);let c=W.compile(q);require('./report-instruction-audit').assertTransport(q,c);let s=W.schema(q,T.schemaFor(q,S)),errs=P.inspect(q,c,s);if(errs.length)throw Error('QA_MONEY_PREFLIGHT:'+errs.join(','));let raw=await author(c,s,H.row(q));return H.decodeRun(state,token,q,raw)};
  try{return await generateInternal(input,cb,()=>{},onBatch,[],{paidWholeNatalContext:true,enforceBuyerRoute:true},null,{state,token})}finally{H.closeRun(state)}
 }
+async function generateIntegratedInsightOfflineQA(input,context,author,onBatch=()=>{}){
+ const H=require('./qa-integrated-shared-output-local'),token=Symbol('integrated-insight-engine'),state=H.beginRun(input,context,token);
+ const W=require('./report-generation-request'),T=require('./report-wire'),P=require('./report-provider-preflight'),S=require('./report-schema.json');
+ const cb=async q=>{H.registerRun(state,token,q);let c=W.compile(q);require('./report-instruction-audit').assertTransport(q,c);let s=W.schema(q,T.schemaFor(q,S)),errs=P.inspect(q,c,s);if(errs.length)throw Error('QA_INTEGRATED_PREFLIGHT:'+errs.join(','));let raw=await author(c,s,H.row(q));return H.decodeRun(state,token,q,raw)};
+ try{return await generateInternal(input,cb,()=>{},onBatch,[],{paidWholeNatalContext:true,enforceBuyerRoute:true},null,{state,token,engine:H,chapter:"integrated_judgment"})}finally{H.closeRun(state)}
+}
 async function generateAnnualRelationshipOfflineQA(input,context,author,onBatch=()=>{}){
  const H=require('./qa-annual-relation-action-local'),token=Symbol('annual-relationship-engine'),state=H.beginRun(input,context,token);
  const W=require('./report-generation-request'),T=require('./report-wire'),P=require('./report-provider-preflight'),S=require('./report-schema.json');
@@ -1304,6 +1313,6 @@ async function generateAnnualCareerPeerOfflineQA(input,context,author,onBatch=()
  let calls=0;const cb=async q=>{if(++calls>7)throw Error('QA_CAREER_PEER_CALL_CAP');H.registerRun(state,token,q);let c=W.compile(q);require('./report-instruction-audit').assertTransport(q,c);let s=W.schema(q,T.schemaFor(q,S)),errs=P.inspect(q,c,s);if(errs.length)throw Error('QA_CAREER_PEER_PREFLIGHT:'+errs.join(','));let raw=await author(c,s,H.row(q));return H.decodeRun(state,token,q,raw)};
  try{const result=await generateInternal(input,cb,()=>{},onBatch,[],{paidWholeNatalContext:true,enforceBuyerRoute:true},null,{state,token,engine:H,chapter:'year_2027_career'});return {...result,developmentOnly:true,authenticatedPaidReceipt:false,independentPaidValueApproved:false,saleApproved:false,provider:0,merchant:0,mockCalls:calls};}finally{H.closeRun(state)}
 }
-module.exports={generateAnnualCareerPeerOfflineQA,generateAnnualRelationshipOfflineQA,generateAnnualMoneyOfflineQA,earlyPaidCoreChoiceProblems,earlyPaidCoreHourMeaningProblems,earlyPaidCoreMinimumValueProblems,earlyFreePreviewCopyProblems,earlyMbtiReaderProblems,findReusedEvidenceConclusions,enforceAnnualEvidenceLimits,narrativeMotifLedger,IDS,validateShape,buildPrompt,generate,generateMarkedReflectionForOfflineQA,findRepeatedTopicContent,findRecycledThemes,findParaphrasedTopicContent,findRepeatedAdvice,findRepeatedSubstantiveSentences,earlySubstantiveDuplicateErrors,preSynthesisDuplicateErrors};
+module.exports={generateIntegratedInsightOfflineQA,generateAnnualCareerPeerOfflineQA,generateAnnualRelationshipOfflineQA,generateAnnualMoneyOfflineQA,earlyPaidCoreChoiceProblems,earlyPaidCoreHourMeaningProblems,earlyPaidCoreMinimumValueProblems,earlyFreePreviewCopyProblems,earlyMbtiReaderProblems,findReusedEvidenceConclusions,enforceAnnualEvidenceLimits,narrativeMotifLedger,IDS,validateShape,buildPrompt,generate,generateMarkedReflectionForOfflineQA,findRepeatedTopicContent,findRecycledThemes,findParaphrasedTopicContent,findRepeatedAdvice,findRepeatedSubstantiveSentences,earlySubstantiveDuplicateErrors,preSynthesisDuplicateErrors};
 
 

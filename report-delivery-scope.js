@@ -12,6 +12,7 @@ const freeScope=require('./report-paid-free-recap-scope');
 // retain their original structural count contract.
 function deliveryBlueprint(packet,coverage,report){
  const career=require('./qa-annual-career-peer-action-local').coverageProof(coverage,packet,report);if(career)return career;
+ const integrated=require("./qa-integrated-shared-output-local").coverageProof(coverage,packet,report);if(integrated)return integrated;
  const relation=require("./qa-annual-relation-action-local").coverageProof(coverage,packet,report);if(relation)return relation;
  const money=require("./qa-annual-money-action-local").coverageProof(coverage,packet,report);if(money)return money;
  const marked=require('./report-native-mbti-reflection-offline').coverageProof(coverage,packet,report);if(marked)return marked;
@@ -143,7 +144,7 @@ function clientContract({report,packet,coverage,qa}={}){
   throw Error('DELIVERY_CONTRACT_ELIGIBLE_SCOPE_MISMATCH');
  const admission=require('./report-native-mbti-reflection-offline').admissionReceipt(coverage,packet,report);
  const career=!!require('./qa-annual-career-peer-action-local').coverageProof(coverage,packet,report);
- return {kind:career?'offline-annual-career-peer-exception-structural-v1':require('./qa-annual-relation-action-local').coverageProof(coverage,packet,report)?'offline-annual-relationship-conditions-structural-v1':require('./qa-annual-money-action-local').coverageProof(coverage,packet,report)?'offline-annual-money-shared-structural-v1':'verified-adaptive-delivery-v1',mode:'adaptive-v1',catalogVersion:outline.version,
+ return {kind:require('./qa-integrated-shared-output-local').coverageProof(coverage,packet,report)?'offline-integrated-shared-output-structural-v1':career?'offline-annual-career-peer-exception-structural-v1':require('./qa-annual-relation-action-local').coverageProof(coverage,packet,report)?'offline-annual-relationship-conditions-structural-v1':require('./qa-annual-money-action-local').coverageProof(coverage,packet,report)?'offline-annual-money-shared-structural-v1':'verified-adaptive-delivery-v1',mode:'adaptive-v1',catalogVersion:outline.version,
   plannedIds,chapters,evidenceEligibleTopicUpperBound:checked.evidenceEligibleTopicUpperBound,
   actualChapterCount:checked.actualDeliveredChapters,actualTopicCount:checked.actualDeliveredTopics,
   valueDisclosure:checked.valueDisclosure,saleApproved:false,...(career?{developmentOnly:true,authenticatedPaidReceipt:false,independentPaidValueApproved:false}:{}),...(admission?{reflectionAdmission:admission}:{})};

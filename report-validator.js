@@ -72,6 +72,7 @@ function validate(r){
   const row=Array.isArray(contract?.chapters)?contract.chapters.find(x=>x?.id==='year_2027_career'):null;
   if(r.sections.some(s=>s?.id==='year_2027_career'&&Array.isArray(s.bodyTopics)&&s.bodyTopics.includes('action'))||[row?.allowedTopicIds,row?.deliveredTopicIds].some(v=>Array.isArray(v)&&v.includes('action')))issue('offline annual career action not supported by ordinary verified delivery');
  }
+ if((declared||version==='concise-v8')&&Array.isArray(r.sections)&&r.sections.some(s=>s?.id==='integrated_judgment'&&Array.isArray(s.evidence)&&s.evidence.some(e=>typeof e==='string'&&e.startsWith('insight: ')&&['natal.month.hidden.壬','natal.year.hidden.丁','natal.day.hidden.丙','person.mbti'].every(ref=>e.split(' / 해석: ')[0].includes(ref)))))issue('offline integrated source synthesis not supported by ordinary verified delivery');
  if((declared||version==='concise-v8')&&Array.isArray(r.sections)&&r.sections.some(s=>s?.id==='year_2027_relationship'&&Array.isArray(s.bodyTopics)&&s.bodyTopics.includes('action')))issue('offline annual relationship action not supported by ordinary verified delivery');
  if((declared||version==='concise-v8')&&Array.isArray(r.sections)&&r.sections.some(s=>s?.id==='year_2027_money'&&Array.isArray(s.bodyTopics)&&s.bodyTopics.includes('action')))issue('offline annual money action not supported by ordinary verified delivery');
  const adaptiveLegacy=!declared&&ADAPTIVE_LEGACY.includes(version);

@@ -24,6 +24,11 @@ function inspect(prompt,payload,schema){
   if(!eq(payload,c)||!eq(c.task.chapters.year_2027_career.topics.action[H.KEY],row)||slot.type!=='object'||slot.anyOf||!exact(p.label,row.label)||!exact(p.text,row.text)||!eq(b.refs.items.enum,row.sourceRefs)||b.refs.minItems!==3||b.refs.maxItems!==3||!['interpretation','condition','limit'].every(k=>exact(b[k],row[k])))return ['qa-career-peer-local-schema-drift'];
   }catch{return ['qa-career-peer-local-scope-unverified'];}
  }
+ if('qaIntegratedSharedOutputLocalV1' in prompt){
+  try{const H=require('./qa-integrated-shared-output-local'),row=H.row(prompt),c=writer.compile(prompt),p0=schema.properties.chapters.properties.integrated_judgment.properties.paragraphs.properties,slot=p0.insight,p=slot.properties,b=p.basis.properties,exact=(x,v)=>eq(x?.enum,[v]);
+  if(!eq(payload,c)||!eq(c.task.chapters.integrated_judgment.topics.insight[H.KEY],row)||slot.type!=='object'||slot.anyOf||p0.tradeoff.type!=='null'||!exact(p.label,row.label)||!exact(p.text,row.text)||!eq(b.refs.items.enum,row.sourceRefs)||b.refs.minItems!==4||b.refs.maxItems!==4||!['interpretation','condition','limit'].every(k=>exact(b[k],row[k])))return ['qa-integrated-local-schema-drift'];
+  }catch{return ['qa-integrated-local-scope-unverified'];}
+ }
 
  if('qaAnnualRelationshipConditionsLocalV1' in prompt){
   try{const H=require('./qa-annual-relation-action-local'),row=H.row(prompt),c=writer.compile(prompt),slot=schema.properties.chapters.properties.year_2027_relationship.properties.paragraphs.properties.action,p=slot.properties,b=p.basis.properties,exact=(x,v)=>eq(x?.enum,[v]);
