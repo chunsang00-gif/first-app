@@ -68,7 +68,7 @@ function validate(r){
  if(!object(r)||!Array.isArray(r.sections)||!r.sections.length){issue('sections missing');return finish('unverified');}
  const version=r.meta?.versions?.schema,contract=r.meta?.deliveryContract;
  const declared=own(r.meta,'deliveryContract')||own(r.meta?.versions,'deliveryContract');
- if((declared||version==='concise-v8')&&r.sections?.some(s=>s.id==='year_2027_money'&&s.bodyTopics?.includes('action')))issue('offline annual money action not supported by ordinary verified delivery');
+ if((declared||version==='concise-v8')&&Array.isArray(r.sections)&&r.sections.some(s=>s?.id==='year_2027_money'&&Array.isArray(s.bodyTopics)&&s.bodyTopics.includes('action')))issue('offline annual money action not supported by ordinary verified delivery');
  const adaptiveLegacy=!declared&&ADAPTIVE_LEGACY.includes(version);
  let scope=declared?'invalid-delivery-contract':adaptiveLegacy?'legacy-scope-unverified':'legacy-fixed-layout';
  const ids=r.sections.map(s=>s?.id);
