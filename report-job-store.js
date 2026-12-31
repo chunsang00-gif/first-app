@@ -54,22 +54,66 @@ function create(dir){
    }
    const existing=this.loadCheckpoint(id);
    if(existing){
+    if(Object.hasOwn(existing,'jobId')&&existing.jobId!==id)throw Error('validated checkpoint job binding mismatch');
     if(existing.identity!==record.identity||batches.length!==existing.batches.length+1||
        JSON.stringify(batches.slice(0,-1))!==JSON.stringify(existing.batches))
      throw Error('validated checkpoint overwrite, gap or contract mismatch');
    }else if(batches.length!==1)throw Error('validated checkpoint cannot skip initial batch');
-   atomicSave(checkpointFile(id),{identity:record.identity,batches});
+   // Stamp new durable records with their intrinsic job ID. An append to
+   // a legacy unstamped checkpoint must never retroactively attest its
+   // earlier batches; preserve absence for historical replay compatibility.
+   atomicSave(checkpointFile(id),{...(!existing||existing.jobId===id?{jobId:id}:{}),identity:record.identity,batches});
   },
   loadCheckpoint(id){return valid(id)?readFile(checkpointFile(id)):null},
+  // Customer interruption notices need a count only, never checkpoint
+  // prose. Do not follow unsafe entries or trust a copied legacy checkpoint
+  // without matching, job-scoped durable body-call metadata.
+  checkpointCountForOwnerStatus(id){
+   const unavailable=()=>({validatedBatches:0,checkpointCountStatus:'unavailable'});
+   if(!valid(id))return unavailable();
+   const readSafe=require('./report-owner-status-record').readOwnerStatusRecord;
+   try{
+    const record=readSafe(checkpointFile(id));
+    if(record===null)return {validatedBatches:0,checkpointCountStatus:'absent'};
+    const {identity,batches}=record;
+    if(record.jobId!==id)return unavailable();
+    if(typeof identity!=='string'||!/^[a-f0-9]{64}$/.test(identity)||
+     !Array.isArray(batches)||batches.length<1||batches.length>6)return unavailable();
+    let total=0;const seen=new Set();
+    for(let i=0;i<batches.length;i++){
+     const batch=batches[i];
+     if(!Array.isArray(batch?.ids)||!batch.ids.length||!Array.isArray(batch.sections)||
+       batch.ids.length!==batch.sections.length||
+       JSON.stringify(batch.ids)!==JSON.stringify(batch.sections.map(s=>s?.id)))return unavailable();
+     for(const name of batch.ids){
+      if(typeof name!=='string'||!name.length||seen.has(name))return unavailable();
+      seen.add(name);
+     }
+     total+=batch.ids.length;
+     if(batch.completedSections!==total)return unavailable();
+     // Match each locally accepted batch to its own prior received body-call
+     // metadata, not to user input, arbitrary filename or another job's
+     // saved response. Private provider prose is never returned.
+     const receipt=readSafe(providerFile(id,i+1));
+     if(!receipt||receipt.jobId!==id||receipt.number!==i+1||receipt.stage!=='body'||receipt.state!=='received'||
+       receipt.identity!==identity||JSON.stringify(receipt.requestedSections)!==JSON.stringify(batch.ids))return unavailable();
+    }
+    return {validatedBatches:batches.length,checkpointCountStatus:'verified-local-record'};
+   }catch{return unavailable()}
+  },
   // The start marker is DURABLE before the actual request is made.
   // Recovery must never infer that a started call is safe to repeat.
   startProviderCall(id,n,{stage,requestedSections,identity}){
    if(!valid(id)||!validNumber(n)||!['body','synthesis'].includes(stage)||
       !Array.isArray(requestedSections)||!/^[a-f0-9]{64}$/.test(identity||''))
     throw Error('invalid provider call marker');
-   if(n>1&&!this.loadProviderCall(id,n-1))throw Error('missing prior provider attempt');
+   if(n>1){
+    const prior=this.loadProviderCall(id,n-1);
+    if(!prior)throw Error('missing prior provider attempt');
+    if(Object.hasOwn(prior,'jobId')&&prior.jobId!==id)throw Error('prior provider call job binding mismatch');
+   }
    const fd=fs.openSync(providerFile(id,n),'wx',0o600);
-   try{fs.writeFileSync(fd,JSON.stringify({number:n,stage,requestedSections,identity,
+   try{fs.writeFileSync(fd,JSON.stringify({jobId:id,number:n,stage,requestedSections,identity,
       state:'started',startedAt:new Date().toISOString()}));fs.fsyncSync(fd)}
    finally{fs.closeSync(fd)}
    fsyncDirectory();
@@ -84,6 +128,7 @@ function create(dir){
     throw Error('invalid provider response');
    const previous=this.loadProviderCall(id,n);
    if(!previous||previous.state!=='started')throw Error('cannot overwrite provider output');
+   if(Object.hasOwn(previous,'jobId')&&previous.jobId!==id)throw Error('provider call job binding mismatch');
    const rawUsage=metadata?.usage||response.usage||null;
    const count=value=>Number.isSafeInteger(value)&&value>=0?value:null;
    const inputTokens=count(rawUsage?.input_tokens);

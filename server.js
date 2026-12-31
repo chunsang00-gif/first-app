@@ -556,10 +556,13 @@ if(!localMock){
 // never serve a saved paid manuscript to anyone who guesses a job id.
 if(!jobAccess.valid(req.headers?.['x-report-access-token'],job.accessHash))
  return json(res,403,{status:'blocked',code:'REPORT_ACCESS_DENIED'});if(job.status==='processing'){if(!JOBS.has(id)){
- const saved=reportStore.loadCheckpoint(id);
- return json(res,503,{status:'failed',code:'REPORT_INTERRUPTED',
-  validatedBatches:saved?.batches?.length||0,
-  message:'서버 재시작으로 기존 분석이 중단됐습니다. 저장된 장이 있어도 추가 API 비용 방지를 위해 자동 재생성하지 않습니다.'});
+ // The paid owner receives a safe count only. Explicit loopback/local
+ // QA keeps its historical checkpoint behavior and does not affect payment.
+ const progress=localMock?{validatedBatches:reportStore.loadCheckpoint(id)?.batches?.length||0}:
+  reportStore.checkpointCountForOwnerStatus(id);
+ const unavailable=progress.checkpointCountStatus==='unavailable';
+ return json(res,503,{status:'failed',code:'REPORT_INTERRUPTED',...progress,
+  message:'서버 재시작으로 기존 분석이 중단됐습니다. '+(unavailable?'저장된 작업 수를 확인하지 못했습니다. ':'')+'저장된 장이 있어도 추가 API 비용 방지를 위해 자동 재생성하지 않습니다.'});
 }return json(res,200,{status:'processing',progress:job.progress||null,timing:reportTiming.snapshot(job.createdAt)})}if(job.status==='ready'){
  const gate=job.result?.qa?.releaseGate;
  // Old or corrupted persisted jobs cannot bypass the current technical

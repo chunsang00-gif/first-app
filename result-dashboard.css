@@ -71,3 +71,10 @@ body.has-report{background:#f5f7fa}.has-report .app{max-width:1000px}.has-report
    usable below the chapter cells and leave space under the sticky header. */
 .report-contents a.report-summary-shortcut{margin-top:8px;min-height:46px}
 #report-final-summary{scroll-margin-top:75px}
+
+/* Reader navigation outside the delivered chapter/topic content. */
+#report-reader-contents{scroll-margin-top:75px}
+.report-return-nav{display:flex;justify-content:flex-end;margin:8px 0 18px;padding:0 8px}
+.report-return-nav a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid #bacde9;border-radius:10px;background:#f7faff;color:#234d89;font-size:14px;line-height:1.5;text-decoration:underline}
+.report-return-nav a:focus-visible{outline:3px solid #3264ef;outline-offset:2px}
+@media print{.report-return-nav{display:none!important}}
