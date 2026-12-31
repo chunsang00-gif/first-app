@@ -24,6 +24,35 @@ function record(orderId,paymentMode){
 }
 (async()=>{try{
  const base=record(id,'test');
+ // An order's delivery binding must name the same order; the job ID alone
+ // cannot authorize a refund. Exercise a real temporary persisted ledger.
+ const bindingFile=base+'.delivery.json';
+ const paymentBytes=fs.readFileSync(base+'.paid.json');
+ const jobBytes=fs.readFileSync(path.join(root,jobId+'.json'));
+ for(const invalidBinding of [
+  {jobId}, {orderId:null,jobId}, {orderId:42,jobId},
+  {orderId:'99999999-9999-4999-8999-999999999999',jobId},
+  {orderId:id+'-forged',jobId}
+ ]){
+  fs.writeFileSync(bindingFile,JSON.stringify(invalidBinding));
+  const before=fs.readFileSync(bindingFile);
+  assert.throws(()=>inspect({storageDir:root,orderId:id}),
+   /REFUND_DELIVERY_ORDER_MISMATCH/);
+  let calls=0;
+  await assert.rejects(refund({storageDir:root,orderId:id,
+   reason:'보고서 작성 실패로 전액 환불',lookupSecretKey:lookup,secretKey:secret,
+   operatorApproved:true,transport:async()=>{calls++;throw Error('MUST_NOT_CALL');}}),
+   /REFUND_DELIVERY_ORDER_MISMATCH/);
+  assert.equal(calls,0);
+  assert(!fs.existsSync(base+'.refund-started.json'));
+  assert(!fs.existsSync(base+'.refunded.json'));
+  assert.deepEqual(fs.readFileSync(base+'.paid.json'),paymentBytes);
+  assert.deepEqual(fs.readFileSync(path.join(root,jobId+'.json')),jobBytes);
+  assert.deepEqual(fs.readFileSync(bindingFile),before);
+ }
+ fs.writeFileSync(bindingFile,JSON.stringify({orderId:id,jobId}));
+ assert.equal(inspect({storageDir:root,orderId:id}).order.orderId,id);
+
  let get=0,post=0;
  const transport=async(url,options)=>{
   if(options.method==='GET'){

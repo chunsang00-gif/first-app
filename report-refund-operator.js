@@ -29,6 +29,7 @@ function inspect({storageDir,orderId}={}){
     !/^[a-f0-9]{64}$/.test(paid.paymentKeyHash||''))
   throw Error('REFUND_PAID_ORDER_NOT_VERIFIED');
  if(!UUID.test(bound?.jobId||''))throw Error('REFUND_DELIVERY_JOB_MISSING');
+ if(bound.orderId!==orderId)throw Error('REFUND_DELIVERY_ORDER_MISMATCH');
  const job=read(path.join(storageDir,bound.jobId+'.json'));
  if(job?.paidOrderId!==orderId||
     !['failed','rejected'].includes(job.status))
