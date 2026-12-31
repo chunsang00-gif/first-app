@@ -78,3 +78,11 @@ body.has-report{background:#f5f7fa}.has-report .app{max-width:1000px}.has-report
 .report-return-nav a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid #bacde9;border-radius:10px;background:#f7faff;color:#234d89;font-size:14px;line-height:1.5;text-decoration:underline}
 .report-return-nav a:focus-visible{outline:3px solid #3264ef;outline-offset:2px}
 @media print{.report-return-nav{display:none!important}}
+
+/* Make the existing calculation-limits disclosure and free month recap
+   easy to activate by touch or keyboard, without opening them by default. */
+details.chart-explanation > summary,
+details.free-month-recap > summary{box-sizing:border-box;min-height:44px;cursor:pointer}
+details.chart-explanation > summary{font-size:15px;line-height:1.5;padding:10px 0}
+details.chart-explanation > summary:focus-visible,
+details.free-month-recap > summary:focus-visible{outline:2px solid currentColor;outline-offset:3px}
