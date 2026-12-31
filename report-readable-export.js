@@ -713,6 +713,101 @@ function natalClashReaderProjection(section,report,gate){
   return {index,label:'서로 다른 요구를 받아들일 때',text:[first,scene,limit].join('\n\n'),pairCount:other.length};
  }catch{return null;}
 }
+// Source grammar contracts, not profile/date matches. The browser
+// reconstructs both selected natal role pairs and their exact delivered evidence.
+const relationshipExpressionGrammar=[
+  {
+    "label": "전하고 싶은 말과 정하는 방식",
+    "body": "태어난 해의 안쪽 글자는 전하고 싶은 내용을 구체적으로 표현하는 뜻이고 태어난 날의 안쪽 글자는 이미 정한 방식을 바꾸자는 의견을 표현하는 뜻입니다. 두 글자는 같은 성질이며 어느 쪽이 다른 쪽을 돕거나 제약하는 방향으로 읽지 않습니다. 가령 가족이 다음 달에 함께할 행사에 대해 이야기한다고 해 봅시다. 행사 장소를 의논하고 싶다는 말과 기존처럼 한 사람이 날짜를 정하기보다 모두의 일정을 모아 날짜를 정하자는 요청은 다릅니다. 장소 이야기만 하면 날짜를 정하는 방식의 변경이 빠집니다. 날짜를 함께 정하자는 말만 하면 어디에서 무엇을 의논할지는 남습니다. 실제 상대방의 감정과 말투, 관계가 어떻게 될지는 알 수 없습니다.",
+    "interpretation": "두 출처의 전통적 의미를 구별합니다.",
+    "condition": "제시한 가상 상황에서만 비교합니다.",
+    "limit": "실제 사건을 예측하지 않습니다."
+  },
+  {
+    "label": "전하고 싶은 내용과 대화 방식의 변경 요청",
+    "body": "내가 원하는 일을 전하는 것과 서로 결정하는 방식을 바꿔 달라고 부탁하는 일은 다릅니다. 전통 사주에서는 두 가지를 모두 말로 뜻을 전하는 방식으로 보지만, 어느 한쪽이 다른 쪽을 돕거나 가로막는 관계로 보지는 않습니다.\n\n친구와 여행을 준비하면서 다음 모임에서 숙소를 정하자고 말하는 건 만나서 나눌 이야기를 전한 겁니다. 그런데 상대가 내 일정을 듣기 전에 모임 날짜를 정하는 경우라면, 이번에는 내 일정도 듣고 날짜를 함께 정해 달라고 부탁할 수 있습니다. 숙소 이야기만 꺼내면 날짜를 함께 정하고 싶다는 말이 빠지고, 내 일정을 먼저 들어 달라는 말만 하면 모임에서 어떤 이야기를 나누자는 건지 알 수 없습니다.\n\n실제 말투나 상대의 감정, 관계의 변화를 이 풀이로 알 수는 없습니다.",
+    "interpretation": "태어난 해의 안쪽 글자는 전하고 싶은 내용을 구체적으로 표현하는 뜻이고, 태어난 날의 안쪽 글자는 이미 정한 방식에서 달라졌으면 하는 점을 제안하는 뜻입니다. 전통 계산에서 두 글자의 성질은 같지만 두 질문이 같지는 않습니다.",
+    "condition": "가령 친구와 다음에 만날 목적을 이야기한다고 해보죠. 이번 만남에서 무엇을 이야기하고 싶은지 전하는 것과 상대의 답을 듣기 전에 약속을 정하던 기존 대화 방식을 바꿔 달라고 요청하는 것은 다릅니다. 만남의 목적만 전하면 대화 방법을 바꾸자는 요청이 빠질 수 있고, 답을 기다려 달라는 말만 하면 이번에 어떤 이야기를 하고 싶은지 알 수 없습니다.",
+    "limit": "이 계산으로 실제 말투나 상대방의 감정, 관계가 좋아질지 여부를 확인하지 않습니다."
+  }
+];
+const relationshipExpressionClosenessGrammar=[
+  {
+    "label": "함께 나눌 몫이 정해질 때 바꿀 수 있는 약속",
+    "body": "전통 사주에서는 함께 쓰는 시간이나 물건을 나누는 일이, 이미 정한 방식을 바꾸는 제안에 힘을 보태는 관계로 풀이합니다.\n\n예를 들어 가까운 사람이 번갈아 쓰던 물건을 한곳에 두고 함께 쓰자고 제안했다면, 먼저 각자가 사용할 시간과 옮겨야 할 물건을 나누어 생각해 보세요. 그 몫이 정해지면 새 방식을 실제로 의논하기가 쉬워집니다. 하지만 나누기로 한 시간만 정했다고 새로운 방식에 동의한 것은 아니며, 바꿀 내용도 따로 이야기를 나누어야 합니다.\n\n이 사례는 두 전통적인 뜻을 비교하기 위한 가정이며 실제 약속이나 관계의 성패는 알 수 없습니다.",
+    "interpretation": "두 출처의 전통적 의미를 구별합니다.",
+    "limit": "실제 사건을 예측하지 않습니다."
+  },
+  {
+    "label": "함께 쓰는 비용과 서로 맡을 일",
+    "body": "함께하기로 한 일을 계속하려면 그때마다 필요한 돈이나 물건도 꾸준히 마련해야 합니다. 이 사주에서는 함께 쓰는 비용과 물품을 관리하는 일이 서로 정한 약속을 지키는 데 도움이 된다고 풀이합니다.\n\n친구들과 정기적으로 만나 여행을 준비한다고 해 볼까요. 함께 쓰는 공간의 이용료나 준비물을 누가 얼마나 부담할지 정하면 모임을 이어 가기가 쉬워집니다. 그렇다고 비용을 나눈 사람들 중 누가 예약하거나 정리를 맡을지까지 저절로 정해지는 것은 아닙니다. 반대로 예약이나 정리 담당자만 정했다면 필요한 돈이나 물품을 어떻게 마련할지도 따로 정해야 합니다.\n\n이는 함께할 일을 준비하는 가상의 상황입니다. 실제 관계나 상대의 마음을 알 수는 없습니다.",
+    "interpretation": "두 출처의 전통적 의미를 구별합니다.",
+    "limit": "실제 사건을 예측하지 않습니다."
+  }
+];
+function relationshipExpressionFamilyProjection(section,report,gate){
+ try{
+  if(!verifiedReaderFlowGate(report,gate)||report?.meta?.targetYear!==2027||section?.id!=='relationship'||
+   report.sections.filter(s=>s.id==='relationship').length!==1||report.sections.find(s=>s.id==='relationship')!==section)return null;
+  const c=report.meta.deliveryContract,t=section.bodyTopics,receipt=c.chapters.find(r=>r.id==='relationship');
+  if(c.actualChapterCount!==report.sections.length||c.actualTopicCount!==report.sections.reduce((n,s)=>n+(Array.isArray(s.bodyTopics)?s.bodyTopics.length:0),0)||c.chapters.length!==report.sections.length||c.valueDisclosure?.topicCount!==c.actualTopicCount)return null;
+  if(!Array.isArray(t)||JSON.stringify(t)!==JSON.stringify(['closeness','expression'])||JSON.stringify(t)!==JSON.stringify(receipt?.deliveredTopicIds)||
+   !receipt.allowedTopicIds?.includes('expression')||!receipt.allowedTopicIds?.includes('closeness')||
+   c.valueDisclosure?.independentPaidValueApproved!==false||c.valueDisclosure?.knownPublicSourceOverlapTopicIds?.includes('relationship.expression')||
+   !['body','bodyLabels','evidence'].every(k=>Array.isArray(section[k])&&section[k].length===2))return null;
+  const chart=report.meta.chart,stems='甲乙丙丁戊己庚辛壬癸',branches='子丑寅卯辰巳午未申酉戌亥',hidden={子:['癸'],丑:['己','癸','辛'],寅:['甲','丙','戊'],卯:['乙'],辰:['戊','乙','癸'],巳:['丙','戊','庚'],午:['丁','己'],未:['己','丁','乙'],申:['庚','壬','戊'],酉:['辛'],戌:['戊','辛','丁'],亥:['壬','甲']},names={year:'연',month:'월',day:'일',hour:'시'};
+  const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),valid=p=>typeof p==='string'&&p.length===2&&stems.includes(p[0])&&branches.includes(p[1])&&stems.indexOf(p[0])%2===branches.indexOf(p[1])%2;
+  if(!chart||Object.keys(chart).length!==4||!Object.keys(names).every(k=>valid(chart[k])))return null;
+  const d=stems.indexOf(chart.day[0]),elem=x=>Math.floor(x/2),all=[];
+  for(const pos of Object.keys(names)){
+   const add=(stem,layer)=>{const i=stems.indexOf(stem),relation=(elem(i)-elem(d)+5)%5,role=(i%2===d%2?['비견','식신','편재','편관','편인']:['겁재','상관','정재','정관','정인'])[relation];all.push({id:'natal.'+pos+'.'+(layer==='stem'?'stem':'hidden.'+stem),pos,layer,stem,role,element:elem(i),position:names[pos]+(layer==='stem'?'간':'지')});};
+   if(pos!=='day')add(chart[pos][0],'stem');
+   for(const stem of hidden[chart[pos][1]])add(stem,'hidden');
+  }
+  // Canonical role selection: the first occurrence of each subtype in the
+  // same ordered permitted natal ledger. Reject the separate exposure family
+  // rather than reimplement its stronger priority rules in a reader.
+  const eligible=all.filter(r=>['식신','상관'].includes(r.role));
+  if(eligible.some(h=>h.pos==='month'&&h.layer==='hidden'&&eligible.some(v=>['year','hour'].includes(v.pos)&&v.layer==='stem'&&v.stem===h.stem&&v.role===h.role)))return null;
+  const a=eligible.find(r=>r.role==='식신'),b=eligible.find(r=>r.role==='상관');
+  if(!a||!b||a.pos!=='year'||a.layer!=='hidden'||b.pos!=='day'||b.layer!=='hidden'||a.element!==b.element)return null;
+  const refs=[a.id,b.id],renderRefs=rs=>rs.map(r=>r.id+' ('+r.position+' '+r.stem+' '+r.role+')').join('; ');
+  const evidence=(topic,rs,row)=>topic+': '+renderRefs(rs)+' / 해석: '+row.interpretation+' / 조건: '+row.condition+' / 한계: '+row.limit;
+  const expr=relationshipExpressionGrammar.find((g,i)=>section.bodyLabels[1]===g.label&&section.body[1]===g.body&&section.evidence[1]===evidence('expression',[a,b],g)&&
+   // The native historical literal was produced by an exact source contract;
+   // do not extend it to additional unreviewed native raw shapes.
+   (i===0||same(refs,['natal.year.hidden.丁','natal.day.hidden.丙'])));
+  if(!expr)return null;
+  // Reconstruct the prior closeness pair from the actual day hidden ledger,
+  // using the server's pair-family priority. Exact body, label, evidence and
+  // direction are required before selecting a different example.
+  const day=all.filter(r=>r.pos==='day'&&r.layer==='hidden'),pairs=[
+   [['비견','겁재'],['정관','편관']],[['식신','상관'],['정인','편인']],[['정재','편재'],['정관','편관']],
+   [['비견','겁재'],['식신','상관']],[['정재','편재'],['정인','편인']],[['식신','상관'],['정재','편재']]
+  ];
+  let prior;for(const [first,second] of pairs){const p=day.find(r=>first.includes(r.role)),q=day.find(r=>second.includes(r.role));if(p&&q){prior=[p,q];break;}}
+  if(!prior||(prior[1].element-prior[0].element+5)%5!==1)return null;
+  const roles=prior.map(r=>r.role),alternate=same(roles,['겁재','상관']);
+  if(!alternate&&!same(roles,['정재','정관']))return null;
+  const oldClose=relationshipExpressionClosenessGrammar[alternate?0:1];
+  const namesFor=alternate?['함께 사용할 자원과 나눌 몫','이미 정한 방식을 바꾸자는 제안']:['계속 관리할 공동 자원과 비용','서로 합의한 약속과 책임의 경계'];
+  const scene=alternate?'함께 맡을 일과 의견을 나누는 가상 대화':'함께 쓰는 물품과 지킬 약속을 정하는 가상 상황';
+  const condition=prior.map(r=>r.position+' 지장간 '+r.stem+'('+r.role+')').join(' / ')+'가 출생일의 서로 다른 숨은 글자에 확인된다. 첫 번째 글자의 오행이 두 번째 글자의 오행을 생합니다. '+scene+'에서 한쪽은 '+namesFor[0]+'를, 다른 쪽은 '+namesFor[1]+'를 묻는다. 실제 성격·상대방 반응·관계의 성패는 확인되지 않았다.';
+  if(section.bodyLabels[0]!==oldClose.label||section.body[0]!==oldClose.body||section.evidence[0]!==evidence('closeness',prior,{...oldClose,condition}))return null;
+  // A prior paragraph must not cite this exact pair. The delivery disclosure
+  // already denies approval of independent paid value; never designate a
+  // new paid insight here even when a later annual paragraph repeats it.
+  for(const s of report.sections.slice(0,report.sections.indexOf(section)))for(const e of s.evidence||[]){
+   const prefix=e.split(' / 해석: ')[0];if(refs.every(r=>prefix.includes(r+' (')))return null;
+  }
+  const opening='내가 원하는 것을 말하는 일과 함께 결정하는 방식을 바꿔 달라고 부탁하는 일은 다릅니다. 전통 사주에서는 두 가지 모두 뜻을 표현하는 것으로 읽지만, 어느 쪽이 다른 쪽을 돕거나 막는다고 보지는 않습니다.';
+  const first=alternate?'예를 들어 가족과 저녁에 함께 볼 프로그램을 고른다고 해 볼까요. “오늘은 다큐멘터리를 보고 싶어요”는 내가 원하는 것을 말한 것입니다. 반면 평소 한 사람만 프로그램을 골랐다면 “이번부터 각자 보고 싶은 것을 하나씩 얘기하고 함께 골라요”라고 부탁할 수 있습니다. 이 말은 프로그램을 정하는 방식에 관한 요청입니다.':'예를 들어 가족 단체 대화방에서 식사 약속을 잡는다고 해 볼까요. “이번에는 집 근처에서 식사하면 좋겠어요”는 내가 원하는 내용을 전한 말입니다. 반면 “날짜를 정하기 전에 각자 가능한 시간을 먼저 확인했으면 좋겠어요”는 약속을 정하는 방식을 바꿔 달라는 부탁입니다.';
+  const second=alternate?'보고 싶은 프로그램만 말하면 앞으로 함께 고르고 싶다는 부탁은 전해지지 않을 수 있습니다. 반대로 함께 고르자고만 하면 오늘 무엇을 보고 싶은지는 알 수 없습니다.':'원하는 장소만 말하면 약속을 어떻게 정할지에 관한 부탁이 빠질 수 있습니다. 반대로 날짜를 정하는 방법만 바꾸자고 하면 어디에서 만나고 싶은지 알 수 없습니다.';
+  const limit='실제 말투나 상대의 반응, 관계의 변화는 이 풀이만으로 알 수 없습니다.';
+  return {index:1,label:'내 의견을 전할 때 빠지기 쉬운 것',text:[opening,first,second,limit].join('\n\n')};
+ }catch{return null;}
+}
+
 function coreReaderProjection(section,report){
  if(section?.id==='saju_core'&&report?.meta?.readerDecision==='새로운 기술을 배울지 기존 일을 유지할지 고민입니다.'&&
     report.meta.deliveryContract?.actualChapterCount===7&&root.REPORT_VALIDATOR?.validate&&
@@ -1073,9 +1168,110 @@ function mbtiMoneyContextProjection(section,report,gate){
     report?.meta?.deliveryContract?.kind!=='verified-adaptive-delivery-v1')return null;
  return root.REPORT_NATIVE_MBTI_MONEY_CONTEXT_VIEW?.project(section,report)||root.REPORT_NATIVE_MBTI_WORK_CONTEXT_VIEW?.project(section,report)||root.REPORT_NATIVE_MBTI_GROUPED_STRESS_VIEW?.project(section,report)||null;
 }
+const careerWorkstyleCopy={
+ "정인": {
+  "oldTitle": "새 방법을 제안하기 전에",
+  "oldJudgment": "기존 방법을 바꾸려면 그 방법이 막아 주던 실수부터 살펴보세요.",
+  "oldLabel": "기존 절차에서 지켜야 할 것과 바꿔도 되는 것",
+  "oldBody": "전통 사주에서 이 조합은 배워 둔 지침이 새로 제안할 방법에 제한을 두는 관계로 봅니다. 일을 더 빨리 하자는 제안이 나왔다면 기존 방법이 막아 주던 실수부터 살펴야 합니다.\n\n예를 들어 예약 전화 받는 일을 맡았는데 기존의 두 번 확인하는 절차를 한 번으로 줄이자고 했다고 해 봅시다. 그동안 두 번째 확인에서 인원이나 날짜 오류를 막았다면 새 방법에서도 같은 오류를 놓치지 않는지 살펴야 합니다. 기존 절차를 정확히 알고 있어도 새 방식이 더 낫다고 볼 수는 없습니다. 반대로 접수 속도만 빨라졌다고 해서 이전에 걸러 내던 오류가 사라진 것은 아니므로 두 방식을 같은 조건에서 비교해 볼 수 있습니다.\n\n실제 업무 능력이나 직장 성과, 입사·승진 여부를 판단하는 풀이는 아닙니다. 두 뜻 중 어느 쪽이 더 강한지도 정하지 않습니다.",
+  "tail": "일을 더 빨리 하자는 제안이 나왔을 때, 기존 규칙이 왜 있었는지부터 알아야 바꿔도 되는 부분을 가를 수 있습니다. 전통 사주에서는 {firstNatural}의 아랫글자에 담긴 한 글자의 지침과 조언을 받아 배우는 뜻이 {secondNatural}의 아랫글자에 담긴 한 글자의 기존 방식을 바꾸려는 제안에 기준을 두는 관계로 읽힙니다. / 조건: 가상으로 새 작업 방식을 검토하는 상황에서 {firstPosition} 지장간의 정인은 기존 지침이나 조언을 어떤 근거로 배워 적용하는지 묻고, {secondPosition} 지장간의 상관은 기존 절차 대신 제안한 방법을 어떤 기준으로 검증할지 묻는다. 방법을 이해하는 첫 조건만 검토하면 바뀐 절차의 타당성을 검증할 기준이 빠진다. 결과나 개선안을 검토하는 둘째 조건만 남기면 확인된 지침을 참고할 근거가 빠진다. 두 글자 사이의 오행 계산은 첫 번째 글자의 오행이 두 번째 글자의 오행을 극합니다. 이것이 실제 업무 능력, 입사·승진 결과 또는 사주상의 우선순위라는 뜻은 아니다. / 한계: 이 풀이는 실제 업무 능력이나 직장 성과, 입사나 승진 여부를 확인한 것이 아니며 두 뜻 중 어느 쪽이 더 강한지도 정하지 않습니다.",
+  "topics": [
+   "workstyle"
+  ],
+  "view": {
+   "subtitle": "기존 지침을 바꾸기 전에",
+   "keyJudgment": "바꾸기 전에 기존 지침이 막아 주던 실수를 확인해야 합니다.",
+   "label": "지켜야 할 것과 바꿀 수 있는 것",
+   "text": "전통 사주에서는 이미 배운 지침이나 조언이 새로운 방법을 판단하는 기준이 되는 관계로 풀이합니다.\n\n예를 들어 일을 빨리 끝내려고 확인 절차를 줄이려 한다면, 기존 확인 과정에서 어떤 오류를 막고 있었는지부터 알아보세요. 새 방법을 검토할 때는 같은 오류를 놓치지 않는지도 확인해야 합니다. 단순히 시간이 줄었다고 바꾼 방법이 더 나은 것은 아닙니다.\n\n이는 방법을 검토하는 기준일 뿐, 실제 업무 능력이나 성과, 취업·승진 여부를 뜻하지는 않습니다. 두 뜻 중 어느 쪽이 더 강한지도 알 수 없습니다."
+  }
+ },
+ "편인": {
+  "oldTitle": "기존 방법을 바꿔 볼 때",
+  "oldJudgment": "새 방법을 이해했다고 끝난 것은 아닙니다. 실제로 더 나은지도 확인해야 합니다.",
+  "oldLabel": "다른 방법이 더 나은 이유",
+  "oldBody": "전통 사주에서 이 조합은 방법의 원리를 이해하는 일이 기존 방식을 바꾸려는 제안에 제한을 두는 관계로 봅니다. 새 방법을 시험하려면 먼저 기존 방법과 무엇이 다른지 알아야 합니다.\n\n동네 행사 신청을 종이 접수에서 온라인으로 바꾸자고 제안한다고 해 볼까요. 종이와 온라인 중 어떤 방식이 누락을 줄일 수 있는지 원리를 비교하고, 실제 시험 신청에서 사람들의 연락처와 신청 내용이 제대로 수집되는지 확인해야 합니다. 온라인 방식의 원리를 이해하는 일만으로 결과까지 좋아진 것은 아니며, 반대로 시험 결과가 좋아 보여도 왜 차이가 난 것인지 비교할 필요가 있습니다.\n\n실제 업무 능력이나 직장 성과, 입사·승진 여부를 판단하는 풀이는 아닙니다. 두 뜻 중 어느 쪽이 더 강한지도 정하지 않습니다.",
+  "tail": "새 방법을 제안하려면 기존 방식과 무엇이 다르고 어떤 상황에서 더 나은지부터 설명할 수 있어야 합니다. 전통 사주에서는 {firstNatural}의 아랫글자에 담긴 한 글자의 낯선 방법의 원리를 비교해 이해하는 뜻이 {secondNatural}의 아랫글자에 담긴 한 글자의 기존 방식을 바꾸려는 제안에 기준을 두는 관계로 풀이합니다. / 조건: 가상으로 새 작업 방식을 검토하는 상황에서 {firstPosition} 지장간의 편인은 낯선 방법의 원리를 어떻게 비교해 이해할지 묻고, {secondPosition} 지장간의 상관은 기존 절차 대신 제안한 방법을 어떤 기준으로 검증할지 묻는다. 방법을 이해하는 첫 조건만 검토하면 바뀐 절차의 타당성을 검증할 기준이 빠진다. 결과나 개선안을 검토하는 둘째 조건만 남기면 새 방법을 평가할 설명의 근거가 빠진다. 두 글자 사이의 오행 계산은 첫 번째 글자의 오행이 두 번째 글자의 오행을 극합니다. 이것이 실제 업무 능력, 입사·승진 결과 또는 사주상의 우선순위라는 뜻은 아니다. / 한계: 이 풀이는 실제 업무 능력이나 직장 성과, 입사나 승진 여부를 확인한 것이 아니며 두 뜻 중 어느 쪽이 더 강한지도 정하지 않습니다.",
+  "topics": [
+   "workstyle",
+   "growth"
+  ],
+  "view": {
+   "subtitle": "새 방법을 검토할 때",
+   "keyJudgment": "새 방법의 원리를 이해하는 것과 실제로 검증하는 것은 다릅니다.",
+   "label": "왜 바꿀 만한지 확인하기",
+   "text": "전통 사주에서는 낯선 방법의 원리를 이해하는 일이 새로운 방법을 제안하는 데 필요한 기준이 되는 관계로 풀이합니다.\n\n가령 늘 손으로 작성하던 기록을 다른 방식으로 처리하려 한다면, 새 방법으로 어떤 오류를 줄일 수 있는지 설명할 수 있어야 합니다. 같은 조건에서 시험해 보고 예상한 오류가 정말 줄어드는지도 확인할 수 있습니다. 반대로 결과가 좋아 보여도 무엇이 달라졌는지 알아야 다음에도 그 방법을 판단할 수 있겠지요.\n\n이는 방법을 검토하는 기준일 뿐, 실제 업무 능력이나 성과, 취업·승진 여부를 뜻하지는 않습니다. 두 뜻 중 어느 쪽이 더 강한지도 알 수 없습니다."
+  },
+  "growth": {
+   "label": "기존 업무의 배움과 새 기술의 이해",
+   "text": "가르침을 받는 것과 낯선 내용을 스스로 이해하는 것은 다릅니다. 사주에서는 두 가지를 같은 계열로 읽지만 어느 쪽이 더 강하다고 판단하지는 않습니다.\n\n기존 일을 유지한다면 업무에서 받은 설명과 실제 작업 기록을 함께 보세요. 같은 부분에서 실수가 반복된다면 무엇부터 다시 배울지 정하는 데 도움이 됩니다.\n\n새로운 기술을 배울 경우 시범을 보고 직접 연습할 기회가 있는지 알아보세요. 처음 보는 예제도 직접 풀어 보고, 왜 그렇게 풀었는지 설명한 뒤 가르쳐 준 사람에게 이해한 내용이 맞는지 확인받을 수 있다면 더 구체적으로 비교할 수 있습니다. 설명을 들었다고 혼자서도 할 수 있는 것은 아니고, 혼자 이해했다고 제대로 배웠는지까지 알 수 있는 것도 아닙니다.\n\n이 사주 풀이만으로 업무 능력이나 앞으로의 학습 성과, 자격 취득·취업 여부를 알 수는 없습니다.",
+   "evidence": "growth: natal.hour.hidden.丁 (시지 丁 정인); natal.year.hidden.丙 (연지 丙 편인) / 해석: 태어난 시간의 안쪽 글자는 도움과 가르침을 받아 배우는 질문을, 태어난 해의 안쪽 글자는 낯선 내용을 자기 방식으로 이해하는 질문을 나타냅니다. 전통 계산에서 두 글자는 같은 계열에 속하지만 한쪽이 다른 쪽보다 강하다는 뜻은 아닙니다. / 조건: 현재 일을 유지할 경우에는 기존 업무에서 받은 지침과 결과에 대한 피드백을 실제 작업 기록에 대조하고, 반복해서 놓친 부분을 무엇부터 더 익힐지 정할 수 있는지 살핍니다. 반대로 새로운 기술을 배우는 경우에는 교육자의 시범을 따라 할 기회가 있는지, 처음 보는 연습 예제의 원리를 스스로 풀어 말한 뒤 교육자에게 그 이해가 맞는지 확인받을 방법이 있는지를 구별합니다. 가르침을 받는 기회만으로 새로운 예제를 스스로 이해했다고 할 수 없고, 혼자 이해한 내용만으로 올바른 가르침을 받았는지 알 수 없습니다. / 한계: 실제 업무 능력, 학습 성과, 자격 취득이나 취업 결과를 이 계산으로 판단하지 않습니다."
+  }
+ }
+};
+// Reader-only career workstyle rewrite from independently reviewed native
+// role families. Rebuild the current ordered canonical source pair from the
+// delivered chart, never from a date/name/MBTI list, and preserve all other rows.
+function careerWorkstyleProjection(section,report,gate){
+ try{
+  if(!verifiedReaderFlowGate(report,gate)||section?.id!=='career'||report.sections.filter(s=>s.id==='career').length!==1||
+    report.sections.find(s=>s.id==='career')!==section||section.mood!=='reflective'||report.meta.targetYear!==2027)return null;
+  // Older source-owned alternate reader layers retain precedence. Do not
+  // replace their header or topic paragraphs if a projection already exists.
+  if(genericLearningFollowthrough(section,report,gate)||genericLearningFinalReader(report,gate)?.topics?.career)return null;
+  // Verify current report as well as caller gate; a forged or stale receipt
+  // must not confer access to a reviewed display projection.
+  if(!root.REPORT_VALIDATOR?.validate||!verifiedReaderFlowGate(report,root.REPORT_VALIDATOR.validate(report)))return null;
+  const c=report.meta.deliveryContract,v=c.valueDisclosure,same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  if(c.mode!=='adaptive-v1'||c.catalogVersion!=='concise-v8'||v?.kind!=='report-value-disclosure-v2'||v.scope!=='delivered'||
+    v.independentPaidValueApproved!==false||c.actualChapterCount!==report.sections.length||
+    c.actualTopicCount!==report.sections.reduce((n,s)=>n+s.bodyTopics.length,0)||v.topicCount!==c.actualTopicCount||
+    !Array.isArray(c.chapters)||c.chapters.length!==report.sections.length||
+    c.chapters.some((r,i)=>r.id!==report.sections[i].id||!same(r.deliveredTopicIds,report.sections[i].bodyTopics)))return null;
+  const receipt=c.chapters.find(r=>r.id==='career'),topics=section.bodyTopics;
+  if(receipt?.anchorTopic!=='workstyle'||!same(receipt.allowedTopicIds,['workstyle','teamwork','growth'])||
+    !same(receipt.deliveredTopicIds,topics)||!Array.isArray(topics)||topics[0]!=='workstyle'||
+    topics.filter(t=>t==='workstyle').length!==1||!['body','bodyLabels','evidence'].every(k=>Array.isArray(section[k])&&section[k].length===topics.length))return null;
+  const chart=report.meta.chart,positions=['year','month','day','hour'],names={year:'연',month:'월',day:'일',hour:'시'},natural={year:'태어난 해',month:'태어난 달',day:'태어난 날',hour:'태어난 시간'},
+   stems='甲乙丙丁戊己庚辛壬癸',hidden={子:['癸'],丑:['己','癸','辛'],寅:['甲','丙','戊'],卯:['乙'],辰:['戊','乙','癸'],巳:['丙','戊','庚'],午:['丁','己'],未:['己','丁','乙'],申:['庚','壬','戊'],酉:['辛'],戌:['戊','辛','丁'],亥:['壬','甲']};
+  const branches='子丑寅卯辰巳午未申酉戌亥';
+  if(!chart||Object.keys(chart).length!==4||positions.some(k=>typeof chart[k]!=='string'||chart[k].length!==2||!stems.includes(chart[k][0])||!hidden[chart[k][1]]||stems.indexOf(chart[k][0])%2!==branches.indexOf(chart[k][1])%2))return null;
+  const day=stems.indexOf(chart.day[0]),element=i=>Math.floor(i/2),role=i=>(i%2===day%2?['비견','식신','편재','편관','편인']:['겁재','상관','정재','정관','정인'])[(element(i)-element(day)+5)%5];
+  const all=positions.flatMap(pos=>[
+   ...(pos==='day'?[]:[{id:'natal.'+pos+'.stem',pos,layer:'stem',stem:chart[pos][0],position:names[pos]+'간'}]),
+   ...hidden[chart[pos][1]].map(stem=>({id:'natal.'+pos+'.hidden.'+stem,pos,layer:'hidden',stem,position:names[pos]+'지'}))
+  ]).map(r=>({...r,role:role(stems.indexOf(r.stem)),element:element(stems.indexOf(r.stem))}));
+  // Match current deterministic guidance/bridge order: eligible roles in
+  // year/month/day/hour order, visible then hidden. Prior source bridge
+  // prefers month-hidden/year-or-hour-visible exact exposure; none of the
+  // approved copy applies to such a choice, so fail closed.
+  const rows=all.filter(r=>['정인','편인','식신','상관'].includes(r.role));
+  const exposure=rows.some(h=>h.pos==='month'&&h.layer==='hidden'&&rows.some(s=>['year','hour'].includes(s.pos)&&s.layer==='stem'&&s.stem===h.stem&&s.role===h.role));
+  const a=rows.find(r=>['정인','편인'].includes(r.role)),b=rows.find(r=>['식신','상관'].includes(r.role));
+  if(exposure||!a||!b||a.id===b.id||b.role!=='상관'||a.layer!=='hidden'||b.layer!=='hidden'||a.pos===b.pos||
+    (b.element-a.element+5)%5!==2)return null;
+  const row=careerWorkstyleCopy[a.role];
+  if(!row||!same(topics,row.topics)||section.title!==row.oldTitle||section.keyJudgment!==row.oldJudgment||
+    section.body[0]!==row.oldBody||section.bodyLabels[0]!==row.oldLabel)return null;
+  const tail=row.tail.replaceAll('{firstNatural}',natural[a.pos]).replaceAll('{secondNatural}',a.pos===b.pos?'같은 곳의 다른 글자':natural[b.pos])
+   .replaceAll('{firstPosition}',a.position).replaceAll('{secondPosition}',b.position);
+  const ref=r=>r.id+' ('+r.position+' '+r.stem+' '+r.role+')';
+  if(section.evidence[0]!=='workstyle: '+ref(a)+'; '+ref(b)+' / 해석: '+tail)return null;
+  // WORK62's additional existing buyer answer stays byte-exact; the approved
+  // role family never masks another learning/annual/growth view or raw row.
+  if(row.growth){
+   if(section.body[1]!==row.growth.text||section.bodyLabels[1]!==row.growth.label||section.evidence[1]!==row.growth.evidence)return null;
+   const refs=row.growth.evidence.split(' / 해석: ')[0].slice('growth: '.length).split('; ');
+   if(refs.length!==2||refs.some(s=>!all.some(r=>ref(r)===s)))return null;
+  }
+  return {index:0,...row.view};
+ }catch{return null;}
+}
+
 function verifiedChapterSubtitle(section,report,gate){
  if(gate?.pass!==true||gate.structuralPass!==true||gate.scopeVerification!=='verified-delivery-contract'||
     report?.meta?.deliveryContract?.kind!=='verified-adaptive-delivery-v1')return '';
+ const workstyle=careerWorkstyleProjection(section,report,gate);
+ if(workstyle)return '<h3 class="report-chapter-subtitle">'+esc(workstyle.subtitle)+'</h3>';
  if(section?.id==='mbti_contradiction'&&root.REPORT_NATIVE_MBTI_HEADER_VIEW?.verified(section,report)===true){
   const view=mbtiMoneyContextProjection(section,report,gate);
   return '<h3 class="report-chapter-subtitle">'+esc(view?.title||section.title)+'</h3>';
@@ -1350,7 +1546,7 @@ function build(report){
      s.body.some(t=>typeof t!=='string'||!t.trim()))
    throw Error('READABLE_EXPORT_INVALID_COMPLETED_CHAPTER:'+(i+1));
   const projected=coreReaderProjection(s,report);
-  return {...projected,position:i+1,readerProjected:projected!==s,genericCore:genericLearningCoreProjection(s,report,headingGate),genericFollowthrough:genericLearningFollowthrough(s,report,headingGate),genericFinalTopic:genericFinal?.topics?.[s.id]||null,natalClashProjection:natalClashReaderProjection(s,report,headingGate),chapterSubtitle:genericFinal?.topics?.[s.id]?.subtitle?'<h3 class="report-chapter-subtitle">'+esc(genericFinal.topics[s.id].subtitle)+'</h3>':verifiedChapterSubtitle(s,report,headingGate),mbtiMoneyContext:mbtiMoneyContextProjection(s,report,headingGate),annualProjection:annualDayReaderProjection(s,report),careerDecadeProjection:careerDecadeProjection(s,report,headingGate),annualContinuation:annualContinuationProjection(s,report,headingGate),mbtiProjections:mbtiReaderProjections(s,report)};
+  return {...projected,position:i+1,readerProjected:projected!==s,genericCore:genericLearningCoreProjection(s,report,headingGate),genericFollowthrough:genericLearningFollowthrough(s,report,headingGate),genericFinalTopic:genericFinal?.topics?.[s.id]||null,natalClashProjection:natalClashReaderProjection(s,report,headingGate),relationshipExpressionProjection:relationshipExpressionFamilyProjection(s,report,headingGate),chapterSubtitle:genericFinal?.topics?.[s.id]?.subtitle?'<h3 class="report-chapter-subtitle">'+esc(genericFinal.topics[s.id].subtitle)+'</h3>':verifiedChapterSubtitle(s,report,headingGate),mbtiMoneyContext:mbtiMoneyContextProjection(s,report,headingGate),annualProjection:annualDayReaderProjection(s,report),careerDecadeProjection:careerDecadeProjection(s,report,headingGate),careerWorkstyleProjection:careerWorkstyleProjection(s,report,headingGate),annualContinuation:annualContinuationProjection(s,report,headingGate),mbtiProjections:mbtiReaderProjections(s,report)};
  });
  if(new Set(sections.map(s=>s.id)).size!==sections.length)
   throw Error('READABLE_EXPORT_DUPLICATE_CHAPTER');
@@ -1409,7 +1605,7 @@ function build(report){
   (hourUnknown?'<tr><th scope="row">태어난 시간</th><td>시간 모름 — 출생시간을 입력하지 않아 계산하지 않음</td></tr>':'')+
   '</tbody></table>':'';
  const body=sections.map(s=>{
-  const judgment=String(s.genericFinalTopic?.keyJudgment||s.mbtiMoneyContext?.keyJudgment||s.keyJudgment||'').trim();
+  const judgment=String(s.genericFinalTopic?.keyJudgment||s.mbtiMoneyContext?.keyJudgment||s.careerWorkstyleProjection?.keyJudgment||s.keyJudgment||'').trim();
   const questionOwner=s.id==='decision'||
    (buyerChoice?.decisionChapterId===null&&
     (buyerChoice?.related?.chapterId===s.id||
@@ -1421,7 +1617,7 @@ function build(report){
    esc(report.meta.readerDecision.trim())+'</p><small>직접 적어 주신 고민입니다. 사주로 알아낸 내용은 아닙니다.</small></div>':'';
   const paragraphs=s.body.map((text,i)=>{
    const recap=freeMonthRecap(s,i),repeat=annualRepeatNote(report,s.id,s.bodyTopics?.[i]);
-   const projection=s.genericFinalTopic?.index===i?s.genericFinalTopic:s.genericFollowthrough?.index===i?s.genericFollowthrough:s.genericCore?{text:s.genericCore.body[i],label:s.genericCore.bodyLabels[i]}:s.careerDecadeProjection?.index===i?s.careerDecadeProjection:s.annualProjection?.index===i?s.annualProjection:s.mbtiMoneyContext?.projection?.index===i?s.mbtiMoneyContext.projection:s.natalClashProjection?.index===i?s.natalClashProjection:s.mbtiProjections.find(p=>p.index===i);
+   const projection=s.genericFinalTopic?.index===i?s.genericFinalTopic:s.genericFollowthrough?.index===i?s.genericFollowthrough:s.genericCore?{text:s.genericCore.body[i],label:s.genericCore.bodyLabels[i]}:s.careerDecadeProjection?.index===i?s.careerDecadeProjection:s.careerWorkstyleProjection?.index===i?s.careerWorkstyleProjection:s.annualProjection?.index===i?s.annualProjection:s.mbtiMoneyContext?.projection?.index===i?s.mbtiMoneyContext.projection:s.natalClashProjection?.index===i?s.natalClashProjection:s.relationshipExpressionProjection?.index===i?s.relationshipExpressionProjection:s.mbtiProjections.find(p=>p.index===i);
    return '<section class="topic'+(recap?' free-month-recap':'')+'" id="part-'+s.position+'-topic-'+(i+1)+'">'+
     (recap?'<div class="recap-notice">기존 무료 설계의 출생월 설명 · 별도 유료 가치로 보지 않음</div>':'')+
     (s.annualContinuation?.index===i?annualContinuationHtml(s.annualContinuation,true,repeat):
@@ -1483,5 +1679,5 @@ function save(report){
  anchor.click();
  setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
-root.REPORT_READER_EXPORT={build,save,careerDecadeProjection,answeredWorkCoreProjection,balancedRecapProjection,balancedRecapHtml,annualContinuationProjection,moneyQuestionFlowProjection,annualContinuationHtml,moneyQuestionFlowHtml,valueDisclosureText,verifiedScopeDisclosureHtml,annualRepeatNote,coreReaderProjection,annualDayReaderProjection,mbtiReaderProjections,readerParagraphHtml,verifiedTopicHeadingHtml,verifiedChapterSubtitle,verifiedConditionalRecapLabels,genericLearningScopeProjection,genericLearningCoreProjection,genericLearningFollowthrough,genericLearningFinalReader,mbtiMoneyContextProjection,natalClashReaderProjection,unlinkedQuestionNoticeHtml};
+root.REPORT_READER_EXPORT={build,save,careerDecadeProjection,careerWorkstyleProjection,answeredWorkCoreProjection,balancedRecapProjection,balancedRecapHtml,annualContinuationProjection,moneyQuestionFlowProjection,annualContinuationHtml,moneyQuestionFlowHtml,valueDisclosureText,verifiedScopeDisclosureHtml,annualRepeatNote,coreReaderProjection,annualDayReaderProjection,mbtiReaderProjections,readerParagraphHtml,verifiedTopicHeadingHtml,verifiedChapterSubtitle,verifiedConditionalRecapLabels,genericLearningScopeProjection,genericLearningCoreProjection,genericLearningFollowthrough,genericLearningFinalReader,mbtiMoneyContextProjection,natalClashReaderProjection,relationshipExpressionFamilyProjection,unlinkedQuestionNoticeHtml};
 })(window);

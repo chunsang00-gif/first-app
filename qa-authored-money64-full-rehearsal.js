@@ -50,7 +50,11 @@ function responseFor(p,s,summaryVariant){
  for(const [id,chap] of Object.entries(s.properties.chapters.properties)){
   assert(authored[id]);const h=chap.properties,par={};
   for(const [topic,slot] of Object.entries(h.paragraphs.properties)){
-   const row=authored[id][topic];
+   const row=summaryVariant==='expression-family'&&id==='relationship'&&topic==='expression'?[
+    '전하고 싶은 말과 정하는 방식',
+    '태어난 해의 안쪽 글자는 전하고 싶은 내용을 구체적으로 표현하는 뜻이고 태어난 날의 안쪽 글자는 이미 정한 방식을 바꾸자는 의견을 표현하는 뜻입니다. 두 글자는 같은 성질이며 어느 쪽이 다른 쪽을 돕거나 제약하는 방향으로 읽지 않습니다. 가령 가족이 다음 달에 함께할 행사에 대해 이야기한다고 해 봅시다. 행사 장소를 의논하고 싶다는 말과 기존처럼 한 사람이 날짜를 정하기보다 모두의 일정을 모아 날짜를 정하자는 요청은 다릅니다. 장소 이야기만 하면 날짜를 정하는 방식의 변경이 빠집니다. 날짜를 함께 정하자는 말만 하면 어디에서 무엇을 의논할지는 남습니다. 실제 상대방의 감정과 말투, 관계가 어떻게 될지는 알 수 없습니다.',
+    ['natal.year.hidden.乙','natal.day.hidden.甲']
+   ]:authored[id][topic];
    if(!row){par[topic]=null;continue;}
    const f=slot.anyOf?.[0]?.properties||slot.properties,b=f.basis.properties;
    par[topic]={label:f.label.enum?.[0]||row[0],text:f.text.enum?.[0]||row[1],basis:{
@@ -91,4 +95,4 @@ async function rehearse(summaryVariant='authored'){
  }
 }
 if(require.main===module)rehearse(process.argv[2]||'authored').then(x=>console.log(JSON.stringify(x,null,2))).catch(e=>{console.error(e);process.exitCode=1;});
-module.exports={rehearse,INPUT,responseFor};
+module.exports={rehearse,rehearseExpressionFamily:()=>rehearse('expression-family'),INPUT,responseFor};

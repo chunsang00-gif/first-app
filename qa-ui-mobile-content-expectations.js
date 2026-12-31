@@ -66,7 +66,7 @@ module.exports=Object.freeze({
   "money94entp": [
     [
       "relationship",
-      "숙소 이야기만 꺼내면 날짜를 함께 정하고 싶다는 말이 빠지고"
+      "원하는 장소만 말하면 약속을 어떻게 정할지에 관한 부탁이 빠질 수 있습니다."
     ],
     [
       "relationship",
