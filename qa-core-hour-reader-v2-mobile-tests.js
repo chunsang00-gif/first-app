@@ -16,7 +16,16 @@ function stubs(win=window){
  win.LIVE_REPORT_UI={input:()=>({mbti:'ISFP'})};
  win.REPORT_SHARE={mount(){},mountFull(){}};
 }
-function vmOutput(report,standalone=false){
+// The pre-marked full fixture now has one independently accepted native
+// role-family display. Keep its original body/label/evidence in the raw
+// comparison; only the visible expectation changes for this exact case.
+const approvedLegacyHour=Object.freeze({
+ rawLabel:'공동 부담과 외부 자원',
+ rawText:'태어난 시간의 겉글자가 안쪽 글자를 제약합니다. 겉글자는 함께 쓰는 자원의 몫을 나누는 뜻이고 안쪽 글자는 밖에서 필요한 돈과 재료를 마련하는 질문입니다. 두 사람이 필요한 장비를 함께 빌린다고 가정하면 빌려 올 곳을 알아도 각자의 부담액이 결정되지 않으면 내가 지불할 금액을 계산할 수 없습니다. 실제 자산이나 행동을 확인한 것은 아닙니다.',
+ index:0,label:'함께 부담할 몫과 마련할 물건',
+ text:'전통 사주에서는 함께 쓸 돈이나 물건의 몫을 정하는 일이, 밖에서 필요한 자원을 마련할 때의 조건이 되는 관계로 풀이합니다.\n\n가령 두 사람이 장비를 함께 빌리려 한다면, 빌릴 곳을 알아보는 것과 각자 얼마나 부담할지를 정하는 일은 별개입니다. 부담할 몫에 맞춰 어떤 대여 조건을 검토할 수 있을지 달라질 수 있습니다.\n\n이는 준비할 자원을 판단할 때 참고할 조건이며 실제 자산이나 지출을 확인한 내용은 아닙니다.'
+});
+function vmOutput(report,standalone=false,legacyVisible=false){
  const win={addEventListener(){}};stubs(win);
  const sandbox={window:win,document:{body:{classList:{add(){}}},getElementById(){return null}},console,requestAnimationFrame:f=>f()};
  for(const js of source)vm.runInNewContext(js,sandbox);
@@ -39,12 +48,18 @@ function vmOutput(report,standalone=false){
  };
  for(const [sectionIndex,section] of report.sections.entries()){
   const core=exp.coreReaderProjection(section,report), projected=core!==section;
+  const family=exp.nativeHourRoleFamilyProjection(section,report,gate),expectFamily=legacyVisible&&section.id==='saju_core';
+  assert.equal(!!family,expectFamily,section.id+' exact native hour role-family boundary');
+  if(expectFamily){
+   assert.equal(family.index,approvedLegacyHour.index);assert.equal(family.label,approvedLegacyHour.label);assert.equal(family.text,approvedLegacyHour.text);assert(!family.freeRecap);
+   assert.equal(section.bodyLabels[0],approvedLegacyHour.rawLabel);assert.equal(section.body[0],approvedLegacyHour.rawText);
+  }
   const annual=exp.annualDayReaderProjection(section,report),mbti=exp.mbtiReaderProjections(section,report),moneyContext=exp.mbtiMoneyContextProjection(section,report,gate);
   for(const [i,topic] of section.bodyTopics.entries()){
-   const row=annual?.index===i?annual:moneyContext?.projection?.index===i?moneyContext.projection:mbti.find(p=>p.index===i);
+   const row=expectFamily&&i===approvedLegacyHour.index?approvedLegacyHour:annual?.index===i?annual:moneyContext?.projection?.index===i?moneyContext.projection:mbti.find(p=>p.index===i);
    const label=row?.label||(projected?core.bodyLabels[i]:null);
    const text=row?.text||(projected?core.body[i]:section.body[i]);
-   expectations[section.id+'.'+topic]={raw:label?label+text.split('\n\n').join(''):text,visible:label?label+' '+text:text};
+   expectations[section.id+'.'+topic]={raw:label?label+text.split('\n\n').join(''):text,visible:label?label+' '+text:text,legacyFamily:row===approvedLegacyHour};
    const expectedMarkup=label?'<strong>'+escapeHtml(label)+'</strong><br><br>'+text.split('\n\n').map(escapeHtml).join('<br><br>'):escapeHtml(text);
    if(gate.pass)assertParagraph(target.innerHTML,'topic-'+section.id+'-'+i,expectedMarkup);
    assertParagraph(html,'part-'+(sectionIndex+1)+'-topic-'+(i+1),expectedMarkup);
@@ -91,7 +106,7 @@ async function run(){
   }
  }
  const fixtures=entries.map(({id,report})=>{
-  const raw=JSON.stringify(report),actual=vmOutput(report,!full),s=report.sections.find(s=>s.id==='saju_core'),i=s.bodyTopics.indexOf('temperament');
+  const raw=JSON.stringify(report),actual=vmOutput(report,!full,full&&id==='legacy'),s=report.sections.find(s=>s.id==='saju_core'),i=s.bodyTopics.indexOf('temperament');
   assert.equal(actual.gate.pass,true);assert.equal(actual.gate.scopeVerification,'verified-delivery-contract');if(full)assert.equal(actual.gate.customerSaleApproved,false);
   assert.equal(JSON.stringify(report),raw);assert(i>=0);
   const total=report.sections.reduce((n,s)=>n+s.bodyTopics.length,0);
@@ -101,7 +116,10 @@ async function run(){
   const recapNotice='기존 무료 설계의 출생월 설명 · 별도 유료 가치로 보지 않음';
   assert(actual.renderer.includes('<details class="copy-block free-month-recap" id="topic-saju_core-'+freeIndex+'"><summary>'+recapNotice+'</summary>'));
   assert(actual.offline.includes('<section class="topic free-month-recap" id="part-1-topic-'+(freeIndex+1)+'"><div class="recap-notice">'+recapNotice+'</div>'));
-  assert(actual.renderer.includes(s.body[i])&&actual.offline.includes(s.body[i]));
+  if(full&&id==='legacy'){
+   assert(actual.renderer.includes(approvedLegacyHour.label)&&actual.offline.includes(approvedLegacyHour.label));
+   assert(!actual.renderer.includes(s.body[i])&&!actual.offline.includes(s.body[i]));
+  }else assert(actual.renderer.includes(s.body[i])&&actual.offline.includes(s.body[i]));
   assert.match(actual.offline,/Content-Security-Policy/);assert.doesNotMatch(actual.offline,/<script\b/i);
   for(const html of [actual.renderer,actual.offline])assert.doesNotMatch(html,/sourceProofSha256|natal\.hour\.hidden/);
   return {id,report,actual,i,total};
@@ -201,8 +219,14 @@ async function run(){
       assert(metrics.font>=14&&metrics.line>=metrics.font*1.5,JSON.stringify(metrics));
       assert(metrics.width>0&&metrics.left>=0&&metrics.right<=width+1&&metrics.scroll<=metrics.client+1,JSON.stringify(metrics));
       if(target){
-       assert.equal(await p.textContent(),body);
-       if(f.id!=='legacy'){assert.equal(text.trim(),body.trim());assert.equal(metrics.whiteSpace,kind==='normal'?'pre-line':'pre-wrap');}
+       if(expected.legacyFamily){
+        assert.equal(f.id,'legacy');assert.equal(body,approvedLegacyHour.rawText);
+        assert.equal(await p.locator('strong').textContent(),approvedLegacyHour.label);
+        assert.equal(await p.locator('br').count(),approvedLegacyHour.text.split('\n\n').length*2);
+       }else{
+        assert.equal(await p.textContent(),body);
+        if(f.id!=='legacy'){assert.equal(text.trim(),body.trim());assert.equal(metrics.whiteSpace,kind==='normal'?'pre-line':'pre-wrap');}
+       }
        assert(metrics.lines>0&&metrics.lines<=48,JSON.stringify(metrics));
       }
       return {text,lines:metrics.lines};
