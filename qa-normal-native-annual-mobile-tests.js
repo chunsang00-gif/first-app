@@ -172,7 +172,24 @@ async function run(){
  }
  assert.equal(deniedFetches,0);
  const base={mode:full?'full-'+mode:'standalone-decoded',actualReports:fixtures.length,chapters:marked.report.sections.length,topics:marked.total,groupLengths,changedAnnualRows:1,providerCalls:0,merchantCalls:0,xss:'escaped-or-fail-closed'};
- if(process.argv.includes('--fixture-only')){console.log(JSON.stringify({status:'fixture-only',...base,browserVerified:false}));return;}
+
+ const pairStarts=[0,2,4,6];
+ function changedKeys(){return targetKeys;}
+
+ function assertPairSnapshots(a,b,start,kind){
+  const changed=changedKeys(start);
+  assert.deepEqual(Object.keys(a),Object.keys(b));
+  assert(changed.every(key=>Object.hasOwn(a,key)),kind+' missing changed row');
+  for(const key of Object.keys(a)){
+   if(changed.includes(key))assert.notEqual(a[key],b[key],kind+' unchanged intended row '+key);
+   else assert.equal(a[key],b[key],kind+' changed noncandidate '+key);
+  }
+ }
+ if(full)for(const start of pairStarts){
+  const snapshots=f=>Object.fromEntries(Object.entries(f.actual.expectations).map(([key,row])=>[key,row.raw]));
+  assertPairSnapshots(snapshots(fixtures[start]),snapshots(fixtures[start+1]),start,'verified VM');
+ }
+  if(process.argv.includes('--fixture-only')){console.log(JSON.stringify({status:'fixture-only',...base,browserVerified:false}));return;}
  const chrome=process.env.CHROME_PATH||'/usr/bin/chromium',version=spawnSync(chrome,['--version'],{encoding:'utf8'});
  if(version.error||version.status!==0)throw Error('QA_NATIVE_ANNUAL_V2_BROWSER_UNAVAILABLE');
  const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright-core'),browser=await chromium.launch({executablePath:chrome,headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--disable-background-networking']});
@@ -298,11 +315,8 @@ async function run(){
      measures.push({id:f.id,width,chapters:f.report.sections.length,topics:f.total,normalLines,offlineLines});
     }finally{await context.close();}
    }
-   if(full)for(const start of [0,2,4,6])for(const kind of ['normal','offline']){
-    assert.deepEqual(Object.keys(outputs[start][kind]),Object.keys(outputs[start+1][kind]));
-    for(const key of Object.keys(outputs[start][kind]))if(!targetKeys.includes(key))assert.equal(outputs[start][kind][key],outputs[start+1][kind][key],kind+' changed noncandidate '+key);
-    for(const key of targetKeys)assert.notEqual(outputs[start][kind][key],outputs[start+1][kind][key]);
-   }
+   if(full)for(const start of pairStarts)for(const kind of ['normal','offline'])
+    assertPairSnapshots(outputs[start][kind],outputs[start+1][kind],start,kind);
   }
  }finally{await browser.close();}
  assert.equal(deniedFetches,0);

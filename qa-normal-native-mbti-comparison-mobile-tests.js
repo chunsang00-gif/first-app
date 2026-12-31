@@ -197,7 +197,43 @@ async function run(){
  }
  assert.equal(deniedFetches,0);
  const base={mode:full?'full-'+mode:'standalone-decoded',actualReports:fixtures.length,chapters:marked.report.sections.length,topics:marked.total,groupLengths,changedComparisonRows:1,recapFieldsRendered:2,providerCalls:0,merchantCalls:0,xss:'escaped-or-fail-closed'};
- if(process.argv.includes('--fixture-only')){console.log(JSON.stringify({status:'fixture-only',...base,browserVerified:false}));return;}
+
+ // The native comparison's verified header also selects the coherent four
+ // dimension rows. Raw non-target rows and evidence remain identical.
+ const pairStarts=[0,2,4,6];
+ function changedKeys(start){
+  const old=fixtures[start],current=fixtures[start+1],id='mbti_contradiction';
+  const a=old.report.sections.find(s=>s.id===id),b=current.report.sections.find(s=>s.id===id),view=require('./report-native-mbti-header-view');
+  assert.equal(view.verified(a,old.report),false);assert.equal(view.verified(b,current.report),true);
+  assert.equal(current.report.meta.mbti,'ISFP');
+  const labels={information:'확인한 사실부터 보기',judgment:'중요한 가치와 다른 사람의 입장',energy:'혼자 생각을 정리할 시간',planning:'새 상황에 맞춰 바꿀 여유'};
+  for(const [topic,label] of Object.entries(labels)){
+   const i=a.bodyTopics.indexOf(topic),key=id+'.'+topic;assert(i>=0);assert.equal(b.bodyTopics.indexOf(topic),i);
+   for(const field of ['body','bodyLabels','evidence'])assert.equal(a[field][i],b[field][i],key+' raw '+field);
+   assert(current.actual.expectations[key].visible.startsWith(label+' '));
+  }
+  const notice='아래는 입력하신 MBTI 유형의 선호에 관한 설명입니다. 실제 성격이나 능력을 측정한 결과는 아닙니다.';
+  for(const kind of ['renderer','offline']){
+   assert.equal(current.actual[kind].split(notice).length-1,1);
+   assert(!old.actual[kind].includes(notice));
+  }
+  return [...targetKeys,...Object.keys(labels).map(key=>id+'.'+key)];
+ }
+
+ function assertPairSnapshots(a,b,start,kind){
+  const changed=changedKeys(start);
+  assert.deepEqual(Object.keys(a),Object.keys(b));
+  assert(changed.every(key=>Object.hasOwn(a,key)),kind+' missing changed row');
+  for(const key of Object.keys(a)){
+   if(changed.includes(key))assert.notEqual(a[key],b[key],kind+' unchanged intended row '+key);
+   else assert.equal(a[key],b[key],kind+' changed noncandidate '+key);
+  }
+ }
+ if(full)for(const start of pairStarts){
+  const snapshots=f=>Object.fromEntries(Object.entries(f.actual.expectations).map(([key,row])=>[key,row.raw]));
+  assertPairSnapshots(snapshots(fixtures[start]),snapshots(fixtures[start+1]),start,'verified VM');
+ }
+  if(process.argv.includes('--fixture-only')){console.log(JSON.stringify({status:'fixture-only',...base,browserVerified:false}));return;}
  const chrome=process.env.CHROME_PATH||'/usr/bin/chromium',version=spawnSync(chrome,['--version'],{encoding:'utf8'});
  if(version.error||version.status!==0)throw Error('QA_NATIVE_MBTI_COMPARISON_V2_BROWSER_UNAVAILABLE');
  const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright-core'),browser=await chromium.launch({executablePath:chrome,headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--disable-background-networking']});
@@ -353,11 +389,8 @@ async function run(){
      measures.push({id:f.id,width,chapters:f.report.sections.length,topics:f.total,normalLines,offlineLines});
     }finally{await context.close();}
    }
-   if(full)for(const start of [0,2,4,6])for(const kind of ['normal','offline']){
-    assert.deepEqual(Object.keys(outputs[start][kind]),Object.keys(outputs[start+1][kind]));
-    for(const key of Object.keys(outputs[start][kind]))if(!targetKeys.includes(key))assert.equal(outputs[start][kind][key],outputs[start+1][kind][key],kind+' changed noncandidate '+key);
-    for(const key of targetKeys)assert.notEqual(outputs[start][kind][key],outputs[start+1][kind][key]);
-   }
+   if(full)for(const start of pairStarts)for(const kind of ['normal','offline'])
+    assertPairSnapshots(outputs[start][kind],outputs[start+1][kind],start,kind);
   }
  }finally{await browser.close();}
  assert.equal(deniedFetches,0);

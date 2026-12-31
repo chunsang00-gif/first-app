@@ -172,7 +172,45 @@ async function run(){
  }
  assert.equal(deniedFetches,0);
  const base={mode:full?'full-'+mode:'standalone-decoded',actualReports:fixtures.length,chapters:marked.report.sections.length,topics:marked.total,groupLengths,changedSynthesisFields:7,providerCalls:0,merchantCalls:0,xss:'escaped-or-fail-closed'};
- if(process.argv.includes('--fixture-only')){console.log(JSON.stringify({status:'fixture-only',...base,browserVerified:false}));return;}
+
+ // Pairwise display invariants also run before --fixture-only returns.
+ // The raw comparison above is still exact. A forward savings/loan report
+ // alone can acquire the independently verified D reader projection.
+ const pairStarts=[0,2];
+ function changedKeys(start){
+  const old=fixtures[start],current=fixtures[start+1],key='mbti_contradiction.agreement';
+  const a=old.report.sections.find(s=>s.id==='mbti_contradiction'),b=current.report.sections.find(s=>s.id==='mbti_contradiction');
+  const i=a.bodyTopics.indexOf('agreement');assert(i>=0);assert.equal(b.bodyTopics.indexOf('agreement'),i);
+  for(const field of ['body','bodyLabels','evidence'])assert.equal(a[field][i],b[field][i],key+' raw '+field);
+  const view=require('./report-native-mbti-money-context-view');
+  assert.equal(view.project(a,old.report),null);
+  const context=view.project(b,current.report),forward=start%4===0;
+  if(forward){
+   assert.equal(current.report.meta.readerDecision,'적금을 유지할지 대출을 상환할지 고민입니다.');
+   assert(context&&context.projection.index===i);
+   assert.equal(context.title,'함께 쓰는 돈이라면 누구와 상의할까');
+   assert.equal(context.keyJudgment,'내 돈을 비교하는 기준과 함께 내기로 한 비용은 별개의 문제입니다.');
+   assert.equal(context.projection.label,'내가 비교할 돈과 함께 쓰기로 한 돈');
+   assert.equal(current.actual.expectations[key].visible,context.projection.label+' '+context.projection.text);
+   assert(!old.actual.expectations[key].visible.startsWith(context.projection.label));
+  }else assert.equal(context,null);
+  return [...(targetKeys),...(forward?[key]:[])];
+ }
+
+ function assertPairSnapshots(a,b,start,kind){
+  const changed=changedKeys(start);
+  assert.deepEqual(Object.keys(a),Object.keys(b));
+  assert(changed.every(key=>Object.hasOwn(a,key)),kind+' missing changed row');
+  for(const key of Object.keys(a)){
+   if(changed.includes(key))assert.notEqual(a[key],b[key],kind+' unchanged intended row '+key);
+   else assert.equal(a[key],b[key],kind+' changed noncandidate '+key);
+  }
+ }
+ if(full)for(const start of pairStarts){
+  const snapshots=f=>Object.fromEntries(Object.entries(f.actual.expectations).map(([key,row])=>[key,row.raw]));
+  assertPairSnapshots(snapshots(fixtures[start]),snapshots(fixtures[start+1]),start,'verified VM');
+ }
+  if(process.argv.includes('--fixture-only')){console.log(JSON.stringify({status:'fixture-only',...base,browserVerified:false}));return;}
  const chrome=process.env.CHROME_PATH||'/usr/bin/chromium',version=spawnSync(chrome,['--version'],{encoding:'utf8'});
  if(version.error||version.status!==0)throw Error('QA_NATIVE_SPENDING_SUMMARY_V2_BROWSER_UNAVAILABLE');
  const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright-core'),browser=await chromium.launch({executablePath:chrome,headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--disable-background-networking']});
@@ -298,11 +336,8 @@ async function run(){
      measures.push({id:f.id,width,chapters:f.report.sections.length,topics:f.total,normalLines,offlineLines});
     }finally{await context.close();}
    }
-   if(full)for(const start of [0,2])for(const kind of ['normal','offline']){
-    assert.deepEqual(Object.keys(outputs[start][kind]),Object.keys(outputs[start+1][kind]));
-    for(const key of Object.keys(outputs[start][kind]))if(!targetKeys.includes(key))assert.equal(outputs[start][kind][key],outputs[start+1][kind][key],kind+' changed noncandidate '+key);
-    for(const key of targetKeys)assert.notEqual(outputs[start][kind][key],outputs[start+1][kind][key]);
-   }
+   if(full)for(const start of pairStarts)for(const kind of ['normal','offline'])
+    assertPairSnapshots(outputs[start][kind],outputs[start+1][kind],start,kind);
   }
  }finally{await browser.close();}
  assert.equal(deniedFetches,0);
