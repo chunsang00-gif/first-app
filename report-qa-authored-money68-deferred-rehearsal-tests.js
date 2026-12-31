@@ -100,6 +100,52 @@ async function main(){
  for(const f of ['report-validator.js','report-paid-reader-question-domain.js','report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-native-mbti-money-context-view.js','report-native-mbti-work-context-view.js','report-native-mbti-grouped-stress-view.js','report-native-annual-continuation-view.js','report-native-money-question-flow-view.js','report-native-balanced-recap-view.js','report-native-answered-work-core-view.js','report-native-career-decade-view.js','report-readable-export.js','report-renderer.js'])vm.runInNewContext(fs.readFileSync(path.join(__dirname,f),'utf8'),ctx,{filename:f});
  const gate=window.REPORT_RENDERER.render(report,target),html=window.REPORT_READER_EXPORT.build(report);
  A(gate.pass);for(const out of [html,target.innerHTML])A(out.includes('7개 장 · 세부 풀이 11개'));
+ // Native role-specific reader view is display-only: verify the actual
+ // previously generic S/F agreement, not the separate I/P self-report rows.
+ const mbti=report.sections.find(s=>s.id==='mbti_contradiction'),R=window.REPORT_READER_EXPORT;
+ const roleView=R.nativeMbtiRoleFamilyProjection(mbti,report,gate);
+ A(roleView,'actual native 상관 agreement still generic');
+ A.equal(roleView.index,0);
+ A.equal(roleView.subtitle,'함께하는 일의 방법을 바꿀 때');
+ A.equal(roleView.keyJudgment,'취지에 공감해도 새로운 방법이 모두에게 편리한지는 따로 살펴볼 필요가 있습니다.');
+ A.equal(roleView.label,'새로 바꿀 방법과 꼭 남길 내용');
+ A.equal(roleView.text,'입력하신 ISFP에서 S와 F는 구체적인 상황과 사람에게 미칠 영향을 살피는 선호를 뜻합니다. 전통 사주에서는 이와 별개로 기존 방법에 의문을 제기하고 다른 방식을 제안하는 문제를 살핍니다.\n\n가령 함께하는 모임의 안내문을 더 짧게 바꾸려 한다면, 읽는 사람이 어떤 내용을 필요로 하는지부터 확인해 볼 수 있습니다. 보기 쉽게 정리하는 것만큼 모임 장소와 준비물처럼 꼭 필요한 정보가 빠지지 않았는지도 중요합니다.\n\n이는 입력한 선호와 전통 풀이를 같은 가상 상황에서 살펴본 예입니다. 실제 성격이나 어떤 선택을 했는지는 확인한 것이 아닙니다.');
+ for(const out of [html,target.innerHTML]){
+  for(const value of [roleView.subtitle,roleView.keyJudgment,roleView.label,...roleView.text.split('\n\n')])A(out.includes(value));
+  A(!out.includes(mbti.body[0]));
+ }
+ const baselineWindow={...window},baselineTarget={innerHTML:'',closest(){return null},querySelector(){return null},querySelectorAll(){return []}};
+ const baselineCtx={...ctx,window:baselineWindow};
+ for(const f of ['report-validator.js','report-paid-reader-question-domain.js','report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-native-mbti-money-context-view.js','report-native-mbti-work-context-view.js','report-native-mbti-grouped-stress-view.js','report-native-annual-continuation-view.js','report-native-money-question-flow-view.js','report-native-balanced-recap-view.js','report-native-answered-work-core-view.js','report-native-career-decade-view.js','report-readable-export.js','report-renderer.js']){
+  let src=fs.readFileSync(path.join(__dirname,f),'utf8');
+  if(f==='report-readable-export.js')src=src.replace('function nativeMbtiRoleFamilyProjection(section,report,gate){','function nativeMbtiRoleFamilyProjection(section,report,gate){return null;');
+  vm.runInNewContext(src,baselineCtx);
+ }
+ A(baselineWindow.REPORT_RENDERER.render(report,baselineTarget).pass);
+ const esc=x=>x.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ for(const [oldHtml,newHtml] of [[baselineWindow.REPORT_READER_EXPORT.build(report),html],[baselineTarget.innerHTML,target.innerHTML]]){
+  let expected=oldHtml;
+  const replace=(oldValue,newValue)=>{A(expected.includes(oldValue));expected=expected.replace(oldValue,newValue);};
+  replace('<h3 class="report-chapter-subtitle">'+esc(mbti.title)+'</h3>','<h3 class="report-chapter-subtitle">'+esc(roleView.subtitle)+'</h3>');
+  replace('<p>'+esc(mbti.keyJudgment)+'</p>','<p>'+esc(roleView.keyJudgment)+'</p>');
+  replace('<h3 class="report-topic-heading">'+esc(mbti.bodyLabels[0])+'</h3><p>'+esc(mbti.body[0])+'</p>','<p><strong>'+esc(roleView.label)+'</strong><br><br>'+roleView.text.split('\n\n').map(esc).join('<br><br>')+'</p>');
+  A.equal(newHtml,expected,'all other reader content must stay byte identical');
+ }
+
+ for(const mutate of [
+  q=>q.meta.chart.month='庚申',q=>q.meta.chart.day='己亥',
+  q=>q.meta.chart.year='己申',q=>q.meta.chart.extra='甲子',
+  q=>q.meta.mbti='ESFP',q=>q.meta.readerDecision='',
+  q=>q.meta.deliveryContract.saleApproved=true,
+  q=>q.meta.deliveryContract.valueDisclosure.frameworkComparisonTopicIds=[],
+  q=>q.meta.deliveryContract.chapters.find(z=>z.id===mbti.id).deliveredTopicIds=['agreement'],
+  q=>q.sections.find(s=>s.id===mbti.id).body[0]+=' 변조',
+  q=>q.sections.find(s=>s.id===mbti.id).evidence[0]+=' 변조',
+  q=>q.sections.find(s=>s.id===mbti.id).title+=' 변조',
+  q=>q.sections.find(s=>s.id===mbti.id).bodyLabels[0]+=' 변조',
+  q=>q.sections.find(s=>s.id===mbti.id).keyJudgment+=' 변조'
+ ]){const bad=structuredClone(report);mutate(bad);A.equal(R.nativeMbtiRoleFamilyProjection(bad.sections.find(s=>s.id===mbti.id),bad,gate),null);}
+
  A.equal(sha(report),before);A.equal(sha(x.requests),beforeRequests);A.equal(sha(x.checkpoints),beforeCheckpoints);
  console.log('PASS existing-defer same-class ordinary synthetic mock: 7 chapters/11 topics, 7 mock calls/6 exact checkpoints/19 ordered refs, exact per-wire raw receipt, import/storage env negative 11; actual provider 0, sale HOLD');
 }

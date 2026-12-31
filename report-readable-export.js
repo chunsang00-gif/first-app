@@ -1320,6 +1320,12 @@ function careerWorkstyleProjection(section,report,gate){
 // original native shared proof verifies exact header, text, ordered evidence,
 // chart legality and receipt; this does not infer actual personality.
 const nativeMbtiRoleFamilyCopy={
+ "상관": {
+   "subtitle": "함께하는 일의 방법을 바꿀 때",
+   "keyJudgment": "취지에 공감해도 새로운 방법이 모두에게 편리한지는 따로 살펴볼 필요가 있습니다.",
+   "label": "새로 바꿀 방법과 꼭 남길 내용",
+   "text": "입력하신 ISFP에서 S와 F는 구체적인 상황과 사람에게 미칠 영향을 살피는 선호를 뜻합니다. 전통 사주에서는 이와 별개로 기존 방법에 의문을 제기하고 다른 방식을 제안하는 문제를 살핍니다.\n\n가령 함께하는 모임의 안내문을 더 짧게 바꾸려 한다면, 읽는 사람이 어떤 내용을 필요로 하는지부터 확인해 볼 수 있습니다. 보기 쉽게 정리하는 것만큼 모임 장소와 준비물처럼 꼭 필요한 정보가 빠지지 않았는지도 중요합니다.\n\n이는 입력한 선호와 전통 풀이를 같은 가상 상황에서 살펴본 예입니다. 실제 성격이나 어떤 선택을 했는지는 확인한 것이 아닙니다."
+ },
  "편인": {
   "subtitle": "처음 보는 안내를 이해할 때",
   "keyJudgment": "다른 사람에게 도움이 되려면 필요한 내용을 제대로 이해하는 과정도 중요합니다.",
