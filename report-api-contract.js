@@ -59,14 +59,14 @@ async function poll(jobId){
    if(s.status===422){
     const rejected=await s.clone().json().catch(()=>null);
     if(!current())return superseded();
-    if(rejected?.code==='PAID_REPORT_QUALITY_UNAVAILABLE'){
-     // A terminal quality failure in a verified paid job is not a transient
+    if(['PAID_REPORT_QUALITY_UNAVAILABLE','PAID_REPORT_STORED_UNAVAILABLE','PAID_REPORT_GENERATION_UNAVAILABLE'].includes(rejected?.code)){
+     // A terminal unavailable report in a verified paid job is not a transient
      // network failure, not a local review draft, and not permission to start over.
      // Keep only the current owner job for explicit status lookup.
      if(rejected.status!=='unavailable'||rejected.jobId!==jobId||rejected.canRetryExisting!==true)
       return {status:'error',errors:['기존 보고서의 응답 정보를 확인할 수 없습니다.']};
      sessionStorage.removeItem('reportQualityDraft');sessionStorage.removeItem('reportCompleted');
-     return {status:'unavailable',code:'PAID_REPORT_QUALITY_UNAVAILABLE',jobId,canRetryExisting:true};
+     return {status:'unavailable',code:rejected.code,jobId,canRetryExisting:true};
     }
     if(rejected?.code==='REPORT_QUALITY_REJECTED'&&rejected.report){
      try{sessionStorage.setItem('reportQualityDraft',JSON.stringify(rejected))}catch{}

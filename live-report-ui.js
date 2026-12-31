@@ -182,12 +182,17 @@ async function run(verifiedResult,verifiedInput){
   if(!isCurrent())return;
   clearInterval(timer);showScopeError(e);
  }}function showPaidUnavailable(out){
- if(out?.status!=='unavailable'||out.code!=='PAID_REPORT_QUALITY_UNAVAILABLE'||
+ const reasons={
+  PAID_REPORT_QUALITY_UNAVAILABLE:'보고서의 품질 확인을 통과하지 못했습니다.',
+  PAID_REPORT_STORED_UNAVAILABLE:'저장된 보고서를 확인하는 과정에서 문제가 발견됐습니다.',
+  PAID_REPORT_GENERATION_UNAVAILABLE:'보고서 작성 과정에서 문제가 발생해 완료하지 못했습니다.'
+ };
+ if(out?.status!=='unavailable'||!Object.hasOwn(reasons,out.code)||
   out.canRetryExisting!==true||!out.jobId||out.jobId!==sessionStorage.getItem('reportJobId')||
   !/^[a-f0-9]{64}$/.test(sessionStorage.getItem('reportJobAccessToken')||''))return false;
  openResult();
  const body=$('#reportBody');
- body.innerHTML=`<section class="section analysis-error">${window.CHARACTER_ASSETS.state('error')}<h2>보고서를 아직 제공할 수 없습니다.</h2><p>보고서의 품질 확인을 통과하지 못했습니다. 기존 결제 내역과 보고서 작업은 유지됩니다. 아래 버튼은 기존 보고서만 조회하며 추가 결제나 새 보고서 생성은 하지 않습니다.</p><p>수정 또는 환불 가능 여부는 기존 주문 번호로 운영자에게 확인해 주세요.</p><button class="btn primary" type="button" id="retryExistingReport">기존 보고서 다시 조회</button></section>`;
+ body.innerHTML=`<section class="section analysis-error">${window.CHARACTER_ASSETS.state('error')}<h2>보고서를 아직 제공할 수 없습니다.</h2><p>${reasons[out.code]} 기존 결제 내역과 보고서 작업은 유지됩니다. 아래 버튼은 기존 보고서만 조회하며 추가 결제나 새 보고서 생성은 하지 않습니다.</p><p>수정 또는 환불 가능 여부는 기존 주문 번호로 운영자에게 확인해 주세요.</p><button class="btn primary" type="button" id="retryExistingReport">기존 보고서 다시 조회</button></section>`;
  $('#retryExistingReport')?.addEventListener('click',()=>resume(),{once:true});
  return true;
 }

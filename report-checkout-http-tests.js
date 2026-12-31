@@ -297,7 +297,10 @@ const server=http.createServer(require('./server').handler);
   }
   assert(final,'an existing customer must retrieve the bound job result');
   assert.equal(final.code,422,'simulated model failure may not claim delivery succeeded');
-  assert.equal(final.data.status,'failed');
+  assert.equal(final.data.status,'unavailable');
+  assert.equal(final.data.code,'PAID_REPORT_GENERATION_UNAVAILABLE');
+  assert.equal(final.data.jobId,jobId);assert.equal(final.data.canRetryExisting,true);
+  assert.deepEqual(Object.keys(final.data).sort(),['status','code','jobId','canRetryExisting','message'].sort());
   // One paid order can be delivery-bound while its model report FAILED.
   // Buyer-facing status must never claim successful delivery or refund.
   const failedOrder=await post('/api/checkout/status',{orderId,ownerToken});
@@ -326,8 +329,10 @@ const server=http.createServer(require('./server').handler);
   assert.equal(chargeAttempts,2);
   process.env.PREMIUM_SALES_APPROVED='false';
   const afterClose=await status(ownerToken);
-  assert.equal(afterClose.data.status,'failed',
+  assert.equal(afterClose.data.status,'unavailable',
    'previous purchase owner remains authorized after sales are disabled');
+  assert.equal(afterClose.data.code,'PAID_REPORT_GENERATION_UNAVAILABLE');
+  assert.equal(afterClose.data.jobId,jobId);assert.equal(afterClose.data.canRetryExisting,true);
   const blockedNew=await post('/api/checkout/start',{});
   assert.equal(blockedNew.code,403);
   const preSalePaidStatus=await post('/api/checkout/status',{
@@ -373,7 +378,11 @@ const server=http.createServer(require('./server').handler);
   assert(fulfillmentOutcome,'paused-sales paid fulfillment must have a retrievable outcome');
   assert.equal(fulfillmentOutcome.code,422,
    'offline model failure is not a completed report or grounds for another charge');
-  assert.equal(fulfillmentOutcome.data.status,'failed');
+  assert.equal(fulfillmentOutcome.data.status,'unavailable');
+  assert.equal(fulfillmentOutcome.data.code,'PAID_REPORT_GENERATION_UNAVAILABLE');
+  assert.equal(fulfillmentOutcome.data.jobId,paidFulfillment.data.jobId);
+  assert.equal(fulfillmentOutcome.data.canRetryExisting,true);
+  assert.deepEqual(Object.keys(fulfillmentOutcome.data).sort(),['status','code','jobId','canRetryExisting','message'].sort());
   const failedAfterSalesClose=await post('/api/checkout/status',{
    orderId:prepaidInfo.orderId,ownerToken:prepaidInfo.ownerToken});
   assert.equal(failedAfterSalesClose.data.state,'delivery-bound');

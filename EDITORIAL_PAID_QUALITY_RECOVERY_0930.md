@@ -13,3 +13,5 @@
 
 ## 잔여 품질 기준
 기존 주문이 보고서 조회 시 404 또는 기술 검수 실패로 반환되는 경우의 별도 안내, 주문 번호를 통한 실제 고객지원·환불 대응, 전체 유료 원고의 독립 편집 검수를 완료해야 한다. 이 수정은 출시의 일부이며 실제 결제·환불·유료 생성·운영 배포를 실행하지 않았다. 출시 보류.
+
+- 09:44 independent second verified paid terminal-state fix exact separate: corrupted-ready technical validation and generation-failed 422 now safe distinct PAID_REPORT_STORED_UNAVAILABLE / PAID_REPORT_GENERATION_UNAVAILABLE; existing bound order/job/token retained, same GET-only relookup, no raw diagnostic export or new analysis/pay/refund. Prior quality path/local QA old errors/ready archive/processing503 preserved, missing404 intentionally unchanged. Independent actual HTTP/UI VM and 14 varied owner-switch controls PASS, exact customer Korean wording editor DEV ACCEPT two cases. Root exact source tests pass. Next missing404 needs checkout status read-only owner proof (job and token + stored order matching, returned bound state/deliveryStatus missing, no automatic retry/refund); report endpoint alone lacks owner proof for missing object. No deployment or payment.
