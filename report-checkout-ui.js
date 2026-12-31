@@ -8,10 +8,28 @@ const RECOVERY_PREFIX='SMB1';
 const ORDER_ID=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const OWNER_SECRET=/^[a-f0-9]{64}$/;
 const SDK='https://js.tosspayments.com/v2/standard';
-let loadingSDK=null,opening=false;
+let loadingSDK=null,opening=false,ownerOperationEpoch=0;
 const find=id=>document.getElementById(id);
 const read=()=>{try{return JSON.parse(sessionStorage.getItem(KEY)||'null')}catch{return null}};
 const save=v=>sessionStorage.setItem(KEY,JSON.stringify(v));
+// Late owner-status/confirmation replies cannot replace a newer deliberate
+// recovery selection. Also check durable browser state in case another
+// synchronous workflow changed the pending order during the request.
+function beginOwnerOperation(){
+ const epoch=++ownerOperationEpoch;
+ let expected=sessionStorage.getItem(KEY);
+ const current=()=>epoch===ownerOperationEpoch&&sessionStorage.getItem(KEY)===expected;
+ return {current,write(p){
+  if(!current())return false;
+  save(p);expected=sessionStorage.getItem(KEY);return true;
+ }};
+}
+function clearPreviousOwnerResult(p,prior){
+ if((prior&&prior.orderId!==p.orderId)||sessionStorage.getItem('reportJobAccessToken')!==p.ownerToken){
+  for(const key of ['reportJobId','reportJobAccessToken','reportCompleted','reportQualityDraft','reportPendingRequest'])
+   sessionStorage.removeItem(key);
+ }
+}
 const safeText=(node,message)=>{if(node)node.textContent=String(message)};
 function validSupportEmail(email){
  return typeof email==='string'&&email.length<=254&&
@@ -160,9 +178,11 @@ function parseRecoveryCode(code){
 async function recoverWithCode(code){
  const secret=parseRecoveryCode(code);
  if(!secret)return {ok:false,reason:'invalid-code'};
+ const prior=read(),operation=beginOwnerOperation();
  // A successful owner-only server lookup is required BEFORE persisting any
  // session entitlement. No payment confirm, new order, or report generate.
  const response=await status(secret).catch(()=>null);
+ if(!operation.current())return {ok:false,reason:'superseded'};
  if(!response?.ok||response.data?.status!=='ready'||
     response.data.orderId!==secret.orderId)
   return {ok:false,reason:'verification-failed'};
@@ -181,7 +201,10 @@ async function recoverWithCode(code){
   // Original birth input deliberately does not travel in the recovery code.
   analysisInput:null,confirmed:true,confirmAttempted:true,
   generationStarted:true};
- save(p);
+ if(!operation.write(p))return {ok:false,reason:'superseded'};
+ // Stop old in-flight report polling/cache from rendering another purchase
+ // when the newly recovered order is terminal rather than report-ready.
+ clearPreviousOwnerResult(p,prior);
  showOrderState(p,response);
  return {ok:true,state:info.state};
 }
@@ -206,6 +229,7 @@ function renderRecoveryEntry(){
   findOrder.disabled=true;
   try{
    const result=await recoverWithCode(secret.value);
+   if(result.reason==='superseded')return;
    secret.value='';
    if(result.ok){form.hidden=true;return}
    const message=result.reason==='refunded'?
@@ -295,9 +319,10 @@ async function status(p){
  return json('/api/checkout/status',{orderId:p.orderId,ownerToken:p.ownerToken});
 }
 function showOrderState(p,response){
- const state=response?.ok?response.data?.state:null;
- const delivery=response?.ok?response.data?.deliveryStatus:null;
- const email=response?.ok?verifiedSupport(response.data,p?.orderId):null;
+ const verified=response?.ok&&response.data?.status==='ready'&&response.data.orderId===p?.orderId;
+ const state=verified?response.data.state:null;
+ const delivery=verified?response.data.deliveryStatus:null;
+ const email=verified?verifiedSupport(response.data,p?.orderId):null;
  if(state==='delivery-bound'&&
     ['failed','rejected','interrupted','missing','review-required'].includes(delivery)){
   if(!p.confirmed){p.confirmed=true;save(p)}
@@ -333,7 +358,7 @@ async function restore(){
  const returnedOrder=u.searchParams.get('orderId');
  const errorCode=u.searchParams.get('code');
  if(result)cleanupUrl();
- const p=read();
+ const p=read(),operation=beginOwnerOperation();
  if(result==='failed'){
   if(p&&!p.confirmed&&!p.confirmAttempted)sessionStorage.removeItem(KEY);
   showIssue('결제 인증이 취소되거나 실패했습니다 ('+
@@ -349,27 +374,31 @@ async function restore(){
   }
   if(p.confirmed||p.confirmAttempted){
    // Query only: a previous unknown outcome must NEVER repeat confirmation.
-   showOrderState(p,await status(p).catch(()=>null));
+   const response=await status(p).catch(()=>null);
+   if(operation.current())showOrderState(p,response);
    return true;
   }
   // Save BEFORE the network request; after an unknown response never
   // send a second confirmation, even after browser refresh.
-  p.confirmAttempted=true;save(p);
+  p.confirmAttempted=true;if(!operation.write(p))return true;
   const result=await json('/api/checkout/confirm',{
    orderId:p.orderId,ownerToken:p.ownerToken,paymentKey:key,amount:p.amount
   }).catch(()=>null);
+  if(!operation.current())return true;
   if(result?.ok&&result.data?.status==='verified-paid'){
-   p.confirmed=true;save(p);showPaidState(p);
+   p.confirmed=true;if(operation.write(p))showPaidState(p);
   }else{
    // A lost confirmation response may still be a successful payment.
    // Query the stored result without a second provider confirmation.
-   showOrderState(p,await status(p).catch(()=>null));
+   const response=await status(p).catch(()=>null);
+   if(operation.current())showOrderState(p,response);
   }
   return true;
  }
  if(p?.orderId){
   // Refresh or network loss must not silently hide an unresolved order.
-  showOrderState(p,await status(p).catch(()=>null));
+  const response=await status(p).catch(()=>null);
+  if(operation.current())showOrderState(p,response);
   return true;
  }
  return false;
