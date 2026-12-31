@@ -787,7 +787,7 @@ function relationshipPromiseProjection(section,report,gate){
   for(const prior of report.sections.slice(0,report.sections.indexOf(section)))for(const e of prior.evidence||[]){const p=e.split(' / 해석: ')[0];if(refs.every(x=>p.includes(x+' (')))return null;}
   const old=promiseReaderCopy,tail=old.tail.replaceAll('{a}',a).replaceAll('{b}',b).replaceAll('{c}',d);
   if(section.title!==old.title||section.keyJudgment!==old.judgment||section.bodyLabels[0]!==old.label||section.body[0]!==old.body||section.evidence[0]!==prefix+' / 해석: '+tail)return null;
-  return {index:0,label:old.label,text:old.newText};
+  return {index:0,label:old.label,text:old.newText,formatOnly:true};
  }catch{return null;}
 }
 function promiseSummaryProjection(report,gate){
