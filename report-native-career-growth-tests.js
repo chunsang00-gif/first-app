@@ -41,9 +41,10 @@ for(const question of ['적금을 유지할지 대출을 상환할지 고민입�
  A.equal(revProof.requiredBuyerRoute,true);A.deepEqual(revProof.sourceRefs,['natal.hour.hidden.丁','natal.year.hidden.丙']);
  A.deepEqual(R('report-source-ledger').usedPaths(revCareer,'growth'),revProof.sourceRefs);
  A.equal(revCareer.body[revCareer.bodyTopics.indexOf('growth')],revProof.text);
- A(rr.finalJudgment.body.join(' ').includes('기존 일을 유지할 경우'));
- A(rr.finalJudgment.body.join(' ').includes('새로운 기술을 배울 경우'));
- A(rr.finalJudgment.body.join(' ').includes('단정하지 않습니다.'));
+ const reverseFinal=rr.finalJudgment.body.join(' ');
+ A(reverseFinal.startsWith('새로운 기술을 배울 경우에는 지도받을 수 있는 안전한 환경에서'));
+ A(reverseFinal.indexOf('기존 일을 유지한다면')>reverseFinal.indexOf('새로운 기술을 배울 경우'));
+ A.equal(rr.finalJudgment.closingQuestion,'실제로 배우려는 기술과 현재 맡은 업무, 지도받을 여건과 필요한 시간을 알아야 어느 쪽이 더 나은지 비교할 수 있습니다.');
  // Synthetic archived output from exact published 92cf024 (local 7c30806),
  // recorded through its normal mock transport with the legacy qualifier
  // turned off. Do not bypass the current mandatory buyer-route precharge.

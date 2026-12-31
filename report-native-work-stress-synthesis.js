@@ -51,12 +51,37 @@ function contextualBuild(q){
   finalHeadline:kst?.finalHeadline??'지금 일과 새 기술의 배움 조건',body:[text],closingQuestion:'직접 적으신 업무의 실제 범위와 배우려는 기술의 안전한 실습 여건, 필요한 지원과 시간을 알아야 구체적으로 비교할 수 있습니다.',
   strengths:['필요한 설명을 받을 수 있는지와 실제 학습 여건을 따로 확인할 수 있습니다.'],watchouts:['기술을 익혔다는 것만으로 새로운 업무나 책임을 맡게 되었다고 볼 수는 없습니다.'],routines:[],afterClosingText:'',additionalPaidTopic:false,independentPaidValueApproved:false,observedCustomerChoice:false,actualWorkOutcomeVerified:false,actualHealthStateVerified:false,saleApproved:false};
 }
+// New no-context skill-first synthesis requires the actual current generic
+// source-owned growth row. Historical reverse reports are not rewritten.
+function reverseGenericBuild(q){
+ const p=q.facts,helper=R('report-native-career-growth-reader');
+ if(!helper.reverseGenericQuestion(p)||!p.calculationInput||!R('report-calculation-integrity').verify(p).pass||!eq(F.build(p.calculationInput,2027),p))return null;
+ const question=p.person.readerDecision,m=q.completedReport?.meta,sections=q.completedReport?.sections;
+ if(!m||!eq(m.chart,p.chart)||!eq(m.profileBalance,p.profileBalance)||m.readerDecision!==question||m.mbti!==(p.person.mbti||'모름')||m.characterGender!==(p.person.gender||'male')||m.name!==(p.person.name||'')||m.targetYear!==2027||!Array.isArray(sections)||sections.length<3||new Set(sections.map(s=>s.id)).size!==sections.length)return null;
+ const plan=G.preflight(p),req={stage:'body',facts:p,requestedSections:['career'],paidCompactDomainContext:true,analysisGuidance:{...G.forRequest(['career'],p.person.mbti),editorialBlueprint:{career:plan.career}}};
+ if(!helper.qualify(req))return null;
+ const native=W.compile({...req,[helper.FLAG]:true}),task=native.task.chapters.career.topics.growth,proof=task[helper.KEY];
+ if(task.sourceOwnedCareerGrowth||!proof||proof.requiredBuyerRoute!==true||proof.observedWorkOutcome!==false||proof.observedLearningOutcome!==false||!exactDelivered(q,'career','growth',proof,native.source))return null;
+ const related=R('report-paid-reader-question-domain').locateDelivered(q.completedReport)?.related;
+ if(related?.chapterId!=='career'||related.topicId!=='growth')return null;
+ const text='새로운 기술을 배울 경우에는 지도받을 수 있는 안전한 환경에서 직접 연습할 시간이 있는지 알아보세요. 처음 보는 과제의 방법을 설명하고 지도자에게 확인받을 기회도 필요합니다. 기존 일을 유지한다면 받은 설명과 실제 작업 기록을 함께 보며 더 익힐 업무 절차가 있는지 확인해 보세요.';
+ const questionHelper=R('report-paid-reader-question-domain');
+ if(!questionHelper.addressesDeliveredQuestion(question,'career',text))return null;
+ const kst=R('report-kst-synthesis-headlines').canonicalHeadlines(q);
+ return {kind:'source-owned-native-work-stress-synthesis-v1',question,domain:'career',reverseGenericWorkSummary:true,sourceRefs:[...proof.sourceRefs],...(kst?{kstHeadlines:kst}:{}),
+ coverHeadline:kst?.coverHeadline??'새 기술과 기존 일을 비교할 조건',coverDescription:'새 기술을 배울 때와 기존 일을 유지할 때의 배움 조건을 구별했습니다. 실제 선택은 업무와 학습 환경에 따라 달라질 수 있습니다.',
+ finalHeadline:kst?.finalHeadline??'새 기술과 기존 일의 배움 조건',body:[text],
+ closingQuestion:'실제로 배우려는 기술과 현재 맡은 업무, 지도받을 여건과 필요한 시간을 알아야 어느 쪽이 더 나은지 비교할 수 있습니다.',
+ strengths:['필요한 설명을 받을 수 있는지와 실제 학습 여건을 따로 확인할 수 있습니다.'],watchouts:['기술을 익혔다는 것만으로 새로운 업무나 책임을 맡게 되었다고 볼 수는 없습니다.'],routines:[],afterClosingText:'',
+ additionalPaidTopic:false,independentPaidValueApproved:false,observedCustomerChoice:false,actualWorkOutcomeVerified:false,actualHealthStateVerified:false,saleApproved:false};
+}
 function build(q){
  if(!q||q.stage!=='synthesis'||q.includeFinal!==true||q.includeCover!==true||!eq(q.requestedSections,[])||
   ![Object.prototype,null].includes(Object.getPrototypeOf(q))||Reflect.ownKeys(q).some(k=>typeof k==='string'&&/^qa.*Preview$/.test(k))||q.paidCoreDepthV2===true||
   ['paidNativeBuyerSpending','paidNativeMbtiDimensions'].some(k=>k in q))return null;
  const p=q.facts,question=p?.person?.readerDecision,work=question===WORK;
  if(p?.calculationInput?.decisionContext!=null)return contextualBuild(q);
+ if(R('report-native-career-growth-reader').reverseGenericQuestion(p))return reverseGenericBuild(q);
  if(!work&&![STRESS,STRESS_REV].includes(question))return null;
  if(!p.calculationInput||!R('report-calculation-integrity').verify(p).pass||!eq(F.build(p.calculationInput,2027),p)||p.calculationInput.decisionContext!=null)return null;
  const m=q.completedReport?.meta,sections=q.completedReport?.sections;

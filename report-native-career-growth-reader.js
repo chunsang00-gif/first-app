@@ -18,6 +18,11 @@ function acceptedQuestion(q){
  const h=R('report-buyer-work-skill-scope'),p=h.parsePair(q);
  return p.kind==='two'&&h.supportsDecision(q)&&eq([p.first,p.second].sort(),['기존 일을 유지할지','새로운 기술을 배울지'].sort());
 }
+const REVERSE_SKILL='새로운 기술을 배운다면 시범을 보고 지도받을 수 있는 안전한 환경에서 직접 연습할 기회가 있는지 알아보세요. 처음 보는 과제의 방법을 스스로 설명하고 지도자에게 확인받을 수 있는지도 살펴보세요.';
+function reverseGenericQuestion(packet){
+ const q=packet?.person?.readerDecision;
+ return packet?.calculationInput?.decisionContext==null&&acceptedQuestion(q)&&R('report-buyer-work-skill-scope').orderFor(q)==='skill-first';
+}
 function additionalProof(actual,t,source){
  const q=actual.calculationInput.readerDecision;
  if(!acceptedQuestion(q))return null;
@@ -46,7 +51,9 @@ function additionalProof(actual,t,source){
  const month=R('report-chart-contrast').build(actual)?.monthTenGodContext;
  if(!previousExact&&refs.every(ref=>[month?.monthStem?.sourceId,month?.monthMainHidden?.sourceId].includes(ref)))return null;
  if(!previousExact&&R('report-product-coverage').alreadyPublicDomainReadings(actual,{includeSourceRefs:true}).some(reading=>refs.every(ref=>reading.sourceRefs.includes(ref))))return null;
+ const reverse=reverseGenericQuestion(actual);
  let text=NEW_TEXT;
+ if(reverse){const [first,work,,last]=NEW_TEXT.split('\n\n');text=[first,REVERSE_SKILL,work,last].join('\n\n');}
  const context=R('report-buyer-decision-context').readerTask(actual.person.decisionContext);
  if(context){
   // Quoted user labels only, never inferred work status or natal evidence.
@@ -58,7 +65,7 @@ function additionalProof(actual,t,source){
    '새로운 기술을 배울 경우 직접 적으신 ‘'+context.targetSkill+'’의 시범을 보고 지도받을 수 있는 안전한 환경에서 직접 연습할 기회가 있는지 살펴보세요. 처음 보는 과제의 방법을 스스로 설명하고 지도자에게 확인받을 수 있는지도 알아보세요.',last].join('\n\n');
   if(R('report-buyer-decision-context-application').inspect({text},context,q).length)return null;
  }
- return Object.freeze({kind:'verified-native-career-growth-reader-v1',sourceRefs:Object.freeze(refs),label:'설명을 받아 배우기와 스스로 이해하기',text,interpretation:'도움이나 설명을 받아 익히는 뜻과 낯선 내용을 스스로 이해하는 뜻을 같은 계열의 서로 다른 학습 질문으로 구별합니다. 어느 쪽도 다른 쪽을 돕거나 제약한다고 판단하지 않습니다.',condition:'기존 일을 유지할 경우 필요한 설명을 구할 수 있는지와 받은 설명을 다음 작업에 적용할 수 있는지 살핍니다. 새로운 기술을 배울 경우 시범 학습과 처음 보는 연습을 스스로 해 본 뒤 이해 여부를 확인받을 수 있는지 살핍니다.',limit:'실제 업무와 배우려는 기술, 학습 성과나 직업의 유불리를 확인하지 않았습니다.',additionalPaidTopic:false,independentPaidValueApproved:false,observedWorkOutcome:false,observedLearningOutcome:false,requiredBuyerRoute:true});
+ return Object.freeze({kind:'verified-native-career-growth-reader-v1',sourceRefs:Object.freeze(refs),label:'설명을 받아 배우기와 스스로 이해하기',text,interpretation:'도움이나 설명을 받아 익히는 뜻과 낯선 내용을 스스로 이해하는 뜻을 같은 계열의 서로 다른 학습 질문으로 구별합니다. 어느 쪽도 다른 쪽을 돕거나 제약한다고 판단하지 않습니다.',condition:(reverse?'새로운 기술을 배울 경우 지도받는 안전한 환경에서 시범과 연습 기회를 살피고 이해 여부를 지도자에게 확인받을 수 있는지 살핍니다. 기존 일을 유지할 경우 필요한 설명을 구할 수 있는지와 받은 설명을 다음 작업에 적용할 수 있는지 살핍니다.':'기존 일을 유지할 경우 필요한 설명을 구할 수 있는지와 받은 설명을 다음 작업에 적용할 수 있는지 살핍니다. 새로운 기술을 배울 경우 시범 학습과 처음 보는 연습을 스스로 해 본 뒤 이해 여부를 확인받을 수 있는지 살핍니다.'),limit:'실제 업무와 배우려는 기술, 학습 성과나 직업의 유불리를 확인하지 않았습니다.',additionalPaidTopic:false,independentPaidValueApproved:false,observedWorkOutcome:false,observedLearningOutcome:false,requiredBuyerRoute:true});
 }
 function scope(p){return p?.stage==='body'&&[Object.prototype,null].includes(Object.getPrototypeOf(p))&&
  (eq(p.requestedSections,['career'])||eq(p.requestedSections,['money','career']))&&acceptedQuestion(p.facts?.person?.readerDecision)&&
@@ -97,4 +104,4 @@ function delivered(packet,sections,blueprint){
  const c=R('report-generation-request').compile({...p,[FLAG]:true}),t=c.task.chapters.career.topics.growth;
  return exactSection(sections.find(s=>s.id==='career'),t[KEY],c.source);
 }
-module.exports={FLAG,KEY,TEXT,enabled,build,qualify,assertRows,delivered};
+module.exports={FLAG,KEY,TEXT,reverseGenericQuestion,enabled,build,qualify,assertRows,delivered};

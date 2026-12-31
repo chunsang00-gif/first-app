@@ -111,7 +111,7 @@ function bindSchema(schema,candidate){
   if(!f.strengths||!f.watchouts)fail('RECAP_SCHEMA_MISSING');
   f.strengths.enum=[recap.strengths];f.watchouts.enum=[recap.watchouts];
  }
- if(candidate.contextualWorkSummary===true){
+ if((candidate.contextualWorkSummary===true||candidate.reverseGenericWorkSummary===true)){
   if(!f.routines||!f.afterClosingText)fail('CONTEXTUAL_SCHEMA_MISSING');
   f.routines.enum=[candidate.routines];f.afterClosingText.enum=[candidate.afterClosingText];
  }
@@ -123,7 +123,7 @@ function schemaMatches(schema,candidate){
   eq(f?.headline?.enum,[candidate.finalHeadline])&&eq(f?.body?.enum,[candidate.body])&&eq(f?.closingQuestion?.enum,[candidate.closingQuestion])&&
   (recap?(eq(f?.strengths?.enum,[recap.strengths])&&eq(f?.watchouts?.enum,[recap.watchouts])):
    f?.strengths?.enum===undefined&&f?.watchouts?.enum===undefined)&&
-  (candidate.contextualWorkSummary!==true||(eq(f?.routines?.enum,[candidate.routines])&&eq(f?.afterClosingText?.enum,[candidate.afterClosingText])));
+  ((candidate.contextualWorkSummary!==true&&candidate.reverseGenericWorkSummary!==true)||(eq(f?.routines?.enum,[candidate.routines])&&eq(f?.afterClosingText?.enum,[candidate.afterClosingText])));
 }
 function assertResponse(value,candidate){
  if(value?.cover?.headline!==candidate.coverHeadline||value?.cover?.description!==candidate.coverDescription||
@@ -131,6 +131,6 @@ function assertResponse(value,candidate){
     value?.finalJudgment?.closingQuestion!==candidate.closingQuestion)fail('RESPONSE_DRIFT');
  const recap=candidate.recap??(candidate.kind==='source-owned-native-work-stress-synthesis-v1'?candidate:null);
  if(recap&&(!eq(value?.finalJudgment?.strengths,recap.strengths)||!eq(value?.finalJudgment?.watchouts,recap.watchouts)))fail('RECAP_RESPONSE_DRIFT');
- if(candidate.contextualWorkSummary===true&&(!eq(value?.finalJudgment?.routines,candidate.routines)||value?.finalJudgment?.afterClosingText!==candidate.afterClosingText))fail('CONTEXTUAL_RESPONSE_DRIFT');
+ if((candidate.contextualWorkSummary===true||candidate.reverseGenericWorkSummary===true)&&(!eq(value?.finalJudgment?.routines,candidate.routines)||value?.finalJudgment?.afterClosingText!==candidate.afterClosingText))fail('CONTEXTUAL_RESPONSE_DRIFT');
 }
 module.exports={MARK,qualify,build,scope,bindSchema,schemaMatches,assertResponse};

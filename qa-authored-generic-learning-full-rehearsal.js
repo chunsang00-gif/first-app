@@ -1,7 +1,7 @@
 'use strict';
 const A=require('node:assert/strict'),R=x=>require('./'+x),{generate}=R('report-server-contract'),{callOpenAI}=R('server');
 async function rehearse(birthDate,birthTime,variant=''){
-const INPUT=Object.freeze({calendar:'solar',birthDate,birthTime,birthCountry:'KR',birthplace:'서울',gender:'male',mbti:'ISFP',readerDecision:variant==='reverse'?'새로운 기술을 배울지 기존 일을 유지할지 고민입니다.':'기존 일을 유지할지 새로운 기술을 배울지 고민입니다.',...(variant?{decisionContext:{currentWork:'출하 전 품질 검수',targetSkill:'지게차 실습'}}:{})});
+const INPUT=Object.freeze({calendar:'solar',birthDate,birthTime,birthCountry:'KR',birthplace:'서울',gender:'male',mbti:'ISFP',readerDecision:['reverse','reverse-generic'].includes(variant)?'새로운 기술을 배울지 기존 일을 유지할지 고민입니다.':'기존 일을 유지할지 새로운 기술을 배울지 고민입니다.',...(variant&&variant!=='reverse-generic'?{decisionContext:{currentWork:'출하 전 품질 검수',targetSkill:'지게차 실습'}}:{})});
 const rows={};const reverse=false;
 const caseKey=INPUT.birthDate+'-'+INPUT.birthTime.replace(':','');
 const outputKey=caseKey+(variant?'-'+variant:'');
