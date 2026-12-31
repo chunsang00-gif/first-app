@@ -34,7 +34,6 @@ const valid=[
  [money,'적금을 유지할지,아니면 대출을 상환할지요?'],
  [money,'적금을 유지할지 대출을 상환할지 둘 중 무엇이 나을지 궁금합니다.'],
  [money,'적금을 유지할지 대출을 상환할지 어떻게 해야 할지 고민입니다.'],
- [work,'현재 일을 유지할지 엑셀 기술을 배울지 고민합니다.'],
  [money,'돈을 더 벌고 싶어서 적금을 유지할지 대출을 상환할지 고민입니다.']
 ];
 (async()=>{
@@ -56,8 +55,35 @@ const valid=[
    assert(choices.alternatives(readerDecision),readerDecision);
    assert.equal(gate.inspect({...base,readerDecision}).eligible,true,readerDecision);
   }
+  // A syntactically valid two-option question is not proof that a paid
+  // report can deliver the buyer's requested answer. The historical
+  // 1982 Excel fixture has no approved source-backed work/skill route.
+  const unsupportedQuestion='현재 일을 유지할지 엑셀 기술을 배울지 고민합니다.';
+  const unsupported={...work,readerDecision:unsupportedQuestion};
+  assert(choices.alternatives(unsupportedQuestion));
+  assert.equal(scope.supportsDecision(unsupportedQuestion),true);
+  assert.equal(facts.build(unsupported,2027).person.readerDecision,unsupportedQuestion);
+  const unavailable=gate.inspect(unsupported);
+  assert.equal(unavailable.eligible,false);
+  assert.equal(unavailable.reason,'buyer-work-skill-comparison-route-unavailable');
+  assert.equal(unavailable.customerSaleApproved,false);
+  const preview=coverage.purchasePreview(coverage.calculate(unsupported));
+  assert.equal(preview.status,'ready');
+  assert.equal(preview.estimate.canAttemptGeneration,false);
+  const denied=await contract.generate(unsupported,async()=>{callbacks++;throw Error('NO_MODEL')},()=>{},()=>{},[],{paidWholeNatalContext:true,enforceBuyerRoute:true});
+  assert.equal(denied.status,'blocked');
+  assert.equal(callbacks,0);
+  // A separately verified KST source pair does support the reviewed
+  // canonical two-option wording. Eligibility is not sale approval.
+  const supported={...work,birthDate:'1964-09-15',birthTime:'02:20',
+   birthCountry:'KR',birthplace:'서울',readerDecision:'기존 일을 유지할지 새로운 기술을 배울지 고민입니다.'};
+  assert(choices.alternatives(supported.readerDecision));
+  assert.equal(scope.supportsDecision(supported.readerDecision),true);
+  const supportedGate=gate.inspect(supported);
+  assert.equal(supportedGate.eligible,true);
+  assert.equal(supportedGate.customerSaleApproved,false);
   assert.equal(choices.alternatives('적금의 만기일이 궁금합니다.'),null);
   assert.notEqual(gate.inspect({...money,readerDecision:'적금의 만기일이 궁금합니다.'}).reason,'buyer-question-more-than-two-options-unavailable');
-  console.log('PASS three+ / unreviewed tail precharge, actual writer entry and normal report callbacks0, 7 positive questions; free chart preserved');
+  console.log('PASS three+ / unreviewed tail precharge, actual writer entry and normal report callbacks0, 7 syntax positives + separately verified work question; unverified work answer blocked zero callbacks; free chart preserved');
  }finally{global.fetch=saved}
 })().catch(e=>{console.error(e);process.exitCode=1});
