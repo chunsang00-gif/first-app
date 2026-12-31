@@ -204,7 +204,9 @@ jobs:
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test PLAYWRIGHT_MODULE=playwright CHROME_PATH="$CHROME_BIN" node qa-report-disclosure-accessibility-mobile-tests.js
   offline-quality:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    # Runner maximum: npm 26m + HTTP 10m + Chromium 10m; leave 9m
+    # for dependency/browser setup and safe evidence. Mobile job unchanged.
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v6
         with:

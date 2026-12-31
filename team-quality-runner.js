@@ -5,8 +5,9 @@ const {createHash}=require('node:crypto'),{spawnSync}=require('node:child_proces
 const repo=__dirname;
 const offlineFailureHint=require('./team-offline-failure-hint');
 const checks=[
- // CI's real 298-command run exceeded 10min; keep a bounded 20min budget
- {id:'offline-suite',command:'npm',args:['test'],timeout:1200000},
+ // CI’s 354-command run hit the former 20min limit without an assertion.
+ // The current 359-command suite keeps its exact npm lifecycle with 30% headroom.
+ {id:'offline-suite',command:'npm',args:['test'],timeout:1560000},
  {id:'app-http-smoke',command:'npm',args:['run','smoke']}
 ];
 const browserId='app-chromium-emulation';
@@ -57,6 +58,12 @@ function snapshot(env){
  if(head.status!==0||status.status!==0)throw Error('cannot identify candidate checkout');
  return {commit:head.stdout.trim(),clean:status.stdout.trim()===''};
 }
+function checkRow(item,done,log,testScript){
+ const commandHint=item.id==='offline-suite'&&done.status!==null&&done.status!==0&&!done.signal&&!done.error?offlineFailureHint.readHint(log,repo,testScript):null;
+ return {id:item.id,status:done.status===0&&!done.signal&&!done.error?'pass':'fail',
+  ...(commandHint?{commandHint}:{}),
+  exitCode:done.status,signal:done.signal||null,executionError:done.error?.code||null,log:path.basename(log)};
+}
 function run(){
  const startedAt=new Date().toISOString();
  const runnerSHA256=createHash('sha256').update(fs.readFileSync(__filename)).digest('hex');
@@ -72,10 +79,7 @@ function run(){
   let done;
   try{done=spawnSync(item.command,item.args,{cwd:repo,env:item.env||env,stdio:['ignore',fd,fd],timeout:item.timeout??600000});}
   finally{fs.closeSync(fd);}
-  const commandHint=item.id==='offline-suite'&&done.status!==null&&done.status!==0&&!done.signal&&!done.error?offlineFailureHint.readHint(log,repo,require('./package.json').scripts.test):null;
-  rows.push({id:item.id,status:done.status===0?'pass':'fail',
-   ...(commandHint?{commandHint}:{}),
-   exitCode:done.status,signal:done.signal||null,executionError:done.error?.code||null,log:path.basename(log)});
+  rows.push(checkRow(item,done,log,require('./package.json').scripts.test));
  }
  const after=snapshot(env),decision=resultFor(before,after,rows);
  const evidence={schemaVersion:1,startedAt,finishedAt:new Date().toISOString(),
@@ -89,7 +93,8 @@ function run(){
 }
 function selfTest(){
  const assert=require('node:assert/strict');
- assert.equal(checks.find(c=>c.id==='offline-suite').timeout,1200000,'large checked-in npm suite needs bounded 20-minute budget');
+ const offline=checks.find(c=>c.id==='offline-suite');
+ assert.deepEqual(offline,{id:'offline-suite',command:'npm',args:['test'],timeout:1560000},'keep exact npm lifecycle/order with bounded 26-minute budget');
  assert.equal(checks.find(c=>c.id==='app-http-smoke').timeout,undefined,'HTTP timeout stays unchanged');
  const env=isolatedEnv({PATH:'/bin',OPENAI_API_KEY:'x',REPORT_MODEL_URL:'x',TOSS_SECRET_KEY:'x',RENDER_API_KEY:'x',NODE_OPTIONS:'x',NPM_TOKEN:'x'},'/tmp/fake');
  for(const k of ['OPENAI_API_KEY','REPORT_MODEL_URL','TOSS_SECRET_KEY','RENDER_API_KEY','NODE_OPTIONS','NPM_TOKEN'])
@@ -110,7 +115,34 @@ function selfTest(){
  assert.equal(fail.exitCode,1);assert.equal(fail.status,'REWORK');assert.equal(fail.technicalStatus,'FAIL');
  assert.equal(resultFor(clean,{commit:'different',clean:true},rows).evidenceCommit,null);
  assert.equal(resultFor({...clean,clean:false},clean,[]).technicalStatus,'UNVERIFIED');
- console.log('PASS team gate environment allowlist and exact-commit hold/rework semantics');
+ // Reproduce a genuine bounded timeout on a harmless synthetic process.
+ // It must never be labeled as a failed assertion or a technical PASS.
+ const temp=fs.mkdtempSync(path.join(os.tmpdir(),'saju-team-runner-selftest-'));
+ try{
+  const log=path.join(temp,'offline-suite.log'),script='node synthetic.js';
+  // A valid-looking terminal stack hint in the log remains suppressed for
+  // timeout/signal/launch failures; only normal nonzero exit can report it.
+  fs.writeFileSync(log,'Error: synthetic\n    at check ('+path.join(repo,'synthetic.js')+':1:2)\n',{mode:0o600});
+  const done=spawnSync(process.execPath,['-e','setInterval(()=>{},1000)'],{env,stdio:'ignore',timeout:100});
+  assert.equal(done.status,null);assert.equal(done.error?.code,'ETIMEDOUT');assert.equal(done.signal,'SIGTERM');
+  const timed=checkRow(offline,done,log,script);
+  assert.deepEqual(timed,{id:'offline-suite',status:'fail',exitCode:null,signal:'SIGTERM',executionError:'ETIMEDOUT',log:'offline-suite.log'});
+  assert.equal(resultFor(clean,clean,[timed,{id:'app-http-smoke',status:'pass'},{id:browserId,status:'pass'}]).technicalStatus,'FAIL');
+  assert.equal(resultFor(clean,clean,[timed]).exitCode,1);
+  const nonzero=checkRow(offline,{status:1,signal:null},log,script);
+  assert.deepEqual(nonzero.commandHint,{index:1,filename:'synthetic.js',hintKind:'terminal-stack-unique'});
+  const passed=checkRow(offline,{status:0,signal:null},log,script);
+  assert.equal(passed.status,'pass');assert(!Object.hasOwn(passed,'commandHint'));
+  for(const failure of [
+   {status:null,signal:'SIGKILL'},
+   {status:null,signal:null,error:{code:'ENOENT'}},
+   {status:0,signal:'SIGTERM',error:{code:'ETIMEDOUT'}}
+  ]){
+   const row=checkRow(offline,failure,log,script);
+   assert.equal(row.status,'fail');assert(!Object.hasOwn(row,'commandHint'));
+  }
+ }finally{fs.rmSync(temp,{recursive:true,force:true});}
+ console.log('PASS team gate environment allowlist, exact npm lifecycle, real synthetic timeout and exact-commit hold/rework semantics');
 }
 if(require.main===module){
  try{
