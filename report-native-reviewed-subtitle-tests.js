@@ -7,7 +7,7 @@ const base=__dirname+'/',req=require,W=req('./report-generation-request'),D=req(
 const files=['report-paid-reader-question-domain.js','report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-native-mbti-money-context-view.js','report-readable-export.js','report-validator.js','report-renderer.js'];
 const fields=['id','title','keyJudgment','mood','bodyTopics','bodyLabels','body','evidence'];
 const metadata=r=>Object.fromEntries(['chart','targetYear','mbti','readerDecision','deliveryContract'].map(k=>[k,r.meta[k]]));
-function runtime(reg,patched){
+function runtime(reg,patched,registryOnly=false){
  const window={CHARACTER_ASSETS:{badge:()=>'',hero:()=>'',detail:()=>''},LIVE_REPORT_UI:{input:()=>({mbti:'ISFP'})},REPORT_SHARE:{mount(){},mountFull(){}},addEventListener(){}};
  const doc={body:{classList:{add(){}}},getElementById(){return null}},ctx={window,document:doc,console,requestAnimationFrame:f=>f()};
  for(const f of files){
@@ -17,6 +17,11 @@ function runtime(reg,patched){
    // the exact prior UI/export. The native MBTI title path stays active.
    const line=`return matched?'<h3 class="report-chapter-subtitle report-reviewed-chapter-subtitle">'+esc(matched.title)+'</h3>':'';`;
    assert.equal(code.split(line).length,2);code=code.replace(line,"return '';");
+  }
+  if(registryOnly&&f==='report-readable-export.js'){
+   // Isolate the older registry proof, not the actual visible projection.
+   const line=`if(workstyle)return '<h3 class="report-chapter-subtitle">'+esc(workstyle.subtitle)+'</h3>';`;
+   assert.equal(code.split(line).length,2);code=code.replace(line,'');
   }
   vm.runInNewContext(code,ctx,{filename:f});
  }
@@ -77,12 +82,28 @@ async function full(name){
    if(!reg.some(old=>eq(old.meta,r.meta)&&eq(old.section,r.section)))reg.push(r);
   }
  }
- const old=runtime(reg,false),next=runtime(reg,true),strip=s=>s.replace(/<h3 class="report-chapter-subtitle report-reviewed-chapter-subtitle">[^<]*<\/h3>/g,''),marker=/class="report-chapter-subtitle report-reviewed-chapter-subtitle"/g;
+ const old=runtime(reg,false,true),next=runtime(reg,true,true),visible=runtime(reg,true),visibleBase=runtime(reg,false),overrides=[],strip=s=>s.replace(/<h3 class="report-chapter-subtitle report-reviewed-chapter-subtitle">[^<]*<\/h3>/g,''),marker=/class="report-chapter-subtitle report-reviewed-chapter-subtitle"/g;
  let positives=0,negatives=0,actualProfiles=0;const output=[];
  for(const f of all){
   const r=f.report,raw=JSON.stringify(r),a=old.render(r),b=next.render(r);
   assert.equal(strip(b.live),a.live,f.name+' unrelated live HTML changed');assert.equal(strip(b.exportHtml),a.exportHtml,f.name+' unrelated offline HTML changed');
   const relevant=reg.filter(x=>eq(x.meta,metadata(r))&&eq(x.ids,r.sections.map(s=>s.id))&&r.sections.some(s=>fields.every(k=>eq(s[k],x.section[k]))));
+  const actual=visible.render(r),actualBase=visibleBase.render(r),replaced=[];
+  assert.equal(strip(actual.live),actualBase.live,f.name+' current unrelated live HTML changed');
+  assert.equal(strip(actual.exportHtml),actualBase.exportHtml,f.name+' current unrelated offline HTML changed');
+  for(const x of relevant){
+   const s=r.sections.find(s=>s.id===x.id),workstyle=visible.reader.careerWorkstyleProjection(s,r,actual.gate);
+   if(workstyle){
+    const approved={work62:'새 방법을 검토할 때',stress86:'기존 지침을 바꾸기 전에'}[f.name];
+    assert.equal(x.id,'career');assert(approved);assert.equal(workstyle.subtitle,approved);
+    const html='<h3 class="report-chapter-subtitle">'+approved+'</h3>';
+    assert.equal(visible.reader.verifiedChapterSubtitle(s,r,actual.gate),html);
+    assert(actual.live.includes(html)&&actual.exportHtml.includes(html));
+    replaced.push(x.id);overrides.push(f.name+':'+x.id);
+   }else assert.equal(visible.reader.verifiedChapterSubtitle(s,r,actual.gate),next.reader.verifiedChapterSubtitle(s,r,b.gate));
+  }
+  assert.equal([...actual.live.matchAll(marker)].length,relevant.length-replaced.length);
+  assert.equal([...actual.exportHtml.matchAll(marker)].length,relevant.length-replaced.length);
   assert.equal([...b.live.matchAll(marker)].length,relevant.length);assert.equal([...b.exportHtml.matchAll(marker)].length,relevant.length);
   if(relevant.length)actualProfiles++;
   for(const x of relevant){
@@ -99,7 +120,8 @@ async function full(name){
   }
   assert.equal(JSON.stringify(r),raw);
  }
+ assert.deepEqual(overrides.sort(),['stress86:career','work62:career']);
  assert.equal(all.length,9);assert.equal(reg.length,9);assert.equal(positives,9);assert.equal(actualProfiles,6);assert.equal(domainSuppressed.length,5);assert.equal(negatives,175);
- const result={wholeActualProfiles:all.length,actualProfiles,positiveSubtitles:positives,registryRows:reg.length,negativeControls:negatives,domainSuppressed,rawImmutable:true,allOtherHtmlByteIdentical:true,actualProviderCalls:0,merchantCalls:0,saleApproved:false,output};
+ const result={wholeActualProfiles:all.length,actualProfiles,positiveSubtitles:positives,actualCareerOverrides:overrides,registryRows:reg.length,negativeControls:negatives,domainSuppressed,rawImmutable:true,allOtherHtmlByteIdentical:true,actualProviderCalls:0,merchantCalls:0,saleApproved:false,output};
  console.log(JSON.stringify(result));
 })().catch(e=>{console.error(e.stack);process.exitCode=1});
