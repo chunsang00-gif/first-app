@@ -1260,6 +1260,18 @@ function annualRepeatNote(report,sectionId,topic){
   ' 두 전통 분류를 2027년 위치에 다시 적용한 내용입니다. 새로운 분류가 두 개 늘어난 것은 아닙니다.';
 }
 // These projections are reader-only. The full validated source remains stored.
+// A navigation heuristic is not an editorial verdict. Preserve the user's
+// own question when no verified report link can be located, without claiming
+// an answer or treating the question as a paid topic. Live notice is private
+// to the reader and never included in share images.
+function unlinkedQuestionNoticeHtml(report,gate,offline=false){
+ try{
+  if(!verifiedReaderFlowGate(report,gate)||typeof root.REPORT_BUYER_QUESTION_LINKS?.locateDelivered!=='function')return '';
+  const q=report?.meta?.readerDecision;
+  if(typeof q!=='string'||!q.trim()||q.length>140||/[\r\n<>\u0000-\u001f\u007f]/.test(q)||root.REPORT_BUYER_QUESTION_LINKS.locateDelivered(report))return '';
+  return '<aside class="'+(offline?'choice-shortcut reader-question':'report-question-guide')+'"'+(offline?'':' data-share-exclude')+' aria-label="입력한 고민과 답변 확인 범위"><strong>내가 직접 적은 고민</strong><p>'+esc(q.trim())+'</p><small>이 고민에 대한 별도 답변은 확인되지 않았습니다. 아래 풀이에 관련 내용이 있더라도 이 질문의 답으로 검증된 것은 아닙니다.</small></aside>';
+ }catch{return '';}
+}
 function verifiedReaderFlowGate(report,gate){
  return gate?.pass===true&&gate.structuralPass===true&&gate.scopeVerification==='verified-delivery-contract'&&
   gate.customerSaleApproved===false&&report?.meta?.deliveryContract?.kind==='verified-adaptive-delivery-v1'&&report.meta.deliveryContract.saleApproved===false;
@@ -1357,7 +1369,7 @@ function build(report){
   (buyerChoice.coreAnswer?'<a href="#part-'+(buyerChoice.coreAnswer.chapterIndex+1)+'-topic-'+(buyerChoice.coreAnswer.topicIndex+1)+'">태어난 시간으로 더 살펴본 선택</a>':'')+
   (buyerChoice.decisionIndex!==null?'<a href="#part-'+(buyerChoice.decisionIndex+1)+'">선택·결정 풀이</a>':'')+
   (buyerChoice.related?'<a href="#part-'+(buyerChoice.related.chapterIndex+1)+'-topic-'+(buyerChoice.related.topicIndex+1)+'">고민에 대한 자세한 풀이</a>':'')+
-  '</div><small>직접 적어 주신 고민입니다. 사주만으로 고민의 정답을 정할 수는 없습니다.</small></aside>':'';
+  '</div><small>직접 적어 주신 고민입니다. 사주만으로 고민의 정답을 정할 수는 없습니다.</small></aside>':unlinkedQuestionNoticeHtml(report,headingGate,true);
 
  const name=String(report?.meta?.name||'독자').trim();
  const mbti=String(report?.meta?.mbti||'모름').trim()||'모름';
@@ -1471,5 +1483,5 @@ function save(report){
  anchor.click();
  setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
-root.REPORT_READER_EXPORT={build,save,careerDecadeProjection,answeredWorkCoreProjection,balancedRecapProjection,balancedRecapHtml,annualContinuationProjection,moneyQuestionFlowProjection,annualContinuationHtml,moneyQuestionFlowHtml,valueDisclosureText,verifiedScopeDisclosureHtml,annualRepeatNote,coreReaderProjection,annualDayReaderProjection,mbtiReaderProjections,readerParagraphHtml,verifiedTopicHeadingHtml,verifiedChapterSubtitle,verifiedConditionalRecapLabels,genericLearningScopeProjection,genericLearningCoreProjection,genericLearningFollowthrough,genericLearningFinalReader,mbtiMoneyContextProjection,natalClashReaderProjection};
+root.REPORT_READER_EXPORT={build,save,careerDecadeProjection,answeredWorkCoreProjection,balancedRecapProjection,balancedRecapHtml,annualContinuationProjection,moneyQuestionFlowProjection,annualContinuationHtml,moneyQuestionFlowHtml,valueDisclosureText,verifiedScopeDisclosureHtml,annualRepeatNote,coreReaderProjection,annualDayReaderProjection,mbtiReaderProjections,readerParagraphHtml,verifiedTopicHeadingHtml,verifiedChapterSubtitle,verifiedConditionalRecapLabels,genericLearningScopeProjection,genericLearningCoreProjection,genericLearningFollowthrough,genericLearningFinalReader,mbtiMoneyContextProjection,natalClashReaderProjection,unlinkedQuestionNoticeHtml};
 })(window);
