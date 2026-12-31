@@ -27,7 +27,7 @@ function fixture(id,scope,token,bound=null){
  const name=path.join(dir,'purchases','purchase-'+id);
  fs.writeFileSync(name+'.json',JSON.stringify({orderId:id,productId:'saju-mbti-adaptive-report-v1',currency:'KRW',amount:9900,ownerHash:access.digest(token),createdAt:'2026-12-31T00:00:00Z',paymentMode:'test',offer:scope}));
  fs.writeFileSync(name+'.paid.json',JSON.stringify({status:'offline-synthetic-paid-fixture'}));
- if(bound)fs.writeFileSync(name+'.delivery.json',JSON.stringify({jobId:bound}));
+ if(bound)fs.writeFileSync(name+'.delivery.json',JSON.stringify({jobId:bound,orderId:id,createdAt:'2026-12-31T00:00:00Z'}));
  return name;
 }
 (async()=>{
@@ -79,9 +79,14 @@ function fixture(id,scope,token,bound=null){
  const oldId=crypto.randomUUID(),newId=crypto.randomUUID(),boundId=crypto.randomUUID(),jobId=crypto.randomUUID(),priorId=crypto.randomUUID(),priorLegacyId=crypto.randomUUID(),token='a'.repeat(64);
  const oldFile=fixture(oldId,old,token),newFile=fixture(newId,ao,token),boundFile=fixture(boundId,prior,token,jobId);
  const priorFile=fixture(priorId,prior,token),priorLegacyFile=fixture(priorLegacyId,priorLegacy,token);
+ // The old fixture shape was never a valid durable binding: explicitly
+ // verify it stays occupied but is denied, rather than weakening owner GET.
+ const corruptId=crypto.randomUUID(),corruptJobId=crypto.randomUUID(),corruptFile=fixture(corruptId,prior,token,corruptJobId);
+ fs.writeFileSync(corruptFile+'.delivery.json',JSON.stringify({jobId:corruptJobId}));
  const report={meta:{mock:true},sections:[],finalJudgment:{}};
  require('./report-job-store').create(dir).save(jobId,{status:'ready',createdAt:Date.now(),accessHash:access.digest(token),paidOrderId:boundId,result:{report,qa:{releaseGate:{technicalChecks:'passed',releaseVerdict:'not-approved'}}}});
- const snapshot=()=>[...fs.readdirSync(dir).sort(),...fs.readdirSync(path.join(dir,'purchases')).sort()];
+ require('./report-job-store').create(dir).save(corruptJobId,{status:'ready',createdAt:Date.now(),accessHash:access.digest(token),paidOrderId:corruptId,result:{report,qa:{releaseGate:{technicalChecks:'passed',releaseVerdict:'not-approved'}}}});
+ const snapshot=()=>fs.readdirSync(dir,{recursive:true}).filter(n=>fs.lstatSync(path.join(dir,n)).isFile()).sort().map(n=>[n,crypto.createHash('sha256').update(fs.readFileSync(path.join(dir,n))).digest('hex')]);
  const before=snapshot();
  for(const [id,inp,expected,code] of [[priorId,baseInput,409,'PAYMENT_ORDER_REPORT_SCOPE_MISMATCH'],[priorLegacyId,legacy,409,'PAYMENT_ORDER_REPORT_SCOPE_MISMATCH'],[oldId,a,409,'PAYMENT_ORDER_REPORT_SCOPE_MISMATCH'],[newId,b,409,'PAYMENT_ORDER_REPORT_SCOPE_MISMATCH'],[newId,baseInput,409,'PAYMENT_ORDER_REPORT_SCOPE_MISMATCH'],[newId,a,422,'ANNUAL_PERSONAL_PLAN_PREVIEW_ONLY'],[newId,reversed,422,'ANNUAL_PERSONAL_PLAN_PREVIEW_ONLY']]){
   const [status,data]=await post('/api/report',{...request(inp),purchase:{orderId:id,ownerToken:token}});
@@ -89,10 +94,16 @@ function fixture(id,scope,token,bound=null){
  }
  const own=await get('/api/report-status?id='+jobId,{'x-report-access-token':token});assert.equal(own[0],200);assert.deepEqual(own[1].report,report);
  assert.equal((await get('/api/report-status?id='+jobId,{'x-report-access-token':'b'.repeat(64)}))[0],403);
+ for(const owner of [token,'b'.repeat(64)])assert.equal((await get('/api/report-status?id='+corruptJobId,{'x-report-access-token':owner}))[0],403);
+ const [corruptStatus,corruptOrder]=await post('/api/checkout/status',{orderId:corruptId,ownerToken:token});
+ assert.equal(corruptStatus,200);assert.equal(corruptOrder.state,'delivery-bound');assert.equal(corruptOrder.jobId,null);assert.equal(corruptOrder.deliveryStatus,'review-required');assert.equal(corruptOrder.automaticRetryAllowed,false);assert.equal(corruptOrder.humanSupportRequired,true);
+ assert.equal((await post('/api/checkout/status',{orderId:corruptId,ownerToken:'b'.repeat(64)}))[0],403);
+ const [duplicateStatus,duplicate]=await post('/api/report',{...request(a),purchase:{orderId:corruptId,ownerToken:token}});assert.equal(duplicateStatus,409);assert.equal(duplicate.code,'PAYMENT_ALREADY_USED_FOR_ANOTHER_REPORT');assert.equal(duplicate.jobId,null);
+
  process.env.RENDER='false';process.env.REPORT_MODEL_URL='http://127.0.0.1:1/report';
  const [status,blocked]=await post('/api/report',request(a));assert.equal(status,422);assert.equal(blocked.code,'ANNUAL_PERSONAL_PLAN_PREVIEW_ONLY');
  assert.deepEqual(snapshot(),before);assert.equal(fs.existsSync(oldFile+'.delivery.json'),false);assert.equal(fs.existsSync(newFile+'.delivery.json'),false);assert.equal(fs.existsSync(priorFile+'.delivery.json'),false);assert.equal(fs.existsSync(priorLegacyFile+'.delivery.json'),false);assert.equal(fs.existsSync(boundFile+'.delivery.json'),true);
  assert.deepEqual([transport,reserve,bind,confirm,callback],[0,0,0,0,0]);
- console.log(JSON.stringify({status:'PASS',validContext:3,invalidContext:6,offerScopeCases:7,ownerReadCases:2,legacyFingerprints:4,preV9OfferDigestControls:2,requestCheckpointBinding:true,merchantCalls:0,providerCalls:0,reservations:0,deliveryBindings:0,paidTopics:0}));
+ console.log(JSON.stringify({status:'PASS',validContext:3,invalidContext:6,offerScopeCases:7,ownerReadCases:4,corruptBindingStatusCases:3,legacyFingerprints:4,preV9OfferDigestControls:2,requestCheckpointBinding:true,merchantCalls:0,providerCalls:0,reservations:0,deliveryBindings:0,paidTopics:0}));
  }finally{await new Promise(resolve=>server.close(resolve));global.fetch=originalFetch;ledger.create=create;readiness.assessAdaptive=assess;for(const [k,v] of Object.entries(prev))if(v===undefined)delete process.env[k];else process.env[k]=v;fs.rmSync(dir,{recursive:true,force:true})}
 })().catch(e=>{console.error(e.stack);process.exitCode=1});
