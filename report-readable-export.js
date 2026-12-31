@@ -1398,7 +1398,132 @@ const annualRepeatFamilyCopy={
 // Reader-only copy for the independently reviewed repeat role and direct
 // repeat-pair family. Reconstruct ordered natal roles / exact day-year
 // branch observation from a legal delivered chart, not any date whitelist.
+// Reader-only approved repeat learning family. The 2027 丁 role must
+// actually repeat in a legal natal chart; the career comparison uses the
+// first distinct 丙 subtype from the normal ordered source selection.
+const annualLearningRepeatCopy={
+ "year_2027": {
+  "old": {
+   "id": "year_2027",
+   "title": "2027년 풀이의 의미와 한계",
+   "keyJudgment": "이 해의 계산으로 전통적인 해석 범위를 확인하되 실제로 일어날 일을 단정하지 않습니다.",
+   "evidence": [
+    "change: facts.annualTenGods / 해석: 2027년의 전통 분류 정인: 배움과 이미 주어진 안내나 도움을 이해하는 일 (출생 시 같은 글자와 분류가 반복됨). / 조건: 2027년 입춘부터 다음 해 입춘 직전까지의 기본 풀이입니다. / 한계: 새로운 역할이나 사건이 생긴다는 예측이 아닙니다."
+   ],
+   "mood": "reflective",
+   "bodyTopics": [
+    "change"
+   ],
+   "bodyLabels": [
+    "배운 내용을 내 상황에 적용하기"
+   ],
+   "body": [
+    "전통 사주로 보는 2027년 풀이는 이미 받은 안내와 도움을 얼마나 이해했는지 살펴보는 데 주목합니다. 태어난 때의 풀이에도 같은 의미가 있어, 올해에만 나타나는 뜻은 아닙니다.\n\n예를 들어 새로운 앱을 쓰기 전에 안내 글을 읽었다고 해 보겠습니다. 읽자마자 이해한 부분과 여전히 다른 사람의 도움이 필요한 부분을 나눠 볼 수 있습니다.\n\n사주에서 2027년은 2월 4일 입춘부터 2028년 2월 4일 입춘 직전까지를 뜻합니다. 이 풀이만으로 실제 새로운 역할이나 사건이 생긴다고 판단하지는 않습니다."
+   ]
+  },
+  "receipt": {
+   "id": "year_2027",
+   "anchorTopic": "change",
+   "allowedTopicIds": [
+    "change",
+    "impact"
+   ],
+   "deliveredTopicIds": [
+    "change"
+   ]
+  },
+  "view": {
+   "keyJudgment": "2027년 풀이에서 다시 나오는 뜻은 도움을 받아 배우는 일입니다.",
+   "label": "출생 풀이에서 다시 이어지는 배움",
+   "text": "2027년의 전통 사주 풀이에서는 필요한 설명이나 도움을 받아 익히는 뜻이 다시 나옵니다. 태어난 때에도 같은 의미가 있어 2027년에 처음 생긴 주제는 아닙니다.\n\n이 풀이는 2027년 2월 4일 입춘부터 2028년 2월 4일 입춘 직전까지를 대상으로 합니다. 실제로 새로운 교육이나 역할이 생긴다는 예측은 아닙니다."
+  }
+ },
+ "year_2027_career": {
+  "old": {
+   "id": "year_2027_career",
+   "title": "2027년 직업에서 살펴볼 조건",
+   "keyJudgment": "낯선 자료를 혼자 읽는 일과 필요한 도움을 어디서 받을지 살피는 일은 별개입니다.",
+   "evidence": [
+    "change: annual.stem (2027년 천간 丁 정인); natal.hour.stem (시간 丙 편인) / 해석: 태어난 시간의 겉글자는 낯선 자료의 내용을 스스로 연결해 이해하는 질문에 해당하고, 2027년의 겉글자는 필요한 설명이나 도움을 받아 익히는 질문에 해당합니다. 같은 전통 분류 안에서 서로 다른 질문입니다. 두 질문은 태어난 때에도 함께 나타나며, 2027년에는 그중 하나가 다시 나타납니다. / 조건: 가령 출생 때의 뜻은 처음 보는 작업 문서를 읽을 때 어떤 부분의 뜻을 직접 연결해 이해할지 살펴보는 경우로, 2027년의 뜻은 새 교육 안내가 주어졌을 때 어떤 설명이나 도움을 받아 익힐지 살펴보는 경우로 설명합니다. 두 경우에 확인할 내용은 다릅니다. / 한계: 이 계산으로 실제 업무 변화나 승진, 이직, 학습 성과를 예측하지 않습니다."
+   ],
+   "mood": "reflective",
+   "bodyTopics": [
+    "change"
+   ],
+   "bodyLabels": [
+    "자료를 스스로 이해하기 · 설명을 받아 배우기"
+   ],
+   "body": [
+    "처음 보는 작업 문서를 혼자 읽어 이해하는 것과 모르는 부분을 다른 사람에게 물어 배우는 것은 다릅니다. 출생 때의 사주에서는 낯선 자료에서 뜻을 알아내는 부분을, 2027년 풀이에서는 필요한 설명을 받아 익히는 부분을 읽습니다. 두 뜻은 출생 풀이에도 있어 2027년에 처음 생긴 뜻은 아닙니다.\n\n가령 새 기술의 작업 설명서를 읽고 작업 순서를 짐작했다고 해 봅시다. 문서가 허용하는 작업 범위까지 정확히 알게 된 것인지는 별개입니다. 혼자 알아낸 부분과 설명이 더 필요한 부분을 나눠 적고 이전 담당자에게 물어볼 수 있습니다. 받은 설명대로 적용해 보면 어디까지 배웠는지 살펴보기 쉬워집니다.\n\n이 계산으로 실제 업무 변화나 승진, 이직, 학습 성과를 예측하지 않습니다."
+   ]
+  },
+  "receipt": {
+   "id": "year_2027_career",
+   "anchorTopic": "change",
+   "allowedTopicIds": [
+    "change"
+   ],
+   "deliveredTopicIds": [
+    "change"
+   ]
+  },
+  "view": {
+   "keyJudgment": "혼자 이해한 부분과 설명이 더 필요한 부분은 구별할 수 있습니다.",
+   "label": "스스로 이해하는 일과 도움을 받아 배우는 일",
+   "text": "출생 때의 사주에서는 처음 접하는 자료의 뜻을 스스로 이해하는 일을, 2027년 풀이에서는 필요한 설명이나 도움을 받아 익히는 일을 살핍니다. 같은 계열의 서로 다른 배움이며, 두 뜻은 태어난 때에도 함께 나옵니다.\n\n가령 익숙하지 않은 작업 안내를 받았다면 어떤 내용을 혼자 이해했는지, 어떤 부분에서 담당자에게 추가 설명을 구해야 하는지 나누어 볼 수 있습니다. 실제로 작업하기 전에는 필요한 지도와 허용된 작업 범위도 확인해야 합니다.\n\n이 풀이로 새로운 업무나 이직·승진, 학습 성과를 예측하지는 않습니다.",
+   "subtitle": "2027년의 배움과 원리 이해"
+  }
+ }
+};
+function annualLearningRepeatProjection(section,report,gate){
+ try{
+  const id=section?.id,row=annualLearningRepeatCopy[id],topic=id+'.change';
+  if(!row||!verifiedReaderFlowGate(report,gate)||!root.REPORT_VALIDATOR?.validate||
+   !verifiedReaderFlowGate(report,root.REPORT_VALIDATOR.validate(report))||
+   report.meta.targetYear!==2027||report.sections.filter(s=>s.id===id).length!==1||
+   report.sections.find(s=>s.id===id)!==section||
+   annualContinuationProjection(section,report,gate)||annualDayReaderProjection(section,report)||
+   genericLearningFollowthrough(section,report,gate)||genericLearningFinalReader(report,gate)?.topics?.[id])return null;
+  const c=report.meta.deliveryContract,v=c.valueDisclosure,same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  if(c.mode!=='adaptive-v1'||c.catalogVersion!=='concise-v8'||c.saleApproved!==false||
+   v?.kind!=='report-value-disclosure-v2'||v.scope!=='delivered'||v.independentPaidValueApproved!==false||
+   c.actualChapterCount!==report.sections.length||c.actualTopicCount!==report.sections.reduce((n,s)=>n+s.bodyTopics.length,0)||v.topicCount!==c.actualTopicCount||
+   !Array.isArray(c.chapters)||c.chapters.length!==report.sections.length||
+   c.chapters.some((r,i)=>r.id!==report.sections[i].id||!same(r.deliveredTopicIds,report.sections[i].bodyTopics))||
+   !v.annualRoleAlreadyNatalTopicIds?.includes(topic)||v.annualPairAlreadyNatalTopicIds?.includes(topic)||
+   v.sameNatalPairAlreadyDeliveredTopicIds?.includes(topic))return null;
+  const receipt=c.chapters.find(r=>r.id===id);
+  if(!same(receipt,row.receipt)||!Object.keys(row.old).every(k=>same(section[k],row.old[k])))return null;
+  const chart=report.meta.chart,positions=['year','month','day','hour'],stems='甲乙丙丁戊己庚辛壬癸',branches='子丑寅卯辰巳午未申酉戌亥',
+   hidden={子:['癸'],丑:['己','癸','辛'],寅:['甲','丙','戊'],卯:['乙'],辰:['戊','乙','癸'],巳:['丙','戊','庚'],午:['丁','己'],未:['己','丁','乙'],申:['庚','壬','戊'],酉:['辛'],戌:['戊','辛','丁'],亥:['壬','甲']};
+  if(!chart||Reflect.ownKeys(chart).length!==4||positions.some(k=>!Object.hasOwn(chart,k)||typeof chart[k]!=='string'||chart[k].length!==2||
+   !stems.includes(chart[k][0])||!hidden[chart[k][1]]||stems.indexOf(chart[k][0])%2!==branches.indexOf(chart[k][1])%2))return null;
+  // A single pillar's parity is insufficient: the month stem belongs
+  // to its year stem, and the hour stem belongs to its day stem.
+  const yearIndex=stems.indexOf(chart.year[0]),dayIndex=stems.indexOf(chart.day[0]);
+  const monthOffset=(branches.indexOf(chart.month[1])-2+12)%12;
+  if(stems.indexOf(chart.month[0])!==((yearIndex%5)*2+2+monthOffset)%10||
+   stems.indexOf(chart.hour[0])!==((dayIndex%5)*2+branches.indexOf(chart.hour[1]))%10)return null;
+  const day=stems.indexOf(chart.day[0]),element=i=>Math.floor(i/2),role=s=>{
+   const i=stems.indexOf(s);return (i%2===day%2?['비견','식신','편재','편관','편인']:['겁재','상관','정재','정관','정인'])[(element(i)-element(day)+5)%5];
+  };
+  if(role('丁')!=='정인')return null;
+  const natal=positions.flatMap(pos=>[
+   ...(pos==='day'?[]:[{pos,layer:'stem',stem:chart[pos][0]}]),
+   ...hidden[chart[pos][1]].map(stem=>({pos,layer:'hidden',stem}))
+  ]).map(r=>({...r,role:role(r.stem)}));
+  if(!natal.some(r=>r.stem==='丁'&&r.role==='정인'))return null;
+  if(id==='year_2027'){
+   if(!v.knownPublicSourceOverlapTopicIds?.includes(topic))return null;
+  }else{
+   const first=natal.find(r=>r.role==='편인');
+   if(!first||first.pos!=='hour'||first.layer!=='stem'||first.stem!=='丙')return null;
+  }
+  return {index:0,...row.view};
+ }catch{return null;}
+}
 function annualRepeatFamilyProjection(section,report,gate){
+ const learning=annualLearningRepeatProjection(section,report,gate);if(learning)return learning;
  try{
   const id=section?.id;
   if(!['year_2027_career','year_2027_relationship'].includes(id)||!verifiedReaderFlowGate(report,gate)||
@@ -1458,7 +1583,7 @@ function verifiedChapterSubtitle(section,report,gate){
  const workstyle=careerWorkstyleProjection(section,report,gate);
  if(workstyle)return '<h3 class="report-chapter-subtitle">'+esc(workstyle.subtitle)+'</h3>';
  const annualRepeat=annualRepeatFamilyProjection(section,report,gate);
- if(annualRepeat)return '<h3 class="report-chapter-subtitle">'+esc(annualRepeat.subtitle)+'</h3>';
+ if(annualRepeat?.subtitle)return '<h3 class="report-chapter-subtitle">'+esc(annualRepeat.subtitle)+'</h3>';
  if(section?.id==='mbti_contradiction'&&root.REPORT_NATIVE_MBTI_HEADER_VIEW?.verified(section,report)===true){
   const view=mbtiMoneyContextProjection(section,report,gate),family=nativeMbtiRoleFamilyProjection(section,report,gate);
   return '<h3 class="report-chapter-subtitle">'+esc(view?.title||family?.subtitle||section.title)+'</h3>';
