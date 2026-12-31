@@ -24,6 +24,7 @@ function register(prompt,state,original){
 }
 function build(prompt){
  if(!prompt)return null;
+ const alternate=require('./qa-mbti-late-added-local').buildMarked(prompt);if(alternate)return alternate;
  if(!(FLAG in prompt)){
   if([prompt,prompt?.facts,prompt?.facts?.calculationInput,prompt?.facts?.person].some(o=>o!=null&&'readerReflection'in Object(o)))throw Error('OFFLINE_REFLECTION_SCOPE');
   return null;
@@ -94,6 +95,7 @@ function expectedEvidence(row){
  return 'difference: natal.month.hidden.戊 (월지 戊 정관); natal.month.stem (월간 辛 편인); person.mbti / 해석: '+row.basis.interpretation+' / 조건: '+row.basis.condition+' / 한계: '+row.basis.limit;
 }
 function exactNewRow(prompt,sections){
+ if(require('./qa-mbti-late-added-local').exactNewRow(prompt,sections))return;
  const proof=build(prompt),s=sections.find(x=>x.id==='mbti_contradiction'),i=s?.bodyTopics.indexOf('difference')??-1;
  A(i>=0);A.equal(s.body[i],proof.row.text);A.equal(s.bodyLabels[i],proof.row.label);A.deepEqual(require('./report-source-ledger').usedPaths(s,'difference'),proof.sourceRefs);
  A.equal(s.evidence[i],expectedEvidence(proof.row),'OFFLINE_REFLECTION_FULL_EVIDENCE_DRIFT');A.equal(s.title,proof.header.title);A.equal(s.keyJudgment,proof.header.keyJudgment);

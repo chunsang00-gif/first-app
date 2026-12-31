@@ -543,6 +543,7 @@ function relationshipClosenessReaderPreview(prompt){
 // never match this boundary or change their source behavior.
 function ordinaryMbtiDifferenceOmitted(prompt){
  if(!prompt)return false;
+ if(require('./qa-mbti-late-added-local').buildMarked(prompt))return false;
  if('paidNativeMbtiDifferenceOmission' in prompt)
   return require('./report-native-mbti-difference-omission').enabled(prompt);
  if(prompt.stage!=='body'||!prompt.requestedSections?.includes('mbti_contradiction'))return false;
@@ -553,6 +554,7 @@ function ordinaryMbtiDifferenceOmitted(prompt){
  return require('node:util').isDeepStrictEqual(plan,expected);
 }
 function compile(prompt){
+ prompt=require('./qa-mbti-late-added-local').prepare(prompt);
  prompt=require('./qa-annual-career-peer-action-local').prepare(prompt);
  prompt=require('./qa-secondary-stress-criterion-local').prepare(prompt);
  prompt=require('./qa-annual-opposite-career-local').prepare(prompt);
@@ -1454,6 +1456,7 @@ function nativeAdditionalRow(prompt,payload,id,topic,permitted){
  return row;
 }
 function schema(prompt,transport){
+ prompt=require('./qa-mbti-late-added-local').prepare(prompt);
  prompt=require('./qa-annual-career-peer-action-local').prepare(prompt);
  prompt=require('./qa-secondary-stress-criterion-local').prepare(prompt);
  prompt=require('./qa-annual-opposite-career-local').prepare(prompt);
@@ -3309,6 +3312,7 @@ function completeRootSummaryCitation(payload,refs){
  return [...refs,summary];
 }
 function restoreEvidence(value,prompt){
+ prompt=require('./qa-mbti-late-added-local').prepare(prompt);
  prompt=require('./qa-annual-career-peer-action-local').prepare(prompt);
  prompt=require('./qa-secondary-stress-criterion-local').prepare(prompt);
  prompt=require('./qa-annual-opposite-career-local').prepare(prompt);

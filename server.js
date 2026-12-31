@@ -101,7 +101,7 @@ function responseText(x){if(typeof x?.output_text==='string'&&x.output_text.trim
 function assertNoReaderReflectionPrompt(prompt){
  // Stage1 context is never sent to either provider adapter. Reject even
  // malformed/inherited/undefined marker fields before keys, schema or I/O.
- if([prompt,prompt?.facts,prompt?.facts?.calculationInput,prompt?.facts?.person].some(o=>o!=null&&'readerReflection' in Object(o)))
+ if([prompt,prompt?.facts,prompt?.facts?.calculationInput,prompt?.facts?.person].some(o=>o!=null&&('readerReflection' in Object(o)||'paidNativeMbtiReflectionOffline' in Object(o)||'qa1983MbtiAnnualCompositeLocalV1' in Object(o))))
   throw Error('READER_REFLECTION_PREVIEW_ONLY');
 }
 async function callOpenAI(prompt,onProviderResponse=null){

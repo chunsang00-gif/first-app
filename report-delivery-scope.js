@@ -11,6 +11,7 @@ const freeScope=require('./report-paid-free-recap-scope');
 // the exact permitted plan from the calculated packet; unmarked old receipts
 // retain their original structural count contract.
 function deliveryBlueprint(packet,coverage,report){
+ const anchor=require('./qa-1983-mbti-annual-composite').coverageProof(coverage,packet,report);if(anchor)return anchor;
  const combined=require('./qa-money95-composite-run').coverageProof(coverage,packet,report);if(combined)return combined;
  const secondaryStress=require('./qa-secondary-stress-criterion-local').coverageProof(coverage,packet,report);if(secondaryStress)return secondaryStress;
  const opposite=require('./qa-annual-opposite-career-local').coverageProof(coverage,packet,report);if(opposite)return opposite;
@@ -31,6 +32,7 @@ function deliveryBlueprint(packet,coverage,report){
  if(currentAdaptive&&(actualStress||coverage.plannedIds?.includes('stress'))&&
     require('./report-chapter-selection').editorialOmission('stress',{mode:'adaptive-v1',readerQuestion:packet.person?.readerDecision})==='no-specific-buyer-stress-question')
   throw Error('SECONDARY_STRESS_REQUIRES_PRIVATE_ADMISSION');
+ const actualAlt=report?.sections?.find(s=>s.id==='mbti_contradiction'),altBody=Array.isArray(actualAlt?.bodyTopics)&&actualAlt.bodyTopics.includes('difference')&&require('./qa-mbti-late-added-local').source(packet);if(altBody&&currentAdaptive)throw Error('ANCHOR_MBTI_REQUIRES_PRIVATE_ADMISSION');
  const original=guidance.preflight(packet);
  if(!('nativeMbtiDifferenceOmission' in Object(coverage)))return original;
  if(!Object.hasOwn(coverage,'nativeMbtiDifferenceOmission')||coverage.nativeMbtiDifferenceOmission!==true||
@@ -162,9 +164,10 @@ function clientContract({report,packet,coverage,qa}={}){
  const opposite=!!require('./qa-annual-opposite-career-local').coverageProof(coverage,packet,report);
  const secondaryStress=!!require('./qa-secondary-stress-criterion-local').coverageProof(coverage,packet,report);
  const combined=!!require('./qa-money95-composite-run').coverageProof(coverage,packet,report);
- return {kind:combined?'offline-combined-money95-structural-v1':secondaryStress?'offline-secondary-stress-criterion-structural-v1':require('./qa-money-overlap-risk-local').coverageProof(coverage,packet,report)?'offline-money-shared-allocation-risk-structural-v1':opposite?'offline-annual-opposite-career-structural-v1':require('./qa-decision-evidence-stage-local').coverageProof(coverage,packet,report)?'offline-decision-evidence-stage-structural-v1':require('./qa-integrated-shared-output-local').coverageProof(coverage,packet,report)?'offline-integrated-shared-output-structural-v1':career?'offline-annual-career-peer-exception-structural-v1':require('./qa-annual-relation-action-local').coverageProof(coverage,packet,report)?'offline-annual-relationship-conditions-structural-v1':require('./qa-annual-money-action-local').coverageProof(coverage,packet,report)?'offline-annual-money-shared-structural-v1':'verified-adaptive-delivery-v1',mode:'adaptive-v1',catalogVersion:outline.version,
+ const anchor=!!require('./qa-1983-mbti-annual-composite').coverageProof(coverage,packet,report);
+ return {kind:anchor?'offline-anchor1983-mbti-annual-structural-v1':combined?'offline-combined-money95-structural-v1':secondaryStress?'offline-secondary-stress-criterion-structural-v1':require('./qa-money-overlap-risk-local').coverageProof(coverage,packet,report)?'offline-money-shared-allocation-risk-structural-v1':opposite?'offline-annual-opposite-career-structural-v1':require('./qa-decision-evidence-stage-local').coverageProof(coverage,packet,report)?'offline-decision-evidence-stage-structural-v1':require('./qa-integrated-shared-output-local').coverageProof(coverage,packet,report)?'offline-integrated-shared-output-structural-v1':career?'offline-annual-career-peer-exception-structural-v1':require('./qa-annual-relation-action-local').coverageProof(coverage,packet,report)?'offline-annual-relationship-conditions-structural-v1':require('./qa-annual-money-action-local').coverageProof(coverage,packet,report)?'offline-annual-money-shared-structural-v1':'verified-adaptive-delivery-v1',mode:'adaptive-v1',catalogVersion:outline.version,
   plannedIds,chapters,evidenceEligibleTopicUpperBound:checked.evidenceEligibleTopicUpperBound,
   actualChapterCount:checked.actualDeliveredChapters,actualTopicCount:checked.actualDeliveredTopics,
-  valueDisclosure:checked.valueDisclosure,saleApproved:false,...((career||opposite||secondaryStress||combined)?{developmentOnly:true,authenticatedPaidReceipt:false,independentPaidValueApproved:false}:{}),...(admission?{reflectionAdmission:admission}:{})};
+  valueDisclosure:checked.valueDisclosure,saleApproved:false,...((career||opposite||secondaryStress||combined||anchor)?{developmentOnly:true,authenticatedPaidReceipt:false,independentPaidValueApproved:false}:{}),...(admission?{reflectionAdmission:admission}:{})};
 }
 module.exports={inspect,clientContract};
