@@ -1356,6 +1356,14 @@ function nativeMbtiRoleFamilyProjection(section,report,gate){
     c.actualTopicCount!==report.sections.reduce((n,s)=>n+s.bodyTopics.length,0)||v?.independentPaidValueApproved!==false||v.topicCount!==c.actualTopicCount)return null;
   const role=root.REPORT_NATIVE_MBTI_HEADER_VIEW.chartRole(chart.day[0],chart.month[0]);
   if(type!=='ISFP'&&!(type==='ESFP'&&role==='편관'))return null;
+  // New expression-role copy is reviewed on complete legal charts.
+  // Keep older role families and historical scope unchanged.
+  if(role==='상관'){
+   const stems='甲乙丙丁戊己庚辛壬癸',branches='子丑寅卯辰巳午未申酉戌亥';
+   if(Reflect.ownKeys(chart).length!==4||!Object.hasOwn(chart,'hour')||
+    stems.indexOf(chart.month[0])!==((stems.indexOf(chart.year[0])%5)*2+2+(branches.indexOf(chart.month[1])-2+12)%12)%10||
+    stems.indexOf(chart.hour[0])!==((stems.indexOf(chart.day[0])%5)*2+branches.indexOf(chart.hour[1]))%10)return null;
+  }
   // Editor reviewed the role scenes in these actually delivered question
   // contexts, not every archived report with the same month stem. Preserve
   // the prior view for other/unlinked contexts; this is a reader scope

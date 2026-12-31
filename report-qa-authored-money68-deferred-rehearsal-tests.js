@@ -135,6 +135,7 @@ async function main(){
  for(const mutate of [
   q=>q.meta.chart.month='庚申',q=>q.meta.chart.day='己亥',
   q=>q.meta.chart.year='己申',q=>q.meta.chart.extra='甲子',
+  q=>q.meta.chart.hour='丙寅',q=>q.meta.chart.year='庚申',
   q=>q.meta.mbti='ESFP',q=>q.meta.readerDecision='',
   q=>q.meta.deliveryContract.saleApproved=true,
   q=>q.meta.deliveryContract.valueDisclosure.frameworkComparisonTopicIds=[],
