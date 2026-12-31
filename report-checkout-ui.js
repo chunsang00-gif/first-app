@@ -26,6 +26,8 @@ function beginOwnerOperation(){
 }
 function clearPreviousOwnerResult(p,prior){
  if((prior&&prior.orderId!==p.orderId)||sessionStorage.getItem('reportJobAccessToken')!==p.ownerToken){
+  // Stop old loading/free-view callbacks immediately as the buyer switches.
+  window.LIVE_REPORT_UI?.invalidateFreeView?.();
   for(const key of ['reportJobId','reportJobAccessToken','reportCompleted','reportQualityDraft','reportPendingRequest'])
    sessionStorage.removeItem(key);
  }

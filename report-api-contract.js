@@ -1,6 +1,6 @@
 /* Server/client report generation contract v1.2 */
 const REPORT_API=(()=>{
-let timing=null,timingReceivedAt=0;
+let timing=null,timingReceivedAt=0,paidStartEpoch=0;
 function acceptTiming(value){if(!value||typeof value!=='object')return;timing=value;timingReceivedAt=Date.now();}
 function timingText(){if(!timing||!Number.isFinite(timing.averageSeconds)||timing.sampleCount<1)return '평균 소요시간: 아직 완료된 분석 기록이 없습니다. 상세 분석에는 여러 분이 걸릴 수 있습니다.';const seconds=Math.max(1,Math.round(timing.averageSeconds));const minutes=Math.floor(seconds/60),rest=seconds%60;const duration=minutes?minutes+'분'+(rest?' '+rest+'초':''):seconds+'초';return '최근 분석 평균 약 '+duration+' · '+timing.sampleCount+'건 기준 (현재 서버 가동 이후, 최근 24시간). 대기 시간이 포함된 평균이며 실제 완료 시간은 달라질 수 있습니다.';}
 function elapsedSeconds(fallback=0){return timing?Math.max(0,Number(timing.elapsedSeconds)||0)+Math.floor((Date.now()-timingReceivedAt)/1000):fallback;}
@@ -143,25 +143,67 @@ async function resume(){
  try{const saved=sessionStorage.getItem('reportQualityDraft');if(saved){const v=JSON.parse(saved);if(v?.status==='rejected')return v}}catch{}
  return null;
 }
-async function generate({endpoint='/api/report',analysisInput,purchase=null}){timing=null;if(!analysisInput||analysisInput.status!=='ready')return {status:'blocked',errors:['analysis input is not ready']};try{
- sessionStorage.removeItem('reportQualityDraft');sessionStorage.removeItem('reportCompleted');
- const inputKey=JSON.stringify(analysisInput.calculationInput||analysisInput);const orderId=purchase?.orderId||null;let requestId;try{const saved=JSON.parse(sessionStorage.getItem('reportPendingRequest')||'null');requestId=saved?.inputKey===inputKey&&(saved.orderId||null)===orderId?saved.requestId:null}catch{}if(!requestId){requestId=globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);try{sessionStorage.setItem('reportPendingRequest',JSON.stringify({inputKey,orderId,requestId}))}catch{}}
- const heldToken=sessionStorage.getItem('reportJobAccessToken');
- const headers={'content-type':'application/json'};
- if(/^[a-f0-9]{64}$/.test(heldToken||''))headers['x-report-access-token']=heldToken;
- const res=await fetch(endpoint,{method:'POST',headers,body:JSON.stringify({requestId,schemaVersion:'report-v1',promptVersion:window.REPORT_PROMPT?.version||'premium-v1.2',analysisInput,...(purchase?{purchase}:{})})});
- if(!res.ok){const detail=await errorDetail(res);return {status:'error',errors:[detail||`report api ${res.status}`]}}
- const start=await res.json();
- if(start.status!=='processing'||!start.jobId)return {status:'error',errors:['report job was not started']};
- if(start.accessToken){
-  if(!/^[a-f0-9]{64}$/.test(start.accessToken))
-   return {status:'error',errors:['보고서 접근 정보의 형식이 올바르지 않습니다.']};
-  sessionStorage.setItem('reportJobAccessToken',start.accessToken);
+async function generate({endpoint='/api/report',analysisInput,purchase=null}){
+ if(!analysisInput||analysisInput.status!=='ready')return {status:'blocked',errors:['analysis input is not ready']};
+ const superseded=()=>({status:'superseded'});
+ const checkoutKey='sajuAdaptiveCheckoutPendingV1',requestKey='reportPendingRequest';
+ let current=()=>true;
+ // Paid entry belongs to one selected order and one exact request. The
+ // explicit local/mock legacy path without a checkout snapshot is preserved.
+ if(purchase){
+  const checkout=sessionStorage.getItem(checkoutKey);
+  if(checkout!==null){
+   let selected;try{selected=JSON.parse(checkout)}catch{return superseded()}
+   if(selected?.orderId!==purchase.orderId||selected.ownerToken!==purchase.ownerToken)return superseded();
+  }
+  const epoch=++paidStartEpoch,priorJob=sessionStorage.getItem('reportJobId'),priorToken=sessionStorage.getItem('reportJobAccessToken');
+  current=()=>epoch===paidStartEpoch&&sessionStorage.getItem(checkoutKey)===checkout&&
+   sessionStorage.getItem('reportJobId')===priorJob&&sessionStorage.getItem('reportJobAccessToken')===priorToken;
  }
- if(!/^[a-f0-9]{64}$/.test(sessionStorage.getItem('reportJobAccessToken')||''))
-  return {status:'error',errors:['기존 보고서의 접근 정보가 없어 자동 재생성하지 않습니다.']};
- acceptTiming(start.timing);sessionStorage.setItem('reportJobId',start.jobId);sessionStorage.removeItem('reportPendingRequest');return poll(start.jobId)
- }catch(e){return {status:'error',errors:[e?.message||'network error']}}}
+ timing=null;
+ try{
+  sessionStorage.removeItem('reportQualityDraft');sessionStorage.removeItem('reportCompleted');
+  const inputKey=JSON.stringify(analysisInput.calculationInput||analysisInput),orderId=purchase?.orderId||null;
+  let requestId;
+  try{
+   const saved=JSON.parse(sessionStorage.getItem(requestKey)||'null');
+   requestId=saved?.inputKey===inputKey&&(saved.orderId||null)===orderId?saved.requestId:null;
+  }catch{}
+  if(!requestId){
+   requestId=globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);
+   try{sessionStorage.setItem(requestKey,JSON.stringify({inputKey,orderId,requestId}))}catch{}
+  }
+  if(purchase){
+   const ownerCurrent=current,requestSnapshot=sessionStorage.getItem(requestKey);
+   current=()=>ownerCurrent()&&sessionStorage.getItem(requestKey)===requestSnapshot;
+  }
+  const heldToken=sessionStorage.getItem('reportJobAccessToken');
+  const headers={'content-type':'application/json'};
+  if(/^[a-f0-9]{64}$/.test(heldToken||''))headers['x-report-access-token']=heldToken;
+  const res=await fetch(endpoint,{method:'POST',headers,body:JSON.stringify({requestId,schemaVersion:'report-v1',promptVersion:window.REPORT_PROMPT?.version||'premium-v1.2',analysisInput,...(purchase?{purchase}:{})})});
+  if(!current())return superseded();
+  if(!res.ok){
+   const detail=await errorDetail(res);if(!current())return superseded();
+   return {status:'error',errors:[detail||`report api ${res.status}`]};
+  }
+  const start=await res.json();
+  // A paid start may have been accepted server-side, but a newer owner or
+  // request was selected before its response arrived. Do not bind its
+  // credentials, clear the newer request, poll the old job, or retry POST.
+  // The original accepted order remains recoverable through its own code.
+  if(!current())return superseded();
+  if(start.status!=='processing'||!start.jobId)return {status:'error',errors:['report job was not started']};
+  if(start.accessToken){
+   if(!/^[a-f0-9]{64}$/.test(start.accessToken)||(purchase&&start.accessToken!==purchase.ownerToken))
+    return {status:'error',errors:['보고서 접근 정보의 형식이 올바르지 않습니다.']};
+   sessionStorage.setItem('reportJobAccessToken',start.accessToken);
+  }
+  const token=sessionStorage.getItem('reportJobAccessToken');
+  if(!/^[a-f0-9]{64}$/.test(token||'')||(purchase&&token!==purchase.ownerToken))
+   return {status:'error',errors:['기존 보고서의 접근 정보가 없어 자동 재생성하지 않습니다.']};
+  acceptTiming(start.timing);sessionStorage.setItem('reportJobId',start.jobId);sessionStorage.removeItem(requestKey);return poll(start.jobId);
+ }catch(e){return current()?{status:'error',errors:[e?.message||'network error']}:superseded()}
+}
 async function coverage(input){try{
  const res=await fetch('/api/report-coverage',{method:'POST',
   headers:{'content-type':'application/json'},

@@ -42,10 +42,10 @@ function browser(host,a,{confirmed=true,holdOrder=null,holdBody=false,wrongRespo
   if(!holdBody)await delay();
   return {ok:real.ok,status:real.status,json:async()=>{if(holdBody)await delay();return data;}};
  };
- const window={location:{href:'http://127.0.0.1/'},history:{replaceState(){}},LIVE_REPORT_UI:{openResult(){},resume(){}}};
+ let invalidations=0;const window={location:{href:'http://127.0.0.1/'},history:{replaceState(){}},LIVE_REPORT_UI:{openResult(){},resume(){},invalidateFreeView(){invalidations++}}};
  const sessionStorage={getItem:k=>entries.get(k)||null,setItem(k,v){entries.set(k,v)},removeItem(k){entries.delete(k)}};
  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'report-checkout-ui.js'),'utf8'),{window,document:doc,sessionStorage,fetch,URL,console});
- return {ui:window.REPORT_CHECKOUT_UI,entries,body,home,statusSeen,release,calls};
+ return {ui:window.REPORT_CHECKOUT_UI,entries,body,home,statusSeen,release,calls,getInvalidations:()=>invalidations};
 }
 const textOf=n=>[n.textContent||'',...(n.children||[]).map(textOf)].join(' ');
 function assertCurrent(t,which){
@@ -83,7 +83,7 @@ function assertCurrent(t,which){
   const restoring=t.ui.restore();await t.statusSeen.promise;
   A.equal((await t.ui.recoverWithCode(code(failed))).ok,true);
   A.equal(JSON.parse(t.entries.get(CHECKOUT)).orderId,failed.order.orderId);
-  A(textOf(t.body).includes(failed.order.orderId));A(textOf(t.body).includes('보고서 작성에 실패했습니다.'));
+  A(textOf(t.body).includes(failed.order.orderId));A(textOf(t.body).includes('보고서 작성에 실패했습니다.'));A.equal(t.getInvalidations(),1);
   for(const k of ['reportJobId','reportJobAccessToken','reportCompleted','reportQualityDraft','reportPendingRequest'])A(!t.entries.has(k),k);
   t.release.resolve();A.equal(await restoring,true);
   A(textOf(t.body).includes(failed.order.orderId));A(!t.entries.has('reportJobId'));
