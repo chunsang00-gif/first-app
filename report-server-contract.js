@@ -1154,8 +1154,10 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
  // deterministic summary wording; otherwise preserve the ordinary schema.
  const oldMoneySummary=require('./report-money-spending-reader-v2');
  const oldMoneyScope=[oldMoneySummary.Q1,oldMoneySummary.Q2].includes(packet.person?.readerDecision);
- if(wholeNatal&&(options.enforceBuyerRoute===true||oldMoneyScope)&&require('./report-paid-native-buyer-synthesis').qualify(summaryPrompt))
-  summaryPrompt.paidNativeBuyerSynthesis=true;
+ const synthesisQualified=wholeNatal&&(options.enforceBuyerRoute===true||oldMoneyScope)&&require('./report-paid-native-buyer-synthesis').qualify(summaryPrompt);
+ if(wholeNatal&&options.enforceBuyerRoute===true&&separateReaderQuestion&&packet.person?.decisionContext&&require('./report-buyer-work-skill-scope').supportsDecision(packet.person.readerDecision)&&(!require('./report-native-work-stress-synthesis').contextRoute(packet)||!synthesisQualified))
+  throw Error('PAID_CONTEXTUAL_BUYER_SYNTHESIS_REQUIRED');
+ if(synthesisQualified)summaryPrompt.paidNativeBuyerSynthesis=true;
  require('./report-instruction-audit').assert(summaryPrompt);
  let summary=await callModel(summaryPrompt);
  const finalJudgment=wholeNatal?require('./report-paid-final-choice-application')

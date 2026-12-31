@@ -35,6 +35,10 @@ const files=[
  'report-native-relationship-pair.js','report-native-relationship-pair-copy.json','report-native-annual-domain-reader.js','report-native-annual-domain-reader-copy.json',
  'report-native-relationship-expression.js','report-paid-relationship-expression-reader.js','report-native-buyer-earning-recap.js','report-native-mbti-difference-omission.js',
  'report-native-work-stress-synthesis.js','report-native-fixed-reader-first.js','report-delivery-scope.js','report-release-gate.js','report-native-career-header.js','report-native-annual-header.js',
+ // Enforced precharge work/skill route and direct proof/scope dependencies.
+ 'report-paid-core-precharge-value.js','report-buyer-work-skill-scope.js','report-buyer-decision-context-application.js','report-buyer-decision-context.js',
+ 'report-paid-core-choice-application.js','report-product-coverage.js','report-paid-batch-plan.js',
+ 'report-paid-core-hour-cross-pillar-audit.js','report-paid-core-hour-choice-meaning.js','report-stress-rest-continue-scope.js',
  'report-native-mbti-header.js','report-native-mbti-reader-copy.js','report-native-stress-reader.js','report-native-nonbuyer-money-reader.js','report-native-relationship-singleton-reader.js','report-native-career-growth-reader.js','report-paid-career-growth-reader.js','report-native-annual-domain-reader-first.js','report-native-annual-overview-context.js'
 ];
 const sha=x=>crypto.createHash('sha256').update(x).digest('hex');
@@ -61,7 +65,7 @@ function signature(input,env=process.env){
    material.push([f,sha(fs.readFileSync(path.join(__dirname,f)))]);
  const model=String(env.REPORT_MODEL_URL||'').trim()?
   'external:'+String(env.REPORT_MODEL_URL).trim():'openai:'+String(env.REPORT_MODEL||'');
- return sha(JSON.stringify({format:'validated-body-v16-native-header-denial-proof',input,model,material,targetYear:2027}));
+ return sha(JSON.stringify({format:'validated-body-v17-career-decade-work-route-denial-proof',input,model,material,targetYear:2027}));
 }
 function resumeBatches(store,jobId,input,env=process.env){
  const record=store.loadCheckpoint(jobId);

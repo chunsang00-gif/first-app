@@ -93,6 +93,40 @@ function inspect(prompt,payload,schema){
     return ['native-buyer-spending-canonical-task-drift'];
   }
  }catch{return ['native-buyer-spending-scope-unverified'];}
+ // Exact career decade comparison is a separate temporal source, not an
+ // arbitrary payload period. Rebuild from the ordinary prompt before any
+ // provider transport; retain the historical unmarked/legacy reader shape.
+ try{
+  const marker='sourceOwnedDecadeCareer';
+  for(const [id,ch] of Object.entries(payload.task?.chapters||{}))for(const [topic,t] of Object.entries(ch?.topics||{}))
+   if(marker in t&&(id!=='career'||topic!=='change'||!Object.hasOwn(t,marker)||prompt.stage!=='body'||!prompt.requestedSections?.includes('career')))
+    return ['career-decade-scope-unverified'];
+  if(prompt.stage==='body'&&prompt.requestedSections?.includes('career')){
+   const canonical=writer.compile(prompt),task=canonical.task?.chapters?.career?.topics?.change,actual=payload.task?.chapters?.career?.topics?.change;
+   const fresh=task?.[marker]??null;
+   if(!eq(fresh,actual?.[marker]??null)||fresh&&(!Object.hasOwn(actual,marker)||!eq(task,actual))||!fresh&&actual&&marker in actual)
+    return ['career-decade-canonical-task-drift'];
+   if(fresh){
+    if(!require('./report-calculation-integrity').verify(prompt.facts).pass||!fresh.sourceRefs.every(ref=>Object.hasOwn(payload.source||{},ref)&&eq(canonical.source[ref],payload.source[ref])))
+     return ['career-decade-source-drift'];
+    const slot=schema.properties?.chapters?.properties?.career?.properties?.paragraphs?.properties?.change;
+    const leaf=slot?.anyOf?.find(x=>x.type==='object')||slot,props=leaf?.properties,basis=props?.basis?.properties;
+    const anchor=canonical.task.chapters.career.anchor==='change';
+    if((anchor?(slot?.type!=='object'||Object.hasOwn(slot,'anyOf')):
+        (!Array.isArray(slot?.anyOf)||!eq(slot.anyOf.map(x=>x.type),['object','null'])))||
+       basis?.refs?.type!=='array'||basis?.refs?.items?.type!=='string'||
+       Object.hasOwn(basis?.refs||{},'minItems')||Object.hasOwn(basis?.refs||{},'maxItems')||
+       !eq(basis?.condition?.enum,[fresh.computedCondition])||!eq(basis?.refs?.items?.enum,[...writer.allowedRefs(canonical,task,'career','change')]))
+     return ['career-decade-schema-drift'];
+    if(fresh.selectionPolicy==='kst-civil-sect1-full-ipchun-v1'){
+     const fixed=require('./report-paid-career-decade-reading').canonicalCareerReader(fresh);
+     if(!fixed||!eq(props?.label?.enum,[fixed.label])||!eq(props?.text?.enum,[fixed.text])||
+        !eq(basis?.interpretation?.enum,[fixed.interpretation])||!eq(basis?.limit?.enum,[fixed.limit]))
+      return ['career-decade-schema-drift'];
+    }
+   }
+  }
+ }catch{return ['career-decade-scope-unverified'];}
  // The normal native domain authoring scopes are independently rebound
  // to the canonical ordinary task. A forged omission or a citation-narrowing
  // task supplied by the caller cannot stand in for a verified source.
@@ -206,6 +240,10 @@ function inspect(prompt,payload,schema){
    const canonical=require('./report-fact-bindings').build(prompt.facts);
    if(nativeSynthesis.sourceRefs.some(ref=>!require('node:util').isDeepStrictEqual(payload.source?.[ref],canonical.find(row=>row.id===ref))))
     note('native-buyer-synthesis-source-ledger-drift');
+   if(nativeSynthesis.contextualWorkSummary===true&&nativeSynthesis.contextualDecadeProof){
+    const actual=require('./report-paid-career-decade-reading').candidate(prompt.facts);
+    if(!eq(actual,nativeSynthesis.contextualDecadeProof)||!eq(payload.source?.['fortune.activeDecade'],prompt.facts?.fortune?.activeDecade))note('native-contextual-synthesis-decade-proof-drift');
+   }
    if(nativeSynthesis.recap){
     const r=nativeSynthesis.recap;
     if(!Array.isArray(r.careerSourceRefs)||!Array.isArray(r.relationshipSourceRefs)||
@@ -317,6 +355,7 @@ function inspect(prompt,payload,schema){
         ref==='facts.natalClashes'?eq(payload.source?.[ref],prompt.facts.facts.natalClashes):
         canonical.some(r=>r.id===ref)&&eq(payload.source?.[ref],canonical.find(r=>r.id===ref))))||
        (task.anchor===topic?(slot.type!=='object'||Object.hasOwn(slot,'anyOf')):
+        nativeExtra.requiredBuyerRoute===true?(id!=='career'||topic!=='growth'||slot.type!=='object'||Object.hasOwn(slot,'anyOf')):
         (!Array.isArray(slot.anyOf)||slot.anyOf.length!==2||!slot.anyOf.some(x=>x.type==='null')||!slot.anyOf.some(x=>x.type==='object')))||
        basis.refs?.minItems!==nativeExtra.sourceRefs.length||basis.refs?.maxItems!==nativeExtra.sourceRefs.length||
        !exact(leaf.properties?.label,nativeExtra.label)||!exact(leaf.properties?.text,nativeExtra.text)||

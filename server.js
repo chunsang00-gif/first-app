@@ -361,7 +361,7 @@ if(req.method==='POST'&&req.url==='/api/checkout/start'){
   // Report only a fixed server-owned reason, never the customer's raw
   // question or unreviewed chart details. Nothing is charged or reserved.
   const reason=firstChapter.reason;
-  if(['buyer-pressure-comparison-route-unavailable','buyer-stress-comparison-route-unavailable'].includes(reason))
+  if(['buyer-pressure-comparison-route-unavailable','buyer-stress-comparison-route-unavailable','buyer-work-skill-comparison-route-unavailable'].includes(reason))
    return json(res,422,{status:'blocked',code:'FIRST_CHAPTER_VALUE_NOT_READY',reason,
     message:'입력한 고민에 대한 서로 다른 두 선택의 답변을 현재 검증할 수 없어 유료 보고서를 제공하지 않습니다. 무료 풀이는 이용할 수 있습니다. 주문과 결제는 진행되지 않았습니다.'});
   if(require('./report-paid-core-precharge-value').isBuyerRouteUnavailable(reason))
@@ -466,6 +466,9 @@ if(paid){
  if(checked.reason==='buyer-stress-comparison-route-unavailable')
   return json(res,422,{status:'blocked',code:'BUYER_STRESS_ROUTE_UNAVAILABLE',
    message:'휴식과 계속하기에 관한 서로 다른 조건을 현재 검증할 수 없습니다. 기존 결제는 그대로이며 새 보고서 생성은 시작하지 않았습니다.'});
+ if(checked.reason==='buyer-work-skill-comparison-route-unavailable')
+  return json(res,422,{status:'blocked',code:'BUYER_WORK_SKILL_ROUTE_UNAVAILABLE',
+   message:'현재 일과 새로운 기술을 배우는 두 선택의 답변을 지금 검증할 수 없습니다. 기존 결제는 그대로이며 새 보고서 생성은 시작하지 않았습니다.'});
  if(checked.reason==='buyer-pressure-comparison-route-unavailable')
   return json(res,422,{status:'blocked',code:'BUYER_PRESSURE_ROUTE_UNAVAILABLE',
    message:'입력한 고민에 대한 서로 다른 두 선택의 답변을 현재 검증할 수 없습니다. 기존 결제는 그대로이며 새 보고서 생성은 시작하지 않았습니다.'});

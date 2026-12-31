@@ -12,8 +12,9 @@ const schema=require('./report-schema.json');
 const choiceScope=require('./report-buyer-work-skill-scope');
 const PRESSURE_ROUTE_UNAVAILABLE='buyer-pressure-comparison-route-unavailable';
 const STRESS_ROUTE_UNAVAILABLE='buyer-stress-comparison-route-unavailable';
+const WORK_SKILL_ROUTE_UNAVAILABLE='buyer-work-skill-comparison-route-unavailable';
 function isBuyerRouteUnavailable(reason){
- return [PRESSURE_ROUTE_UNAVAILABLE,STRESS_ROUTE_UNAVAILABLE,choiceScope.EXTRA,choiceScope.TAIL].includes(reason);
+ return [PRESSURE_ROUTE_UNAVAILABLE,STRESS_ROUTE_UNAVAILABLE,WORK_SKILL_ROUTE_UNAVAILABLE,choiceScope.EXTRA,choiceScope.TAIL].includes(reason);
 }
 function inspect(input){
  const packet=facts.build(input,2027);
@@ -115,6 +116,17 @@ function inspect(input){
   try{stressRouteUnavailable=!coverage.plannedIds.includes('stress')||ids.length!==1||ids[0]!=='saju_core'||!stress.routeFor(packet,blueprint);}
   catch{stressRouteUnavailable=true;}
  }
+ // The isolated first batch intentionally receives no buyer question. A
+ // supported two-choice work/skill request must therefore have a separately
+ // verified ordinary career answer before checkout. Do not authorize a
+ // nullable unreviewed growth paragraph and hope that synthesis repairs it.
+ let workSkillRouteUnavailable=false;
+ if(choiceScope.supportsDecision(q)&&coverage.canGenerate&&onlyIndependentHour&&wholeNatalDistinct&&!pairAlreadyFree&&contextProblems.length===0&&readerProblems.length===0&&ids.length===1&&ids[0]==='saju_core'){
+  try{
+   const group=batchPlan.plan(coverage.groups,q).find(row=>row.includes('career'));
+   workSkillRouteUnavailable=!group||!require('./report-native-career-growth-reader').qualify({stage:'body',facts:packet,requestedSections:group,paidCompactDomainContext:true,analysisGuidance:{...guidance.forRequest(group,packet.person?.mbti),editorialBlueprint:blueprint}})||Boolean(packet.person?.decisionContext&&!require('./report-native-work-stress-synthesis').contextRoute(packet));
+  }catch{workSkillRouteUnavailable=true;}
+ }
  const pressureRouteUnavailable=coverage.canGenerate&&onlyIndependentHour&&wholeNatalDistinct&&
   !pairAlreadyFree&&contextProblems.length===0&&readerProblems.length===0&&
   hour.readerDomain==='pressure'&&ids.length===1&&ids[0]==='saju_core'&&
@@ -128,8 +140,8 @@ function inspect(input){
  return Object.freeze({
   kind:'adaptive-first-chapter-precharge-unique-evidence-v1',
   eligible:coverage.canGenerate&&Boolean(onlyIndependentHour&&wholeNatalDistinct&&!pairAlreadyFree)&&
-   contextProblems.length===0&&readerProblems.length===0&&!pressureRouteUnavailable&&!stressRouteUnavailable,
-  reason:stressRouteUnavailable?STRESS_ROUTE_UNAVAILABLE:pressureRouteUnavailable?PRESSURE_ROUTE_UNAVAILABLE:!coverage.canGenerate?'report-scope-unavailable':onlyIndependentHour&&contextProblems.length?
+   contextProblems.length===0&&readerProblems.length===0&&!pressureRouteUnavailable&&!stressRouteUnavailable&&!workSkillRouteUnavailable,
+  reason:workSkillRouteUnavailable?WORK_SKILL_ROUTE_UNAVAILABLE:stressRouteUnavailable?STRESS_ROUTE_UNAVAILABLE:pressureRouteUnavailable?PRESSURE_ROUTE_UNAVAILABLE:!coverage.canGenerate?'report-scope-unavailable':onlyIndependentHour&&contextProblems.length?
    'buyer-context-unusable-for-two-option-paid-explanation':
    onlyIndependentHour&&readerProblems.length?
    'buyer-question-cannot-pass-first-chapter-reader-gate':

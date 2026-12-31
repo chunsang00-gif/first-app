@@ -10,11 +10,53 @@ function exactDelivered(q,id,topic,proof,source){
  const ledger=R('report-fact-bindings').build(q.facts);
  return proof.sourceRefs.every(ref=>eq(source[ref],ledger.find(r=>r.id===ref))&&(q.factBindings===undefined||Array.isArray(q.factBindings)&&eq(q.factBindings.filter(r=>r.id===ref),[source[ref]])));
 }
+// New contextual route: use the actual delivered required growth row and
+// canonical exact decade row, not the provider's guessed user situation.
+function contextRoute(packet){
+ const d=packet?.person?.decisionContext,question=packet?.person?.readerDecision;
+ if(!d||!packet?.calculationInput||!R('report-buyer-work-skill-scope').supportsDecision(question)||!R('report-calculation-integrity').verify(packet).pass)return null;
+ const context=R('report-buyer-decision-context').readerTask(d);
+ if(!context||R('report-buyer-decision-context-application').preflight(context,question).length)return null;
+ const plan=G.preflight(packet),body={stage:'body',facts:packet,requestedSections:['career'],paidCompactDomainContext:true,analysisGuidance:{...G.forRequest(['career'],packet.person?.mbti),editorialBlueprint:{career:plan.career}}};
+ const h=R('report-native-career-growth-reader');if(!h.qualify(body))return null;
+ const native=W.compile({...body,[h.FLAG]:true}),proof=native.task.chapters.career.topics.growth[h.KEY];
+ if(!proof||proof.requiredBuyerRoute!==true||proof.observedWorkOutcome!==false||proof.observedLearningOutcome!==false||R('report-buyer-decision-context-application').inspect({text:proof.text},context,question).length)return null;
+ return {context,native,proof};
+}
+function contextualBuild(q){
+ const p=q.facts,question=p?.person?.readerDecision,r=contextRoute(p);
+ if(!r||!eq(F.build(p.calculationInput,2027),p))return null;
+ const m=q.completedReport?.meta,sections=q.completedReport?.sections;
+ if(!m||!eq(m.chart,p.chart)||!eq(m.profileBalance,p.profileBalance)||m.readerDecision!==question||m.mbti!==(p.person.mbti||'모름')||m.characterGender!==(p.person.gender||'male')||m.name!==(p.person.name||'')||m.targetYear!==2027||!Array.isArray(sections)||sections.length<3||new Set(sections.map(s=>s.id)).size!==sections.length||!exactDelivered(q,'career','growth',r.proof,r.native.source))return null;
+ const related=R('report-paid-reader-question-domain').locateDelivered(q.completedReport)?.related;
+ if(related?.chapterId!=='career'||related.topicId!=='growth')return null;
+ const career=sections.find(s=>s.id==='career'),idx=career?.bodyTopics?.indexOf('change')??-1,decadeReader=R('report-paid-career-decade-reading');
+ let decade=null,temporal='',sourceRefs=[...r.proof.sourceRefs];
+ if(idx>=0){
+  const d=decadeReader.candidate(p),t=r.native.task.chapters.career.topics.change?.sourceOwnedDecadeCareer,fixed=d&&decadeReader.canonicalCareerReader(d),ref=d?.sourceRefs?.[1],row=R('report-fact-bindings').build(p).find(x=>x.id===ref);
+  if(!d||!eq(d,t)||!fixed||!row||d.selectionPolicy!=='kst-civil-sect1-full-ipchun-v1'||d.predictedJobChange!==false||d.chosenUsefulGod!==false||d.relativeStrengthAssessed!==false||d.realizedEffect!==false||!eq(r.native.source[ref],row)||!eq(r.native.source['fortune.activeDecade'],p.fortune.activeDecade)||career.bodyTopics.filter(x=>x==='change').length!==1||career.body[idx]!==fixed.text||career.bodyLabels[idx]!==fixed.label||!eq(L.usedPaths(career,'change'),d.sourceRefs)||!eq(career.evidence.filter(x=>x.startsWith('change: ')),['change: fortune.activeDecade; '+ref+' ('+row.position+' '+row.stem+' '+row.tenGod+') / 해석: '+fixed.interpretation+' / 조건: '+d.computedCondition+' / 한계: '+fixed.limit]))return null;
+  if(d.decadeSubtype==='편관'&&d.natalSubtype==='정관')temporal='이 10년 풀이에서는 예상치 못한 부탁을 받았을 때 어디까지 책임질지가 별도의 주제입니다. 기술을 배웠다고 새로운 역할까지 맡게 되는 것은 아닙니다.';
+  else if(d.decadeSubtype==='정관'&&d.natalSubtype==='편관')temporal='이 10년 풀이에서는 정해진 담당 업무와 승인 기준을 살핍니다. 새 기술을 익혔다고 기존의 승인 절차가 저절로 달라지는 것은 아닙니다.';
+  if(temporal){decade=d;if(!sourceRefs.includes(ref))sourceRefs.push(ref);}
+ }
+ const c=r.context,order=R('report-buyer-work-skill-scope').orderFor(question);
+ const current='기존 일을 유지한다면 직접 적으신 ‘'+c.currentWork+'’에서 필요한 설명을 받을 수 있는지 살펴보세요.';
+ const skill='새로운 기술을 배울 경우 직접 적으신 ‘'+c.targetSkill+'’을 지도자의 감독 아래 안전하게 연습할 수 있는 여건이 마련돼 있는지 알아보세요.';
+ const limit='실제로 맡는 일의 범위와 필요한 지도·지원·시간을 아직 모르므로 어느 쪽이 더 나은지 정할 수 없습니다.';
+ const text=[...(order==='work-first'?[current,skill]:[skill,current]),...(temporal?[temporal]:[]),limit].join(' ');
+ if(R('report-buyer-decision-context-application').inspect({text},c,question).length||!R('report-paid-reader-question-domain').addressesDeliveredQuestion(question,'career',text))return null;
+ const kst=R('report-kst-synthesis-headlines').canonicalHeadlines(q);
+ return {kind:'source-owned-native-work-stress-synthesis-v1',question,domain:'career',contextualWorkSummary:true,sourceRefs,...(decade?{contextualDecadeProof:decade}:{}),...(kst?{kstHeadlines:kst}:{}),
+  coverHeadline:kst?.coverHeadline??'지금 일과 새 기술을 살펴볼 조건',coverDescription:'직접 적으신 현재 일과 배우려는 기술에 필요한 배움의 여건을 구별했습니다. 실제 선택은 업무와 안전한 실습 조건에 따라 달라질 수 있습니다.',
+  finalHeadline:kst?.finalHeadline??'지금 일과 새 기술의 배움 조건',body:[text],closingQuestion:'직접 적으신 업무의 실제 범위와 배우려는 기술의 안전한 실습 여건, 필요한 지원과 시간을 알아야 구체적으로 비교할 수 있습니다.',
+  strengths:['필요한 설명을 받을 수 있는지와 실제 학습 여건을 따로 확인할 수 있습니다.'],watchouts:['기술을 익혔다는 것만으로 새로운 업무나 책임을 맡게 되었다고 볼 수는 없습니다.'],routines:[],afterClosingText:'',additionalPaidTopic:false,independentPaidValueApproved:false,observedCustomerChoice:false,actualWorkOutcomeVerified:false,actualHealthStateVerified:false,saleApproved:false};
+}
 function build(q){
  if(!q||q.stage!=='synthesis'||q.includeFinal!==true||q.includeCover!==true||!eq(q.requestedSections,[])||
   ![Object.prototype,null].includes(Object.getPrototypeOf(q))||Reflect.ownKeys(q).some(k=>typeof k==='string'&&/^qa.*Preview$/.test(k))||q.paidCoreDepthV2===true||
   ['paidNativeBuyerSpending','paidNativeMbtiDimensions'].some(k=>k in q))return null;
  const p=q.facts,question=p?.person?.readerDecision,work=question===WORK;
+ if(p?.calculationInput?.decisionContext!=null)return contextualBuild(q);
  if(!work&&![STRESS,STRESS_REV].includes(question))return null;
  if(!p.calculationInput||!R('report-calculation-integrity').verify(p).pass||!eq(F.build(p.calculationInput,2027),p)||p.calculationInput.decisionContext!=null)return null;
  const m=q.completedReport?.meta,sections=q.completedReport?.sections;
@@ -71,4 +113,4 @@ function build(q){
  additionalPaidTopic:false,independentPaidValueApproved:false,observedCustomerChoice:false,actualWorkOutcomeVerified:false,actualHealthStateVerified:false,saleApproved:false};
 }
 
-module.exports={build};
+module.exports={build,contextRoute};

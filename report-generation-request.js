@@ -2984,6 +2984,10 @@ function schema(prompt,transport){
    }
    const nativeExtra=nativeAdditionalRow(prompt,payload,chapterId,topic,permitted);
    if(nativeExtra){
+    if(chapterId==='career'&&topic==='growth'&&nativeExtra.requiredBuyerRoute===true){
+     if(!Array.isArray(slot.anyOf)||slot.anyOf.length!==2||!slot.anyOf.some(s=>s.type==='null'))throw Error('NATIVE_REQUIRED_GROWTH_SCHEMA_DRIFT');
+     chapter.properties.paragraphs.properties[topic]=p;
+    }
     p.properties.label.enum=[nativeExtra.label];p.properties.text.enum=[nativeExtra.text];
     basis.properties.refs.items.enum=[...nativeExtra.sourceRefs];
     basis.properties.refs.minItems=nativeExtra.sourceRefs.length;basis.properties.refs.maxItems=nativeExtra.sourceRefs.length;
@@ -3201,6 +3205,10 @@ function completeRootSummaryCitation(payload,refs){
 }
 function restoreEvidence(value,prompt){
  const payload=compile(prompt);
+ if(payload?.task?.chapters?.career?.topics?.growth?.sourceOwnedNativeCareerGrowthReader?.requiredBuyerRoute===true){
+  const raw=value?.chapters?.career?.paragraphs?.growth;
+  if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('PAID_CAREER_GROWTH_RESPONSE_REQUIRED');
+ }
  if(require('./report-native-stress-reader').enabled(prompt)){
   const paragraphs=value?.chapters?.stress?.paragraphs;
   if(!paragraphs||!['trigger','response'].every(topic=>Object.hasOwn(paragraphs,topic)&&paragraphs[topic]&&typeof paragraphs[topic]==='object'&&!Array.isArray(paragraphs[topic])))
@@ -3636,7 +3644,7 @@ function restoreEvidence(value,prompt){
     if(task.buyerCurrentQuestion){
      const errors=require('./report-paid-reader-question-application')
       .inspect(p,task.buyerCurrentQuestion);
-     if(id==='career'&&topic==='growth'&&chapter.paragraphs.workstyle&&
+     if(id==='career'&&topic==='growth'&&chapter.paragraphs.workstyle&&task.sourceOwnedNativeCareerGrowthReader?.requiredBuyerRoute!==true&&
         errors.length===1&&errors[0]==='buyer-domain-customer-alternatives-not-distinguished'){
       chapter.paragraphs[topic]=null;
       continue;

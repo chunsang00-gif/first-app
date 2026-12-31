@@ -253,7 +253,14 @@ const reviewedWorkStressCore=[
   }
  }
 ];
+function answeredWorkCoreProjection(report,gate){
+ if(!gate||gate.pass!==true||gate.structuralPass!==true||gate.scopeVerification!=='verified-delivery-contract'||gate.customerSaleApproved!==false)return null;
+ const current=root.REPORT_NATIVE_ANSWERED_WORK_CORE_VIEW?.project(report),related=root.REPORT_BUYER_QUESTION_LINKS?.locateDelivered(report)?.related;
+ if(!current||related?.chapterId!==current.answer.chapterId||related.topicId!==current.answer.topicId||related.chapterIndex!==current.answer.chapterIndex||related.topicIndex!==current.answer.topicIndex)return null;
+ return current;
+}
 function coreReaderProjection(section,report){
+ if(section?.id==='saju_core'&&root.REPORT_VALIDATOR?.validate){const current=answeredWorkCoreProjection(report,root.REPORT_VALIDATOR.validate(report));if(current)return {...section,...current.core,body:[...current.core.body],bodyLabels:[...current.core.bodyLabels]};}
  const exactChart=report?.meta?.chart;
  const exactFields=['id','title','keyJudgment','mood','bodyTopics','bodyLabels','body','evidence'];
  const exactCandidate=section&&exactChart&&typeof exactChart==='object'&&!Array.isArray(exactChart)&&Object.keys(exactChart).length===4&&reviewedWorkStressCore.find(x=>report.meta.targetYear===x.targetYear&&report.meta.mbti===x.mbti&&report.meta.readerDecision===x.readerDecision&&['year','month','day','hour'].every(k=>Object.hasOwn(exactChart,k)&&exactChart[k]===x.chart[k])&&exactFields.every(k=>JSON.stringify(section[k])===JSON.stringify(x.section[k])));
@@ -628,7 +635,7 @@ function verifiedConditionalRecapLabels(report,gate){
  const matched=reviewedConditionalRecaps.find(r=>same(report.meta,r.meta)&&same(report.cover,r.cover)&&
   same(report.finalJudgment,r.finalJudgment)&&same(report.sections.map(s=>s.id),r.ids)&&
   r.sourceSections.every(s=>{const x=report.sections.find(z=>z.id===s.id);return x&&fields.every(k=>same(x[k],s[k]));}));
- return matched?{strengths:'살려 볼 점',watchouts:'주의할 점',note:'실제 성격을 확인한 결과가 아니라, 풀이를 생활에 적용할 때 살펴볼 점입니다.'}:null;
+ return (matched||answeredWorkCoreProjection(report,gate))?{strengths:'살려 볼 점',watchouts:'주의할 점',note:'실제 성격을 확인한 결과가 아니라, 풀이를 생활에 적용할 때 살펴볼 점입니다.'}:null;
 }
 function verifiedTopicHeadingHtml(section,index,report,gate){
  const contract=report?.meta?.deliveryContract;
@@ -727,6 +734,9 @@ function verifiedReaderFlowGate(report,gate){
  return gate?.pass===true&&gate.structuralPass===true&&gate.scopeVerification==='verified-delivery-contract'&&
   gate.customerSaleApproved===false&&report?.meta?.deliveryContract?.kind==='verified-adaptive-delivery-v1'&&report.meta.deliveryContract.saleApproved===false;
 }
+function careerDecadeProjection(section,report,gate){
+ return verifiedReaderFlowGate(report,gate)?root.REPORT_NATIVE_CAREER_DECADE_VIEW?.project(section,report)||null:null;
+}
 function annualContinuationProjection(section,report,gate){
  return verifiedReaderFlowGate(report,gate)?root.REPORT_NATIVE_ANNUAL_CONTINUATION_VIEW?.project(section,report)||null:null;
 }
@@ -797,7 +807,7 @@ function build(report){
      s.body.some(t=>typeof t!=='string'||!t.trim()))
    throw Error('READABLE_EXPORT_INVALID_COMPLETED_CHAPTER:'+(i+1));
   const projected=coreReaderProjection(s,report);
-  return {...projected,position:i+1,readerProjected:projected!==s,chapterSubtitle:verifiedChapterSubtitle(s,report,headingGate),mbtiMoneyContext:mbtiMoneyContextProjection(s,report,headingGate),annualProjection:annualDayReaderProjection(s,report),annualContinuation:annualContinuationProjection(s,report,headingGate),mbtiProjections:mbtiReaderProjections(s,report)};
+  return {...projected,position:i+1,readerProjected:projected!==s,chapterSubtitle:verifiedChapterSubtitle(s,report,headingGate),mbtiMoneyContext:mbtiMoneyContextProjection(s,report,headingGate),annualProjection:annualDayReaderProjection(s,report),careerDecadeProjection:careerDecadeProjection(s,report,headingGate),annualContinuation:annualContinuationProjection(s,report,headingGate),mbtiProjections:mbtiReaderProjections(s,report)};
  });
  if(new Set(sections.map(s=>s.id)).size!==sections.length)
   throw Error('READABLE_EXPORT_DUPLICATE_CHAPTER');
@@ -868,7 +878,7 @@ function build(report){
    esc(report.meta.readerDecision.trim())+'</p><small>직접 적어 주신 고민입니다. 사주로 알아낸 내용은 아닙니다.</small></div>':'';
   const paragraphs=s.body.map((text,i)=>{
    const recap=freeMonthRecap(s,i),repeat=annualRepeatNote(report,s.id,s.bodyTopics?.[i]);
-   const projection=s.annualProjection?.index===i?s.annualProjection:s.mbtiMoneyContext?.projection?.index===i?s.mbtiMoneyContext.projection:s.mbtiProjections.find(p=>p.index===i);
+   const projection=s.careerDecadeProjection?.index===i?s.careerDecadeProjection:s.annualProjection?.index===i?s.annualProjection:s.mbtiMoneyContext?.projection?.index===i?s.mbtiMoneyContext.projection:s.mbtiProjections.find(p=>p.index===i);
    return '<section class="topic'+(recap?' free-month-recap':'')+'" id="part-'+s.position+'-topic-'+(i+1)+'">'+
     (recap?'<div class="recap-notice">기존 무료 설계의 출생월 설명 · 별도 유료 가치로 보지 않음</div>':'')+
     (s.annualContinuation?.index===i?annualContinuationHtml(s.annualContinuation,true,repeat):
@@ -930,5 +940,5 @@ function save(report){
  anchor.click();
  setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
-root.REPORT_READER_EXPORT={build,save,balancedRecapProjection,balancedRecapHtml,annualContinuationProjection,moneyQuestionFlowProjection,annualContinuationHtml,moneyQuestionFlowHtml,valueDisclosureText,verifiedScopeDisclosureHtml,annualRepeatNote,coreReaderProjection,annualDayReaderProjection,mbtiReaderProjections,readerParagraphHtml,verifiedTopicHeadingHtml,verifiedChapterSubtitle,verifiedConditionalRecapLabels,mbtiMoneyContextProjection};
+root.REPORT_READER_EXPORT={build,save,careerDecadeProjection,answeredWorkCoreProjection,balancedRecapProjection,balancedRecapHtml,annualContinuationProjection,moneyQuestionFlowProjection,annualContinuationHtml,moneyQuestionFlowHtml,valueDisclosureText,verifiedScopeDisclosureHtml,annualRepeatNote,coreReaderProjection,annualDayReaderProjection,mbtiReaderProjections,readerParagraphHtml,verifiedTopicHeadingHtml,verifiedChapterSubtitle,verifiedConditionalRecapLabels,mbtiMoneyContextProjection};
 })(window);

@@ -198,6 +198,8 @@ function calculate(input){
    '두 선택 뒤에 적은 내용을 빠뜨리지 않고 검증할 수 없어 유료 보고서를 제공하지 않습니다. 무료 풀이는 볼 수 있습니다.',
   'buyer-stress-comparison-route-unavailable':
    '휴식과 계속하기에 관한 두 선택의 별도 풀이를 현재 검증할 수 없어 유료 보고서를 제공하지 않습니다. 무료 풀이와 계산 결과는 볼 수 있습니다.',
+  'buyer-work-skill-comparison-route-unavailable':
+   '현재 일과 새로운 기술을 배우는 두 선택의 답변을 따로 검증할 수 없어 유료 보고서를 제공하지 않습니다. 무료 풀이와 계산 결과는 볼 수 있습니다.',
   'buyer-pressure-comparison-route-unavailable':
    '입력한 고민에 대한 서로 다른 두 선택의 답변을 현재 검증할 수 없어 유료 보고서를 제공하지 않습니다. 무료 풀이와 계산 결과는 볼 수 있습니다.'
  });

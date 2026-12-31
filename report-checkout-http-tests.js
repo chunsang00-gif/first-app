@@ -93,23 +93,13 @@ const server=http.createServer(require('./server').handler);
   // DIFFERENT, genuinely UNREPEATED natal role. This is a test process
   // with mocked approval, not an actual commercial go-live.
   const precharge=require('./report-paid-core-precharge-value');
-  let input=null;
-  outer:for(const year of [1982,1994,2006,2018]){
-   for(const month of [1,4,7,10]){
-    for(const hour of [0,2,4,6,8,10,12,14,16,18,20,22]){
-     const candidate={calendar:'solar',
-      birthDate:year+'-'+String(month).padStart(2,'0')+'-15',
-      birthTime:String(hour).padStart(2,'0')+':20',
-      gender:'male',mbti:'ISFP',name:'testing',
-      readerDecision:repeatedInput.readerDecision};
-     const checked=precharge.inspect(candidate);
-     if(checked.eligible===true&&checked.wholeNatalHourRoleNotRepeated===true){
-      input=candidate;break outer;
-     }
-    }
-   }
-  }
-  assert(input,'need a genuine distinct-natal-role test case to test otherwise valid order ownership');
+  // Actual normal-flow reviewed test profile with a verified two-role
+  // question route. Do not scan for a previously accidental eligible route.
+  const input={calendar:'solar',birthDate:'1964-05-10',birthTime:'02:20',
+   birthCountry:'KR',birthplace:'서울',gender:'male',mbti:'ISFP',name:'testing',
+   readerDecision:repeatedInput.readerDecision};
+  const checked=precharge.inspect(input);
+  assert.equal(checked.eligible,true);assert.equal(checked.wholeNatalHourRoleNotRepeated,true);
   // The natal hour source genuinely exists, yet the user's question has
   // no focus recognized by this exact post-provider reader gate. No order
   // or simulated merchant call is permitted, even with all sales flags.
@@ -193,10 +183,15 @@ const server=http.createServer(require('./server').handler);
   assert.equal(koreanScope.evidenceEligibleTopicUpperBound,18);
   const koreanOrder=await post('/api/checkout/start',
    {analysisInput:{status:'ready',calculationInput:koreanBoundary}});
-  assert.equal(koreanOrder.code,201);
-  assert.equal(koreanOrder.data.scope.candidateTopicUpperBound,koreanScope.evidenceEligibleTopicUpperBound);
-  assert.deepEqual(koreanOrder.data.scope.plannedChapterIds,
-   koreanScope.chapters.filter(c=>c.includedInPlan).map(c=>c.id));
+  // Exact calculation/offer at this boundary remains unchanged, but this
+  // buyer two-choice route has no approved paired answer. It must not reserve.
+  const koreanOffer=require('./report-checkout-offer').build(koreanBoundary);
+  assert.equal(koreanOffer.candidateTopicUpperBound,koreanScope.evidenceEligibleTopicUpperBound);
+  assert.deepEqual(koreanOffer.plannedChapterIds,koreanScope.chapters.filter(c=>c.includedInPlan).map(c=>c.id));
+  assert.equal(koreanOrder.code,422);
+  assert.equal(koreanOrder.data.reason,'buyer-work-skill-comparison-route-unavailable');
+  assert.equal(koreanOrder.data.orderId,undefined);
+  assert.equal((await post('/api/calculate',koreanBoundary)).code,200);
   const blockedKorean=await post('/api/checkout/start',
    {analysisInput:{status:'ready',calculationInput:{...koreanBoundary,birthTime:'05:27'}}});
   assert.equal(blockedKorean.code,422);
@@ -450,7 +445,13 @@ const server=http.createServer(require('./server').handler);
    assert(!Object.hasOwn(archived,'wholeNatalContext'));
    const citationIds=core.topics.strength.citableFacts.map(row=>row.id);
    const extra=core.topics.strength.wholeNatalSupplementRefs;
-   assert.deepEqual(extra,['natal.year.stem','natal.day.stem','natal.hour.stem']);
+   const deferral=core.topics.strength.sourceOwnedDayClashDeferral;
+   if(deferral){
+    assert.deepEqual(extra,[]);
+    assert.equal(core.topics.strength.calculatedOpening,null);
+    const expected=require('./report-paid-core-day-clash-ownership').candidate(prompt,compiled.source,require('./report-core-evidence-graph').firstChapterOpening(prompt.facts));
+    assert.deepEqual(deferral,expected);
+   }else assert.deepEqual(extra,['natal.year.stem','natal.day.stem','natal.hour.stem']);
    assert(extra.every(ref=>citationIds.includes(ref)&&Object.hasOwn(compiled.source,ref)));
    const {calculatedOpening,...legacyTemperament}=core.topics.temperament;
    assert.deepEqual(legacyTemperament,archived.topics.temperament);
@@ -460,7 +461,7 @@ const server=http.createServer(require('./server').handler);
    const strength=schema.properties.chapters.properties.saju_core.properties
     .paragraphs.properties.strength;
    const strengthSlot=strength.anyOf?.find(item=>item.type==='object')||strength;
-   assert.deepEqual(strengthSlot.properties.basis.properties.refs.items.enum,citationIds);
+   assert.deepEqual(strengthSlot.properties.basis.properties.refs.items.enum,deferral?core.topics.strength.sourceOwnedDeferredMonthReader.basis.refs:citationIds);
   }
   // A historical wrong-clock offer is indistinguishable from the same
   // old no-city offer. Simulate that stored scope; never silently migrate
