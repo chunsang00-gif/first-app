@@ -7,6 +7,12 @@ const {rehearse}=require('./qa-authored-money-full-rehearsal');
 const scope=require('./qa-current-report-scope-rehearsal');
 const workbench=require('./report-full-manuscript-human-review');
 const id=crypto.randomUUID(),token='c'.repeat(64);
+// Raw source snapshot stays approved; only the guarded money94 reader
+// projection shortens the display relationship example and watchout.
+const oldPromise='반환일을 늦추거나 반환할 사람을 바꾸려면 서로 다시 이야기를 나눠야 합니다.';
+const revisedPromise='반환 약속 자체를 바꾸고 싶다면 다시 합의해야 합니다.';
+const oldWatchout='함께 쓰는 물건을 다른 곳에서 구하더라도 반납 날짜나 담당자가 함께 바뀌는 건 아닙니다.';
+const revisedWatchout='책을 다른 곳에서 구했더라도 기존 반납 날짜까지 저절로 바뀌지는 않습니다.';
 async function reopen(result){
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'authored-money-reopen-'));
  const {digest}=require('./report-job-access');
@@ -54,8 +60,16 @@ function clientRender(report){
  for(const s of report.sections)assert(target.innerHTML.includes('id="detail-'+s.id+'"'));
  assert(target.innerHTML.includes(report.finalJudgment.headline));
  assert(target.innerHTML.includes(report.finalJudgment.strengths[0]));
- assert(target.innerHTML.includes(report.finalJudgment.watchouts[0]));
- return {gate,warnings,html:target.innerHTML};
+ assert.deepEqual(report.finalJudgment.watchouts,[oldWatchout]);
+ const promise=window.REPORT_READER_EXPORT.relationshipPromiseProjection(report.sections.find(s=>s.id==='relationship'),report,gate);
+ const summary=window.REPORT_READER_EXPORT.promiseSummaryProjection(report,gate);
+ assert(promise&&promise.text.includes(revisedPromise));assert.equal(JSON.stringify(summary.watchouts),JSON.stringify([revisedWatchout]));
+ const verifiedSaved=window.REPORT_READER_EXPORT.build(report);
+ for(const output of [target.innerHTML,verifiedSaved]){
+  assert(output.includes(revisedWatchout));assert(!output.includes(oldWatchout));
+  assert(output.includes(revisedPromise));assert(!output.includes(oldPromise));
+ }
+ return {gate,warnings,html:target.innerHTML,verifiedSaved};
 }
 (async()=>{
  const m=scope.examine();
@@ -168,18 +182,22 @@ function clientRender(report){
  const companionIndex=annual.bodyTopics.indexOf('change');
  assert(impactIndex>=0&&companionIndex>=0&&impactIndex!==companionIndex);
  assert(annual.body[impactIndex].startsWith('태어난 날의 아래 글자는 개, 2027년의 아래 글자는 양'));
+ // The intentionally validator-free export retains the old archival
+ // fallback. The actual saved view above loads the same validator as live.
  const exported=exportContext.window.REPORT_READER_EXPORT.build(report);
+ assert(report.sections.find(s=>s.id==='relationship').body.some(text=>text.includes(oldPromise)));
+ assert(exported.includes(oldWatchout));assert(!exported.includes(revisedWatchout));
  assert.equal(JSON.stringify(report),storedBefore,'the stored report must remain unchanged');
- for(const output of [client.html,exported]){
+ for(const output of [client.html,client.verifiedSaved,exported]){
   assert(output.includes('6개 장 · 세부 풀이 12개 · 그중 출생월 복습 1개'));
   assert(!output.includes('추가 세부 풀이'));
-  if(output===client.html){assert(output.includes('별도의 유료 풀이로서의 가치와 검수 승인은 아직 확인되지 않았습니다.'));assert(output.includes('풀이 범위와 겹치는 항목 자세히 보기'));}else assert(output.includes('위 숫자는 전체 풀이 항목 수입니다. 무료 풀이와 일부 내용이 겹치므로 모두 새로운 유료 해석이라는 뜻은 아닙니다.'));
+  if(output!==exported){assert(output.includes('별도의 유료 풀이로서의 가치와 검수 승인은 아직 확인되지 않았습니다.'));assert(output.includes('풀이 범위와 겹치는 항목 자세히 보기'));}else assert(output.includes('위 숫자는 전체 풀이 항목 수입니다. 무료 풀이와 일부 내용이 겹치므로 모두 새로운 유료 해석이라는 뜻은 아닙니다.'));
   assert(output.includes('전통 사주에서 태어난 날을 표시하는 동물은 개이고, 2027년을 표시하는 동물은 양입니다. 이 두 글자의 조합은 관계표의 세부 분류 두 가지에 해당합니다. 다만 글자가 마주 서는 조합이나 짝을 이루는 조합에는 해당하지 않습니다. 이 숫자는 실제로 생길 일의 횟수가 아닙니다.'));
   assert(output.includes('출생 당시의 시간을 표시하는 글자와 태어난 날의 글자 사이에도 관계표에 기록된 조합이 있습니다.'));
   assert(output.includes('이 표만으로는 어느 조합의 영향이 더 큰지, 실제 사람 사이에 어떤 변화가 생길지 판단할 수 없습니다.'));
   assert(!output.includes(annual.body[impactIndex]));
   assert(output.includes(annual.body[companionIndex]));
-  assert(output.includes('반환일을 늦추거나 반환할 사람을 바꾸려면 서로 다시 이야기를 나눠야 합니다.'));
+  assert(output.includes(output===exported?oldPromise:revisedPromise));
  }
 
  console.log('PASS authored normal full rehearsal: 6 chapters, 12 delivered paragraphs, positive/one-sided/generic synthesis, owner-only mock HTTP reopen 200/403, real renderer DOM VM, no paid calls or sale approval');
