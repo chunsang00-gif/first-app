@@ -140,6 +140,7 @@ function coreReaderRoles(prompt){
 }
 const object=properties=>({type:'object',additionalProperties:false,required:Object.keys(properties),properties});
 function schemaFor(prompt,reportSchema){
+ prompt=require("./qa-annual-money-action-local").prepare(prompt);
  if(!Array.isArray(prompt?.requestedSections))return reportSchema;
  const section=reportSchema.properties.sections.items.properties;
  const chapters=Object.fromEntries(prompt.requestedSections.map(id=>{
@@ -216,6 +217,7 @@ function schemaFor(prompt,reportSchema){
  return object({chapters:object(chapters),finalJudgment:prompt.includeFinal?visible(reportSchema.properties.finalJudgment):{type:'null'},cover:prompt.includeCover?visible(reportSchema.properties.cover):{type:'null'}});
 }
 function decode(value,prompt){
+ prompt=require("./qa-annual-money-action-local").prepare(prompt);
  if(!Array.isArray(prompt?.requestedSections))return value;
  if(!value?.chapters||typeof value.chapters!=='object')throw Error('AI report service returned invalid report structure');
  const sections=prompt.requestedSections.map(id=>{

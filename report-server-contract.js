@@ -291,7 +291,8 @@ async function generateMarkedReflectionForOfflineQA(input,rawMockFactory,onProgr
  try{return await generateInternal(input,rawOnly,onProgress,onValidatedBatch,[],{paidWholeNatalContext:true,enforceBuyerRoute:true},state);}
  finally{offline.close(state);}
 }
-async function generateInternal(input,callModel,onProgress,onValidatedBatch,resumeBatches,options,offlineState){
+async function generateInternal(input,callModel,onProgress,onValidatedBatch,resumeBatches,options,offlineState,moneyRun){
+ const moneyLocal=moneyRun?require("./qa-annual-money-action-local"):null;
  const offlineReflection=require('./report-native-mbti-reflection-offline');
  if(offlineState)input=offlineState.plan.g1Packet.calculationInput;
  if(input&&typeof input==='object'&&!Array.isArray(input)&&require('./report-reader-reflection-context').fromInput(input))throw Error('READER_REFLECTION_PREVIEW_ONLY');
@@ -1120,6 +1121,8 @@ async function generateInternal(input,callModel,onProgress,onValidatedBatch,resu
   const additionalRequest=bodyRequest.paidNativeRelationshipPairReader===true||bodyRequest.paidNativeRelationshipExpressionReader===true||bodyRequest.paidNativeAnnualDomainReader===true?structuredClone(bodyRequest):null;
   const stressRequest=bodyRequest.paidNativeStressReader===true?structuredClone(bodyRequest):null;
   const newRowsRequest=bodyRequest.paidNativeCareerGrowthReader===true||bodyRequest.paidNativeNonbuyerMoneyReader===true||bodyRequest.paidNativeRelationshipSingletonReader===true?structuredClone(bodyRequest):null;
+  if(moneyRun&&JSON.stringify(ids)===JSON.stringify(moneyRun.state.groups.at(-1))){bodyRequest=moneyLocal.markRun(moneyRun.state,moneyRun.token,bodyRequest);editorialBlueprint.year_2027_money=moneyLocal.planRun(moneyRun.state,bodyRequest);}
+  if(moneyRun)moneyLocal.authorizeRunPrompt(moneyRun.state,moneyRun.token,bodyRequest);
   const modelResult=await callModel(bodyRequest);
   let result=validateBatch(enforceAnnualEvidenceLimits(modelResult,editorialBlueprint,packet),ids);
   assertBatchFactual(result,ids);
@@ -1176,6 +1179,7 @@ async function generateInternal(input,callModel,onProgress,onValidatedBatch,resu
   priorSections.push(...result.sections.map(s=>({id:s.id,keyJudgment:s.keyJudgment,bodyLabels:s.bodyLabels,bodyTopics:s.bodyTopics,topicConclusions:s.body.slice(),evidence:s.evidence.slice()})));
   const checkpoint={ids:ids.slice(),sections:result.sections,completedSections:priorSections.length,...(batchNativeHold?{nativeReaderAdaptation:batchNativeHold}:{})};
   if(offlineState)offlineReflection.accept(offlineState,checkpoint);
+  if(moneyRun)moneyLocal.acceptRun(moneyRun.state,moneyRun.token,checkpoint);
   await onValidatedBatch(checkpoint);
   onProgress({stage:'body',completed:done+=ids.length,total:plannedIds.length});return result;
  })];
@@ -1215,6 +1219,7 @@ async function generateInternal(input,callModel,onProgress,onValidatedBatch,resu
   throw Error('PAID_REVERSE_GENERIC_BUYER_SYNTHESIS_REQUIRED');
  if(synthesisQualified)summaryPrompt.paidNativeBuyerSynthesis=true;
  require('./report-instruction-audit').assert(summaryPrompt);
+ if(moneyRun)moneyLocal.authorizeRunPrompt(moneyRun.state,moneyRun.token,summaryPrompt);
  let summary=await callModel(summaryPrompt);
  const finalJudgment=wholeNatal?require('./report-paid-final-choice-application')
   .composeWorkAndLearningSummary({meta,sections},packet,summary.finalJudgment):summary.finalJudgment;
@@ -1264,6 +1269,7 @@ async function generateInternal(input,callModel,onProgress,onValidatedBatch,resu
  // An actual final draft must never reach 'ready' when its retained
  // paragraphs disagree with the pre-billing source-eligible scope.
  if(offlineState)offlineReflection.permitCoverage(offlineState,coverage,report,packet);
+ if(moneyRun)moneyLocal.permitRun(moneyRun.state,moneyRun.token,coverage,packet,report,editorialBlueprint);
  const delivered=require('./report-delivery-scope').inspect({report,packet,coverage});
  if(delivered.status!=='verified-structural-counts'){
   qa={...qa,pass:false,
@@ -1279,6 +1285,12 @@ async function generateInternal(input,callModel,onProgress,onValidatedBatch,resu
  }
  return qa.pass?{status:'ready',report,qa,headingRepairs,coverage,deliveryContractRequired:true}:{status:'rejected',report,qa,headingRepairs,coverage};
 }
-module.exports={earlyPaidCoreChoiceProblems,earlyPaidCoreHourMeaningProblems,earlyPaidCoreMinimumValueProblems,earlyFreePreviewCopyProblems,earlyMbtiReaderProblems,findReusedEvidenceConclusions,enforceAnnualEvidenceLimits,narrativeMotifLedger,IDS,validateShape,buildPrompt,generate,generateMarkedReflectionForOfflineQA,findRepeatedTopicContent,findRecycledThemes,findParaphrasedTopicContent,findRepeatedAdvice,findRepeatedSubstantiveSentences,earlySubstantiveDuplicateErrors,preSynthesisDuplicateErrors};
+async function generateAnnualMoneyOfflineQA(input,context,author,onBatch=()=>{}){
+ const H=require('./qa-annual-money-action-local'),token=Symbol('annual-money-engine'),state=H.beginRun(input,context,token);
+ const W=require('./report-generation-request'),T=require('./report-wire'),P=require('./report-provider-preflight'),S=require('./report-schema.json');
+ const cb=async q=>{H.registerRun(state,token,q);let c=W.compile(q);require('./report-instruction-audit').assertTransport(q,c);let s=W.schema(q,T.schemaFor(q,S)),errs=P.inspect(q,c,s);if(errs.length)throw Error('QA_MONEY_PREFLIGHT:'+errs.join(','));let raw=await author(c,s,H.row(q));return H.decodeRun(state,token,q,raw)};
+ try{return await generateInternal(input,cb,()=>{},onBatch,[],{paidWholeNatalContext:true,enforceBuyerRoute:true},null,{state,token})}finally{H.closeRun(state)}
+}
+module.exports={generateAnnualMoneyOfflineQA,earlyPaidCoreChoiceProblems,earlyPaidCoreHourMeaningProblems,earlyPaidCoreMinimumValueProblems,earlyFreePreviewCopyProblems,earlyMbtiReaderProblems,findReusedEvidenceConclusions,enforceAnnualEvidenceLimits,narrativeMotifLedger,IDS,validateShape,buildPrompt,generate,generateMarkedReflectionForOfflineQA,findRepeatedTopicContent,findRecycledThemes,findParaphrasedTopicContent,findRepeatedAdvice,findRepeatedSubstantiveSentences,earlySubstantiveDuplicateErrors,preSynthesisDuplicateErrors};
 
 
