@@ -82,6 +82,10 @@ function validate(r){
   (Array.isArray(s.evidence)&&s.evidence.some(e=>typeof e==='string'&&e.includes('같은 연지 안쪽 丁 식신을 기존 직업과 금전 풀이가 함께 인용합니다.')&&e.includes('같은 정기 결과물과 같은 알려진 기준을 전제로 한 가상의 두 방식에서')))||
   ((declared||version==='concise-v8')&&Array.isArray(s.evidence)&&s.evidence.some(e=>typeof e==='string'&&e.startsWith('approach: ')&&['natal.month.hidden.壬','natal.year.hidden.丁','natal.year.hidden.戊'].every(ref=>e.split(' / 해석: ')[0].includes(ref)))));
  if(r.sections.some(offlineDecisionStage))issue('offline decision evidence stage not supported by ordinary verified delivery');
+ // Specific development-only alternative money risk manuscript/basis, independent
+ // of untrusted citation order or receipt. Ordinary storage-risk still supported.
+ const overlapRisk=s=>s?.id==='money'&&((Array.isArray(s.body)&&s.body.some(t=>typeof t==='string'&&t.includes('태어난 달의 겉글자는 여러 사람이 나눠 사용하는 몫을, 태어난 시간의 안쪽 글자는 밖에서 마련하는 자원을 뜻합니다.')&&t.includes('물품을 이미 마련했다는 사실과 그중 내가 따로 사용할 수 있는 몫은 서로 다른 사실입니다.')))||(Array.isArray(s.evidence)&&s.evidence.some(e=>typeof e==='string'&&e.includes('월간 戊 겁재가 시지 안쪽 癸 편재를 극하는 전통 오행 방향을 확인했습니다.')&&e.includes('같은 물품을 두 몫에 넣었는지는 직접 입력한 상태입니다.'))));
+ if(r.sections.some(overlapRisk))issue('offline money shared allocation risk not supported by ordinary verified delivery');
  if((declared||version==='concise-v8')&&Array.isArray(r.sections)&&r.sections.some(s=>s?.id==='year_2027_relationship'&&Array.isArray(s.bodyTopics)&&s.bodyTopics.includes('action')))issue('offline annual relationship action not supported by ordinary verified delivery');
  if((declared||version==='concise-v8')&&Array.isArray(r.sections)&&r.sections.some(s=>s?.id==='year_2027_money'&&Array.isArray(s.bodyTopics)&&s.bodyTopics.includes('action')))issue('offline annual money action not supported by ordinary verified delivery');
  const oppositeCareer=s=>s?.id==='year_2027_career'&&(
@@ -89,6 +93,11 @@ function validate(r){
  (Array.isArray(s.evidence)&&s.evidence.some(e=>typeof e==='string'&&e.includes('2027년 丁 정재가 출생월 겉글자 庚 편인을 극하는 방향입니다.')&&e.includes('자료 재열람 조건은 직접 입력한 확인 상태')))||
  ((declared||version==='concise-v8')&&Array.isArray(s.evidence)&&s.evidence.some(e=>typeof e==='string'&&e.startsWith('change: ')&&['annual.stem','natal.month.stem'].every(ref=>e.split(' / 해석: ')[0].includes(ref))&&e.includes('丁 정재')&&e.includes('庚 편인'))));
  if(r.sections.some(oppositeCareer))issue('offline annual opposite career change not supported by ordinary verified delivery');
+ const secondaryStress=s=>s?.id==='stress'&&(
+ (Array.isArray(s.body)&&s.body.some(t=>typeof t==='string'&&(((t.includes('필수 서류가 갖춰진 신청만 접수하라는 규정')&&t.includes('새 요청이 기존 조항과 어긋나는지'))||(t.includes('두 문장이 접수할 수 있다고 밝힌 대상은 서로 다릅니다.')&&t.includes('새로 받은 문장에 적용 대상을 따로 적었는지에 따라 두 문장이 정말 어긋나는지')))||(t.includes('해당 조항의 적용 범위를')&&t.includes('새 요청만 되풀이한 것인지를 구별할 수 있습니다.')))))||
+ (Array.isArray(s.evidence)&&s.evidence.some(e=>typeof e==='string'&&(e.includes('태어난 해 안쪽 甲 정관과 겉글자 乙 편관은 같은 목 성질')||e.includes('태어난 해 겉글자 乙 편관이 태어난 달 안쪽 丙 정인을 생하는 방향입니다.'))))||
+ ((declared||version==='concise-v8')&&Array.isArray(s.evidence)&&s.evidence.some(e=>typeof e==='string'&&e.startsWith('response: ')&&['natal.year.stem','natal.month.hidden.丙'].every(ref=>e.split(' / 해석: ')[0].includes(ref))&&e.includes('乙 편관')&&e.includes('丙 정인'))));
+ if(r.sections.some(secondaryStress))issue('offline secondary stress criterion not supported by ordinary verified delivery');
  const adaptiveLegacy=!declared&&ADAPTIVE_LEGACY.includes(version);
  let scope=declared?'invalid-delivery-contract':adaptiveLegacy?'legacy-scope-unverified':'legacy-fixed-layout';
  const ids=r.sections.map(s=>s?.id);

@@ -34,6 +34,11 @@ function inspect(prompt,payload,schema){
   if(!eq(payload,c)||!eq(c.task.chapters.decision.topics.approach[H.KEY],row)||slot.type!=='object'||slot.anyOf||p0.followthrough.type!=='null'||!exact(p.label,row.label)||!exact(p.text,row.text)||!eq(b.refs.items.enum,row.sourceRefs)||b.refs.minItems!==3||b.refs.maxItems!==3||!['interpretation','condition','limit'].every(k=>exact(b[k],row[k])))return ['qa-decision-stage-local-schema-drift'];
   }catch{return ['qa-decision-stage-local-scope-unverified'];}
  }
+ if('qaMoneySharedAllocationRiskLocalV1' in prompt){
+  try{const H=require('./qa-money-overlap-risk-local'),row=H.row(prompt),c=writer.compile(prompt),p0=schema.properties.chapters.properties.money.properties.paragraphs.properties,slot=p0.risk,p=slot.properties,b=p.basis.properties,exact=(x,v)=>eq(x?.enum,[v]);
+  if(!eq(payload,c)||!eq(c.task.chapters.money.topics.risk[H.KEY],row)||slot.type!=='object'||slot.anyOf||!exact(p.label,row.label)||!exact(p.text,row.text)||!eq(b.refs.items.enum,row.sourceRefs)||b.refs.minItems!==2||b.refs.maxItems!==2||!['interpretation','condition','limit'].every(k=>exact(b[k],row[k])))return ['qa-overlap-risk-local-schema-drift'];
+  }catch{return ['qa-overlap-risk-local-scope-unverified'];}
+ }
 
  if('qaAnnualRelationshipConditionsLocalV1' in prompt){
   try{const H=require('./qa-annual-relation-action-local'),row=H.row(prompt),c=writer.compile(prompt),slot=schema.properties.chapters.properties.year_2027_relationship.properties.paragraphs.properties.action,p=slot.properties,b=p.basis.properties,exact=(x,v)=>eq(x?.enum,[v]);
@@ -518,7 +523,11 @@ function inspect(prompt,payload,schema){
      note('annual-optional-reader-source-or-enums-drift:'+topic);
    }
    const stress=id==='stress'&&directive.sourceOwnedStressConditionalReader;
-   if(id==='stress'){
+   if(id==='stress'&&directive.sourceOwnedQaSecondaryStressCriterion){
+    try{const H=require('./qa-secondary-stress-criterion-local'),all=H.rows(prompt,payload.source),fixed=all?.[topic],canonical=writer.compile(prompt),header=chapters.properties[id]?.properties,exact=(field,value)=>eq(field?.enum,[value]);
+    if(!fixed||!eq(canonical,payload)||!eq(fixed,directive[H.KEY])||stress||slot.type!=='object'||slot.anyOf||!exact(header.title,all.header.title)||!exact(header.keyJudgment,all.header.keyJudgment)||!exact(leaf.properties.label,fixed.label)||!exact(leaf.properties.text,fixed.text)||!eq(basis.refs.items.enum,fixed.sourceRefs)||basis.refs.minItems!==2||basis.refs.maxItems!==2||!['interpretation','condition','limit'].every(k=>exact(basis[k],fixed[k])))note('qa-secondary-stress-source-schema-drift');
+    }catch{note('qa-secondary-stress-source-scope-unverified');}
+   }else if(id==='stress'){
     const reader=require('./report-paid-stress-reader');let fresh=null;
     try{fresh=reader.build(prompt,topic,directive,payload.source);}catch{note('stress-conditional-calculation-unverified');}
     if(!require('node:util').isDeepStrictEqual(fresh,stress||null))note('stress-conditional-source-drift');
@@ -562,7 +571,7 @@ function inspect(prompt,payload,schema){
    }
    const storage=id==='money'&&topic==='risk'&&directive.sourceOwnedStorageWealthReader;
    const growth=id==='career'&&topic==='growth'&&directive.sourceOwnedCareerGrowth;
-   if((id==='money'&&topic==='risk')||(id==='career'&&topic==='growth')){
+   if((id==='money'&&topic==='risk'&&!require('./qa-money-overlap-risk-local').marker(prompt))||(id==='career'&&topic==='growth')){
     const reader=require(id==='money'?'./report-paid-money-storage-reader':'./report-paid-career-growth-reader');let fresh=null;
     try{fresh=reader.build(prompt.facts,directive,payload.source);}catch{note('wealth-growth-calculation-unverified');}
     const legacy=storage||growth||null;

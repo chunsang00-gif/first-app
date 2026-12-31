@@ -75,7 +75,7 @@ async function rehearse(author){
 
  }finally{global.fetch=old;delete process.env.OPENAI_API_KEY;delete process.env.REPORT_MODEL;}
 }
-module.exports={INPUT,rehearse};
+module.exports={INPUT,rehearse,response};
 // Optional artifact only from explicit CLI --out absolute path; default
 // module and CLI emit count-only status, never write an artifact on failure.
 if(require.main===module){

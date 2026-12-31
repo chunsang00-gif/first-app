@@ -11,13 +11,25 @@ const freeScope=require('./report-paid-free-recap-scope');
 // the exact permitted plan from the calculated packet; unmarked old receipts
 // retain their original structural count contract.
 function deliveryBlueprint(packet,coverage,report){
+ const secondaryStress=require('./qa-secondary-stress-criterion-local').coverageProof(coverage,packet,report);if(secondaryStress)return secondaryStress;
  const opposite=require('./qa-annual-opposite-career-local').coverageProof(coverage,packet,report);if(opposite)return opposite;
+ const overlapRisk=require('./qa-money-overlap-risk-local').coverageProof(coverage,packet,report);if(overlapRisk)return overlapRisk;
  const career=require('./qa-annual-career-peer-action-local').coverageProof(coverage,packet,report);if(career)return career;
  const integrated=require("./qa-integrated-shared-output-local").coverageProof(coverage,packet,report);if(integrated)return integrated;
  const decisionStage=require("./qa-decision-evidence-stage-local").coverageProof(coverage,packet,report);if(decisionStage)return decisionStage;
  const relation=require("./qa-annual-relation-action-local").coverageProof(coverage,packet,report);if(relation)return relation;
  const money=require("./qa-annual-money-action-local").coverageProof(coverage,packet,report);if(money)return money;
  const marked=require('./report-native-mbti-reflection-offline').coverageProof(coverage,packet,report);if(marked)return marked;
+ // Ordinary adaptive stress is a buyer-question-owned chapter. Its natal
+ // blueprint can be grounded even when the customer did not select that
+ // question. A copied or relabeled development coverage is not authority.
+ const actualStress=report?.sections?.find(x=>x?.id==='stress');
+ const markedOnly=Array.isArray(actualStress?.body)&&actualStress.body.some(t=>typeof t==='string'&&(t.includes('두 문장이 접수할 수 있다고 밝힌 대상은 서로 다릅니다.')||t.includes('새 요청만 되풀이한 것인지를 구별할 수 있습니다.')))||
+  Array.isArray(actualStress?.evidence)&&actualStress.evidence.some(t=>typeof t==='string'&&(t.includes('태어난 해 안쪽 甲 정관과 겉글자 乙 편관은 같은 목 성질')||t.includes('태어난 해 겉글자 乙 편관이 태어난 달 안쪽 丙 정인을 생하는 방향입니다.')));
+ const currentAdaptive=coverage.nativeMbtiDifferenceOmission===true||report?.meta?.versions?.schema==='concise-v8'||markedOnly;
+ if(currentAdaptive&&(actualStress||coverage.plannedIds?.includes('stress'))&&
+    require('./report-chapter-selection').editorialOmission('stress',{mode:'adaptive-v1',readerQuestion:packet.person?.readerDecision})==='no-specific-buyer-stress-question')
+  throw Error('SECONDARY_STRESS_REQUIRES_PRIVATE_ADMISSION');
  const original=guidance.preflight(packet);
  if(!('nativeMbtiDifferenceOmission' in Object(coverage)))return original;
  if(!Object.hasOwn(coverage,'nativeMbtiDifferenceOmission')||coverage.nativeMbtiDifferenceOmission!==true||
@@ -35,7 +47,7 @@ function inspect({report,packet,coverage}={}){
    saleApproved:false,independentHumanReviewCompleted:false};
  }
  let blueprint;
- try{blueprint=deliveryBlueprint(packet,coverage,report)}catch{return {status:'inconsistent',errors:['mbti-difference-delivery-scope-invalid'],saleApproved:false,independentHumanReviewCompleted:false};}
+ try{blueprint=deliveryBlueprint(packet,coverage,report)}catch(error){return {status:'inconsistent',errors:[error?.message==='SECONDARY_STRESS_REQUIRES_PRIVATE_ADMISSION'?'secondary-stress-delivery-scope-invalid':'mbti-difference-delivery-scope-invalid'],saleApproved:false,independentHumanReviewCompleted:false};}
  const expected=coverage.plannedIds.slice();
  const actual=Array.isArray(report?.sections)?report.sections:[];
  const actualIds=actual.map(s=>s?.id);
@@ -147,9 +159,10 @@ function clientContract({report,packet,coverage,qa}={}){
  const admission=require('./report-native-mbti-reflection-offline').admissionReceipt(coverage,packet,report);
  const career=!!require('./qa-annual-career-peer-action-local').coverageProof(coverage,packet,report);
  const opposite=!!require('./qa-annual-opposite-career-local').coverageProof(coverage,packet,report);
- return {kind:opposite?'offline-annual-opposite-career-structural-v1':require('./qa-decision-evidence-stage-local').coverageProof(coverage,packet,report)?'offline-decision-evidence-stage-structural-v1':require('./qa-integrated-shared-output-local').coverageProof(coverage,packet,report)?'offline-integrated-shared-output-structural-v1':career?'offline-annual-career-peer-exception-structural-v1':require('./qa-annual-relation-action-local').coverageProof(coverage,packet,report)?'offline-annual-relationship-conditions-structural-v1':require('./qa-annual-money-action-local').coverageProof(coverage,packet,report)?'offline-annual-money-shared-structural-v1':'verified-adaptive-delivery-v1',mode:'adaptive-v1',catalogVersion:outline.version,
+ const secondaryStress=!!require('./qa-secondary-stress-criterion-local').coverageProof(coverage,packet,report);
+ return {kind:secondaryStress?'offline-secondary-stress-criterion-structural-v1':require('./qa-money-overlap-risk-local').coverageProof(coverage,packet,report)?'offline-money-shared-allocation-risk-structural-v1':opposite?'offline-annual-opposite-career-structural-v1':require('./qa-decision-evidence-stage-local').coverageProof(coverage,packet,report)?'offline-decision-evidence-stage-structural-v1':require('./qa-integrated-shared-output-local').coverageProof(coverage,packet,report)?'offline-integrated-shared-output-structural-v1':career?'offline-annual-career-peer-exception-structural-v1':require('./qa-annual-relation-action-local').coverageProof(coverage,packet,report)?'offline-annual-relationship-conditions-structural-v1':require('./qa-annual-money-action-local').coverageProof(coverage,packet,report)?'offline-annual-money-shared-structural-v1':'verified-adaptive-delivery-v1',mode:'adaptive-v1',catalogVersion:outline.version,
   plannedIds,chapters,evidenceEligibleTopicUpperBound:checked.evidenceEligibleTopicUpperBound,
   actualChapterCount:checked.actualDeliveredChapters,actualTopicCount:checked.actualDeliveredTopics,
-  valueDisclosure:checked.valueDisclosure,saleApproved:false,...((career||opposite)?{developmentOnly:true,authenticatedPaidReceipt:false,independentPaidValueApproved:false}:{}),...(admission?{reflectionAdmission:admission}:{})};
+  valueDisclosure:checked.valueDisclosure,saleApproved:false,...((career||opposite||secondaryStress)?{developmentOnly:true,authenticatedPaidReceipt:false,independentPaidValueApproved:false}:{}),...(admission?{reflectionAdmission:admission}:{})};
 }
 module.exports={inspect,clientContract};
