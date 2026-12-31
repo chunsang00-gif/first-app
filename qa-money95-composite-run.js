@@ -3,17 +3,35 @@
 // No caller-provided decoded sections, archive or public marker authority.
 const A=require('node:assert/strict'),eq=require('node:util').isDeepStrictEqual,L=require('./report-source-ledger'),Q=require('./report-quality-node'),R=require('./qa-money-overlap-risk-local'),RP=require('./qa-money-overlap-risk-proof'),S=require('./qa-secondary-stress-criterion-local'),D=require('./qa-decision-evidence-stage-local'),DP=require('./qa-decision-evidence-stage-proof');
 const runStates=new WeakMap(),coverageRecords=new WeakMap(),FLAG='qaMoney95CompositeOfflineV1',KIND='offline-combined-money95-structural-v1',baseGroups=[['saju_core'],['mbti_contradiction'],['money','career'],['relationship'],['year_2027'],['year_2027_career']],groups=[...baseGroups,['stress'],['decision']];
-function contextRow(p,c){if(!c||Object.getPrototypeOf(c)!==Object.prototype||Reflect.ownKeys(c).length!==4||!['kind','risk','stress','decision'].every(k=>{let d=Object.getOwnPropertyDescriptor(c,k);return d?.enumerable&&Object.hasOwn(d,'value')})||c.kind!=='money95-three-context-development-v1')return null;
+function contextRow(p,c){if(!c||Object.getPrototypeOf(c)!==Object.prototype||Reflect.ownKeys(c).length!==4||!['kind','risk','stress','decision'].every(k=>{let d=Object.getOwnPropertyDescriptor(c,k);return d?.enumerable&&Object.hasOwn(d,'value')})||!['money95-three-context-development-v1','money95-three-context-development-sf-v2'].includes(c.kind))return null;
+ if(c.kind==='money95-three-context-development-sf-v2'&&p.person?.mbti!=='ISFP')return null;
  const risk=R.textRow(p,c.risk),stress=S.makeRows(p,c.stress),decision=D.compositeTextRow(p,c.decision);return risk&&stress&&decision?{risk,stress,decision}:null}
 function stripRisk(sections){const copy=structuredClone(sections),m=copy.find(s=>s.id==='money'),i=m?.bodyTopics?.indexOf('risk')??-1;if(i<0)return null;for(const k of ['body','bodyTopics','bodyLabels','evidence'])m[k].splice(i,1);return copy}
 function riskOwned(p,sections,c){return RP.verifyFinalRows(p,sections,R.textRow(p,c.risk))}
-function stressOwned(p,sections,c){const clean=stripRisk(sections.filter(s=>s.id!=='stress'&&s.id!=='decision'));return !!clean&&S.verifyOwnership(p,clean)&&S.verifyDelivered(p,sections.find(s=>s.id==='stress'),S.makeRows(p,c.stress))}
+// Additional two rows are existing self-reported S/F canonical readers,
+// not independently paid natal evidence. Verify them against freshly
+// compiled exact source and strip ONLY for the original 14-row stress proof.
+function sfBase(p,sections,c){
+ if(c.kind!=='money95-three-context-development-sf-v2')return sections;
+ if(!Array.isArray(sections)||p.person?.mbti!=='ISFP')return null;
+ const copy=structuredClone(sections),sec=copy.find(x=>x.id==='mbti_contradiction');
+ if(!eq(sec?.bodyTopics,['agreement','information','judgment','energy','planning']))return null;
+ const G=require('./report-analysis-guidance'),W=require('./report-generation-request'),MB=require('./report-paid-mbti-information-judgment-reader'),M=require('./report-native-mbti-difference-omission'),plan=M.ordinaryPlan(p,G.preflight(p));
+ const q={stage:'body',facts:p,requestedSections:['mbti_contradiction'],analysisGuidance:{...G.forRequest(['mbti_contradiction'],p.person.mbti),editorialBlueprint:{mbti_contradiction:plan.mbti_contradiction}}},compiled=W.compile(q);
+ for(const t of ['information','judgment']){
+  const reader=MB.build(p,compiled.task.chapters.mbti_contradiction.topics[t],compiled.source,t),i=sec.bodyTopics.indexOf(t);
+  if(!reader||reader.additionalPaidTopic!==false||reader.independentPaidValueApproved!==false||reader.natalEvidenceUsed!==false||reader.actualBehaviorObserved!==false||sec.body[i]!==reader.text||sec.bodyLabels[i]!==reader.label||!eq(L.usedPaths(sec,t),['person.mbti'])||!eq(sec.evidence.filter(e=>e.startsWith(t+': ')),[t+': person.mbti / 해석: '+reader.interpretation+' / 조건: '+reader.condition+' / 한계: '+reader.limit]))return null;
+  for(const k of ['bodyTopics','bodyLabels','body','evidence'])sec[k].splice(i,1);
+ }
+ return copy;
+}
+function stressOwned(p,sections,c){const clean=sfBase(p,stripRisk(sections.filter(s=>s.id!=='stress'&&s.id!=='decision')),c);return !!clean&&S.verifyOwnership(p,clean)&&S.verifyDelivered(p,sections.find(s=>s.id==='stress'),S.makeRows(p,c.stress))}
 function decisionOwned(p,sections,c){const s=sections.find(x=>x.id==='decision'),r=D.compositeTextRow(p,c.decision);return s&&eq(s.bodyTopics,['approach'])&&['title','keyJudgment','mood'].every(k=>s[k]===D.HEADER[k])&&DP.exactRow(p,s,'approach',r)}
-function verifyFinal(p,sections,c){const base=sections.filter(x=>x.id!=='stress'&&x.id!=='decision'),old=stripRisk(base);return Array.isArray(old)&&old.reduce((n,s)=>n+s.bodyTopics.length,0)===14&&sections.reduce((n,s)=>n+s.bodyTopics.length,0)===18&&riskOwned(p,sections,c)&&stressOwned(p,sections,c)&&DP.verifyPriorRows(p,sections.filter(s=>s.id!=='decision'))&&decisionOwned(p,sections,c)&&Q.verifyEvidenceAgainstFacts({sections},p).errors.length===0}
+function verifyFinal(p,sections,c){const base=sections.filter(x=>x.id!=='stress'&&x.id!=='decision'),old=sfBase(p,stripRisk(base),c);return Array.isArray(old)&&old.reduce((n,s)=>n+s.bodyTopics.length,0)===14&&sections.reduce((n,s)=>n+s.bodyTopics.length,0)===(c.kind==='money95-three-context-development-sf-v2'?20:18)&&riskOwned(p,sections,c)&&stressOwned(p,sections,c)&&DP.verifyPriorRows(p,sections.filter(s=>s.id!=='decision'))&&decisionOwned(p,sections,c)&&Q.verifyEvidenceAgainstFacts({sections},p).errors.length===0}
 function lane(M,chapter,key,verifyOwnership,contextRow){return {flag:M.FLAG,chapter,context:c=>c[key],contextRow,prepare:M.prepare,installMarker:M.installCompositeMarker,getMarker:M.getCompositeMarker,authorizeMark:q=>q.stage==='body'&&q.requestedSections.includes(chapter),verifyOwnership}}
 const lanes={
  2:lane(R,'money','risk',(p,s,c)=>RP.verifyPriorRows(p,s),R.textRow),
- 6:lane(S,'stress','stress',(p,s,c)=>riskOwned(p,s,c)&&S.verifyOwnership(p,stripRisk(s)),S.makeRows),
+ 6:lane(S,'stress','stress',(p,s,c)=>{const clean=sfBase(p,stripRisk(s),c);return !!clean&&riskOwned(p,s,c)&&S.verifyOwnership(p,clean)},S.makeRows),
  7:lane(D,'decision','decision',(p,s,c)=>riskOwned(p,s,c)&&stressOwned(p,s,c)&&DP.verifyPriorRows(p,s),D.compositeTextRow)
 };
 function blueprintThrough(s,index){let p=s.plan;if(index>=2)p=R.compositePlan(s.packet,p,s.context.risk);if(index>=6)p=S.compositePlan(s.packet,p,s.context.stress);if(index>=7)p=D.compositePlan(s.packet,p,s.context.decision);return p}
@@ -30,4 +48,4 @@ function reusedBeforeCombined(s,token,ids,blueprint,prior,packet){
  return [...existing,...RP.REFS.filter(ref=>needed.has(ref)).map(path=>({path,chapter:'money',topic:'risk',previousConclusion:L.priorConclusion(m,i)}))];
 }
 function localRaw(q){if(q[S.FLAG]===true)return S.rawLocal(q);if(q[D.FLAG]===true)return D.rawCompositeLocal(q);return null}
-module.exports={...engine,FLAG,KIND,contextRow,markChapter,reusedBeforeCombined,localRaw,verifyFinal,stripRisk};
+module.exports={...engine,FLAG,KIND,contextRow,markChapter,reusedBeforeCombined,localRaw,verifyFinal,stripRisk,sfBase};
