@@ -1786,7 +1786,83 @@ function annualLearningAllocationProjection(section,report,gate){
  }catch{return null;}
 }
 
+
+// Reviewed repeat-day demand family. General 2027 reading owns recurrence
+// and period only; the independently delivered career paragraph retains
+// the concrete comparison and scenario. No new topic or sale approval;
+// the old raw warning remains in the stored report and quality result.
+const annualDayDemandAllocationCopy={
+ "general": {
+  "title": "2027년 풀이의 범위",
+  "keyJudgment": "뜻밖의 요청에 관한 전통적 뜻이 다시 나타납니다.",
+  "mood": "reflective",
+  "label": "예상 밖의 요청을 맡는 범위",
+  "body": "태어난 날의 안쪽에서 읽던 갑작스러운 요구에 대한 대응이 2027년의 겉글자에서도 반복됩니다. 새 역할을 맡을 때는 예상 밖의 요청까지 어디까지 맡기로 했는지가 판단 기준입니다. 이 해석은 입춘부터 적용됩니다.",
+  "evidence": "change: facts.annualTenGods; natal.day.hidden.丁 (일지 丁 편관) / 해석: 같은 글자와 전통적 분류가 출생일 안쪽과 2027년 겉에서 확인됩니다. / 조건: 새 역할을 맡을 때는 예상 밖의 요청까지 어디까지 맡기로 했는지가 판단 기준입니다. / 한계: 실제로 요청이 늘거나 직장이 바뀐다는 예측은 할 수 없습니다."
+ },
+ "career": {
+  "title": "2027년 직업에서 살펴볼 조건",
+  "keyJudgment": "평소 맡은 일과 갑자기 들어온 부탁은 처리할 때 살필 내용이 다릅니다.",
+  "mood": "reflective",
+  "label": "정해진 역할과 규칙 · 예상 밖의 업무 요청",
+  "body": "2027년의 전통 풀이에서 읽는 뜻은 예상하지 못한 요청을 받아들일 때의 책임입니다. 출생 풀이에 나온 정해진 역할과 절차에 관한 뜻과 비교한 내용이며, 올해 실제 부탁이 늘어난다는 뜻은 아닙니다. 두 뜻은 출생 풀이에도 있어 2027년에 처음 생긴 뜻은 아닙니다.\n\n예를 들어 오늘 마감할 업무가 남아 있는데 당일 처리해 달라는 일이 더 들어왔다고 해 봅시다. 원래 일의 남은 분량과 새로 부탁받은 일의 마감이 언제인지 함께 적어 볼 수 있습니다. 두 일을 한꺼번에 마치기 어렵다면 일정을 조정할 수 있는 사람이 누구인지 살펴야 합니다.\n\n이 계산으로 실제 업무 변화나 승진, 이직, 학습 성과를 예측하지 않습니다.",
+  "evidence": "{natalPosition}는 정해진 역할과 규칙을 따르는 질문에 해당하고, 2027년의 겉글자는 예고되지 않은 요구에 대응하는 질문에 해당합니다. 같은 전통 분류 안에서 서로 다른 질문입니다. 두 질문은 태어난 때에도 함께 나타나며, 2027년에는 그중 하나가 다시 나타납니다. / 조건: 가령 출생 때의 뜻은 이미 승인된 업무에서 맡은 범위와 따를 절차가 무엇인지 살펴보는 경우로, 2027년의 뜻은 기존 범위를 벗어난 요청이 갑자기 오면 어떤 예외 승인과 담당 범위를 확인할지 살펴보는 경우로 설명합니다. 두 경우에 확인할 내용은 다릅니다. / 한계: 이 계산으로 실제 업무 변화나 승진, 이직, 학습 성과를 예측하지 않습니다."
+ }
+};
+function annualDayDemandAllocationProjection(section,report,gate){
+ try{
+  const id='year_2027',domainId='year_2027_career',topic=id+'.change',domainTopic=domainId+'.change';
+  if(section?.id!==id||!verifiedReaderFlowGate(report,gate)||!root.REPORT_VALIDATOR?.validate||
+   !verifiedReaderFlowGate(report,root.REPORT_VALIDATOR.validate(report))||report.meta.targetYear!==2027||
+   report.sections.find(s=>s.id===id)!==section||report.sections.filter(s=>s.id===id).length!==1||
+   report.sections.filter(s=>s.id===domainId).length!==1||annualContinuationProjection(section,report,gate)||
+   annualDayReaderProjection(section,report)||genericLearningFollowthrough(section,report,gate)||
+   genericLearningFinalReader(report,gate)?.topics?.[id])return null;
+  const c=report.meta.deliveryContract,v=c.valueDisclosure,domain=report.sections.find(s=>s.id===domainId),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  if(c.mode!=='adaptive-v1'||c.catalogVersion!=='concise-v8'||c.saleApproved!==false||
+   v?.kind!=='report-value-disclosure-v2'||v.scope!=='delivered'||v.independentPaidValueApproved!==false||
+   c.actualChapterCount!==report.sections.length||c.actualTopicCount!==report.sections.reduce((n,s)=>n+s.bodyTopics.length,0)||
+   v.topicCount!==c.actualTopicCount||!Array.isArray(c.chapters)||c.chapters.length!==report.sections.length||
+   !Array.isArray(c.plannedIds)||!same(c.plannedIds,report.sections.map(s=>s.id))||new Set(c.plannedIds).size!==c.plannedIds.length||
+   c.chapters.some((r,i)=>r.id!==report.sections[i].id||!same(r.deliveredTopicIds,report.sections[i].bodyTopics))||
+   !v.knownPublicSourceOverlapTopicIds.includes(topic)||v.knownPublicSourceOverlapTopicIds.includes(domainTopic)||
+   [topic,domainTopic].some(t=>!v.annualRoleAlreadyNatalTopicIds.includes(t)||v.annualPairAlreadyNatalTopicIds.includes(t)||
+    v.sameNatalPairAlreadyDeliveredTopicIds.includes(t)))return null;
+  const receipt=c.chapters.find(x=>x.id===id),dr=c.chapters.find(x=>x.id===domainId);
+  if(receipt?.anchorTopic!=='change'||!same(receipt.allowedTopicIds,['change','impact'])||!same(receipt.deliveredTopicIds,['change'])||
+   dr?.anchorTopic!=='change'||!same(dr.allowedTopicIds,['change'])||!same(dr.deliveredTopicIds,['change'])||
+   ![section,domain].every(s=>same(s.bodyTopics,['change'])&&['body','bodyLabels','evidence'].every(k=>Array.isArray(s[k])&&s[k].length===1)))return null;
+  const chart=report.meta.chart,positions=['year','month','day','hour'],stems='甲乙丙丁戊己庚辛壬癸',branches='子丑寅卯辰巳午未申酉戌亥',
+   names={year:'연',month:'월',day:'일',hour:'시'},natural={year:'해',month:'달',day:'날',hour:'시간'},
+   hidden={子:['癸'],丑:['己','癸','辛'],寅:['甲','丙','戊'],卯:['乙'],辰:['戊','乙','癸'],巳:['丙','戊','庚'],午:['丁','己'],未:['己','丁','乙'],申:['庚','壬','戊'],酉:['辛'],戌:['戊','辛','丁'],亥:['壬','甲']};
+  if(!chart||Reflect.ownKeys(chart).length!==4||!positions.every(k=>{const d=Object.getOwnPropertyDescriptor(chart,k);return d?.enumerable&&Object.hasOwn(d,'value')&&typeof d.value==='string'&&d.value.length===2;})||
+   !legalDeliveredNatalPillars(chart)||chart.month==='丁未'||
+   stems.indexOf(chart.month[0])!==((stems.indexOf(chart.year[0])%5)*2+2+(branches.indexOf(chart.month[1])-2+12)%12)%10||
+   stems.indexOf(chart.hour[0])!==((stems.indexOf(chart.day[0])%5)*2+branches.indexOf(chart.hour[1]))%10||
+   !hidden[chart.day[1]].includes('丁'))return null;
+  const role=stem=>root.REPORT_NATIVE_MBTI_HEADER_VIEW?.chartRole?.(chart.day[0],stem),annual=role('丁');
+  if(annual!=='편관')return null;
+  const natal=positions.flatMap(pos=>[
+   ...(pos==='day'?[]:[{ref:'natal.'+pos+'.stem',pos,layer:'stem',stem:chart[pos][0]}]),
+   ...hidden[chart[pos][1]].map(stem=>({ref:'natal.'+pos+'.hidden.'+stem,pos,layer:'hidden',stem}))
+  ]).map(x=>({...x,role:role(x.stem)}));
+  const first=natal.find(x=>x.role==='정관'),repeats=natal.filter(x=>x.stem==='丁'&&x.role===annual).map(x=>x.ref);
+  // Initial reviewed family has exactly the day-inner repeated source, with
+  // a separately selected first distinct duty counterpart. No unsupported
+  // additional repeated positions are treated as a verified reader case.
+  if(!first||first.stem!=='丙'||!same(repeats,['natal.day.hidden.丁']))return null;
+  const row=annualDayDemandAllocationCopy,match=(s,g)=>['title','keyJudgment','mood'].every(k=>s[k]===g[k])&&s.bodyLabels[0]===g.label&&s.body[0]===g.body;
+  const position=names[first.pos]+(first.layer==='stem'?'간':'지'),word='태어난 '+natural[first.pos]+'의 '+(first.layer==='stem'?'겉글자':'안쪽 글자');
+  const expected='change: annual.stem (2027년 천간 丁 편관); '+first.ref+' ('+position+' '+first.stem+' 정관) / 해석: '+row.career.evidence.replace('{natalPosition}',word);
+  if(!match(section,row.general)||section.evidence[0]!==row.general.evidence||!match(domain,row.career)||domain.evidence[0]!==expected)return null;
+  return {index:0,keyJudgment:'출생 때의 풀이에도 있던 뜻입니다.',label:'출생 풀이에서 다시 이어지는 뜻',
+   text:'2027년 풀이에서도 뜻밖의 요청에 대응하는 뜻을 살펴봅니다. 태어난 날의 풀이에도 같은 뜻이 있어, 2027년에 처음 나타난 주제는 아닙니다.\n\n이 풀이는 2027년 입춘부터 2028년 입춘 직전까지입니다. 실제로 새로운 요청이나 책임이 생긴다고 예측하지는 않습니다.',
+   additionalPaidTopic:false,saleApproved:false};
+ }catch{return null;}
+}
+
 function annualRepeatFamilyProjection(section,report,gate){
+ const demandAllocation=annualDayDemandAllocationProjection(section,report,gate);if(demandAllocation)return demandAllocation;
  const allocation=annualLearningAllocationProjection(section,report,gate);if(allocation)return allocation;
  const learning=annualLearningRepeatProjection(section,report,gate);if(learning)return learning;
  try{
