@@ -217,6 +217,7 @@ jobs:
         run: |
           node qa-ui-mobile-route-policy-tests.js
           node team-quality-runner.js --self-test
+          node team-offline-failure-hint-tests.js
           code=0
           node team-quality-runner.js > "$RUNNER_TEMP/team-quality-result.json" || code=$?
           node - "$RUNNER_TEMP/team-quality-result.json" "$code" <<'NODE'
@@ -245,6 +246,12 @@ jobs:
                 executionError: known(row.executionError, ['ETIMEDOUT','ENOENT','EACCES']),
                 reason: known(row.reason, ['BROWSER_HARNESS_NOT_IN_CANDIDATE','PLAYWRIGHT_CORE_UNAVAILABLE','CHROMIUM_UNAVAILABLE'])
               };
+              // Best-effort terminal stack hint, never a claimed exact
+              // failing process. npm's original exit status is authoritative.
+              if (row.id === 'offline-suite' && row.status === 'fail') {
+                const hint = require('./team-offline-failure-hint').safeHint(row.commandHint, require('./package.json').scripts.test);
+                if (hint) check.commandHint = hint;
+              }
               // The browser harness emits only one of these static failure stage labels.
               // Do not print raw child-process errors, traces, fixtures or private logs.
               if (row.id === 'app-chromium-emulation' && row.status === 'fail') {

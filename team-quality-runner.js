@@ -3,6 +3,7 @@
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {createHash}=require('node:crypto'),{spawnSync}=require('node:child_process');
 const repo=__dirname;
+const offlineFailureHint=require('./team-offline-failure-hint');
 const checks=[
  // CI's real 298-command run exceeded 10min; keep a bounded 20min budget
  {id:'offline-suite',command:'npm',args:['test'],timeout:1200000},
@@ -71,7 +72,9 @@ function run(){
   let done;
   try{done=spawnSync(item.command,item.args,{cwd:repo,env:item.env||env,stdio:['ignore',fd,fd],timeout:item.timeout??600000});}
   finally{fs.closeSync(fd);}
+  const commandHint=item.id==='offline-suite'&&done.status!==null&&done.status!==0&&!done.signal&&!done.error?offlineFailureHint.readHint(log,repo,require('./package.json').scripts.test):null;
   rows.push({id:item.id,status:done.status===0?'pass':'fail',
+   ...(commandHint?{commandHint}:{}),
    exitCode:done.status,signal:done.signal||null,executionError:done.error?.code||null,log:path.basename(log)});
  }
  const after=snapshot(env),decision=resultFor(before,after,rows);
