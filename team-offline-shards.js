@@ -1,9 +1,17 @@
 'use strict';
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),crypto=require('node:crypto'),{spawnSync}=require('node:child_process'),assert=require('node:assert/strict');
 const hash=x=>crypto.createHash('sha256').update(x).digest('hex');
-const repo=__dirname,SHARDS=5;
+const repo=__dirname,SHARDS=6;
 function manifest(script){if(typeof script!=='string')throw Error('manifest');const a=script.split(' && ');if(!a.every(v=>/^node [A-Za-z0-9][A-Za-z0-9._-]*\.js(?: --(?:summary|preflight))?$/.test(v)))throw Error('manifest');return a;}
-function ranges(n){if(n<SHARDS)throw Error('count');const cut=[0,Math.floor(n*49/366),Math.floor(n*90/366),Math.floor(n*137/366),Math.floor(n*239/366),n];return cut.slice(1).map((v,i)=>[cut[i]+1,v]);}
+function ranges(n){
+ if(!Number.isSafeInteger(n)||n<SHARDS)throw Error('count');
+ // Previous green receipt 18343090927, run 52994244659: 1–23 = 306323ms,
+ // 24–49 = 308103ms. Split only the old first range at that measured ratio.
+ const first=Math.floor(n*49/366),targets=[Math.floor(first*23/49),first,Math.floor(n*90/366),Math.floor(n*137/366),Math.floor(n*239/366)];
+ // Preserve existing later cuts for real manifests; keep even small test manifests nonempty.
+ const cut=[0];for(const [i,target] of targets.entries())cut.push(Math.max(cut[i]+1,Math.min(target,n-(SHARDS-1-i))));cut.push(n);
+ return cut.slice(1).map((v,i)=>[cut[i]+1,v]);
+}
 function current(){const p=require('./package.json');if(Object.hasOwn(p.scripts,'pretest')||Object.hasOwn(p.scripts,'posttest'))throw Error('lifecycle');const script=p.scripts.test,a=manifest(script);return {script,a,digest:hash(script),ranges:ranges(a.length)};}
 const helperHash=()=>hash(fs.readFileSync(path.join(repo,'team-offline-shard-shell.js'))),runnerHash=()=>hash(fs.readFileSync(__filename));
 function snap(env){const git=(...a)=>spawnSync('git',a,{cwd:repo,env,encoding:'utf8'});const h=git('rev-parse','--verify','HEAD'),s=git('status','--porcelain','--untracked-files=no');if(h.status!==0||s.status!==0)throw Error('git');return {commit:h.stdout.trim(),clean:s.stdout.trim()===''};}
@@ -38,5 +46,5 @@ function run(shard,out){
  }
  fs.writeFileSync(out,JSON.stringify(r),{flag:'wx',mode:0o600});console.log(JSON.stringify({shard,status:'pass',commands:safe.length}));return 0;
 }
-if(require.main===module){try{let [mode,x,y]=process.argv.slice(2);if(mode==='run')process.exitCode=run(Number(x),y);else if(mode==='aggregate'){const receipts=Array.from({length:SHARDS},(_,i)=>JSON.parse(fs.readFileSync(path.join(x,'shard-'+(i+1)+'.json'),'utf8')));assert(aggregate(receipts,y),'offline shard evidence incomplete');console.log('All offline npm command occurrences verified.');}else throw Error('mode');}catch{console.error('Offline shard gate failed.');process.exitCode=1;}}
+if(require.main===module){try{let [mode,x,y]=process.argv.slice(2);if(mode==='run')process.exitCode=run(Number(x),y);else if(mode==='aggregate'){const names=Array.from({length:SHARDS},(_,i)=>'shard-'+(i+1)+'.json');assert.deepEqual(fs.readdirSync(x).sort(),names.slice().sort(),'unexpected or missing shard receipt');const receipts=names.map(name=>JSON.parse(fs.readFileSync(path.join(x,name),'utf8')));assert(aggregate(receipts,y),'offline shard evidence incomplete');console.log('All offline npm command occurrences verified.');}else throw Error('mode');}catch{console.error('Offline shard gate failed.');process.exitCode=1;}}
 module.exports={manifest,ranges,current,aggregate,hash,helperHash,runnerHash,validateRows};
