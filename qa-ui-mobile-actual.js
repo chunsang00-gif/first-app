@@ -577,7 +577,22 @@ async function probe(){
       }else{
        assert.equal(await finalCard.locator('.report-balanced-recap').count(),0);
        assert((await page.locator('#reportBody .final-strengths').innerText()).includes(expectedReport.finalJudgment.strengths[0]));
-       assert((await page.locator('#reportBody .final-watchouts').innerText()).includes(expectedReport.finalJudgment.watchouts[0]));
+       // The ordinary money + optional all-dimensions variant share the
+       // independently reviewed day-hidden promise triangle. Only its visible
+       // watchout was shortened; preserve the exact original report/receipt.
+       const watchouts=page.locator('#reportBody .final-watchouts');
+       if(['money','moneysf'].includes(profileKey)){
+        const original='함께 쓰는 물건을 다른 곳에서 구하더라도 반납 날짜나 담당자가 함께 바뀌는 건 아닙니다.';
+        const reviewed='책을 다른 곳에서 구했더라도 기존 반납 날짜까지 저절로 바뀌지는 않습니다.';
+        assert.deepEqual(expectedReport.finalJudgment.watchouts,[original]);
+        const relationship=expectedReport.sections.find(s=>s.id==='relationship');
+        assert.deepEqual(relationship.bodyTopics,['closeness']);
+        assert.equal(relationship.evidence[0].split(' / 해석: ')[0],'closeness: natal.day.hidden.戊 (일지 戊 편재); natal.day.hidden.辛 (일지 辛 정관); natal.day.hidden.丁 (일지 丁 상관)');
+        assert.deepEqual(await watchouts.locator('li').allTextContents(),[reviewed]);
+        assert(!(await watchouts.innerText()).includes(original));
+        const cached=await page.evaluate(()=>JSON.parse(sessionStorage.getItem('reportCompleted')).report);
+        assert.deepEqual(cached,expectedReport);
+       }else assert((await watchouts.innerText()).includes(expectedReport.finalJudgment.watchouts[0]));
       }
       stage='report-contract';
       const scope=await page.evaluate(()=>{
