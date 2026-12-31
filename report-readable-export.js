@@ -751,6 +751,50 @@ const relationshipExpressionClosenessGrammar=[
     "limit": "실제 사건을 예측하지 않습니다."
   }
 ];
+// Source-owned relationship triangle: retain exact original and paid receipt.
+const promiseReaderCopy=Object.freeze({"title": "함께 쓰는 물건과 약속을 바꾸는 조건", "judgment": "물품을 마련하는 방법이 생겨도 반환 약속을 바꾸려면 다시 합의해야 합니다.", "label": "다른 물건을 구하는 일과 약속을 바꾸는 일", "body": "가까운 사람과 약속을 정한 뒤 더 좋은 방법을 찾았다고 해도 기존 약속까지 마음대로 바꿀 수 있는 것은 아닙니다. 전통 사주에서는 새 방법을 제안하는 일이 필요한 물건을 마련하는 데 도움이 되고, 물건을 마련하는 일이 정한 약속을 지키는 데 도움이 되는 관계로 풉니다. 하지만 새 방법을 제안하는 일이 이미 정한 약속과 부딪힐 수도 있다고 풀이합니다.\n\n예를 들어 두 사람이 함께 읽을 책을 빌리고 일요일까지 돌려주기로 했다고 해 봅시다. 한 사람이 다른 곳에서 같은 책을 구하자고 제안하면 책을 빌릴 방법이 하나 더 생깁니다. 새 책을 구하면 함께 읽기로 한 계획은 이어 갈 수 있지만, 원래 빌린 책을 돌려주기로 한 날짜나 담당자가 저절로 달라지는 것은 아닙니다. 반환일을 늦추거나 반환할 사람을 바꾸려면 서로 다시 이야기를 나눠야 합니다.\n\n책을 빌리는 이야기는 가정한 사례입니다. 상대가 실제로 동의할지, 감정이나 관계가 어떻게 달라질지, 세 관계 중 어느 쪽의 영향이 더 큰지는 알 수 없습니다.", "tail": "가까운 사람과 이미 정한 약속이 있을 때 새 방법을 찾는 것과 상대의 동의를 얻는 것은 다른 일입니다. 전통 사주에서는 태어난 날의 세 안쪽 글자를 바깥에서 필요한 물건을 마련하는 일, 서로 지키기로 한 책임, 기존 방식을 바꾸자는 제안으로 읽습니다. 다른 방법을 제안하면 필요한 물건을 구하는 데 도움이 될 수 있고, 물건을 구하면 맡은 약속을 지키는 데 도움이 될 수 있습니다. 다만 새 제안이 이미 정한 약속과 부딪칠 수도 있다고 풀이합니다. / 조건: 일지 지장간 {a}(편재) / 일지 지장간 {b}(정관)가 출생일의 서로 다른 숨은 글자에 확인된다. 첫 번째 글자의 오행이 두 번째 글자의 오행을 생합니다. 함께 쓰는 물품과 지킬 약속을 정하는 가상 상황에서 한쪽은 필요한 도움이나 물품을 외부에서 마련하는 경로를, 다른 쪽은 서로 합의한 약속과 책임의 경계를 묻는다. 실제 성격·상대방 반응·관계의 성패는 확인되지 않았다. 세 번째 출생일 안쪽 {c}(상관)은 {a}를 돕는 방향과 {b}을 제약하는 방향이 함께 계산된다. / 한계: 책 대여 이야기는 세 관계를 쉽게 떠올리기 위한 가상의 예입니다. 상대가 실제로 동의할지, 감정이나 관계에 어떤 변화가 있을지, 세 관계 중 어느 것이 더 강할지는 뜻하지 않습니다.", "newText": "가까운 사람과 약속을 정한 뒤 더 좋은 방법을 찾았다고 해도 기존 약속까지 마음대로 바꿀 수 있는 것은 아닙니다. 전통 사주에서는 새 방법을 제안하는 일이 필요한 물건을 마련하는 데 도움이 되고, 물건을 마련하는 일이 정한 약속을 지키는 데 도움이 되는 관계로 풉니다. 하지만 새 방법을 제안하는 일이 이미 정한 약속과 부딪힐 수도 있다고 풀이합니다.\n\n예를 들어 두 사람이 함께 읽을 책을 빌리고 일요일까지 돌려주기로 했다고 해 봅시다. 한 사람이 다른 곳에서 같은 책을 구하자고 제안하면 책을 빌릴 방법이 하나 더 생깁니다. 새 책을 구하면 함께 읽기로 한 계획은 이어 갈 수 있습니다. 다만 먼저 빌린 책을 일요일까지 돌려주기로 한 약속은 그대로입니다. 반환 약속 자체를 바꾸고 싶다면 다시 합의해야 합니다.\n\n책을 빌리는 이야기는 가정한 사례입니다. 상대가 실제로 동의할지, 감정이나 관계가 어떻게 달라질지, 세 관계 중 어느 쪽의 영향이 더 큰지는 알 수 없습니다."});
+function relationshipPromiseProjection(section,report,gate){
+ try{
+  if(!verifiedReaderFlowGate(report,gate)||!root.REPORT_VALIDATOR?.validate||!verifiedReaderFlowGate(report,root.REPORT_VALIDATOR.validate(report))||
+   report.meta.targetYear!==2027||section?.id!=='relationship'||report.sections.filter(s=>s.id==='relationship').length!==1||report.sections.find(s=>s.id==='relationship')!==section)return null;
+  const {chart,deliveryContract:c}=report.meta,v=c.valueDisclosure,rec=c.chapters.find(x=>x.id===section.id),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  if(c.mode!=='adaptive-v1'||c.catalogVersion!=='concise-v8'||v.independentPaidValueApproved!==false||v.knownPublicSourceOverlapTopicIds?.includes('relationship.closeness')||
+   v.sameNatalPairAlreadyDeliveredTopicIds?.includes('relationship.closeness')||!legalDeliveredNatalPillars(chart)||Object.keys(chart).length!==4||!chart.hour||
+   rec?.anchorTopic!=='closeness'||!same(rec.deliveredTopicIds,['closeness'])||!same(section.bodyTopics,['closeness'])||
+   !['body','bodyLabels','evidence'].every(k=>Array.isArray(section[k])&&section[k].length===1))return null;
+  const links=root.REPORT_BUYER_QUESTION_LINKS,linked=links?.locateDelivered?.(report);
+  if(links?.chosenDomain?.(report.meta.readerDecision)!=='money'||linked?.related?.chapterId!=='money'||linked?.related?.topicId!=='spending')return null;
+  const stems='甲乙丙丁戊己庚辛壬癸',branches='子丑寅卯辰巳午未申酉戌亥',hidden={子:['癸'],丑:['己','癸','辛'],寅:['甲','丙','戊'],卯:['乙'],辰:['戊','乙','癸'],巳:['丙','戊','庚'],午:['丁','己'],未:['己','丁','乙'],申:['庚','壬','戊'],酉:['辛'],戌:['戊','辛','丁'],亥:['壬','甲']};
+  const role=x=>root.REPORT_NATIVE_MBTI_HEADER_VIEW?.chartRole(chart.day[0],x),day=hidden[chart.day[1]],elem=x=>Math.floor(stems.indexOf(x)/2);
+  if(stems.indexOf(chart.month[0])!==((stems.indexOf(chart.year[0])%5)*2+2+(branches.indexOf(chart.month[1])-2+12)%12)%10||stems.indexOf(chart.hour[0])!==((stems.indexOf(chart.day[0])%5)*2+branches.indexOf(chart.hour[1]))%10)return null;
+  // Other natal citations must still correspond to the delivered chart. An
+  // unrelated chart edit must not leave an old presentation proof enabled.
+  const names={year:'연',month:'월',day:'일',hour:'시'};
+  for(const chapter of report.sections)for(const entry of chapter.evidence||[]){
+   const head=entry.split(' / 해석: ')[0].slice(entry.indexOf(': ')+2);
+   for(const citation of head.split('; '))if(citation.startsWith('natal.')){
+    const match=/^natal\.(year|month|day|hour)\.(stem|hidden\.([甲乙丙丁戊己庚辛壬癸])) \(([연월일시][간지]) ([甲乙丙丁戊己庚辛壬癸]) ([가-힣]+)\)$/.exec(citation);
+    if(!match)return null;
+    const [,pos,layer,h,position,stem,sourceRole]=match,visible=layer==='stem',pillar=chart[pos];
+    if(position!==names[pos]+(visible?'간':'지')||(visible?pillar[0]!==stem:h!==stem||!hidden[pillar[1]]?.includes(stem))||sourceRole!==(visible&&pos==='day'?'일간':role(stem)))return null;
+   }
+  }
+  const rr=['편재','정관','상관'],sets=rr.map(r=>day.filter(x=>role(x)===r));
+  if(sets.some(x=>x.length!==1))return null;
+  const [a,b,d]=sets.map(x=>x[0]),direction=(x,y)=>(elem(y)-elem(x)+5)%5;
+  if(direction(a,b)!==1||direction(d,a)!==1||direction(d,b)!==2)return null;
+  const refs=[a,b,d].map(x=>'natal.day.hidden.'+x),prefix='closeness: '+[a,b,d].map((x,i)=>refs[i]+' (일지 '+x+' '+rr[i]+')').join('; ');
+  for(const prior of report.sections.slice(0,report.sections.indexOf(section)))for(const e of prior.evidence||[]){const p=e.split(' / 해석: ')[0];if(refs.every(x=>p.includes(x+' (')))return null;}
+  const old=promiseReaderCopy,tail=old.tail.replaceAll('{a}',a).replaceAll('{b}',b).replaceAll('{c}',d);
+  if(section.title!==old.title||section.keyJudgment!==old.judgment||section.bodyLabels[0]!==old.label||section.body[0]!==old.body||section.evidence[0]!==prefix+' / 해석: '+tail)return null;
+  return {index:0,label:old.label,text:old.newText};
+ }catch{return null;}
+}
+function promiseSummaryProjection(report,gate){
+ const section=report?.sections?.find(x=>x.id==='relationship'),view=relationshipPromiseProjection(section,report,gate),f=report?.finalJudgment;
+ if(!view||!f||JSON.stringify(f.watchouts)!=='["함께 쓰는 물건을 다른 곳에서 구하더라도 반납 날짜나 담당자가 함께 바뀌는 건 아닙니다."]')return null;
+ return {...f,watchouts:['책을 다른 곳에서 구했더라도 기존 반납 날짜까지 저절로 바뀌지는 않습니다.']};
+}
 function relationshipExpressionFamilyProjection(section,report,gate){
  try{
   if(!verifiedReaderFlowGate(report,gate)||report?.meta?.targetYear!==2027||section?.id!=='relationship'||
@@ -2551,7 +2595,7 @@ function build(report){
      s.body.some(t=>typeof t!=='string'||!t.trim()))
    throw Error('READABLE_EXPORT_INVALID_COMPLETED_CHAPTER:'+(i+1));
   const projected=coreReaderProjection(s,report);
-  return {...projected,position:i+1,readerProjected:projected!==s,genericCore:genericLearningCoreProjection(s,report,headingGate),nativeHourRoleFamily:nativeHourRoleFamilyProjection(s,report,headingGate),genericFollowthrough:genericLearningFollowthrough(s,report,headingGate),genericFinalTopic:genericFinal?.topics?.[s.id]||null,natalClashProjection:natalClashReaderProjection(s,report,headingGate),relationshipExpressionProjection:relationshipExpressionFamilyProjection(s,report,headingGate),chapterSubtitle:genericFinal?.topics?.[s.id]?.subtitle?'<h3 class="report-chapter-subtitle">'+esc(genericFinal.topics[s.id].subtitle)+'</h3>':verifiedChapterSubtitle(s,report,headingGate),mbtiMoneyContext:mbtiMoneyContextProjection(s,report,headingGate),nativeMbtiRoleFamily:nativeMbtiRoleFamilyProjection(s,report,headingGate),annualProjection:annualDayReaderProjection(s,report),annualRepeatFamilyProjection:annualRepeatFamilyProjection(s,report,headingGate),careerDecadeProjection:careerDecadeProjection(s,report,headingGate),careerWorkstyleProjection:careerWorkstyleProjection(s,report,headingGate),annualContinuation:annualContinuationProjection(s,report,headingGate),mbtiProjections:mbtiReaderProjections(s,report),mbtiFreeMonthRepeat:mbtiFreeMonthRepeatProjection(s,report,headingGate)};
+  return {...projected,position:i+1,readerProjected:projected!==s,genericCore:genericLearningCoreProjection(s,report,headingGate),nativeHourRoleFamily:nativeHourRoleFamilyProjection(s,report,headingGate),genericFollowthrough:genericLearningFollowthrough(s,report,headingGate),genericFinalTopic:genericFinal?.topics?.[s.id]||null,natalClashProjection:natalClashReaderProjection(s,report,headingGate),relationshipExpressionProjection:relationshipExpressionFamilyProjection(s,report,headingGate)||relationshipPromiseProjection(s,report,headingGate),chapterSubtitle:genericFinal?.topics?.[s.id]?.subtitle?'<h3 class="report-chapter-subtitle">'+esc(genericFinal.topics[s.id].subtitle)+'</h3>':verifiedChapterSubtitle(s,report,headingGate),mbtiMoneyContext:mbtiMoneyContextProjection(s,report,headingGate),nativeMbtiRoleFamily:nativeMbtiRoleFamilyProjection(s,report,headingGate),annualProjection:annualDayReaderProjection(s,report),annualRepeatFamilyProjection:annualRepeatFamilyProjection(s,report,headingGate),careerDecadeProjection:careerDecadeProjection(s,report,headingGate),careerWorkstyleProjection:careerWorkstyleProjection(s,report,headingGate),annualContinuation:annualContinuationProjection(s,report,headingGate),mbtiProjections:mbtiReaderProjections(s,report),mbtiFreeMonthRepeat:mbtiFreeMonthRepeatProjection(s,report,headingGate)};
  });
  if(new Set(sections.map(s=>s.id)).size!==sections.length)
   throw Error('READABLE_EXPORT_DUPLICATE_CHAPTER');
@@ -2637,7 +2681,7 @@ function build(report){
    (judgment?'<p>'+esc(judgment)+'</p>':'')+
    customerQuestion+paragraphs+'</article>'+returnContents;
  }).join('');
- const final=genericFinal?.final||report?.finalJudgment,recapLabels=verifiedConditionalRecapLabels(report,headingGate),balancedRecap=balancedRecapProjection(report,headingGate),q1Summary=q1SummaryAllocationProjection(report,headingGate);
+ const final=genericFinal?.final||promiseSummaryProjection(report,headingGate)||report?.finalJudgment,recapLabels=verifiedConditionalRecapLabels(report,headingGate),balancedRecap=balancedRecapProjection(report,headingGate),q1Summary=q1SummaryAllocationProjection(report,headingGate);
  const finalContent=final&&typeof final==='object'?(
   '<section class="final" id="final"'+(q1Summary?' tabindex="-1"':'')+'><h2>총평</h2>'+
   (q1Summary?q1SummaryAllocationHtml(q1Summary,true):((final.headline?'<p>'+esc(final.headline)+'</p>':'')+
@@ -2686,5 +2730,5 @@ function save(report){
  anchor.click();
  setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
-root.REPORT_READER_EXPORT={build,save,mbtiFreeMonthRepeatProjection,mbtiFreeMonthRepeatHtml,q1SummaryAllocationProjection,q1SummaryAllocationHtml,annualRepeatFamilyProjection,careerDecadeProjection,careerWorkstyleProjection,answeredWorkCoreProjection,balancedRecapProjection,balancedRecapHtml,annualContinuationProjection,moneyQuestionFlowProjection,annualContinuationHtml,moneyQuestionFlowHtml,valueDisclosureText,verifiedScopeDisclosureHtml,annualRepeatNote,coreReaderProjection,annualDayReaderProjection,mbtiReaderProjections,readerParagraphHtml,verifiedTopicHeadingHtml,verifiedChapterSubtitle,verifiedConditionalRecapLabels,genericLearningScopeProjection,genericLearningCoreProjection,genericLearningFollowthrough,genericLearningFinalReader,mbtiMoneyContextProjection,natalClashReaderProjection,relationshipExpressionFamilyProjection,nativeMbtiRoleFamilyProjection,nativeHourRoleFamilyProjection,unlinkedQuestionNoticeHtml};
+root.REPORT_READER_EXPORT={build,save,relationshipPromiseProjection,promiseSummaryProjection,mbtiFreeMonthRepeatProjection,mbtiFreeMonthRepeatHtml,q1SummaryAllocationProjection,q1SummaryAllocationHtml,annualRepeatFamilyProjection,careerDecadeProjection,careerWorkstyleProjection,answeredWorkCoreProjection,balancedRecapProjection,balancedRecapHtml,annualContinuationProjection,moneyQuestionFlowProjection,annualContinuationHtml,moneyQuestionFlowHtml,valueDisclosureText,verifiedScopeDisclosureHtml,annualRepeatNote,coreReaderProjection,annualDayReaderProjection,mbtiReaderProjections,readerParagraphHtml,verifiedTopicHeadingHtml,verifiedChapterSubtitle,verifiedConditionalRecapLabels,genericLearningScopeProjection,genericLearningCoreProjection,genericLearningFollowthrough,genericLearningFinalReader,mbtiMoneyContextProjection,natalClashReaderProjection,relationshipExpressionFamilyProjection,nativeMbtiRoleFamilyProjection,nativeHourRoleFamilyProjection,unlinkedQuestionNoticeHtml};
 })(window);

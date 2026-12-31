@@ -36,7 +36,7 @@ function section(s,hasMbti,report,choiceLinks,gate,genericFinal){
  const mbtiMoneyContext=window.REPORT_READER_EXPORT?.mbtiMoneyContextProjection?.(s,report,gate)||null;
  const nativeMbtiRoleFamily=window.REPORT_READER_EXPORT?.nativeMbtiRoleFamilyProjection?.(s,report,gate)||null;
  const natalClash=window.REPORT_READER_EXPORT?.natalClashReaderProjection?.(s,report,gate)||null;
- const expressionFamily=window.REPORT_READER_EXPORT?.relationshipExpressionFamilyProjection?.(s,report,gate)||null;
+ const expressionFamily=window.REPORT_READER_EXPORT?.relationshipExpressionFamilyProjection?.(s,report,gate)||window.REPORT_READER_EXPORT?.relationshipPromiseProjection?.(s,report,gate)||null;
  const chapterSubtitle=genericFinal?.topics?.[s.id]?.subtitle?'<h3 class="report-chapter-subtitle">'+esc(genericFinal.topics[s.id].subtitle)+'</h3>':window.REPORT_READER_EXPORT?.verifiedChapterSubtitle?.(s,report,gate)||'';
  const readerProjected=projected!==s;s=projected;
  const topicParagraph=(text,index)=>{
@@ -85,7 +85,7 @@ function render(report,target){
  }
  const recapLabels=window.REPORT_READER_EXPORT?.verifiedConditionalRecapLabels?.(report,gate)||null;
  const genericFinal=window.REPORT_READER_EXPORT?.genericLearningFinalReader?.(report,gate)||null;
- const final=genericFinal?.final||report.finalJudgment;
+ const final=genericFinal?.final||window.REPORT_READER_EXPORT?.promiseSummaryProjection?.(report,gate)||report.finalJudgment;
  // The final summary is delivered separately from numbered chapters.
  // A validated completed summary gets its own unnumbered TOC shortcut.
  const hasFinalSummary=Array.isArray(final?.body)&&final.body.some(text=>typeof text==='string'&&text.trim())&&typeof final.closingQuestion==='string'&&Boolean(final.closingQuestion.trim());
