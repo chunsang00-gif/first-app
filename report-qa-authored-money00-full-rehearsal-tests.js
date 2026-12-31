@@ -61,7 +61,8 @@ async function reopen(result){
  assert.deepEqual(usedPaths(money,'spending'),spendingProof.sourceRefs);
  assert(spending.includes('적금을 유지하는 경우에는')&&spending.includes('생활비와 비상금'));
  assert(spending.includes('대출을 상환하는 경우에는')&&spending.includes('중도상환 수수료')&&spending.includes('이자 절감액')&&spending.includes('생활에 필요한 현금'));
- assert(r.report.finalJudgment.body[0].includes('적금을 계속 납입할 경우')&&r.report.finalJudgment.body[0].includes('대출을 먼저 상환할 경우')&&r.report.finalJudgment.body[0].includes('세후 이자')&&r.report.finalJudgment.body[0].includes('중도상환 수수료')&&r.report.finalJudgment.body[0].includes('생활비·비상금'));
+ // Exact independently reviewed current concise source-bound summary.
+ assert.deepEqual(r.report.finalJudgment.body,["결과물을 만들어 대가를 받는 일을 하고 계신다면, 다음 작업에 들 교통비나 소모품 비용도 남겨 둘 돈에 포함해 생각할 수 있습니다. 적금을 유지한다면 만기 때 받을 세후 이자와 중도해지 때 받을 금액을 비교해 보세요. 대출을 상환한다면 같은 기간 줄어드는 이자에서 중도상환 수수료를 뺀 금액을 살펴보세요. 내는 돈의 크기와 시점이 다르면 이자만 비교하기 어렵고, 생활비와 비상금도 고려해야 합니다."]);
  assert.deepEqual(r.qa.buyerChoiceFinalReview.blockingCodes,[]);
  assert.equal(r.qa.buyerChoiceFinalReview.semanticApproval,'not-assessed');
  assert.deepEqual(r.report.sections.map(s=>s.id),['saju_core','mbti_contradiction','money','career','relationship','year_2027','year_2027_money']);

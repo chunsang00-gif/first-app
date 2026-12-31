@@ -62,7 +62,8 @@ async function reopen(result){
  assert.deepEqual(usedPaths(money,'spending'),spendingProof.sourceRefs);
  assert(spending.includes('적금을 유지하는 경우에는')&&spending.includes('생활비와 비상금'));
  assert(spending.includes('대출을 상환하는 경우에는')&&spending.includes('중도상환 수수료')&&spending.includes('이자 절감액')&&spending.includes('생활에 필요한 현금'));
- assert(r.report.finalJudgment.body[0].includes('적금을 계속 납입할 경우')&&r.report.finalJudgment.body[0].includes('대출을 먼저 상환할 경우')&&r.report.finalJudgment.body[0].includes('세후 이자')&&r.report.finalJudgment.body[0].includes('중도상환 수수료')&&r.report.finalJudgment.body[0].includes('생활비·비상금'));
+ // Exact independently reviewed current concise source-bound summary.
+ assert.deepEqual(r.report.finalJudgment.body,["결과물을 만들어 대가를 받는 일을 하고 계신다면, 다음 작업에 들 교통비나 소모품 비용도 남겨 둘 돈에 포함해 생각할 수 있습니다. 적금을 유지한다면 만기 때 받을 세후 이자와 중도해지 때 받을 금액을 비교해 보세요. 대출을 상환한다면 같은 기간 줄어드는 이자에서 중도상환 수수료를 뺀 금액을 살펴보세요. 내는 돈의 크기와 시점이 다르면 이자만 비교하기 어렵고, 생활비와 비상금도 고려해야 합니다."]);
  assert.deepEqual(r.qa.buyerChoiceFinalReview.blockingCodes,[]);
  assert.equal(r.qa.buyerChoiceFinalReview.semanticApproval,'not-assessed');
  assert.deepEqual(r.report.sections.map(s=>s.id),['saju_core','mbti_contradiction','money','career','relationship','year_2027','year_2027_money']);
@@ -110,10 +111,13 @@ async function reopen(result){
  assert.equal(gate.scopeVerification,'verified-delivery-contract');
  for(const output of [target.innerHTML,window.REPORT_READER_EXPORT.build(report)]){
   assert(output.includes('7개 장 · 세부 풀이 14개'));assert(output.includes(expression.text));
-  const revised={"N":["입력하신 ENTP에서 N은 새 정보를 읽을 때 서로 다른 자료가 어떻게 연결되는지, 어떤 해석이 가능한지부터 생각하는 쪽을 뜻합니다.","처음 가는 장소의 안내문에 건물 이름과 버스 정류장 정보가 따로 나와 있다고 해봅시다. 두 정보를 연결해 보면 몇 가지 길을 떠올릴 수 있습니다. 하지만 실제로 그 길을 이용하려면 지도에서 걸어갈 수 있는 길이 있는지, 지금 열려 있는 출입구가 어디인지 따로 확인해야 합니다. 길을 떠올리는 것과 실제로 갈 수 있는지는 별개의 문제입니다.","입력하신 유형만으로 실제로 길을 얼마나 잘 찾는지, 정보를 얼마나 정확하게 판단하는지는 알 수 없습니다."],"T":["입력하신 ENTP에서 T는 판단할 때 앞뒤가 맞는지, 같은 원칙을 적용할 수 있는지부터 살피는 쪽을 뜻합니다.","모임에서 두 사람의 제안서를 받아 하나를 고른다고 해봅시다. 제출된 자료를 살펴보고 두 제안이 모두 충족해야 할 조건을 먼저 정할 수 있습니다. 한쪽에만 예외를 두려면 다른 쪽에도 그 예외를 적용할 수 있는지 따져 봐야 합니다. 다만 자료가 충분하지 않다면 같은 기준을 적용해도 어느 제안이 더 적합한지는 아직 알 수 없습니다.","이 유형만으로 다른 사람보다 판단을 더 잘하는지, 공감 능력이나 지능이 어느 정도인지는 알 수 없습니다."]};
-  Object.assign(revised,{"E": ["입력하신 ENTP에서 E는 다른 사람과 이야기하거나 활동을 함께하면서 생각을 정리하는 쪽을 선호한다는 뜻입니다.", "친구들과 같은 책을 읽고 모인다고 해봅시다. 처음부터 의견을 완성해 가기보다 서로 인상 깊었던 부분을 이야기하는 중에 궁금한 점이나 다른 해석을 발견할 수 있습니다. 하지만 대화에서 떠오른 생각을 모두 결론으로 삼기보다 필요한 내용은 책을 다시 읽으며 확인할 수 있습니다.", "이 설명은 대화를 시작하는 방식의 차이를 다룹니다. 실제 말수나 사람을 사귀는 능력에 대한 평가는 아닙니다."], "P": ["입력하신 ENTP에서 P는 새 정보가 들어올 때 계획을 바꿀 수 있도록 결정의 여지를 남겨 두는 쪽을 선호한다는 뜻입니다.", "친구와 주말에 전시를 보기로 했지만 아직 장소가 확정되지 않았다고 해봅시다. 이동 순서를 미리 확정하지 않으면 장소 공지에 맞춰 일정을 조정하기 쉽습니다. 다만 예매 마감처럼 기다리면 선택 자체가 사라지는 일은 먼저 정해야 합니다. 바꿀 수 있는 일정과 결정해야 할 시점을 나누는 것이 도움이 됩니다.", "일정을 정하는 방식에 관한 선호이며, 일을 미루거나 마감을 어긴다는 뜻은 아닙니다."]});
+  const revised={"N": ["정보 사이의 연결 살피기", "새 정보를 받아들일 때 서로 어떻게 연결되고 어떤 가능성이 있는지를 먼저 떠올리는 방식을 선호한다는 뜻입니다. 여러 가능성을 생각하더라도 확인된 정보와 아직 가정인 부분을 나눠 볼 수 있습니다. 실제 창의력이나 판단의 정확성을 측정한 것은 아닙니다."], "T": ["같은 기준으로 선택하기", "선택할 때 앞뒤가 맞는지, 같은 기준으로 비교할 수 있는지를 먼저 살피는 방식을 선호한다는 뜻입니다. 상황이 다르면 어느 경우에 예외를 둘 수 있는지도 따져볼 수 있습니다. 실제 지능이나 공감 능력, 판단의 우열을 평가한 것은 아닙니다."], "E": ["이야기를 나누며 생각 정리하기", "다른 사람과 대화하거나 같이 활동하면서 생각을 정리하는 편을 선호한다는 뜻입니다. 대화 중 새 질문이나 관점을 발견할 수도 있습니다. 실제 말수나 사회성을 평가한 것은 아닙니다."], "P": ["새 상황에 맞춰 바꿀 여유", "새로운 정보가 들어올 때 계획을 바꿀 여지를 남겨 두는 쪽을 선호한다는 뜻입니다. 바꿀 수 있는 일정과 기다리면 선택할 기회가 사라지는 일을 나눠 생각할 수 있습니다. 일을 미루거나 마감을 어기는 사람이라는 뜻은 아닙니다."]};
+  const notice='아래는 입력하신 MBTI 유형의 선호에 관한 설명입니다. 실제 성격이나 능력을 측정한 결과는 아닙니다.';
+  assert.equal(require('./report-native-mbti-header-view').verified(report.sections.find(s=>s.id==='mbti_contradiction'),report),true);
+  assert.equal(output.split(notice).length-1,1);
   for(const [i,code] of [[1,'N'],[2,'T'],[3,'E'],[4,'P']]){
-   assert(output.includes(revised[code].join('<br><br>')),'reviewed reader display missing '+code);
+   const [label,text]=revised[code],paragraphs=i===1?[notice,text]:[text];
+   assert(output.includes('<strong>'+label+'</strong><br><br>'+paragraphs.join('<br><br>')),'reviewed reader display missing '+code);
    assert(!output.includes(mbti.body[i]),'old text leaked into visible reader '+code);
    const rawSection=report.sections.find(s=>s.id==='mbti_contradiction');
    assert.equal(rawSection.body[i],mbti.body[i]);
@@ -123,11 +127,11 @@ async function reopen(result){
   // companion. Preserve and verify the original archived body/evidence.
   const rawSection=report.sections.find(s=>s.id==='mbti_contradiction'),context=require('./report-native-mbti-money-context-view').project(rawSection,report);
   assert(context);assert.equal(context.title,'함께 쓰는 돈이라면 누구와 상의할까');
-  assert.equal(context.keyJudgment,'돈을 비교하는 관점과 함께 부담하기로 한 비용은 따로 살펴볼 수 있습니다.');
-  assert.equal(context.projection.index,0);assert.equal(context.projection.label,'돈을 비교하는 선호와 함께 정한 몫');
+  assert.equal(context.keyJudgment,'내 돈을 비교하는 기준과 함께 내기로 한 비용은 별개의 문제입니다.');
+  assert.equal(context.projection.index,0);assert.equal(context.projection.label,'내가 비교할 돈과 함께 쓰기로 한 돈');
   assert.equal(rawSection.body[0],mbti.body[0]);assert.equal(rawSection.evidence[0],mbti.evidence[0]);
   const paragraphs=context.projection.text.split('\n\n');assert.equal(paragraphs.length,3);
-  assert(paragraphs[0].startsWith('적금을 유지할지 대출을 상환할지 고민이라고 하셨지요. 입력하신 ENTP의 N과 T는'));
+  assert(paragraphs[0].startsWith('적금을 유지할지 대출을 상환할지 고민이라고 하셨지요. 입력하신 ENTP는 여러 가능성을 연결해 떠올리고, 같은 기준으로 비교하는 방식을 선호한다는 뜻입니다.'));
   assert(output.includes('<h3 class="report-chapter-subtitle">'+context.title+'</h3>'));
   assert(output.includes(context.keyJudgment));assert(output.includes('<strong>'+context.projection.label+'</strong><br><br>'+paragraphs.join('<br><br>')));
   assert(!output.includes(mbti.body[0]),'old comparison leaked into projected reader');
