@@ -84,6 +84,11 @@ function validate(r){
  if(r.sections.some(offlineDecisionStage))issue('offline decision evidence stage not supported by ordinary verified delivery');
  if((declared||version==='concise-v8')&&Array.isArray(r.sections)&&r.sections.some(s=>s?.id==='year_2027_relationship'&&Array.isArray(s.bodyTopics)&&s.bodyTopics.includes('action')))issue('offline annual relationship action not supported by ordinary verified delivery');
  if((declared||version==='concise-v8')&&Array.isArray(r.sections)&&r.sections.some(s=>s?.id==='year_2027_money'&&Array.isArray(s.bodyTopics)&&s.bodyTopics.includes('action')))issue('offline annual money action not supported by ordinary verified delivery');
+ const oppositeCareer=s=>s?.id==='year_2027_career'&&(
+ (Array.isArray(s.body)&&s.body.some(t=>typeof t==='string'&&t.includes('반복해 살펴볼 자료를 계속 이용할 수 있는 조건과 이해하는 일을 구별합니다.')&&t.includes('처음 내용을 읽었다는 것만으로 다음에 필요한 부분을 다시 확인할 수 있는 것은 아닙니다.')))||
+ (Array.isArray(s.evidence)&&s.evidence.some(e=>typeof e==='string'&&e.includes('2027년 丁 정재가 출생월 겉글자 庚 편인을 극하는 방향입니다.')&&e.includes('자료 재열람 조건은 직접 입력한 확인 상태')))||
+ ((declared||version==='concise-v8')&&Array.isArray(s.evidence)&&s.evidence.some(e=>typeof e==='string'&&e.startsWith('change: ')&&['annual.stem','natal.month.stem'].every(ref=>e.split(' / 해석: ')[0].includes(ref))&&e.includes('丁 정재')&&e.includes('庚 편인'))));
+ if(r.sections.some(oppositeCareer))issue('offline annual opposite career change not supported by ordinary verified delivery');
  const adaptiveLegacy=!declared&&ADAPTIVE_LEGACY.includes(version);
  let scope=declared?'invalid-delivery-contract':adaptiveLegacy?'legacy-scope-unverified':'legacy-fixed-layout';
  const ids=r.sections.map(s=>s?.id);

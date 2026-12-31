@@ -270,6 +270,7 @@ function enforceAnnualEvidenceLimits(result,plans,packet){
 }
 async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{},resumeBatches=[],options={}){
  if([input,options].some(o=>o!=null&&'qaAnnualCareerPeerExceptionLocalV1' in Object(o)))throw Error('QA_CAREER_PEER_LOCAL_NOT_GENERATION_OPTION');
+ if([input,options].some(o=>o!=null&&'qaAnnualOppositeCareerLocalV1' in Object(o)))throw Error('QA_OPPOSITE_LOCAL_NOT_GENERATION_OPTION');
  if([input,options].some(o=>o!=null&&'qaIntegratedSharedOutputLocalV1' in Object(o)))throw Error('QA_INTEGRATED_LOCAL_NOT_GENERATION_OPTION');
  if([input,options].some(o=>o!=null&&'qaDecisionEvidenceStageLocalV1' in Object(o)))throw Error('QA_DECISION_STAGE_LOCAL_NOT_GENERATION_OPTION');
  return generateInternal(input,callModel,onProgress,onValidatedBatch,resumeBatches,options,null);
@@ -437,7 +438,7 @@ async function generateInternal(input,callModel,onProgress,onValidatedBatch,resu
    readerQuestion:packet.person?.readerDecision,
    ...(options.paidWholeNatalContext===true?{mbti:packet.person?.mbti}:{})});
  if(ordinaryMbtiOmission)coverage.nativeMbtiDifferenceOmission=true;
- if(['integrated_judgment','decision'].includes(moneyRun?.chapter))Object.assign(coverage,moneyLocal.extendCoverageForEngine(moneyRun.state,moneyRun.token,coverage,packet));
+ if((['integrated_judgment','decision'].includes(moneyRun?.chapter)||moneyRun?.opposite===true))Object.assign(coverage,moneyLocal.extendCoverageForEngine(moneyRun.state,moneyRun.token,coverage,packet));
  groups=coverage.groups;
  const plannedIds=coverage.plannedIds;
  if(!coverage.canGenerate)return {status:'blocked',packet,coverage,
@@ -450,7 +451,7 @@ async function generateInternal(input,callModel,onProgress,onValidatedBatch,resu
   if(!require('node:util').isDeepStrictEqual(packet,offlineState.plan.g1Packet)||!require('node:util').isDeepStrictEqual(plannedIds,offlineState.plan.coverage.plannedIds))throw Error('OFFLINE_LATE_PLAN_DRIFT');
   groups=offlineState.plan.groups;
  }
- if(['integrated_judgment','decision'].includes(moneyRun?.chapter))groups=moneyRun.state.groups;
+ if((['integrated_judgment','decision'].includes(moneyRun?.chapter)||moneyRun?.opposite===true))groups=moneyRun.state.groups;
 
 
  const noMbti=packet.person?.mbti==='모름';
@@ -1086,7 +1087,8 @@ async function generateInternal(input,callModel,onProgress,onValidatedBatch,resu
   requireSavingsLoanAnswer(ids,result.sections);
  };
  const drafts=[...restored,...await mapLimited(groups.slice(restored.length),async ids=>{
-  let bodyRequest=request(ids,{
+  const localOpposite=moneyRun?.opposite===true&&ids.length===1&&ids[0]==='year_2027_career';
+  let bodyRequest=localOpposite?{stage:'body',facts:packet,requestedSections:ids,analysisGuidance:{...analysisGuidance.forRequest(ids,packet.person?.mbti),editorialBlueprint:{year_2027_career:editorialBlueprint.year_2027_career}}}:request(ids,{
    stage:'body',priorSections:priorSections.slice(),
    priorChapterConclusions:priorSections.map(s=>({chapterId:s.id,judgment:s.keyJudgment,topicConclusions:s.topicConclusions})),
    crossChapterNoveltyRule:'rules.reusedEvidenceWithPriorConclusions에는 이 장에서 다시 사용하려는 계산 근거와 이전 장의 실제 설명이 있다. 같은 계산값을 재사용할 때 이전 결론을 분야 이름만 바꿔 반복하지 말고 해당 질문에서 새롭게 설명할 수 있는 한계 또는 별도 근거를 구분한다. rules.alreadyRepeatedNarrativeMotifs에 표시된 논지가 이전 두 장 이상에서 반복되었다면 이번 장에서는 같은 원인-행동 결론을 쓰지 않는다. 별도 계산 근거가 없으면 예측을 만들어내지 말고 해당 장의 판단 한계를 짧게 밝힌다. 아래 priorChapterConclusions는 이미 고객에게 제공될 해석이다. 이번 장의 핵심 판단과 각 문단의 행동 결론을 이전 장과 하나씩 대조하라. 논리·근거를 확인한다, 기준·책임을 정리한다 같은 결론을 금전·직업·관계에 반복해서 쓰지 마라. 동일한 결론만 도출되면 근거가 허용하는 범위를 설명하고, 새로운 성격이나 사건을 꾸며내지 마라.',
@@ -1098,7 +1100,7 @@ async function generateInternal(input,callModel,onProgress,onValidatedBatch,resu
   // unmarked request and canonical source proof, never on a caller option.
   if(wholeNatal&&ids.some(id=>id==='money'||id==='career'))
    bodyRequest=require('./report-instruction-audit').assert(qualifyNativeDomain(bodyRequest));
-  if(wholeNatal&&isNativeAnnualGroup(ids))
+  if(wholeNatal&&!localOpposite&&isNativeAnnualGroup(ids))
    bodyRequest=require('./report-instruction-audit').assert(qualifyNativeAnnual(bodyRequest));
   if(wholeNatal&&options.enforceBuyerRoute===true&&JSON.stringify(ids)==='["relationship"]')
    bodyRequest=require('./report-instruction-audit').assert(qualifyNativeRelationship(bodyRequest));
@@ -1321,6 +1323,12 @@ async function generateDecisionApproachOfflineQA(input,context,author,onBatch=()
  let calls=0;const cb=async q=>{if(++calls>7)throw Error('QA_DECISION_STAGE_CALL_CAP');H.registerRun(state,token,q);let c=W.compile(q);require('./report-instruction-audit').assertTransport(q,c);let s=W.schema(q,T.schemaFor(q,S)),errs=P.inspect(q,c,s);if(errs.length)throw Error('QA_DECISION_STAGE_PREFLIGHT:'+errs.join(','));let raw=await author(c,s,H.row(q));return H.decodeRun(state,token,q,raw)};
  try{const result=await generateInternal(input,cb,()=>{},onBatch,[],{paidWholeNatalContext:true,enforceBuyerRoute:true},null,{state,token,engine:H,chapter:'decision'});return {...result,developmentOnly:true,authenticatedPaidReceipt:false,independentPaidValueApproved:false,saleApproved:false,provider:0,merchant:0,mockCalls:calls};}finally{H.closeRun(state)}
 }
-module.exports={generateDecisionApproachOfflineQA,generateIntegratedInsightOfflineQA,generateAnnualCareerPeerOfflineQA,generateAnnualRelationshipOfflineQA,generateAnnualMoneyOfflineQA,earlyPaidCoreChoiceProblems,earlyPaidCoreHourMeaningProblems,earlyPaidCoreMinimumValueProblems,earlyFreePreviewCopyProblems,earlyMbtiReaderProblems,findReusedEvidenceConclusions,enforceAnnualEvidenceLimits,narrativeMotifLedger,IDS,validateShape,buildPrompt,generate,generateMarkedReflectionForOfflineQA,findRepeatedTopicContent,findRecycledThemes,findParaphrasedTopicContent,findRepeatedAdvice,findRepeatedSubstantiveSentences,earlySubstantiveDuplicateErrors,preSynthesisDuplicateErrors};
+async function generateAnnualOppositeCareerOfflineQA(input,context,author,onBatch=()=>{}){
+ const H=require('./qa-annual-opposite-career-local'),token=Symbol('annual-opposite-career-engine'),state=H.beginRun(input,context,token);
+ const W=require('./report-generation-request'),T=require('./report-wire'),P=require('./report-provider-preflight'),S=require('./report-schema.json');
+ let calls=0,localDecoderOperations=0;const cb=async q=>{H.registerRun(state,token,q);const marked=H.row(q)!=null;let prepared=marked?H.prepare(q):q,c=W.compile(prepared);require('./report-instruction-audit').assertTransport(prepared,c);let s=W.schema(prepared,T.schemaFor(prepared,S)),errs=P.inspect(prepared,c,s);if(errs.length)throw Error('QA_OPPOSITE_PREFLIGHT:'+errs.join(','));let raw;if(marked){if(++localDecoderOperations!==1)throw Error('QA_OPPOSITE_LOCAL_CAP');raw=H.rawLocal(q);}else{if(++calls>7)throw Error('QA_OPPOSITE_AUTHOR_CAP');raw=await author(c,s);}return H.decodeRun(state,token,q,raw)};
+ try{const result=await generateInternal(input,cb,()=>{},onBatch,[],{paidWholeNatalContext:true,enforceBuyerRoute:true},null,{state,token,engine:H,chapter:'year_2027_career',opposite:true});return {...result,developmentOnly:true,authenticatedPaidReceipt:false,independentPaidValueApproved:false,saleApproved:false,provider:0,merchant:0,mockCalls:calls,localDecoderOperations};}finally{H.closeRun(state)}
+}
+module.exports={generateAnnualOppositeCareerOfflineQA,generateDecisionApproachOfflineQA,generateIntegratedInsightOfflineQA,generateAnnualCareerPeerOfflineQA,generateAnnualRelationshipOfflineQA,generateAnnualMoneyOfflineQA,earlyPaidCoreChoiceProblems,earlyPaidCoreHourMeaningProblems,earlyPaidCoreMinimumValueProblems,earlyFreePreviewCopyProblems,earlyMbtiReaderProblems,findReusedEvidenceConclusions,enforceAnnualEvidenceLimits,narrativeMotifLedger,IDS,validateShape,buildPrompt,generate,generateMarkedReflectionForOfflineQA,findRepeatedTopicContent,findRecycledThemes,findParaphrasedTopicContent,findRepeatedAdvice,findRepeatedSubstantiveSentences,earlySubstantiveDuplicateErrors,preSynthesisDuplicateErrors};
 
 

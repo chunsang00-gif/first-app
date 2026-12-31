@@ -11,6 +11,7 @@ const freeScope=require('./report-paid-free-recap-scope');
 // the exact permitted plan from the calculated packet; unmarked old receipts
 // retain their original structural count contract.
 function deliveryBlueprint(packet,coverage,report){
+ const opposite=require('./qa-annual-opposite-career-local').coverageProof(coverage,packet,report);if(opposite)return opposite;
  const career=require('./qa-annual-career-peer-action-local').coverageProof(coverage,packet,report);if(career)return career;
  const integrated=require("./qa-integrated-shared-output-local").coverageProof(coverage,packet,report);if(integrated)return integrated;
  const decisionStage=require("./qa-decision-evidence-stage-local").coverageProof(coverage,packet,report);if(decisionStage)return decisionStage;
@@ -145,9 +146,10 @@ function clientContract({report,packet,coverage,qa}={}){
   throw Error('DELIVERY_CONTRACT_ELIGIBLE_SCOPE_MISMATCH');
  const admission=require('./report-native-mbti-reflection-offline').admissionReceipt(coverage,packet,report);
  const career=!!require('./qa-annual-career-peer-action-local').coverageProof(coverage,packet,report);
- return {kind:require('./qa-decision-evidence-stage-local').coverageProof(coverage,packet,report)?'offline-decision-evidence-stage-structural-v1':require('./qa-integrated-shared-output-local').coverageProof(coverage,packet,report)?'offline-integrated-shared-output-structural-v1':career?'offline-annual-career-peer-exception-structural-v1':require('./qa-annual-relation-action-local').coverageProof(coverage,packet,report)?'offline-annual-relationship-conditions-structural-v1':require('./qa-annual-money-action-local').coverageProof(coverage,packet,report)?'offline-annual-money-shared-structural-v1':'verified-adaptive-delivery-v1',mode:'adaptive-v1',catalogVersion:outline.version,
+ const opposite=!!require('./qa-annual-opposite-career-local').coverageProof(coverage,packet,report);
+ return {kind:opposite?'offline-annual-opposite-career-structural-v1':require('./qa-decision-evidence-stage-local').coverageProof(coverage,packet,report)?'offline-decision-evidence-stage-structural-v1':require('./qa-integrated-shared-output-local').coverageProof(coverage,packet,report)?'offline-integrated-shared-output-structural-v1':career?'offline-annual-career-peer-exception-structural-v1':require('./qa-annual-relation-action-local').coverageProof(coverage,packet,report)?'offline-annual-relationship-conditions-structural-v1':require('./qa-annual-money-action-local').coverageProof(coverage,packet,report)?'offline-annual-money-shared-structural-v1':'verified-adaptive-delivery-v1',mode:'adaptive-v1',catalogVersion:outline.version,
   plannedIds,chapters,evidenceEligibleTopicUpperBound:checked.evidenceEligibleTopicUpperBound,
   actualChapterCount:checked.actualDeliveredChapters,actualTopicCount:checked.actualDeliveredTopics,
-  valueDisclosure:checked.valueDisclosure,saleApproved:false,...(career?{developmentOnly:true,authenticatedPaidReceipt:false,independentPaidValueApproved:false}:{}),...(admission?{reflectionAdmission:admission}:{})};
+  valueDisclosure:checked.valueDisclosure,saleApproved:false,...((career||opposite)?{developmentOnly:true,authenticatedPaidReceipt:false,independentPaidValueApproved:false}:{}),...(admission?{reflectionAdmission:admission}:{})};
 }
 module.exports={inspect,clientContract};

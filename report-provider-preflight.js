@@ -480,7 +480,11 @@ function inspect(prompt,payload,schema){
      note('annual-money-writer-enums-drift');
    }
    const career=id==='year_2027_career'&&topic==='change'&&directive.sourceOwnedAnnualReading;
-   if(id==='year_2027_career'&&topic==='change'&&prompt.facts?.status==='ready'){
+   if(id==='year_2027_career'&&topic==='change'&&directive.sourceOwnedQaAnnualOppositeCareer){
+    try{const H=require('./qa-annual-opposite-career-local'),fixed=H.row(prompt,payload.source),canonical=writer.compile(prompt),header=chapters.properties[id]?.properties,exact=(field,value)=>eq(field?.enum,[value]);
+    if(!fixed||!eq(canonical,payload)||!eq(fixed,directive[H.KEY])||career||slot.type!=='object'||slot.anyOf||chapters.properties[id].properties.paragraphs.properties.action.type!=='null'||!exact(header.title,fixed.title)||!exact(header.keyJudgment,fixed.keyJudgment)||!exact(leaf.properties.label,fixed.label)||!exact(leaf.properties.text,fixed.text)||!eq(basis.refs.items.enum,fixed.sourceRefs)||basis.refs.minItems!==2||basis.refs.maxItems!==2||!['interpretation','condition','limit'].every(k=>exact(basis[k],fixed[k])))note('qa-opposite-source-schema-drift');
+    }catch{note('qa-opposite-source-scope-unverified');}
+   }else if(id==='year_2027_career'&&topic==='change'&&prompt.facts?.status==='ready'){
     const annual=require('./report-paid-annual-reading');
     let verified=null;
     try{verified=annual.verifiedCareerReading(prompt.facts);}
