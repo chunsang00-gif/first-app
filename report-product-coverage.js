@@ -139,6 +139,16 @@ function independentDomainReadings(packet,blueprint,planned,{includeSourceRefs=f
  });
 }
 function calculate(input){
+ const reflection=require('./report-reader-reflection-context'),context=input&&typeof input==='object'&&!Array.isArray(input)?reflection.fromInput(input):undefined;
+ if(context){
+  // The new self-report is transport-tested only, not another paid topic.
+  const baseline={...input};delete baseline.readerReflection;
+  const summary=calculate(baseline);
+  if(summary.status!=='ready')return summary;
+  return {...summary,estimate:{...summary.estimate,canAttemptGeneration:false},
+   readerReflectionPreview:{...reflection.readyFlags(input),status:'not-yet-available-for-purchase'},
+   purchaseEnabled:false,customerSaleApproved:false};
+ }
  const packet=facts.build(input,2027);
  if(packet.status!=='ready')return {status:'blocked',code:'CHART_UNAVAILABLE'};
  const verified=integrity.verify(packet);
@@ -367,6 +377,7 @@ function purchasePreview(summary){
   '출생 해에서 확인한 전통적 뜻(기본 풀이 후보)':topic.title});
  const estimate={...preview.estimate,chapters:preview.estimate.chapters.map(c=>({...c,
   eligibleTopics:c.eligibleTopics.map(publicTitle),excludedTopics:c.excludedTopics.map(publicTitle)}))};
+ if(preview.readerReflectionPreview)return {...preview,estimate,firstChapterFeasibility:{...first,message:'직접 입력한 비교 항목은 아직 유료 보고서에서 제공하지 않습니다.'},notice:'기존 무료 풀이만 이용할 수 있습니다.'};
  if(first.buyerQuestionRouteAvailable===false)
   return {...preview,estimate:{...estimate,canAttemptGeneration:false},
    firstChapterFeasibility:{...first,message:first.message.replace(/무료 풀이(?:와 계산 결과는|는) 볼 수 있습니다\.$/,

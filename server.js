@@ -98,7 +98,14 @@ function body(req){return new Promise((ok,fail)=>{let s='';req.on('data',c=>{s+=
 function mime(file){return file.endsWith('.webp')?'image/webp':file.endsWith('.png')?'image/png':file.endsWith('.html')?'text/html; charset=utf-8':file.endsWith('.js')?'text/javascript; charset=utf-8':file.endsWith('.css')?'text/css; charset=utf-8':file.endsWith('.json')?'application/json; charset=utf-8':'application/octet-stream'}
 function staticHeaders(type){return {'content-type':type,'x-content-type-options':'nosniff','referrer-policy':'no-referrer','x-frame-options':'DENY','permissions-policy':'geolocation=(), camera=(), microphone=()'}}
 function responseText(x){if(typeof x?.output_text==='string'&&x.output_text.trim())return x.output_text;const fragments=[];for(const item of x?.output||[])for(const c of item?.content||[])if(c?.type==='output_text'&&typeof c.text==='string')fragments.push(c.text);return fragments.join('')}
+function assertNoReaderReflectionPrompt(prompt){
+ // Stage1 context is never sent to either provider adapter. Reject even
+ // malformed/inherited/undefined marker fields before keys, schema or I/O.
+ if([prompt,prompt?.facts,prompt?.facts?.calculationInput,prompt?.facts?.person].some(o=>o!=null&&'readerReflection' in Object(o)))
+  throw Error('READER_REFLECTION_PREVIEW_ONLY');
+}
 async function callOpenAI(prompt,onProviderResponse=null){
+ assertNoReaderReflectionPrompt(prompt);
  assertNoPersonalPlanPrompt(prompt);
  if(prompt!=null&&'qaRelationshipClosenessReaderPreview' in Object(prompt))
   throw Error('QA_RELATIONSHIP_CLOSENESS_READER_PREVIEW_NEVER_BILLABLE');
@@ -163,6 +170,7 @@ try{value=JSON.parse(text)}catch{
 if(onProviderResponse)await onProviderResponse(value,{usage:x.usage||null,model});
 return require('./report-response-decoder').decode(value,prompt)}
 async function callModel(prompt,onProviderResponse=null){
+ assertNoReaderReflectionPrompt(prompt);
  assertNoPersonalPlanPrompt(prompt);
  if(prompt!=null&&'qaRelationshipClosenessReaderPreview' in Object(prompt))
   throw Error('QA_RELATIONSHIP_CLOSENESS_READER_PREVIEW_NEVER_BILLABLE');
@@ -371,6 +379,7 @@ if(req.method==='POST'&&req.url==='/api/checkout/start'){
  const payload=await body(req);
  const sourceInput=payload?.analysisInput?.calculationInput;
  if(!sourceInput)return json(res,422,{status:'blocked',code:'ADAPTIVE_OFFER_INPUT_REQUIRED'});
+ try{if(require('./report-reader-reflection-context').fromInput(sourceInput))return json(res,422,{status:'blocked',code:'READER_REFLECTION_PREVIEW_ONLY'});}catch{return json(res,422,{status:'blocked',code:'READER_REFLECTION_INVALID'});}
  // Preserve real sales/first chapter gates. Even if sales were approved,
  // the optional personal arithmetic preview cannot reserve an order.
  try{if(personalPlan.fromInput(sourceInput))return json(res,422,{status:'blocked',code:'ANNUAL_PERSONAL_PLAN_PREVIEW_ONLY'});}
@@ -459,6 +468,7 @@ if(req.method==='POST'&&req.url==='/api/calculate'){const input=await body(req),
   })}
   catch{return json(res,409,{status:'blocked',code:'PAYMENT_ORDER_REPORT_SCOPE_MISMATCH'})}
  }
+ if(require('./report-reader-reflection-context').fromInput(a.calculationInput))return json(res,422,{status:'blocked',code:'READER_REFLECTION_PREVIEW_ONLY'});
  // Matching a hypothetical context-bound offer does not approve a paid
  // delivery. Check after the old order's scope comparison and before job
  // persistence, access-token issuance, binding or any provider call.

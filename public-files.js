@@ -6,7 +6,7 @@ const files=new Set(['index.html','character-assets.css','result-dashboard.css',
  // Every LOCAL script referenced by the actual index.html must be allowed.
  // The explicit allowlist protects source and private QA files from GET.
  'report-paid-reader-question-domain.js','report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-native-mbti-money-context-view.js','report-native-mbti-work-context-view.js','report-native-mbti-grouped-stress-view.js','report-native-annual-continuation-view.js','report-native-money-question-flow-view.js','report-native-balanced-recap-view.js','report-native-answered-work-core-view.js','report-native-career-decade-view.js','report-readable-export.js',
- 'free-calculation-state.js','birth-day-options.js',
+ 'report-reader-reflection-context.js','free-calculation-state.js','birth-day-options.js',
  'report-buyer-work-skill-scope.js',
  'report-buyer-decision-context.js','report-work-skill-decision-workbook.js',
  'report-work-skill-decision-comparison.js',

@@ -269,6 +269,7 @@ function enforceAnnualEvidenceLimits(result,plans,packet){
  })};
 }
 async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{},resumeBatches=[],options={}){
+ if(input&&typeof input==='object'&&!Array.isArray(input)&&require('./report-reader-reflection-context').fromInput(input))throw Error('READER_REFLECTION_PREVIEW_ONLY');
  // Native buyer wording is a derived internal request semantic, not a
  // customer-supplied generation mode (including inherited/false values).
  if(options!=null&&['paidNativeBuyerSpending','paidNativeBuyerSynthesis'].some(k=>k in Object(options)))

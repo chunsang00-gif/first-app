@@ -51,10 +51,13 @@ function normalized(input){
  // The preview-only personal plan changes the offer fingerprint but never
  // its scope, price, counts or merchant-visible raw content.
  if(plan)canonical.annualPersonalPlan=plan;
+ const reflection=require('./report-reader-reflection-context').fromInput(input);
+ if(reflection)canonical.readerReflection=reflection;
  return canonical;
 }
 function build(input){
  const canonical=normalized(input);
+ if(Object.hasOwn(canonical,'readerReflection'))throw Error('READER_REFLECTION_PREVIEW_ONLY');
  const preview=coverage.calculate(canonical);
  if(preview.status!=='ready'||preview.purchaseEnabled!==false||
     preview.premiumReportCompleted!==false)
@@ -107,4 +110,4 @@ function customerSummary(offer){
   fixed12ChaptersPromised:false,fixed35TopicsPromised:false
  };
 }
-module.exports={build,customerSummary,PRODUCT_MODE,KIND};
+module.exports={build,customerSummary,PRODUCT_MODE,KIND,inputFingerprint:input=>digest(normalized(input))};

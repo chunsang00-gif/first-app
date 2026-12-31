@@ -37,6 +37,7 @@ function validateInput(input){
   if(typeof input.readerDecision!=='string'||!input.readerDecision.trim())
    errors.push('현재 일·배울 기술을 입력하려면 위의 선택 고민도 함께 적어 주세요.');
  }
+ try{require('./report-reader-reflection-context').fromInput(input)}catch{errors.push('직접 입력하는 비교 항목을 확인해 주세요. 답하지 않으려면 비교 항목을 건너뛰세요.');}
  // Optional personal-project costs are customer declarations only.
  try{require('./report-annual-personal-plan').fromInput(input)}
  catch{errors.push('생활 계획은 선택 사항입니다. 날짜·예상 비용·개월 수·예산을 확인해 주세요.');}

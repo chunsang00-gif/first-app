@@ -45,6 +45,9 @@
     legacy.push(['annualPersonalPlan',...PLAN_FIELDS.map(field=>plan[field])]);
    }catch{return null}
   }
+  if('readerReflection' in input){
+   try{const api=root?.REPORT_READER_REFLECTION_CONTEXT||(typeof module==='object'&&module.exports?require('./report-reader-reflection-context'):null);if(!api)return null;const context=api.fromInput(input);if(!context)return null;legacy.push(['readerReflection',context]);}catch{return null;}
+  }
   return JSON.stringify(legacy);
  }
  function matchesReady(result,input){

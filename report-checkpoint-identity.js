@@ -46,9 +46,9 @@ const sha=x=>crypto.createHash('sha256').update(x).digest('hex');
 // the new optional own-data field, so order of six JSON keys is immaterial.
 function normalizedInput(input){
  const plan=require('./report-annual-personal-plan').fromInput(input);
- if(!plan)return input;
- const copy={...input};delete copy.annualPersonalPlan;
- return {...copy,annualPersonalPlan:plan};
+ let normalized=input;
+ if(plan){const copy={...input};delete copy.annualPersonalPlan;normalized={...copy,annualPersonalPlan:plan};}
+ return normalized&&typeof normalized==='object'&&!Array.isArray(normalized)?require('./report-reader-reflection-context').normalizedInput(normalized):normalized;
 }
 function requestFingerprint(input){return sha(JSON.stringify(normalizedInput(input)));}
 function signature(input,env=process.env){
@@ -57,6 +57,7 @@ function signature(input,env=process.env){
  // Only the separately verified Korean clock gets the calculation code
  // fingerprint extension. Keep the prior unverified-clock identity intact
  // for historical offline fixtures; a changed KST policy cannot resume.
+ if(Object.hasOwn(input,'readerReflection'))material.push(['report-reader-reflection-context.js',sha(fs.readFileSync(path.join(__dirname,'report-reader-reflection-context.js')))]);
  const computed=require('./calendar-provider-node').calculate({
   ...input,birthTime:input.unknownBirthTime?'12:00':input.birthTime
  });
