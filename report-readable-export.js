@@ -2070,6 +2070,207 @@ function balancedRecapProjection(report,gate){
  const labels=verifiedConditionalRecapLabels(report,gate),view=labels&&root.REPORT_NATIVE_BALANCED_RECAP_VIEW?.project(report);
  return view?{...view,note:labels.note,strengthLabel:labels.strengths,watchLabel:labels.watchouts}:null;
 }
+
+// Q1/Q2 financial-summary allocation only. These are exact reviewed
+// canonical text *families* with ordered role proofs; no birth/chart rows.
+// Existing verified alternative views have priority, and no new paid
+// topic, prediction, personal behavior, or preferred choice is asserted.
+const q1AllocationCopy={
+ "spending": {
+  "label": "적금과 대출, 정기 부담과 남길 돈",
+  "body": "매달 일정한 돈을 관리하는 일과 필요할 때 한꺼번에 돈을 마련하는 일은 다릅니다. 이 사주의 금전 풀이에는 두 가지 뜻이 함께 나옵니다. 다만 한쪽이 다른 쪽을 돕거나 가로막는 관계로 풀이하지는 않습니다.\n\n적금을 유지하는 경우에는 매달 약속한 금액을 넣은 뒤 생활비와 비상금이 얼마나 남는지 살펴보세요. 적금 외에 따로 마련할 돈이 있는지도 생각해 보세요.\n\n대출을 상환하는 경우에는 갚고 나서 매달 내야 할 상환금이 어떻게 달라지는지, 갚은 뒤에도 생활에 필요한 현금이 남는지 살펴보세요. 중도상환 수수료를 내야 한다면 실제 이자 절감액에서 그 비용을 빼고 비교해야 합니다.\n\n실제 적금 이율, 대출 이율과 수수료, 남길 비상금에 따라 결론이 달라집니다. 이 풀이만으로 어느 쪽이 더 유리한지 정할 수는 없습니다.",
+  "evidenceSuffix": "꾸준한 자원 관리와 외부 자원 활용은 같은 계열의 서로 다른 관점입니다. 서로 돕거나 누르는 계산 방향은 없으며 어느 쪽이 우세한지도 판단하지 않았습니다. / 조건: 적금 유지와 대출 상환 각각에서 지속적인 부담과 필요한 자금 마련 조건을 구별합니다. / 한계: 실제 재정 내역, 소비 습관, 소득이나 선택 결과를 확인하지 않았습니다."
+ },
+ "career": {
+  "label": "배운 대로 하고 결과까지 확인하기",
+  "body": "전통 사주에서 이 조합은 배운 지침에 따라 결과물을 만드는 방식이 제한되는 관계로 봅니다. 일의 순서를 익혔다면 무엇을 제대로 마쳐야 하는지도 알아야 합니다.\n\n처음 모임의 회계 정리를 맡는다고 가정해 보겠습니다. 기존 담당자가 지출 영수증을 날짜별로 저장하고 합계를 맞추는 방법을 알려 주었다면 그대로 적용할 수 있습니다. 다만 설명을 잘 들었다고 해서 정산 결과가 정확하다는 뜻은 아닙니다. 제출하기 전에 실제 영수증과 합계를 확인해야 하는 이유입니다. 반대로 합계만 맞아 보여도 어떤 날짜나 항목의 영수증을 포함했는지는 별도로 살펴야 합니다.\n\n실제 업무 능력이나 직장 성과, 입사·승진 여부를 판단하는 풀이는 아닙니다. 두 뜻 중 어느 쪽이 더 강한지도 정하지 않습니다.",
+  "evidenceSuffix": "처음 맡는 일을 자세히 설명받았다면 그 내용을 결과에서 확인할 수 있어야 합니다. 전통 사주에서는 {name0}의 아랫글자에 담긴 한 글자의 지침과 조언을 받아 배우는 뜻이 {name1}의 아랫글자에 담긴 한 글자의 완성한 결과물을 내놓는 방식에 기준을 두는 관계로 풀이합니다. / 조건: 가상으로 새 작업 방식을 검토하는 상황에서 {pos0}지 지장간의 정인은 기존 지침이나 조언을 어떤 근거로 배워 적용하는지 묻고, {pos1}지 지장간의 식신은 완성된 결과물을 어떤 기준으로 확인할지 묻는다. 방법을 이해하는 첫 조건만 검토하면 완료된 결과물과 검수 기준이 빠진다. 결과나 개선안을 검토하는 둘째 조건만 남기면 확인된 지침을 참고할 근거가 빠진다. 두 글자 사이의 오행 계산은 첫 번째 글자의 오행이 두 번째 글자의 오행을 극합니다. 이것이 실제 업무 능력, 입사·승진 결과 또는 사주상의 우선순위라는 뜻은 아니다. / 한계: 이 풀이는 실제 업무 능력이나 직장 성과, 입사나 승진 여부를 확인한 것이 아니며 두 뜻 중 어느 쪽이 더 강한지도 정하지 않습니다."
+ },
+ "relationshipPair": {
+  "label": "약속을 바꾸기 전에 필요한 설명",
+  "body": "전통 사주에서는 필요한 설명이나 조언이 기존 약속을 바꾸려는 제안에 한계를 두는 관계로 풀이합니다.\n\n가까운 사람과 만나는 장소를 바꾸고 싶다고 가정해 볼까요. 원래 장소를 고른 이유가 상대의 이동 거리나 일정 때문이었다면 그 이유부터 들어야 어느 장소라야 괜찮은지 생각할 수 있습니다. 새로운 장소가 좋아 보인다는 이유만으로 기존 약속을 바꾸기는 어렵습니다. 반대로 원래 이유를 이해해도 서로 어떤 조건으로 바꿀지를 이야기하지 않으면 새 약속은 정해지지 않습니다.\n\n이는 두 뜻을 쉽게 떠올리기 위한 가정입니다. 실제 대화나 상대의 반응을 알 수는 없습니다.",
+  "evidenceSuffix": "두 출처의 전통적 의미를 구별합니다. / 조건: 일지 지장간 {stem0}(상관) / 일지 지장간 {stem1}(정인)가 출생일의 서로 다른 숨은 글자에 확인된다. 두 번째 글자의 오행이 첫 번째 글자의 오행을 극합니다. 가까운 사람과 새 계획의 내용을 의논하는 가상 대화에서 한쪽은 이미 정한 방식을 바꾸자는 제안를, 다른 쪽은 서로 필요한 조언과 설명를 묻는다. 실제 성격·상대방 반응·관계의 성패는 확인되지 않았다. / 한계: 실제 사건을 예측하지 않습니다."
+ },
+ "relationshipSingle": {
+  "label": "갑작스러운 부탁에 대답할 때",
+  "body": "가까운 사람에게 부탁을 받더라도 처음부터 모든 일을 대신 맡겠다고 약속할 필요는 없습니다. 태어난 날의 한 글자에는 예상하지 못한 요구를 받았을 때 어디까지 책임질지 살피는 뜻이 나옵니다. 예를 들어 가족이 갑자기 여러 가지 서류를 함께 확인해 달라고 부탁했다고 해 봅시다. 같이 읽어 볼 수 있는 부분과 잘 몰라서 담당 기관에 확인해야 하는 부분을 먼저 구별할 수 있습니다. 설명을 다 알아듣지 못한 상태에서 대신 결정하겠다고 약속하지 않아도 됩니다. 이 사례는 가까운 사람과 책임 범위를 이야기하는 경우를 가정한 것으로 실제 부탁이나 관계를 관찰한 내용은 아닙니다.",
+  "evidenceSuffix": "태어난 날의 한 글자에 담긴 예상하지 못한 요구에 대응하는 뜻을, 가까운 사람의 가상 부탁에서 맡을 범위를 정하는 질문으로 읽습니다. / 조건: 가족이 갑자기 서류 확인을 부탁했을 때 함께 읽을 수 있는 범위와 담당 기관에 물어야 할 부분을 구분하는 상황입니다. / 한계: 실제 부탁, 대화 방식, 관계의 결과나 상대 감정을 확인하지 않았습니다."
+ },
+ "earningConditional": {
+  "label": "한 번 번 돈으로 다음 일을 준비하기",
+  "body": "전통 사주에서 이 조합은 결과물을 만들어 대가를 받는 일이 일을 계속할 비용을 관리하는 데 도움이 되는 관계로 읽습니다. 한 번 돈을 벌었다고 끝나는 것이 아니라 다음 일을 시작할 때 필요한 비용까지 남는지 살필 필요가 있습니다.\n\n예를 들어 사진 촬영을 맡아 사진을 전달하고 돈을 받았다고 가정해 봅시다. 다음 의뢰의 교통비와 인화 비용을 빼면 실제로 사용할 수 있는 돈이 얼마나 남는지 달라집니다. 반대로 비용을 정확히 알아도 사진의 분량과 제출 날짜, 받을 돈이 정해지지 않으면 다음 일을 계속할 수 있을지 알 수 없습니다.\n\n사주표에 있는 일부 글자의 관계만 살펴본 풀이입니다. 태어난 달의 전체 구성과 글자마다 미치는 영향은 여기서 판단하지 않았습니다.\n\n실제로 수입이나 재산이 늘지, 거래가 성공할지, 어느 쪽의 영향이 더 큰지는 이 풀이만으로 알 수 없습니다.",
+  "evidenceSuffix": "한 번 판매해서 돈을 받았다고 끝나는 것이 아니라, 다음 일을 맡을 때 필요한 비용이 남는지도 살펴야 합니다. 전통 사주에서 태어난 시간의 아랫글자에 담긴 한 글자는 완성한 결과물을 전달하는 일, 태어난 해의 아랫글자에 담긴 한 글자는 반복 비용과 필요한 자원을 꾸준히 관리하는 일을 뜻합니다. 앞의 역할과 뒤의 역할이 연결된 양상으로 풀이합니다. / 조건: 가상으로 결과물을 제공하고 그 대가를 정하는 상황에서 시지 지장간의 식신은 완성해서 전달할 결과물의 범위을 묻고, 연지 지장간의 정재은 반복해서 들어갈 비용과 관리 자원을 묻는다. 첫 번째만 검토하면 일을 이어갈 비용과 자원 계획이 빠집니다. 반대로 두 번째만 검토하면 끝내야 할 결과물과 마감 기준이 빠집니다. 이 비교는 실제 수입·성격·재물운을 확인하거나 보장하지 않는다. / 한계: 두 글자 모두 사주표의 아랫글자 속에 숨어 있습니다. 사주표에서 두 글자 사이에는 태어난 달과 태어난 날의 글자도 있습니다. 옛 사주 풀이에서도 두 글자의 관계만 보고 수입이 생긴다고 판단하지는 않습니다. 태어난 달의 전체 풀이와 각 글자의 강약, 주변 글자가 미치는 영향까지 살피지 않았기 때문입니다. 이 풀이는 사주표 속 두 글자의 관계를 설명한 것입니다. 실제 수입이나 재산이 얼마나 늘지, 거래가 성공할지, 어느 글자의 영향이 더 강하거나 중요한지는 확인할 수 없습니다."
+ }
+};
+const q1AllocationEndings={
+ "pair": {
+  "cover": {
+   "headline": "사주와 MBTI를 함께 살펴본 풀이",
+   "description": "직접 입력하신 고민을 중심으로 사주 풀이에서 살펴볼 부분을 정리했습니다. 실제 선택은 적금과 대출의 조건을 비교한 뒤 판단할 수 있습니다.",
+   "keywords": [
+    "적금과 상환",
+    "배움과 결과",
+    "함께 정한 약속"
+   ],
+   "highlights": [
+    {
+     "sectionId": "money",
+     "title": "적금 유지와 대출 상환",
+     "description": "실제 이율과 상환 비용, 남겨 둘 현금을 비교할 조건을 살핍니다."
+    },
+    {
+     "sectionId": "career",
+     "title": "배운 방법을 결과로 확인하기",
+     "description": "방법을 배우는 일과 결과가 필요한 기준에 맞는지 확인하는 일을 구별합니다."
+    },
+    {
+     "sectionId": "relationship",
+     "title": "함께 정한 약속을 바꿀 때",
+     "description": "먼저 정한 이유와 바꾸고 싶은 내용을 구별합니다."
+    }
+   ]
+  },
+  "final": {
+   "headline": "돈에 관한 두 선택의 판단 조건",
+   "body": [
+    "적금을 계속 납입할 경우에는 만기까지의 세후 이자뿐 아니라 만기 전에 해지하면 받을 금액을 함께 살펴보세요. 대출을 먼저 상환할 경우에는 같은 기간에 줄어드는 대출 이자에서 중도상환 수수료를 빼고 비교할 수 있습니다. 납입하거나 갚는 돈의 크기와 시점이 다르다면 이자만 비교해 결론을 내리기 어렵습니다. 실제 필요한 돈과 남겨 둘 생활비·비상금도 비교해야 합니다."
+   ],
+   "strengths": [
+    "안내를 받아 익힌 방법을 적용한 뒤 필요한 결과가 나왔는지 확인하기."
+   ],
+   "watchouts": [
+    "먼저 정한 약속의 이유를 듣고 바꾸고 싶은 내용을 구체적으로 전하기."
+   ],
+   "routines": [],
+   "closingQuestion": "두 계약의 금리, 납입·상환 일정, 중도해지 및 중도상환 조건, 남겨 둘 비상금이 있어야 구체적인 비교가 가능합니다.",
+   "afterClosingText": ""
+  }
+ },
+ "single": {
+  "cover": {
+   "headline": "사주와 MBTI를 함께 살펴본 풀이",
+   "description": "직접 입력하신 고민을 중심으로 사주 풀이에서 살펴볼 부분을 정리했습니다. 실제 선택은 적금과 대출의 조건을 비교한 뒤 판단할 수 있습니다.",
+   "keywords": [
+    "적금과 대출",
+    "배운 방법과 결과",
+    "부탁과 책임"
+   ],
+   "highlights": [
+    {
+     "sectionId": "money",
+     "title": "적금 유지와 대출 상환",
+     "description": "세후 이자와 상환 비용, 남길 현금을 비교할 수 있습니다."
+    },
+    {
+     "sectionId": "career",
+     "title": "설명을 받아 배우고 결과물을 확인하기",
+     "description": "배운 방법을 실제 작업 결과에서 확인할 수 있습니다."
+    },
+    {
+     "sectionId": "relationship",
+     "title": "부탁에 대답할 때 맡을 범위",
+     "description": "직접 도울 부분과 확인이 더 필요한 부분을 구별합니다."
+    }
+   ]
+  },
+  "final": {
+   "headline": "돈에 관한 두 선택의 판단 조건",
+   "body": [
+    "결과물을 만들어 대가를 받는 일을 하고 계신다면, 다음 작업에 들 교통비나 소모품 비용도 남겨 둘 돈에 포함해 생각할 수 있습니다. 적금을 유지한다면 만기 때 받을 세후 이자와 중도해지 때 받을 금액을 비교해 보세요. 대출을 상환한다면 같은 기간 줄어드는 이자에서 중도상환 수수료를 뺀 금액을 살펴보세요. 내는 돈의 크기와 시점이 다르면 이자만 비교하기 어렵고, 생활비와 비상금도 고려해야 합니다."
+   ],
+   "strengths": [
+    "배운 방법을 적용한 뒤 실제 결과가 필요한 기준에 맞는지 확인하기."
+   ],
+   "watchouts": [
+    "부탁을 받았을 때 직접 도울 부분과 다른 곳에서 확인해야 할 부분을 구별하기."
+   ],
+   "routines": [],
+   "closingQuestion": "실제 금리와 납입·상환 일정, 해지·상환 비용, 남겨 둘 현금을 알아야 어느 쪽이 더 유리한지 비교할 수 있습니다.",
+   "afterClosingText": ""
+  }
+ }
+};
+function q1SummaryAllocationProjection(report,gate){
+ try{
+  if(!verifiedReaderFlowGate(report,gate)||!root.REPORT_VALIDATOR?.validate||
+   !verifiedReaderFlowGate(report,root.REPORT_VALIDATOR.validate(report))||
+   moneyQuestionFlowProjection(report,gate)||balancedRecapProjection(report,gate)||genericLearningFinalReader(report,gate))return null;
+  const m=report.meta,c=m.deliveryContract,v=c.valueDisclosure,secs=report.sections,q=m.readerDecision,chart=m.chart;
+  if(!['적금을 유지할지 대출을 상환할지 고민입니다.','대출을 상환할지 적금을 유지할지 고민입니다.'].includes(q)||
+   m.targetYear!==2027||(Object.hasOwn(m,'readerDecisionContext')||Object.hasOwn(m,'decisionContext'))||
+   c.mode!=='adaptive-v1'||c.catalogVersion!=='concise-v8'||v?.kind!=='report-value-disclosure-v2'||v.scope!=='delivered'||v.independentPaidValueApproved!==false||
+   !Array.isArray(secs)||!Array.isArray(c.chapters)||!Array.isArray(c.plannedIds)||
+   c.actualChapterCount!==secs.length||c.actualTopicCount!==secs.reduce((n,s)=>n+s.bodyTopics.length,0)||v.topicCount!==c.actualTopicCount||
+   c.chapters.length!==secs.length||c.plannedIds.length!==secs.length||new Set(c.plannedIds).size!==secs.length)return null;
+  const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  if(secs.some((s,i)=>s.id!==c.plannedIds[i]||s.id!==c.chapters[i].id||
+   !same(s.bodyTopics,c.chapters[i].deliveredTopicIds)||new Set(s.bodyTopics).size!==s.bodyTopics.length||
+   !s.bodyTopics.every(t=>c.chapters[i].allowedTopicIds.includes(t))||
+   !['body','bodyLabels','evidence'].every(k=>Array.isArray(s[k])&&s[k].length===s.bodyTopics.length)))return null;
+  const family=Object.keys(q1AllocationEndings).find(k=>same(report.finalJudgment,q1AllocationEndings[k].final)&&same(report.cover,q1AllocationEndings[k].cover));
+  if(!family)return null;
+  // Exact canonical role-based source proof, not a profile allowlist.
+  const stems='甲乙丙丁戊己庚辛壬癸',branches='子丑寅卯辰巳午未申酉戌亥',
+   names={year:'해',month:'달',day:'날',hour:'시간'},positions={year:'연',month:'월',day:'일',hour:'시'},
+   hidden={子:['癸'],丑:['己','癸','辛'],寅:['甲','丙','戊'],卯:['乙'],辰:['戊','乙','癸'],巳:['丙','戊','庚'],午:['丁','己'],未:['己','丁','乙'],申:['庚','壬','戊'],酉:['辛'],戌:['戊','辛','丁'],亥:['壬','甲']};
+  if(!chart||Reflect.ownKeys(chart).length!==4||!['year','month','day','hour'].every(k=>{const d=Object.getOwnPropertyDescriptor(chart,k);return d?.enumerable&&Object.hasOwn(d,'value')&&typeof d.value==='string';})||!chart.hour||!legalDeliveredNatalPillars(chart)||
+   stems.indexOf(chart.month[0])!==((stems.indexOf(chart.year[0])%5)*2+2+(branches.indexOf(chart.month[1])-2+12)%12)%10||
+   stems.indexOf(chart.hour[0])!==((stems.indexOf(chart.day[0])%5)*2+branches.indexOf(chart.hour[1]))%10)return null;
+  const role=stem=>root.REPORT_NATIVE_MBTI_HEADER_VIEW?.chartRole?.(chart.day[0],stem);
+  function row(sectionId,topicId,copy,roles,extra){
+   const chapterIndex=secs.findIndex(s=>s.id===sectionId),s=secs[chapterIndex],topicIndex=s?.bodyTopics.indexOf(topicId);
+   if(chapterIndex<0||topicIndex<0||!copy||s.body[topicIndex]!==copy.body||s.bodyLabels[topicIndex]!==copy.label)return null;
+   const parts=s.evidence[topicIndex].split(' / 해석: '),prefix=topicId+': ';
+   if(parts.length!==2||!parts[0].startsWith(prefix))return null;
+   const citations=parts[0].slice(prefix.length).split('; '),refs=[];
+   if(citations.length!==roles.length||new Set(citations).size!==citations.length)return null;
+   for(const [i,citation] of citations.entries()){
+    const match=/^natal\.(year|month|day|hour)\.hidden\.([甲乙丙丁戊己庚辛壬癸]) \(([연월일시])지 ([甲乙丙丁戊己庚辛壬癸]) ([가-힣]+)\)$/.exec(citation);
+    if(!match)return null;
+    const [,position,stem,p,printed,tenGod]=match;
+    if(positions[position]!==p||stem!==printed||!hidden[chart[position][1]]?.includes(stem)||role(stem)!==tenGod||tenGod!==roles[i])return null;
+    refs.push({position,stem,role:tenGod,element:Math.floor(stems.indexOf(stem)/2)});
+   }
+   if(extra&&!extra(refs))return null;
+   let suffix=copy.evidenceSuffix;
+   for(const [i,r] of refs.entries())suffix=suffix.replaceAll('{name'+i+'}','태어난 '+names[r.position]).replaceAll('{pos'+i+'}',positions[r.position]).replaceAll('{stem'+i+'}',r.stem);
+   if(parts[1]!==suffix)return null;
+   return {chapterId:sectionId,topicId,chapterIndex,topicIndex};
+  }
+  const savingFirst=q1AllocationCopy.spending;
+  const pieces=savingFirst.body.split('\n\n');
+  if(pieces.length!==4)return null;
+  const spendingCopy=q==='대출을 상환할지 적금을 유지할지 고민입니다.'?{...savingFirst,body:[pieces[0],pieces[2],pieces[1],pieces[3]].join('\n\n')}:savingFirst;
+  const spending=row('money','spending',spendingCopy,['정재','편재'],r=>r[0].element===r[1].element);
+  const career=row('career','workstyle',q1AllocationCopy.career,['정인','식신'],r=>(r[1].element-r[0].element+5)%5===2);
+  const relation=family==='pair'?row('relationship','closeness',q1AllocationCopy.relationshipPair,['상관','정인'],r=>r.every(x=>x.position==='day')&&(r[0].element-r[1].element+5)%5===2):
+   row('relationship','closeness',q1AllocationCopy.relationshipSingle,['편관'],r=>r[0].position==='day');
+  const earning=family==='single'?row('money','earning',q1AllocationCopy.earningConditional,['식신','정재'],r=>r[0].position==='hour'&&r[1].position==='year'&&(r[1].element-r[0].element+5)%5===1):null;
+  if(!spending||!career||!relation||(family==='single'&&!earning))return null;
+  const related=root.REPORT_BUYER_QUESTION_LINKS?.locateDelivered(report)?.related;
+  if(!related||!Object.keys(spending).every(k=>related[k]===spending[k]))return null;
+  return {headline:'적금과 대출, 무엇을 비교할까요',
+   body:'어느 쪽이 유리한지는 아직 알 수 없습니다. 적금을 유지할 때 받을 세후 이자와 대출을 상환해서 줄어드는 이자에서 수수료를 뺀 금액을 같은 기간으로 비교해 보세요. 납입하거나 상환하는 금액과 시점이 다르면 이자만 비교해 결론을 내리기 어렵습니다. 두 경우에 생활비와 비상금으로 실제 남는 현금도 확인해야 합니다.',
+   links:[{...spending,label:'돈 풀이: 적금 유지와 대출 상환'},...(earning?[{...earning,label:'돈 풀이: 다음 작업에 남겨 둘 비용'}]:[]),{...career,label:'일 풀이: 배운 대로 하고 결과까지 확인하기'},{...relation,label:family==='pair'?'관계 풀이: 약속을 바꾸기 전에 필요한 설명':'관계 풀이: 갑작스러운 부탁에 대답할 때'}],
+   original:JSON.parse(JSON.stringify(report.finalJudgment)),
+   additionalPaidTopic:false,saleApproved:false};
+ }catch{return null;}
+}
+function q1SummaryAllocationHtml(view,offline=false){
+ if(!view)return '';
+ const href=t=>offline?'#part-'+(t.chapterIndex+1)+'-topic-'+(t.topicIndex+1):'#topic-'+t.chapterId+'-'+t.topicIndex;
+ const f=view.original,link=t=>'<p class="report-flow-link"><a href="'+esc(href(t))+'">'+esc(t.label)+'</a></p>';
+ return '<div class="report-q1-summary-allocation"><h3>'+esc(view.headline)+'</h3><p>'+esc(view.body)+'</p>'+link(view.links[0])+
+  '<p><strong>앞선 풀이에서 다시 볼 점</strong></p><p class="conditional-recap-note">실제 성격을 확인한 결과가 아니라, 풀이를 생활에 적용할 때 살펴볼 점입니다.</p>'+
+  view.links.slice(1).map(link).join('')+
+  '<details class="report-source-fold"><summary>기존 총평의 내용과 살펴볼 점</summary><div class="report-source-original">'+
+  '<p>'+esc(f.headline)+'</p>'+f.body.map(t=>'<p>'+esc(t)+'</p>').join('')+
+  '<p><strong>살려 볼 점</strong></p><ul>'+f.strengths.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>'+
+  '<p><strong>주의할 점</strong></p><ul>'+f.watchouts.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>'+
+  (f.routines.length?'<p><strong>실천 방법</strong></p><ol>'+f.routines.map(r=>'<li><strong>'+esc(r.trigger)+'</strong> — '+esc(r.action)+' '+esc(r.reason)+'</li>').join('')+'</ol>':'')+
+  '<p>'+esc(f.closingQuestion)+'</p>'+(f.afterClosingText?'<p>'+esc(f.afterClosingText)+'</p>':'')+'</div></details></div>';
+}
+
 function balancedRecapHtml(view,offline=false){
  if(!view)return '';
  const href=offline?'#part-'+(view.chapterIndex+1)+'-topic-'+(view.topicIndex+1):'#topic-'+view.chapterId+'-'+view.topicIndex;
@@ -2218,10 +2419,10 @@ function build(report){
    (judgment?'<p>'+esc(judgment)+'</p>':'')+
    customerQuestion+paragraphs+'</article>'+returnContents;
  }).join('');
- const final=genericFinal?.final||report?.finalJudgment,recapLabels=verifiedConditionalRecapLabels(report,headingGate),balancedRecap=balancedRecapProjection(report,headingGate);
+ const final=genericFinal?.final||report?.finalJudgment,recapLabels=verifiedConditionalRecapLabels(report,headingGate),balancedRecap=balancedRecapProjection(report,headingGate),q1Summary=q1SummaryAllocationProjection(report,headingGate);
  const finalContent=final&&typeof final==='object'?(
-  '<section class="final" id="final"><h2>총평</h2>'+
-  (final.headline?'<p>'+esc(final.headline)+'</p>':'')+
+  '<section class="final" id="final"'+(q1Summary?' tabindex="-1"':'')+'><h2>총평</h2>'+
+  (q1Summary?q1SummaryAllocationHtml(q1Summary,true):((final.headline?'<p>'+esc(final.headline)+'</p>':'')+
   (moneyFlow?moneyQuestionFlowHtml(moneyFlow,true):array(final.body).filter(t=>typeof t==='string'&&t.trim()).map(t=>'<p>'+esc(t)+'</p>').join(''))+
   (balancedRecap?balancedRecapHtml(balancedRecap,true):((recapLabels?'<p class="conditional-recap-note">'+esc(recapLabels.note)+'</p>':'')+
   (array(final.strengths).length?'<p><strong>'+esc(recapLabels?.strengths||'강점')+'</strong></p><ul>'+
@@ -2231,12 +2432,12 @@ function build(report){
   (array(final.routines).length?'<p><strong>실천 방법</strong></p><ol>'+
    array(final.routines).map(r=>'<li><strong>'+esc(r.trigger)+'</strong> — '+
     esc(r.action)+' <span class="subtle">'+esc(r.reason)+'</span></li>').join('')+'</ol>':'')+
-  (final.closingQuestion?'<p>'+esc(final.closingQuestion)+'</p>':'')+
+  (final.closingQuestion?'<p>'+esc(final.closingQuestion)+'</p>':'')))+
   '</section>'):'';
  return '<!doctype html><html lang="ko"><head><meta charset="utf-8">'+
   '<meta name="viewport" content="width=device-width,initial-scale=1">'+
   '<meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; base-uri &#39;none&#39;; form-action &#39;none&#39;">'+
-  '<title>'+esc(title)+'</title><style>'+style+(scopeReader?scopeReaderStyle:'')+((moneyFlow||sections.some(s=>s.annualContinuation))?readerFlowStyle:'')+'</style></head><body><main>'+
+  '<title>'+esc(title)+'</title><style>'+style+(scopeReader?scopeReaderStyle:'')+((q1Summary||moneyFlow||sections.some(s=>s.annualContinuation))?readerFlowStyle:'')+'</style></head><body><main>'+
   '<header><div class="eyebrow">'+(hasMbti?'사주 × MBTI':'사주')+' · 개인 보관용</div>'+
   '<h1>'+nameText+'님의 '+esc(title)+'</h1>'+
   '<p class="subtle">완성된 보고서를 읽고 인쇄할 수 있도록 저장한 문서입니다. 인터넷 연결이 필요하지 않습니다.'+
@@ -2267,5 +2468,5 @@ function save(report){
  anchor.click();
  setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
-root.REPORT_READER_EXPORT={build,save,annualRepeatFamilyProjection,careerDecadeProjection,careerWorkstyleProjection,answeredWorkCoreProjection,balancedRecapProjection,balancedRecapHtml,annualContinuationProjection,moneyQuestionFlowProjection,annualContinuationHtml,moneyQuestionFlowHtml,valueDisclosureText,verifiedScopeDisclosureHtml,annualRepeatNote,coreReaderProjection,annualDayReaderProjection,mbtiReaderProjections,readerParagraphHtml,verifiedTopicHeadingHtml,verifiedChapterSubtitle,verifiedConditionalRecapLabels,genericLearningScopeProjection,genericLearningCoreProjection,genericLearningFollowthrough,genericLearningFinalReader,mbtiMoneyContextProjection,natalClashReaderProjection,relationshipExpressionFamilyProjection,nativeMbtiRoleFamilyProjection,nativeHourRoleFamilyProjection,unlinkedQuestionNoticeHtml};
+root.REPORT_READER_EXPORT={build,save,q1SummaryAllocationProjection,q1SummaryAllocationHtml,annualRepeatFamilyProjection,careerDecadeProjection,careerWorkstyleProjection,answeredWorkCoreProjection,balancedRecapProjection,balancedRecapHtml,annualContinuationProjection,moneyQuestionFlowProjection,annualContinuationHtml,moneyQuestionFlowHtml,valueDisclosureText,verifiedScopeDisclosureHtml,annualRepeatNote,coreReaderProjection,annualDayReaderProjection,mbtiReaderProjections,readerParagraphHtml,verifiedTopicHeadingHtml,verifiedChapterSubtitle,verifiedConditionalRecapLabels,genericLearningScopeProjection,genericLearningCoreProjection,genericLearningFollowthrough,genericLearningFinalReader,mbtiMoneyContextProjection,natalClashReaderProjection,relationshipExpressionFamilyProjection,nativeMbtiRoleFamilyProjection,nativeHourRoleFamilyProjection,unlinkedQuestionNoticeHtml};
 })(window);

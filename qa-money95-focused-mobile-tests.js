@@ -32,6 +32,10 @@ const css=[...read('index.html').matchAll(/<style>([\s\S]*?)<\/style>/g)].map(m=
     if(coreExample){const e=page.getByText(coreExample,{exact:false});A.equal(await e.count(),1);A(await e.isVisible());}
     const annual=page.locator(live?'#topic-year_2027-0':'#part-6-topic-1'),annualCareer=page.locator(live?'#topic-year_2027_career-0':'#part-7-topic-1');
     A.match(await annual.innerText(),/처음 접하는 자료의 뜻을 스스로 이해하는 일/);A.doesNotMatch(await annual.innerText(),/읽어 오던 안내문과 내용이 다른 새 공지/);A.match(await annualCareer.innerText(),/새로운 프로그램을 배운다고/);
+    const summary=page.locator('.report-q1-summary-allocation'),oldFinal=summary.locator('details.report-source-fold');
+    A.equal(await summary.count(),1);A.match(await summary.locator('h3').innerText(),/적금과 대출/);A.match(await summary.locator(':scope > p').first().innerText(),/어느 쪽이 유리한지는 아직 알 수 없습니다/);
+    A.equal(await summary.locator('a[href^="#"]').count(),4);A.equal(await oldFinal.getAttribute('open'),null);
+    await oldFinal.locator('summary').tap();A.match(await oldFinal.innerText(),/돈에 관한 두 선택의 판단 조건/);A.match(await oldFinal.innerText(),/실제 금리와 납입·상환 일정/);await oldFinal.locator('summary').tap();
     const nav=page.locator(live?'.report-contents':'nav[aria-label="실제 작성된 장 목록"]'),last=live?'#detail-year_2027_career':'#part-7',toc=live?'report-reader-contents':'report-saved-contents';
     for(const to of [last,live?'#report-final-summary':'#final']){
      const jump=nav.locator('a[href="'+to+'"]');A.equal(await jump.count(),1);await jump.tap();A.equal(await page.evaluate(()=>location.hash),to);
@@ -39,7 +43,7 @@ const css=[...read('index.html').matchAll(/<style>([\s\S]*?)<\/style>/g)].map(m=
     }
     const m=await careerDate.evaluate(e=>{const b=e.getBoundingClientRect(),s=getComputedStyle(e);return {font:parseFloat(s.fontSize),line:parseFloat(s.lineHeight),width:b.width,left:b.left,right:b.right,inner:innerWidth,scroll:document.documentElement.scrollWidth}});
     A(m.font>=14&&m.width>200&&m.left>=-1&&m.right<=m.inner+1&&m.scroll<=m.inner+1,JSON.stringify(m));measures.push({width,mode:live?'live':'saved',...m});
-    if(!live){await page.emulateMedia({media:'print'});A(await careerDate.isVisible());for(const e of await page.locator('.report-return-nav').all())A.equal(await e.isVisible(),false);await page.emulateMedia({media:'screen'});}
+    if(!live){await page.emulateMedia({media:'print'});A(await careerDate.isVisible());A(await oldFinal.locator('.report-source-original').isVisible());for(const e of await page.locator('.report-return-nav').all())A.equal(await e.isVisible(),false);await page.emulateMedia({media:'screen'});}
    }
   }finally{await bc.close();}
  }}finally{await browser.close();}
