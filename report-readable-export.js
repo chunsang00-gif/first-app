@@ -1308,6 +1308,13 @@ function nativeMbtiRoleFamilyProjection(section,report,gate){
     c.actualTopicCount!==report.sections.reduce((n,s)=>n+s.bodyTopics.length,0)||v?.independentPaidValueApproved!==false||v.topicCount!==c.actualTopicCount)return null;
   const role=root.REPORT_NATIVE_MBTI_HEADER_VIEW.chartRole(chart.day[0],chart.month[0]);
   if(type!=='ISFP'&&!(type==='ESFP'&&role==='편관'))return null;
+  // Editor reviewed the role scenes in these actually delivered question
+  // contexts, not every archived report with the same month stem. Preserve
+  // the prior view for other/unlinked contexts; this is a reader scope
+  // condition, not a claim of semantic answer quality or purchase authority.
+  const links=root.REPORT_BUYER_QUESTION_LINKS,domain=links?.chosenDomain?.(report.meta.readerDecision),linked=links?.locateDelivered?.(report);
+  const expected=type==='ISFP'?['money','spending']:['career','growth'];
+  if(domain!==expected[0]||linked?.related?.chapterId!==expected[0]||linked?.related?.topicId!==expected[1])return null;
   const row=nativeMbtiRoleFamilyCopy[role];if(!row)return null;
   return {index:0,...row,text:row.text.replace('입력하신 ISFP에서 S와 F','입력하신 '+type+'에서 S와 F')};
  }catch{return null;}

@@ -54,11 +54,17 @@ function runtime(coherent=true){
   if(d){assert.equal(d.title,'함께 쓰는 돈이라면 누구와 상의할까');assert.equal(d.keyJudgment,'내 돈을 비교하는 기준과 함께 내기로 한 비용은 별개의 문제입니다.');}
   if(work)assert.equal(work.title,'새 기술을 배우려는데 뜻밖의 일이 생긴다면');
   if(stress){assert.equal(stress.title,oldTitle);assert.equal(stress.keyJudgment,oldJudgment);}
-  const header='<h3 class="report-chapter-subtitle">'+(context?.title||s.title)+'</h3>',subtitle=reader.verifiedChapterSubtitle(s,r,out.gate);
+  // The raw canonical native header remains checked below. Exactly the
+  // three independently reviewed money-scope source families now get a
+  // different visible reader heading; contextual views retain precedence.
+  const family=reader.nativeMbtiRoleFamilyProjection(s,r,out.gate),familyTitle={money00:'처음 보는 안내를 이해할 때',money64:'함께하기로 했다면 무엇을 준비할까',money90:'뜻밖의 부탁을 받았을 때'}[name];
+  assert.equal(Boolean(family),!!familyTitle);if(family){assert.equal(family.index,0);assert.equal(family.subtitle,familyTitle);assert(!context);}
+  const header='<h3 class="report-chapter-subtitle">'+(context?.title||familyTitle||s.title)+'</h3>',subtitle=reader.verifiedChapterSubtitle(s,r,out.gate);
   assert.equal(subtitle,expected?header:'');for(const x of [out.live,out.html]){
    assert.equal(x.includes(header),expected);assert(x.includes('<h2>사주와 MBTI</h2>'));
    assert.equal(x.split(notice).length-1,name==='pressure'?0:1);
    for(const b of now)assert(x.includes(reader.readerParagraphHtml(b.text,b.label,true)),name+' projection not actually rendered');
+   if(family){assert(x.includes(family.keyJudgment));assert(x.includes(reader.readerParagraphHtml(family.text,family.label,true)));assert(!x.includes(s.body[0]));assert(!x.includes('<h3 class="report-chapter-subtitle">'+s.title+'</h3>'));}
    if(context){
     assert(x.includes(context.keyJudgment));assert(x.includes(reader.readerParagraphHtml(context.projection.text,context.projection.label,true)));
     assert(!x.includes(s.body[0]));
