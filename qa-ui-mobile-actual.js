@@ -500,6 +500,21 @@ async function probe(){
        }
        assert.equal((await page.locator('#detail-mbti_contradiction').textContent()).split(notice).length-1,1);
       }
+      // Current exact annual repeat copy is reader-only. Raw Q1 source
+      // assertion remains independent; no new chapter or event prediction.
+      for(const [id,expected] of Object.entries(EXPECT.visibleAnnualRepeatFamily[profileKey]||{})){
+       const raw=expectedReport.sections.find(s=>s.id===id);assert(raw);
+       assert.equal(raw.title,expected.rawTitle);assert.equal(raw.keyJudgment,expected.rawJudgment);assert.equal(raw.bodyLabels[0],expected.rawLabel);assert.equal(raw.body[0],expected.rawBody);
+       const detail=page.locator('#detail-'+id),subtitle=detail.locator('.report-chapter-subtitle'),selector='#topic-'+id+'-0 p',p=detail.locator(selector),heading=expected.label,lines=expected.paragraphs;
+       assert.equal(await subtitle.count(),1);assert.equal(await subtitle.textContent(),expected.subtitle);
+       assert.equal(await detail.locator(':scope > p').textContent(),expected.keyJudgment);
+       assert.equal(await p.count(),1);assert.equal(await p.locator('strong').textContent(),heading);
+       assert.equal(await p.textContent(),heading+lines.join(''));assert.equal(await p.locator('br').count(),lines.length*2);
+       stage='annual-repeat-family-subtitle-'+id;await revealDetail(subtitle);assert.equal(await subtitle.innerText(),expected.subtitle);await layout(width+' annual repeat subtitle');
+       stage='annual-repeat-family-body-'+id;await revealDetail(p);
+       await page.waitForFunction(({selector,heading,lines})=>{const e=document.querySelector(selector);if(!e)return false;const b=e.getBoundingClientRect();return b.width>0&&b.height>0&&b.top<innerHeight&&b.bottom>0&&[heading,...lines].every(t=>e.innerText.includes(t));},{selector,heading,lines});
+       assert.equal((await p.innerText()).replace(/\s+/g,' '),[heading,...lines].join(' '));await layout(width+' annual repeat body');
+      }
       const excerpts=EXPECT.excerpts[profileKey];assert(Array.isArray(excerpts));
       assert(excerpts.length||[report,pressureReport,sfReport].includes(expectedReport));
       for(const [sectionId,expected] of excerpts){
