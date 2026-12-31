@@ -271,5 +271,5 @@
 
 ### 2027-01-01 01:08 — 표시 문구 변경 시 발행 전 최소 실제 검증
 - 실제 고객용 문구/표시 로직(`report-readable-export.js`, `report-renderer.js`, 각 reader copy/view/summary)을 바꾸면, 독립 편집자가 확정한 표시 전후 문장과 원본 보고서/근거 불변을 별도로 고정한다. 기존 테스트의 원본 문장 기대값과 실제 표시 문장 기대값을 혼용하지 않는다. 다른 고객 범위와 보존 원고는 그대로 비교한다.
-- 개발 브랜치 발행 전 변경 후보 SHA에서 최소 `qa-native-recap-fixed-mobile-tests.js` 및 실제 `qa-ui-mobile-browser-tests.js` (현재 실제 앱 Chromium smoke 명령은 파일/워크플로에서 확인)를 실행하고, 변경된 표준 원고/관련 검수 테스트도 실행한다. 실제 Chromium 경로/320·390px 결과와 최초 불합격 원인을 PROGRESS에 남긴다. 브라우저가 없으면 실제 환경을 준비하거나 차단으로 명시하며 성공으로 적지 않는다.
+- 개발 브랜치 발행 전 변경 후보 SHA에서 최소 `qa-native-recap-fixed-mobile-tests.js` 및 실제 `qa-ui-mobile-actual.js` (현재 실제 앱 Chromium smoke 명령은 파일/워크플로에서 확인)를 실행하고, 변경된 표준 원고/관련 검수 테스트도 실행한다. 실제 Chromium 경로/320·390px 결과와 최초 불합격 원인을 PROGRESS에 남긴다. 브라우저가 없으면 실제 환경을 준비하거나 차단으로 명시하며 성공으로 적지 않는다.
 - 위 최소 검증은 CI 대체가 아니다. 기존 전수 검사 및 동일 SHA의 CI 두 집계 성공을 유지한다. 실제 CI 진행 중 새 ref/중복 실행은 피한다. 단지 승인된 문구 개선으로 오래된 literal assertion이 실패하는 경우에는 정확한 실제 표시만 갱신하고 원본/근거/다른 고객의 기준은 축소하지 않는다. 
