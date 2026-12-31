@@ -722,6 +722,34 @@ function annualRepeatNote(report,sectionId,topic){
  return (chapters.length?chapters.join('·')+' 풀이에서 다룬':'앞의 풀이에서 다룬')+
   ' 두 전통 분류를 2027년 위치에 다시 적용한 내용입니다. 새로운 분류가 두 개 늘어난 것은 아닙니다.';
 }
+// These projections are reader-only. The full validated source remains stored.
+function verifiedReaderFlowGate(report,gate){
+ return gate?.pass===true&&gate.structuralPass===true&&gate.scopeVerification==='verified-delivery-contract'&&
+  gate.customerSaleApproved===false&&report?.meta?.deliveryContract?.kind==='verified-adaptive-delivery-v1'&&report.meta.deliveryContract.saleApproved===false;
+}
+function annualContinuationProjection(section,report,gate){
+ return verifiedReaderFlowGate(report,gate)?root.REPORT_NATIVE_ANNUAL_CONTINUATION_VIEW?.project(section,report)||null:null;
+}
+function moneyQuestionFlowProjection(report,gate){
+ return verifiedReaderFlowGate(report,gate)?root.REPORT_NATIVE_MONEY_QUESTION_FLOW_VIEW?.project(report)||null:null;
+}
+function annualContinuationHtml(view,offline=false,repeat=''){
+ if(!view)return '';
+ const href=offline?'#part-'+(view.priorSectionIndex+1)+'-topic-'+(view.priorTopicIndex+1):'#topic-'+view.priorChapterId+'-'+view.priorTopicIndex;
+ return '<div class="report-annual-continuation">'+(repeat?'<small class="annual-repeat-note">'+esc(repeat)+'</small>':'')+
+  readerParagraphHtml(view.text,view.label,true)+'<p>'+esc(view.periodText)+'</p><p class="report-flow-link"><a href="'+esc(href)+'">'+esc(view.linkText)+'</a></p>'+
+  '<details class="report-source-fold"><summary>2027년 기존 풀이와 계산 근거 보기</summary><div class="report-source-original">'+
+  readerParagraphHtml(view.originalText,view.originalLabel,true)+'<p class="report-source-evidence">'+esc(view.readerEvidence)+'</p></div></details></div>';
+}
+function moneyQuestionFlowHtml(view,offline=false){
+ if(!view)return '';
+ const t=view.spending,href=offline?'#part-'+(t.chapterIndex+1)+'-topic-'+(t.topicIndex+1):'#topic-'+t.sectionId+'-'+t.topicIndex;
+ return '<div class="report-money-question-flow">'+view.finalBody.map(t=>'<p>'+esc(t)+'</p>').join('')+
+  '<p>'+esc(view.comparisonNote)+'</p><p class="report-flow-link"><a href="'+esc(href)+'">'+esc(t.label)+'</a></p>'+
+  '<details class="report-source-fold"><summary>총평 전체 풀이 보기</summary><div class="report-source-original">'+
+  view.originalFinalBody.map(t=>'<p>'+esc(t)+'</p>').join('')+'</div></details></div>';
+}
+const readerFlowStyle='.report-source-fold{margin:12px 0;overflow-wrap:anywhere}.report-source-fold summary{font-size:15px;font-weight:650;line-height:1.6;cursor:pointer;min-height:44px;padding:10px 0}.report-source-fold summary:focus-visible,.report-flow-link a:focus-visible{outline:2px solid currentColor;outline-offset:3px}.report-flow-link a{display:inline-block;min-height:44px;padding:9px 0;text-decoration:underline;font-size:15px;line-height:1.6;overflow-wrap:anywhere}.report-source-original p,.report-annual-continuation p,.report-money-question-flow p{font-size:15px;line-height:1.6;overflow-wrap:anywhere}.report-source-evidence{font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}@media print{details.report-source-fold::details-content{content-visibility:visible!important;display:block!important;height:auto!important;block-size:auto!important;overflow:visible!important}.report-source-fold{break-inside:auto}.report-source-fold summary{min-height:0}}';
 const style=[
  ':root{color-scheme:light;font-family:system-ui,-apple-system,"Malgun Gothic",sans-serif;color:#1b2735;background:#edf2f7}',
  '*{box-sizing:border-box}body{margin:0}main{max-width:860px;margin:20px auto;background:white;padding:48px 52px;box-shadow:0 12px 40px #23364a14}',
@@ -750,13 +778,14 @@ function build(report){
  if(!raw.length)throw Error('READABLE_EXPORT_NO_COMPLETED_CHAPTERS');
  const headingGate=report?.meta?.deliveryContract&&root.REPORT_VALIDATOR?.validate?
   root.REPORT_VALIDATOR.validate(report):null;
+ const moneyFlow=moneyQuestionFlowProjection(report,headingGate);
  const sections=raw.map((s,i)=>{
   if(!s||typeof s.id!=='string'||!Object.hasOwn(named,s.id)||
      !Array.isArray(s.body)||!s.body.length||
      s.body.some(t=>typeof t!=='string'||!t.trim()))
    throw Error('READABLE_EXPORT_INVALID_COMPLETED_CHAPTER:'+(i+1));
   const projected=coreReaderProjection(s,report);
-  return {...projected,position:i+1,readerProjected:projected!==s,chapterSubtitle:verifiedChapterSubtitle(s,report,headingGate),mbtiMoneyContext:mbtiMoneyContextProjection(s,report,headingGate),annualProjection:annualDayReaderProjection(s,report),mbtiProjections:mbtiReaderProjections(s,report)};
+  return {...projected,position:i+1,readerProjected:projected!==s,chapterSubtitle:verifiedChapterSubtitle(s,report,headingGate),mbtiMoneyContext:mbtiMoneyContextProjection(s,report,headingGate),annualProjection:annualDayReaderProjection(s,report),annualContinuation:annualContinuationProjection(s,report,headingGate),mbtiProjections:mbtiReaderProjections(s,report)};
  });
  if(new Set(sections.map(s=>s.id)).size!==sections.length)
   throw Error('READABLE_EXPORT_DUPLICATE_CHAPTER');
@@ -830,9 +859,10 @@ function build(report){
    const projection=s.annualProjection?.index===i?s.annualProjection:s.mbtiMoneyContext?.projection?.index===i?s.mbtiMoneyContext.projection:s.mbtiProjections.find(p=>p.index===i);
    return '<section class="topic'+(recap?' free-month-recap':'')+'" id="part-'+s.position+'-topic-'+(i+1)+'">'+
     (recap?'<div class="recap-notice">기존 무료 설계의 출생월 설명 · 별도 유료 가치로 보지 않음</div>':'')+
-    (repeat?'<small class="annual-repeat-note">'+esc(repeat)+'</small>':'')+
-    (s.readerProjected||projection?'':verifiedTopicHeadingHtml(s,i,report,headingGate))+
-    readerParagraphHtml(projection?projection.text:text,projection?projection.label:s.bodyLabels?.[i],s.readerProjected||!!projection)+'</section>';
+    (s.annualContinuation?.index===i?annualContinuationHtml(s.annualContinuation,true,repeat):
+      (repeat?'<small class="annual-repeat-note">'+esc(repeat)+'</small>':'')+
+      (s.readerProjected||projection?'':verifiedTopicHeadingHtml(s,i,report,headingGate))+
+      readerParagraphHtml(projection?projection.text:text,projection?projection.label:s.bodyLabels?.[i],s.readerProjected||!!projection))+'</section>';
   }).join('');
   return '<article id="part-'+s.position+'"><h2>'+esc(chapterLabel(s.id))+'</h2>'+
    (s.readerProjected?'<h3>'+esc(s.title)+'</h3>':s.chapterSubtitle)+
@@ -843,8 +873,7 @@ function build(report){
  const finalContent=final&&typeof final==='object'?(
   '<section class="final" id="final"><h2>총평</h2>'+
   (final.headline?'<p>'+esc(final.headline)+'</p>':'')+
-  array(final.body).filter(t=>typeof t==='string'&&t.trim())
-   .map(t=>'<p>'+esc(t)+'</p>').join('')+
+  (moneyFlow?moneyQuestionFlowHtml(moneyFlow,true):array(final.body).filter(t=>typeof t==='string'&&t.trim()).map(t=>'<p>'+esc(t)+'</p>').join(''))+
   (recapLabels?'<p class="conditional-recap-note">'+esc(recapLabels.note)+'</p>':'')+
   (array(final.strengths).length?'<p><strong>'+esc(recapLabels?.strengths||'강점')+'</strong></p><ul>'+
    array(final.strengths).map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>':'')+
@@ -858,13 +887,13 @@ function build(report){
  return '<!doctype html><html lang="ko"><head><meta charset="utf-8">'+
   '<meta name="viewport" content="width=device-width,initial-scale=1">'+
   '<meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; base-uri &#39;none&#39;; form-action &#39;none&#39;">'+
-  '<title>'+esc(title)+'</title><style>'+style+(scopeReader?scopeReaderStyle:'')+'</style></head><body><main>'+
+  '<title>'+esc(title)+'</title><style>'+style+(scopeReader?scopeReaderStyle:'')+((moneyFlow||sections.some(s=>s.annualContinuation))?readerFlowStyle:'')+'</style></head><body><main>'+
   '<header><div class="eyebrow">'+(hasMbti?'사주 × MBTI':'사주')+' · 개인 보관용</div>'+
   '<h1>'+nameText+'님의 '+esc(title)+'</h1>'+
   '<p class="subtle">완성된 보고서를 읽고 인쇄할 수 있도록 저장한 문서입니다. 인터넷 연결이 필요하지 않습니다.'+
   (mbti==='모름'?'':' · 직접 입력한 MBTI: '+esc(mbti))+'</p>'+
   (cover.headline?'<h2>'+esc(cover.headline)+'</h2>':'')+
-  (cover.description?'<p>'+esc(cover.description)+'</p>':'')+
+  (cover.description?'<p>'+esc(moneyFlow?.coverDescription||cover.description)+'</p>':'')+
   '<div class="scope">실제로 작성된 내용: '+summary+'</div>'+
   (scopeReader||((actualTopics===null?'':'<p class="subtle">위 숫자는 전체 풀이 항목 수입니다. 무료 풀이와 일부 내용이 겹치므로 모두 새로운 유료 해석이라는 뜻은 아닙니다.</p>')+
   (disclosure?'<p class="subtle report-value-disclosure">'+esc(disclosure)+'</p>':'')))+
@@ -889,5 +918,5 @@ function save(report){
  anchor.click();
  setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
-root.REPORT_READER_EXPORT={build,save,valueDisclosureText,verifiedScopeDisclosureHtml,annualRepeatNote,coreReaderProjection,annualDayReaderProjection,mbtiReaderProjections,readerParagraphHtml,verifiedTopicHeadingHtml,verifiedChapterSubtitle,verifiedConditionalRecapLabels,mbtiMoneyContextProjection};
+root.REPORT_READER_EXPORT={build,save,annualContinuationProjection,moneyQuestionFlowProjection,annualContinuationHtml,moneyQuestionFlowHtml,valueDisclosureText,verifiedScopeDisclosureHtml,annualRepeatNote,coreReaderProjection,annualDayReaderProjection,mbtiReaderProjections,readerParagraphHtml,verifiedTopicHeadingHtml,verifiedChapterSubtitle,verifiedConditionalRecapLabels,mbtiMoneyContextProjection};
 })(window);

@@ -78,21 +78,43 @@ const reviewedCopy={
     "입력하신 유형만으로 실제로 얼마나 친절한지, 공감을 얼마나 잘하는지, 논리적으로 얼마나 잘 판단하는지는 알 수 없습니다."
   ]
 };
+const NOTICE='아래는 입력하신 MBTI 유형의 선호에 관한 설명입니다. 실제 성격이나 능력을 측정한 결과는 아닙니다.';
+const coherentCopy={
+ S:['확인한 사실부터 보기','새 정보를 받아들일 때 구체적인 사실과 직접 경험부터 살피는 방식을 선호한다는 뜻입니다. 자료에 적힌 내용과 아직 확인하지 못한 부분을 나눠 두면 무엇을 더 알아야 하는지 분명해집니다. 실제 기억력이나 정보 판단의 정확성을 평가한 것은 아닙니다.'],
+ N:['정보 사이의 연결 살피기','새 정보를 받아들일 때 서로 어떻게 연결되고 어떤 가능성이 있는지를 먼저 떠올리는 방식을 선호한다는 뜻입니다. 여러 가능성을 생각하더라도 확인된 정보와 아직 가정인 부분을 나눠 볼 수 있습니다. 실제 창의력이나 판단의 정확성을 측정한 것은 아닙니다.'],
+ T:['같은 기준으로 선택하기','선택할 때 앞뒤가 맞는지, 같은 기준으로 비교할 수 있는지를 먼저 살피는 방식을 선호한다는 뜻입니다. 상황이 다르면 어느 경우에 예외를 둘 수 있는지도 따져볼 수 있습니다. 실제 지능이나 공감 능력, 판단의 우열을 평가한 것은 아닙니다.'],
+ F:['중요한 가치와 다른 사람의 입장','선택할 때 자신이 중요하게 여기는 가치와 다른 사람에게 미칠 영향을 먼저 살피는 방식을 선호한다는 뜻입니다. 선택의 영향을 받는 사람이 있다면 그 입장을 함께 고려하는 기준입니다. 실제 친절함이나 공감 능력, 논리적 판단 능력을 평가한 것은 아닙니다.'],
+ I:['혼자 생각을 정리할 시간','다른 사람과 이야기하기 전에 혼자 생각을 정리하는 편이 편안하다는 뜻입니다. 의견을 말하기 전에 궁금한 점을 적어 두는 것도 한 방법이겠지요. 말수가 적거나 사람을 사귀기 어렵다는 뜻은 아닙니다.'],
+ E:['이야기를 나누며 생각 정리하기','다른 사람과 대화하거나 같이 활동하면서 생각을 정리하는 편을 선호한다는 뜻입니다. 대화 중 새 질문이나 관점을 발견할 수도 있습니다. 실제 말수나 사회성을 평가한 것은 아닙니다.'],
+ J:['일정을 미리 정해 두기','결정할 일을 먼저 정하고 계획에 맞춰 진행하는 쪽을 선호한다는 뜻입니다. 마감이 있는 일과 미리 정하기 어려운 일을 구별해 두면 상황이 달라져도 계획을 조정할 수 있습니다. 실제 성실함이나 마감 준수 여부를 평가한 것은 아닙니다.'],
+ P:['새 상황에 맞춰 바꿀 여유','새로운 정보가 들어올 때 계획을 바꿀 여지를 남겨 두는 쪽을 선호한다는 뜻입니다. 바꿀 수 있는 일정과 기다리면 선택할 기회가 사라지는 일을 나눠 생각할 수 있습니다. 일을 미루거나 마감을 어기는 사람이라는 뜻은 아닙니다.']
+};
 let positive=0,negative=0;
 const projected=(s,r)=>Array.from(reader.mbtiReaderProjections(s,r));
 function verify(r,{proofs,fullRuntime}={}){
  const s=r.sections.find(s=>s.id==='mbti_contradiction'),rt=fullRuntime||{reader,view};
  const raw=JSON.stringify(r),p=Array.from(rt.reader.mbtiReaderProjections(s,r));
+ // All 16 canonical standalone legacy fixtures intentionally retain their
+ // original type-specific wording. Only the verified full native header
+ // selects the independently reviewed coherent dimension presentation.
+ const native=require('./report-native-mbti-header-view').verified(s,r);
+ assert.equal(native,Boolean(fullRuntime));
  assert.equal(p.length,4,r.meta.mbti);
  for(const [key,position] of [['information',1],['judgment',2],['energy',0],['planning',3]]){
   const index=s.bodyTopics.indexOf(key),x=p.find(row=>row.index===index);
   assert(index>=0);assert(x);assert.notEqual(x.text,s.body[index]);
   assert.equal(typeof x.label,'string');assert(x.label.length>0);
   const code=r.meta.mbti[position];
-  assert(x.text.includes(r.meta.mbti));assert(x.text.includes(code));
-  assert.equal(x.text.split('\n\n').length,3);
-  assert.equal(x.text,reviewedCopy[code].map(t=>t.replace('{type}',r.meta.mbti)).join('\n\n'));
-  for(const term of terms[code])assert(x.text.includes(term),code+' missing '+term);
+  if(native){
+   const [label,text]=coherentCopy[code];
+   assert.equal(x.label,label);assert.equal(x.text,(x===p[0]?NOTICE+'\n\n':'')+text);
+   assert.equal(x.text.includes(r.meta.mbti),false);
+  }else{
+   assert(x.text.includes(r.meta.mbti));assert(x.text.includes(code));
+   assert.equal(x.text.split('\n\n').length,3);
+   assert.equal(x.text,reviewedCopy[code].map(t=>t.replace('{type}',r.meta.mbti)).join('\n\n'));
+   for(const term of terms[code])assert(x.text.includes(term),code+' missing '+term);
+  }
   if(proofs){
    const proof=proofs[key];
    assert.equal(proof.selectedCode,code);
@@ -103,12 +125,15 @@ function verify(r,{proofs,fullRuntime}={}){
   }
   const display=rt.reader.readerParagraphHtml(x.text,x.label,true);
   for(const html of rt.view(r)){
+   assert.equal(html.split(NOTICE).length-1,native?1:0);
    assert(html.includes(display),r.meta.mbti+' projected paragraph missing');
    assert(!html.includes(s.body[index]),'old raw body visible');
    const context=require('./report-native-mbti-money-context-view').project(s,r);
    if(context){
     assert.equal(context.title,'함께 쓰는 돈이라면 누구와 상의할까');
-    assert.equal(context.projection.label,'돈을 비교하는 선호와 함께 정한 몫');
+    assert(native);
+    assert.equal(context.projection.label,'내가 비교할 돈과 함께 쓰기로 한 돈');
+    assert.equal(context.keyJudgment,'내 돈을 비교하는 기준과 함께 내기로 한 비용은 별개의 문제입니다.');
     assert(html.includes(context.keyJudgment));
    }else assert(html.includes(s.keyJudgment),'header changed');
    for(const i of s.bodyTopics.map((t,i)=>ids.includes(t)?-1:i).filter(i=>i>=0)){

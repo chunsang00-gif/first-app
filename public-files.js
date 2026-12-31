@@ -5,7 +5,7 @@ const files=new Set(['index.html','character-assets.css','result-dashboard.css',
  'report-renderer.js','report-api-contract.js','report-checkout-ui.js','live-report-ui.js',
  // Every LOCAL script referenced by the actual index.html must be allowed.
  // The explicit allowlist protects source and private QA files from GET.
- 'report-paid-reader-question-domain.js','report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-native-mbti-money-context-view.js','report-native-mbti-work-context-view.js','report-native-mbti-grouped-stress-view.js','report-readable-export.js',
+ 'report-paid-reader-question-domain.js','report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-native-mbti-money-context-view.js','report-native-mbti-work-context-view.js','report-native-mbti-grouped-stress-view.js','report-native-annual-continuation-view.js','report-native-money-question-flow-view.js','report-readable-export.js',
  'free-calculation-state.js','birth-day-options.js',
  'report-buyer-work-skill-scope.js',
  'report-buyer-decision-context.js','report-work-skill-decision-workbook.js',

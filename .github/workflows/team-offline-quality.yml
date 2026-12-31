@@ -151,6 +151,9 @@ jobs:
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-mbti-coherent-reader-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-work-stress-coherent-core-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-relationship-coherent-header-tests.js
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-annual-continuation-view-tests.js
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-money-question-flow-view-tests.js
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-reader-flow-integrated-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-presentation-proof-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-mbti-header-stress-server-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-annual-header-tests.js
@@ -160,6 +163,7 @@ jobs:
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-v6-editorial-preview-http-tests.js
           CHROME_BIN="$(PLAYWRIGHT_BROWSERS_PATH=0 node -p "require('playwright').chromium.executablePath()")"
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test PLAYWRIGHT_MODULE=playwright CHROME_PATH="$CHROME_BIN" node qa-native-recap-fixed-mobile-tests.js
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test PLAYWRIGHT_MODULE=playwright CHROME_PATH="$CHROME_BIN" node qa-reader-flow-mobile-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test PLAYWRIGHT_MODULE=playwright CHROME_PATH="$CHROME_BIN" node qa-money-decision-context-v1-browser-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test PLAYWRIGHT_MODULE=playwright CHROME_PATH="$CHROME_BIN" node qa-money-decision-app-browser-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test PLAYWRIGHT_MODULE=playwright CHROME_PATH="$CHROME_BIN" node qa-v5-reader-mobile-tests.js
