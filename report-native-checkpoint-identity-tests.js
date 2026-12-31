@@ -82,6 +82,11 @@ const previousV14='c3b00acb0c6a7a93f1a37d3c6d99e19a09d826d1640661d29a1301de154d6
 const previousV14KST='c73babc8b3c142b0511081a2119b62d4b500ec6a1931936f3927b1fb739b5d85';
 assert.throws(()=>identity.resumeBatches({loadCheckpoint:()=>({identity:previousV14,batches:[]})},'previous-v14',input,env),/contract changed/);
 assert.throws(()=>identity.resumeBatches({loadCheckpoint:()=>({identity:previousV14KST,batches:[]})},'previous-v14-kst',{...input,birthCountry:'KR',birthplace:'서울'},env),/contract changed/);
+// Exact v15 signatures from 510caa before fail-closed native header diagnostic correction.
+const previousV15='28e7147c8fc2ff7a1276697a2fa4184d3fa4b71da025aa37d21ed06fa1a150c7';
+const previousV15KST='96812f35d1260c7b60c5581b29635d8ceb9384ea75c16001474e9d5b786d886e';
+assert.throws(()=>identity.resumeBatches({loadCheckpoint:()=>({identity:previousV15,batches:[]})},'previous-v15',input,env),/contract changed/);
+assert.throws(()=>identity.resumeBatches({loadCheckpoint:()=>({identity:previousV15KST,batches:[]})},'previous-v15-kst',{...input,birthCountry:'KR',birthplace:'서울'},env),/contract changed/);
 const batches=[{ids:['money','career'],sections:[]}];
 const resumed=identity.resumeBatches({loadCheckpoint:()=>({identity:actual,batches})},'current',input,env);
 assert.deepEqual(resumed,batches);assert.notEqual(resumed,batches);

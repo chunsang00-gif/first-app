@@ -154,6 +154,9 @@ jobs:
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-annual-continuation-view-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-money-question-flow-view-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-reader-flow-integrated-tests.js
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-balanced-recap-view-tests.js
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-balanced-recap-integrated-tests.js
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node qa-ui-mobile-static-content-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-presentation-proof-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-mbti-header-stress-server-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-annual-header-tests.js

@@ -153,10 +153,17 @@ async function whole(){
    assert.deepEqual(beforeQa.warnings,['cross-chapter motif review (responsibility-and-rules): saju_core / career / stress / year_2027_career']);
    assert.deepEqual(after.result.qa.warnings,[]);
    beforeQa.warnings=[];assert.deepEqual(beforeQa,after.result.qa);
+  }else if(name==='work62'){
+   // The reviewed current career/year prose removes this exact historical
+   // logic-and-proof repetition; all other QA fields remain identical.
+   const beforeQa=clone(before.result.qa);
+   assert.deepEqual(beforeQa.warnings,['cross-chapter motif review (logic-and-proof): money / career / year_2027 / year_2027_career']);
+   assert.deepEqual(after.result.qa.warnings,[]);
+   beforeQa.warnings=[];assert.deepEqual(beforeQa,after.result.qa);
   }else assert.deepEqual(before.result.qa,after.result.qa);
   assert.deepEqual(before.result.coverage,after.result.coverage);
   assert.deepEqual(before.result.report.meta.deliveryContract,after.result.report.meta.deliveryContract);full++;
  }
- assert.equal(full,8);assert.equal(totalChanged,7);console.log(JSON.stringify({status:'pass',whole:full,totalChanged,allOtherFieldsExact:true,qaExactExceptRemovedEntpAndStressAdvisories:true,coverageExact:true,checkpointsExactOutsideChangedRows:true,actualModelCalls:0,merchantCalls:0,saleApproved:false}));
+ assert.equal(full,8);assert.equal(totalChanged,7);console.log(JSON.stringify({status:'pass',whole:full,totalChanged,allOtherFieldsExact:true,qaExactExceptRemovedEntpStressWorkAdvisories:true,coverageExact:true,checkpointsExactOutsideChangedRows:true,actualModelCalls:0,merchantCalls:0,saleApproved:false}));
 }
 whole().catch(e=>{console.error(e.stack);process.exitCode=1});

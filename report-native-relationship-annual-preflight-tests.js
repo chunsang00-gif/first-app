@@ -72,6 +72,15 @@ for(const y of [1964,1973,1982,1986,1990,1994,1996,2000])for(const m of [2,5,8,1
 const exact94=prompt(require('./qa-authored-money94entp-full-rehearsal').INPUT,['relationship']);
 assert(expr.qualify(exact94));
 check(exact94,spec.expr,pair.qualify(exact94)?{paidNativeRelationshipPairReader:true}:{});
+// A combined native expression/pair header must report a preflight denial
+// rather than let source reconstruction throw out of the diagnostics API.
+const coherent={...exact94,paidNativeRelationshipPairReader:true,paidNativeRelationshipExpressionReader:true};
+const cp=W.compile(coherent),cs=W.schema(coherent,wire.schemaFor(coherent,schema)),proof=cp.task.chapters.relationship.topics.expression.sourceOwnedNativeRelationshipExpressionReader;
+assert(proof);assert.deepEqual(P.inspect(coherent,cp,cs),[]);
+for(const mutate of [v=>v.source[proof.sourceRefs[0]].stem='변조',v=>delete v.source[proof.sourceRefs[1]]]){
+ const bad=structuredClone(cp);mutate(bad);
+ assert(P.inspect(coherent,bad,cs).includes('native-relationship-header-unverified'));negatives++;
+}
 const cases={money:[['1982-10-17','08:20'],['1990-01-07','02:20'],['1990-10-07','02:20'],['1998-01-07','02:20']],career:[['1982-02-05','20:20'],['1982-04-25','20:20'],['1982-08-05','20:20'],['1982-10-25','20:20'],['1982-02-07','20:20']]};
 for(const kst of [false,true])for(const domain of ['money','career'])for(const [birthDate,birthTime] of cases[domain]){
  const q=prompt({calendar:'solar',birthDate,birthTime,gender:'male',mbti:'ISFP',...(kst?{birthCountry:'KR',birthplace:'서울'}:{})},[spec[domain].id]);

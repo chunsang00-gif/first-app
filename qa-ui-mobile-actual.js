@@ -15,6 +15,7 @@ if(Object.keys(process.env).some(k=>/^(?:OPENAI_|REPORT_|TOSS_|PREMIUM_|RENDER(?
  throw Error('UI_MOBILE_OFFLINE_ENV_REQUIRED');
 const {handler}=require('./server');
 const {classify,disabledCheckout}=require('./qa-ui-mobile-route-policy');
+const EXPECT=require('./qa-ui-mobile-content-expectations');
 async function probe(){
  // Same manually authored normal pipeline output as the full regression,
  // entirely local mock Responses transport; the browser never generates it.
@@ -218,6 +219,7 @@ async function probe(){
      assert(!candidateDisclosure.includes('추가 풀이 후보'));
 
      const assertReport=async(expectedReport,topicCount)=>{
+      const profileKey=new Map([[report,'money'],[pressureReport,'pressure'],[thirdReport,'money64'],[fourthReport,'money90'],[fifthReport,'money00'],[sixthReport,'stress86'],[seventhReport,'work62'],[eighthReport,'money94entp'],[sfReport,'moneysf']]).get(expectedReport);assert(profileKey);
       stage='report-structure';
       await page.locator('#reportBody .report-contents').waitFor();
       const ids=await page.locator('#reportBody [data-report-id]').evaluateAll(nodes=>nodes.map(n=>n.dataset.reportId));
@@ -271,7 +273,7 @@ async function probe(){
        await paragraph.scrollIntoViewIfNeeded();
        await paragraph.waitFor({state:'visible'});
       };
-      stage='annual-detail-content';
+      stage='annual-impact-content-'+profileKey;
       // The reviewed reader projection deliberately replaces the annual
       // impact wording for these three exact rehearsals only. Assert the
       // independent reviewed copy at its exact topic, not a dynamic expected
@@ -383,10 +385,7 @@ async function probe(){
       {
        const mbti=expectedReport.sections.find(s=>s.id==='mbti_contradiction');
        if(mbti){
-        const expectedTitle=new Map([[report,'참여하기 전에 맡을 일을 나눌 때'],[thirdReport,'참여를 정하기 전에 준비할 분량'],
-         [fourthReport,'행사 도중 뜻밖의 부탁을 받는다면'],[fifthReport,'처음 맡은 준비와 새로운 도구'],
-         [seventhReport,'행사 도중 뜻밖의 부탁을 받는다면'],[eighthReport,'참여하기 전에 맡을 일을 나눌 때'],
-         [sfReport,'참여하기 전에 맡을 일을 나눌 때']]).get(expectedReport);
+        const expectedTitle=EXPECT.mbtiHeaders[profileKey]??undefined;
         const expected=expectedTitle!==undefined;
         const moneyContext=require('./report-native-mbti-money-context-view').project(mbti,expectedReport),expectedContext=[report,eighthReport,sfReport].includes(expectedReport);
         const workContext=require('./report-native-mbti-work-context-view').project(mbti,expectedReport),stressContext=require('./report-native-mbti-grouped-stress-view').project(mbti,expectedReport);
@@ -437,7 +436,7 @@ async function probe(){
         }
        }
       }
-      const dimensionNotice='아래는 입력하신 MBTI 유형의 선호에 관한 설명입니다. 실제 성격이나 능력을 측정한 결과는 아닙니다.';
+      stage='mbti-notice-'+profileKey;const dimensionNotice=EXPECT.notice;
       assert.equal((await page.locator('#detail-mbti_contradiction').textContent()).split(dimensionNotice).length-1,expectedReport===pressureReport?0:1);
       // Exact source-owned MBTI projections: all four dimensions are
       // checked here on actual normal, re-opened reports. Other rows stay raw.
@@ -485,34 +484,14 @@ async function probe(){
         },{locator,heading,lines});
         assert.equal((await paragraph.innerText()).replace(/\s+/g,' '),[heading,...lines].join(' '));
         await layout(width+' projected MBTI detail');
-        stage='annual-detail-content';
+        stage='mbti-dimension-'+profileKey;
        }
        assert.equal((await page.locator('#detail-mbti_contradiction').textContent()).split(notice).length-1,1);
       }
-      const excerpts=expectedReport===sfReport?[]:expectedReport===eighthReport?[
-       ['relationship','숙소 이야기만 꺼내면 날짜를 함께 정하고 싶다는 말이 빠지고'],
-       ['relationship','그렇다고 비용을 나눈 사람들 중 누가 예약하거나 정리를 맡을지까지 저절로 정해지는 것은 아닙니다.']
-      ]:expectedReport===seventhReport?[
-       ['money','태어난 달은 용, 시간은 개로 표시되고 전통 관계표에서는 서로 마주 보는 배치입니다.'],
-       ['career','처음 보는 예제도 직접 풀어 보고, 왜 그렇게 풀었는지 설명한 뒤 가르쳐 준 사람에게 이해한 내용이 맞는지 확인받을 수 있다면 더 구체적으로 비교할 수 있습니다.']
-      ]:expectedReport===sixthReport?[
-       ['stress','예를 들어 가족과 저녁에 만나기로 했는데 지인이 같은 시간에 새 부탁을 했다고 해 볼까요.'],
-       ['stress','계속할 경우에는 안내를 준 사람에게 모르는 부분을 물어보고, 받은 답을 원래 설명과 비교해 무엇이 달라졌는지 살펴볼 수 있습니다.']
-      ]:expectedReport===fifthReport?[
-       ['relationship','말의 뜻을 이해하는 것과 함께 맡을 일을 나누는 일은 별개의 문제입니다.'],
-       ['year_2027_money','태어난 때의 금전 풀이에서는 정기적으로 드는 비용을 관리하는 데 주목합니다.']
-      ]:expectedReport===fourthReport?[
-       ['relationship','태어난 날의 아래 글자는 말을 나타냅니다. 태어난 달의 아래 글자는 쥐를 나타냅니다'],
-       ['year_2027_career','태어난 때의 직업 풀이에서는 예상하지 못한 요구가 들어올 때의 대응을 살핍니다.'],
-       ['year_2027_relationship','태어난 시간의 아래 글자에도 양이 있습니다']
-      ]:expectedReport===thirdReport?[
-       ['relationship','나누기로 한 시간만 정했다고 새로운 방식에 동의한 것은 아니며'],
-       ['year_2027','태어난 날의 아래 글자는 돼지, 태어난 해의 아래 글자는 토끼를 나타냅니다'],
-       ['year_2027','2027년의 양 글자와 태어난 달의 소 글자는 전통 관계표에서 서로 마주 보는 배치지만']
-      ]:[];
+      const excerpts=EXPECT.excerpts[profileKey];assert(Array.isArray(excerpts));
       assert(excerpts.length||[report,pressureReport,sfReport].includes(expectedReport));
       for(const [sectionId,expected] of excerpts){
-      stage='annual-detail-content';
+      stage='detail-excerpt-'+profileKey+'-'+sectionId;
       const selector='#detail-'+sectionId+' .copy-block p';
       const annual=page.locator(selector).filter({hasText:expected});
       assert.equal(await annual.count(),1);
@@ -529,10 +508,41 @@ async function probe(){
       await layout(width+' annual detail');
       }
 
-      stage='report-summary';
-      assert((await page.locator('#reportBody .final-card').innerText()).includes(expectedReport.finalJudgment.headline));
-      assert((await page.locator('#reportBody .final-strengths').innerText()).includes(expectedReport.finalJudgment.strengths[0]));
-      assert((await page.locator('#reportBody .final-watchouts').innerText()).includes(expectedReport.finalJudgment.watchouts[0]));
+      stage='report-summary-'+profileKey;
+      const finalCard=page.locator('#reportBody .final-card');
+      await finalCard.scrollIntoViewIfNeeded();
+      assert((await finalCard.innerText()).includes(expectedReport.finalJudgment.headline));
+      const balanced=require('./report-native-balanced-recap-view').project(expectedReport);
+      const eligible=['money94entp','work62','stress86'].includes(profileKey);
+      assert.equal(!!balanced,eligible);
+      if(eligible){
+       assert.deepEqual(balanced.originalStrengths,expectedReport.finalJudgment.strengths);
+       assert.deepEqual(balanced.originalWatchouts,expectedReport.finalJudgment.watchouts);
+       assert.equal(balanced.heading,'앞선 풀이에서 다시 볼 점');
+       const recap=finalCard.locator('.report-balanced-recap'),fold=recap.locator('.report-source-fold');
+       const link=recap.locator('.report-flow-link a'),href='#topic-'+balanced.chapterId+'-'+balanced.topicIndex;
+       assert.equal(await recap.count(),1);assert.equal(await link.count(),1);
+       assert.equal(await link.getAttribute('href'),href);assert.equal(await link.textContent(),balanced.linkText);
+       assert.equal(await page.locator(href).count(),1);
+       assert.equal(await recap.locator(':scope > p strong').textContent(),balanced.heading);
+       assert.equal(await fold.evaluate(e=>e.open),false);
+       assert.equal(await fold.locator('summary').textContent(),'기존 총평의 살려 볼 점·주의할 점');
+       assert.equal(await finalCard.locator('.final-strengths,.final-watchouts').count(),0);
+       const summary=fold.locator('summary');await summary.scrollIntoViewIfNeeded();await summary.click();
+       assert.equal(await fold.evaluate(e=>e.open),true);
+       const lists=fold.locator('ul');assert.equal(await lists.count(),2);
+       assert.deepEqual(await lists.nth(0).locator('li').allTextContents(),balanced.originalStrengths);
+       assert.deepEqual(await lists.nth(1).locator('li').allTextContents(),balanced.originalWatchouts);
+       const labels=await page.evaluate(report=>window.REPORT_READER_EXPORT.verifiedConditionalRecapLabels(report,window.REPORT_VALIDATOR.validate(report)),expectedReport);
+       assert(labels);assert.equal(await fold.locator('.conditional-recap-note').textContent(),labels.note);
+       assert.deepEqual(await fold.locator('p strong').allTextContents(),[labels.strengths,labels.watchouts]);
+       for(const original of [...balanced.originalStrengths,...balanced.originalWatchouts])assert((await fold.innerText()).includes(original));
+       await layout(width+' verified balanced recap');await summary.click();assert.equal(await fold.evaluate(e=>e.open),false);
+      }else{
+       assert.equal(await finalCard.locator('.report-balanced-recap').count(),0);
+       assert((await page.locator('#reportBody .final-strengths').innerText()).includes(expectedReport.finalJudgment.strengths[0]));
+       assert((await page.locator('#reportBody .final-watchouts').innerText()).includes(expectedReport.finalJudgment.watchouts[0]));
+      }
       stage='report-contract';
       const scope=await page.evaluate(()=>{
        const cached=JSON.parse(sessionStorage.getItem('reportCompleted'));
