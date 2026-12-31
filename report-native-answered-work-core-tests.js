@@ -5,11 +5,20 @@ const files=['report-paid-reader-question-domain.js','report-native-mbti-reader-
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function render(r,next){
  const win={addEventListener(){},CHARACTER_ASSETS:{badge:()=>'',hero:()=>'',detail:()=>''},LIVE_REPORT_UI:{input:()=>({mbti:'ENTJ',readerDecision:'다른 화면에서 입력한 고민',name:''})},REPORT_SHARE:{mount(){},mountFull(){}}},target={innerHTML:'',closest(){return null},querySelector(){return null},querySelectorAll(){return []}},ctx={window:win,document:{body:{classList:{add(){}}},getElementById(){return null}},console:{...console,warn(){}},requestAnimationFrame:f=>f()};
- for(const n of files){if(!next&&['report-native-answered-work-core-view.js','report-native-career-decade-view.js'].includes(n))continue;let code=fs.readFileSync(path.join(__dirname,n),'utf8');
+ for(const n of files){if(!next&&n==='report-native-answered-work-core-view.js')continue;let code=fs.readFileSync(path.join(__dirname,n),'utf8');
+  // Keep independent general date localization in both versions. Disable only the reviewed career projection under test.
+  if(!next&&n==='report-native-career-decade-view.js'){const marker='function project(section,report){';assert.equal(code.split(marker).length,2);code=code.replace(marker,marker+'return null;');}
   if(!next&&n==='report-native-annual-continuation-view.js'){const marker='function project(section,report){';assert.equal(code.split(marker).length,2);code=code.replace(marker,marker+'if(report?.meta?.chart?.year==="甲辰"&&report?.meta?.chart?.month==="己巳")return null;');}
   vm.runInNewContext(code,ctx);
  }
  const raw=JSON.stringify(r),gate=win.REPORT_RENDERER.render(r,target),html=win.REPORT_READER_EXPORT.build(r);assert.equal(JSON.stringify(r),raw);return {live:target.innerHTML,html,gate,reader:win.REPORT_READER_EXPORT,locate:win.REPORT_BUYER_QUESTION_LINKS.locateDelivered(r)};
+}
+function assertLocalDates(r,views,iso,localized){
+ const career=r.sections.find(s=>s.id==='career'),i=career.bodyTopics.indexOf('change');
+ assert(i>=0);assert(career.body[i].includes(iso));assert(career.evidence[i].includes(iso));
+ for(const v of views)for(const k of ['live','html']){
+  assert(v[k].includes(esc(localized)));assert(!v[k].includes(esc(iso)));
+ }
 }
 (async()=>{
  let actual=0,old=0,other=0,negative=0,ownerLinks=0;
@@ -40,9 +49,12 @@ function render(r,next){
   const hostile=structuredClone(r);Object.defineProperty(hostile.meta,'readerDecision',{enumerable:true,get(){throw Error('getter');}});assert.equal(V.project(hostile),null);negative++;
   actual++;
  }
- for(const r of oldReports){assert.equal(V.project(r),null);assert.equal(T.project(r.sections.find(s=>s.id==='career'),r),null);assert(!r.sections.some(s=>A.project(s,r)));const a=render(r,false),b=render(r,true);assert.equal(a.live,b.live);assert.equal(a.html,b.html);assert(!b.locate);old++;}
+ for(const r of oldReports){assert.equal(V.project(r),null);assert.equal(T.project(r.sections.find(s=>s.id==='career'),r),null);assert(!r.sections.some(s=>A.project(s,r)));const a=render(r,false),b=render(r,true);assert.equal(a.live,b.live);assert.equal(a.html,b.html);assert(!b.locate);const dates=[
+ ['2023-05-10 02:20부터 2033-05-10 02:20 직전까지','2023년 5월 10일 오전 2시 20분부터 2033년 5월 10일 오전 2시 20분 직전까지'],
+ ['2020-05-25 08:20부터 2030-05-25 08:20 직전까지','2020년 5월 25일 오전 8시 20분부터 2030년 5월 25일 오전 8시 20분 직전까지']
+ ];assertLocalDates(r,[a,b],...dates[old]);old++;}
  for(const n of ['money','money00','money64','money90','money94entp','pressure','stress86','work62']){
-  const x=await require('./qa-authored-'+n+'-full-rehearsal').rehearse(),r=x.result.report;assert.equal(x.actualModelCalls,0);assert.equal(V.project(r),null);const a=render(r,false),b=render(r,true);assert.equal(a.live,b.live);assert.equal(a.html,b.html);if(n==='work62')assert.equal(b.locate.related.topicId,'growth');other++;
+  const x=await require('./qa-authored-'+n+'-full-rehearsal').rehearse(),r=x.result.report;assert.equal(x.actualModelCalls,0);assert.equal(V.project(r),null);const a=render(r,false),b=render(r,true);assert.equal(a.live,b.live);assert.equal(a.html,b.html);if(n==='pressure')assertLocalDates(r,[a,b],'2025-03-15 14:20부터 2035-03-15 14:20 직전까지','2025년 3월 15일 오후 2시 20분부터 2035년 3월 15일 오후 2시 20분 직전까지');if(n==='work62')assert.equal(b.locate.related.topicId,'growth');other++;
  }
  assert.equal(ownerLinks,2);
  console.log(JSON.stringify({actual,old,other,negative,ownerLinks,rawImmutable:true,provider:0,merchant:0,saleApproved:false}));
