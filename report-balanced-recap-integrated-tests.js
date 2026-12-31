@@ -27,7 +27,16 @@ for(const name of ['money','money00','money64','money90','money94entp','work62',
   const fold=now.match(/<div class="report-balanced-recap">[\s\S]*?<\/details><\/div>/);A(fold,mode);A(fold[0].includes('앞선 풀이에서 다시 볼 점'));A(fold[0].includes('href="'+href+'"'));A(fold[0].includes(Q(v.linkText)));A.equal((now.match(new RegExp('id="'+href.slice(1)+'"','g'))||[]).length,1);
   A(fold[0].includes('<details class="report-source-fold"><summary>기존 총평의 살려 볼 점·주의할 점</summary>'));A(!/<details[^>]*\bopen\b/.test(fold[0]));const closed=fold[0].slice(0,fold[0].indexOf('<details'));
   A(!closed.includes(Q(r.finalJudgment.strengths[0])));A(!closed.includes(Q(r.finalJudgment.watchouts[0])));
-  for(const text of [...r.finalJudgment.strengths,...r.finalJudgment.watchouts]){A(fold[0].includes(Q(text)));A(old.includes(Q(text)));}
+  // The baseline removes only this balanced allocation, not earlier
+  // approved source-exact reader projections. Money94's visible watchout
+  // has been shortened; the new collapsed source fold must still be raw.
+  const originalPromise='함께 쓰는 물건을 다른 곳에서 구하더라도 반납 날짜나 담당자가 함께 바뀌는 건 아닙니다.';
+  const displayedPromise='책을 다른 곳에서 구했더라도 기존 반납 날짜까지 저절로 바뀌지는 않습니다.';
+  if(special){A.deepEqual(r.finalJudgment.watchouts,[originalPromise]);A(old.includes(Q(displayedPromise)));A(!old.includes(Q(originalPromise)));A(!closed.includes(Q(displayedPromise)));A(!fold[0].includes(Q(displayedPromise)));}
+  for(const text of [...r.finalJudgment.strengths,...r.finalJudgment.watchouts]){
+   A(fold[0].includes(Q(text)));
+   A(old.includes(Q(special&&text===originalPromise?displayedPromise:text)));
+  }
   A(fold[0].includes('실제 성격을 확인한 결과가 아니라'));A(!/natal\.|annual\.stem|[\u3400-\u9fff]/.test(fold[0]));
   const oldRecap=old.match(mode==='live'?/<p class="conditional-recap-note">[\s\S]*?<div class="final-watchouts">[\s\S]*?<\/div>/:/<p class="conditional-recap-note">[\s\S]*?<p><strong>주의할 점<\/strong><\/p><ul>[\s\S]*?<\/ul>/);
   A(oldRecap,mode);A.equal(now.replace(fold[0],'__RECAP__'),old.replace(oldRecap[0],'__RECAP__'),mode+' outside changed');
