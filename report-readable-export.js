@@ -609,6 +609,12 @@ const reverseGenericMbtiReviewed={
   "text": "입력하신 ISFP에서 S와 F는 구체적인 상황과 다른 사람에게 미칠 영향을 살피는 선호를 뜻합니다. 전통 사주에서는 이와 별개로 반복해서 드는 비용을 관리하는 문제를 봅니다.\n\n가령 함께 일하는 사람이 주말마다 열리는 모임을 준비하자고 했다면 맡게 될 일과 다른 사람의 일정을 먼저 확인해 볼 수 있습니다. 매번 드는 교통비나 참가비를 누가 부담할지도 정해 볼 수 있겠지요. 한 번 참여할 수 있다고 해서 이후 비용도 계속 감당할 수 있다는 뜻은 아닙니다.\n\n이는 서로 다른 풀이 기준입니다. 실제 성격이나 어떤 선택을 했는지는 확인한 것이 아닙니다."
  }
 };
+// A valid stem and valid branch alone do not constitute a legal pillar.
+function legalDeliveredNatalPillars(chart){
+ const stems='甲乙丙丁戊己庚辛壬癸',branches='子丑寅卯辰巳午未申酉戌亥';
+ const valid=p=>typeof p==='string'&&p.length===2&&stems.includes(p[0])&&branches.includes(p[1])&&stems.indexOf(p[0])%2===branches.indexOf(p[1])%2;
+ return !!chart&&['year','month','day'].every(k=>valid(chart[k]))&&(chart.hour==null||valid(chart.hour));
+}
 function reverseGenericMbtiReader(report,gate){
  const m=report?.meta,c=m?.deliveryContract,v=c?.valueDisclosure,s=report?.sections?.find(r=>r.id==='mbti_contradiction');
  if(m?.readerDecision!=='새로운 기술을 배울지 기존 일을 유지할지 고민입니다.'||m.mbti!=='ISFP'||c?.actualChapterCount!==6||c.actualTopicCount!==8||
@@ -694,7 +700,7 @@ function natalClashReaderProjection(section,report,gate){
   const index=topics.indexOf('conflict'),chart=report.meta.chart,branches='子丑寅卯辰巳午未申酉戌亥',stems='甲乙丙丁戊己庚辛壬癸';
   const animals=['쥐','소','호랑이','토끼','용','뱀','말','양','원숭이','닭','개','돼지'],positions={year:'태어난 해',month:'태어난 달',hour:'태어난 시간'};
   const valid=p=>typeof p==='string'&&p.length===2&&stems.includes(p[0])&&branches.includes(p[1]);
-  if(!valid(chart?.day)||!valid(chart?.year)||!valid(chart?.month)||(chart.hour!=null&&!valid(chart.hour)))return null;
+  if(!legalDeliveredNatalPillars(chart))return null;
   const db=branches.indexOf(chart.day[1]),day=animals[db],other=Object.entries(positions).filter(([k])=>valid(chart[k])&&(branches.indexOf(chart[k][1])-db+12)%12===6).map(([k,position])=>({position,branch:chart[k][1],animal:animals[branches.indexOf(chart[k][1])]}));
   const count=['','한','두','세'][other.length];if(!count)return null;
   const object=word=>(word.charCodeAt(word.length-1)-0xAC00)%28?'을':'를';
@@ -1305,7 +1311,7 @@ function genericLearningScopeProjection(report,gate){
   if(gate?.pass!==true||gate.structuralPass!==true||gate.scopeVerification!=='verified-delivery-contract')return null;
   const m=report?.meta,c=m?.deliveryContract,v=c?.valueDisclosure,secs=report?.sections;
   const reverse=m?.readerDecision==='새로운 기술을 배울지 기존 일을 유지할지 고민입니다.';
-  if(m?.targetYear!==2027||(!reverse&&m.readerDecision!=='기존 일을 유지할지 새로운 기술을 배울지 고민입니다.')||
+  if(m?.targetYear!==2027||!legalDeliveredNatalPillars(m.chart)||(!reverse&&m.readerDecision!=='기존 일을 유지할지 새로운 기술을 배울지 고민입니다.')||
    c?.kind!=='verified-adaptive-delivery-v1'||c.saleApproved!==false||v?.independentPaidValueApproved!==false||
    !Array.isArray(secs)||!Array.isArray(c.chapters)||!Array.isArray(c.plannedIds))return null;
   if(c.actualChapterCount!==secs.length||c.actualTopicCount!==secs.reduce((n,s)=>n+s.bodyTopics.length,0))return null;
