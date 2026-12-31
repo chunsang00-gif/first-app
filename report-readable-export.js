@@ -360,6 +360,148 @@ function genericLearningCoreProjection(section,report,gate){
  }catch{return null;}
 }
 
+
+// Follow-through for the generic learning reader, restricted to verified
+// 6/8 delivery + exact source-owned directional/singleton/annual wording.
+// Never changes raw evidence or introduces another source to a singleton.
+const genericFollowthroughRows=[
+ {
+  "section": "career",
+  "role": "정인",
+  "other": "상관",
+  "repeat": false,
+  "topic": "workstyle",
+  "oldBody": "전통 사주에서 이 조합은 배워 둔 지침이 새로 제안할 방법에 제한을 두는 관계로 봅니다. 일을 더 빨리 하자는 제안이 나왔다면 기존 방법이 막아 주던 실수부터 살펴야 합니다.\n\n예를 들어 예약 전화 받는 일을 맡았는데 기존의 두 번 확인하는 절차를 한 번으로 줄이자고 했다고 해 봅시다. 그동안 두 번째 확인에서 인원이나 날짜 오류를 막았다면 새 방법에서도 같은 오류를 놓치지 않는지 살펴야 합니다. 기존 절차를 정확히 알고 있어도 새 방식이 더 낫다고 볼 수는 없습니다. 반대로 접수 속도만 빨라졌다고 해서 이전에 걸러 내던 오류가 사라진 것은 아니므로 두 방식을 같은 조건에서 비교해 볼 수 있습니다.\n\n실제 업무 능력이나 직장 성과, 입사·승진 여부를 판단하는 풀이는 아닙니다. 두 뜻 중 어느 쪽이 더 강한지도 정하지 않습니다.",
+  "oldLabel": "기존 절차에서 지켜야 할 것과 바꿔도 되는 것",
+  "suffix": "일을 더 빨리 하자는 제안이 나왔을 때, 기존 규칙이 왜 있었는지부터 알아야 바꿔도 되는 부분을 가를 수 있습니다. 전통 사주에서는 태어난 해의 윗글자의 지침과 조언을 받아 배우는 뜻이 태어난 해의 아랫글자에 담긴 한 글자의 기존 방식을 바꾸려는 제안에 기준을 두는 관계로 읽힙니다. / 조건: 가상으로 새 작업 방식을 검토하는 상황에서 연간 천간의 정인은 기존 지침이나 조언을 어떤 근거로 배워 적용하는지 묻고, 연지 지장간의 상관은 기존 절차 대신 제안한 방법을 어떤 기준으로 검증할지 묻는다. 방법을 이해하는 첫 조건만 검토하면 바뀐 절차의 타당성을 검증할 기준이 빠진다. 결과나 개선안을 검토하는 둘째 조건만 남기면 확인된 지침을 참고할 근거가 빠진다. 두 글자 사이의 오행 계산은 첫 번째 글자의 오행이 두 번째 글자의 오행을 극합니다. 이것이 실제 업무 능력, 입사·승진 결과 또는 사주상의 우선순위라는 뜻은 아니다. / 한계: 이 풀이는 실제 업무 능력이나 직장 성과, 입사나 승진 여부를 확인한 것이 아니며 두 뜻 중 어느 쪽이 더 강한지도 정하지 않습니다.",
+  "label": "기존 절차를 바꿔도 되는지 판단할 때",
+  "text": "기존 방법을 바꾸고 싶다면 먼저 그 방법이 왜 생겼는지 확인하는 것이 중요합니다. 전통 사주에서는 이미 배운 지침과 조언이 새로운 방법을 판단하는 기준이 되는 관계로 풀이합니다.\n\n예를 들어 지금 하는 일을 더 빨리 끝내려고 확인 절차를 줄일 생각이라면, 기존 절차에서 어떤 실수를 막고 있었는지 먼저 살펴보세요. 새 방법도 그 실수를 막을 수 있는지 확인해야 속도만 좋아진 것인지 실제로 일이 개선된 것인지 구별할 수 있습니다.\n\n이는 방법을 바꾸기 전에 확인해 볼 조건이지, 실제 업무 능력이나 이직·승진의 결과를 뜻하지는 않습니다."
+ },
+ {
+  "section": "career",
+  "role": "편인",
+  "other": "상관",
+  "repeat": false,
+  "topic": "workstyle",
+  "oldBody": "전통 사주에서 이 조합은 방법의 원리를 이해하는 일이 기존 방식을 바꾸려는 제안에 제한을 두는 관계로 봅니다. 새 방법을 시험하려면 먼저 기존 방법과 무엇이 다른지 알아야 합니다.\n\n동네 행사 신청을 종이 접수에서 온라인으로 바꾸자고 제안한다고 해 볼까요. 종이와 온라인 중 어떤 방식이 누락을 줄일 수 있는지 원리를 비교하고, 실제 시험 신청에서 사람들의 연락처와 신청 내용이 제대로 수집되는지 확인해야 합니다. 온라인 방식의 원리를 이해하는 일만으로 결과까지 좋아진 것은 아니며, 반대로 시험 결과가 좋아 보여도 왜 차이가 난 것인지 비교할 필요가 있습니다.\n\n실제 업무 능력이나 직장 성과, 입사·승진 여부를 판단하는 풀이는 아닙니다. 두 뜻 중 어느 쪽이 더 강한지도 정하지 않습니다.",
+  "oldLabel": "다른 방법이 더 나은 이유",
+  "suffix": "새 방법을 제안하려면 기존 방식과 무엇이 다르고 어떤 상황에서 더 나은지부터 설명할 수 있어야 합니다. 전통 사주에서는 태어난 해의 아랫글자에 담긴 한 글자의 낯선 방법의 원리를 비교해 이해하는 뜻이 같은 곳의 다른 글자의 기존 방식을 바꾸려는 제안에 기준을 두는 관계로 풀이합니다. / 조건: 가상으로 새 작업 방식을 검토하는 상황에서 연지 지장간의 편인은 낯선 방법의 원리를 어떻게 비교해 이해할지 묻고, 연지 지장간의 상관은 기존 절차 대신 제안한 방법을 어떤 기준으로 검증할지 묻는다. 방법을 이해하는 첫 조건만 검토하면 바뀐 절차의 타당성을 검증할 기준이 빠진다. 결과나 개선안을 검토하는 둘째 조건만 남기면 새 방법을 평가할 설명의 근거가 빠진다. 두 글자 사이의 오행 계산은 첫 번째 글자의 오행이 두 번째 글자의 오행을 극합니다. 이것이 실제 업무 능력, 입사·승진 결과 또는 사주상의 우선순위라는 뜻은 아니다. / 한계: 이 풀이는 실제 업무 능력이나 직장 성과, 입사나 승진 여부를 확인한 것이 아니며 두 뜻 중 어느 쪽이 더 강한지도 정하지 않습니다.",
+  "label": "새 방법의 원리를 이해한 뒤 검증할 때",
+  "text": "새 방법이 왜 더 나을지 설명할 수 있어야 실제로 바꿀 만한지도 평가할 수 있습니다. 전통 사주에서는 낯선 방법의 원리를 이해하는 일이 새로운 방법을 제안하는 데 필요한 기준이 되는 관계로 풀이합니다.\n\n예를 들어 늘 손으로 작성하던 기록을 다른 방식으로 처리하려 한다면, 새 방법으로 어떤 오류를 줄일 수 있는지 먼저 알아보세요. 실제 시험에 같은 조건을 적용했을 때 그 오류가 줄어드는지도 따로 확인해야 합니다. 원리를 이해하는 것과 결과가 나아지는 것은 서로 다른 문제입니다.\n\n이는 방법을 검토할 때 참고할 조건이지, 실제 업무 능력이나 이직·승진의 결과를 뜻하지는 않습니다."
+ },
+ {
+  "section": "relationship",
+  "role": "편인",
+  "other": null,
+  "repeat": false,
+  "topic": "closeness",
+  "oldBody": "태어난 날의 한 전통 풀이에서는 낯선 설명의 의미를 스스로 이해하는 뜻을 읽습니다. 가령 가족이 처음 듣는 모임 장소의 이름을 말한다면, 이름만으로 어디인지 짐작하는 것과 실제 위치를 물어보는 일은 다릅니다. 이 사례는 말의 뜻을 이해하는 가정이며 실제 상대의 마음이나 관계를 확인한 결과는 아닙니다.",
+  "oldLabel": "가까운 사람이 전한 낯선 말",
+  "suffix": "두 출처의 전통적 의미를 구별합니다. / 조건: 제시한 가상 상황에서만 비교합니다. / 한계: 실제 사건을 예측하지 않습니다.",
+  "label": "가까운 사람의 말을 이해하는 과정",
+  "text": "가까운 사이에도 처음 듣는 설명은 바로 이해하기 어려울 수 있습니다. 이 사주 풀이에서는 낯선 말의 뜻을 스스로 이해하는 과정에 주목합니다.\n\n가령 가족이 익숙하지 않은 일을 설명한다면, 먼저 어떤 뜻인지 생각해 보고 이해가 안 되는 부분은 직접 물어볼 수 있습니다. 내가 짐작한 내용이 상대가 전하려던 뜻과 같은지는 별도로 확인해야 합니다.\n\n이 풀이로 실제 가족 관계나 상대의 마음을 알 수는 없습니다."
+ },
+ {
+  "section": "relationship",
+  "role": "편재",
+  "other": null,
+  "repeat": false,
+  "topic": "closeness",
+  "oldBody": "태어난 날의 전통 사주 풀이에서는 필요할 때 밖에서 물건이나 도움을 마련하는 뜻을 읽습니다. 가까운 사람과 함께 음식을 만들기로 했다고 가정하면, 재료를 각자 가져올지 필요한 도구를 빌릴지 먼저 의논할 수 있습니다. 필요한 것을 마련하는 문제를 설명하는 한 가지 뜻이며 실제로 어떤 관계를 맺고 있는지, 상대를 얼마나 배려하는지는 알 수 없습니다.",
+  "oldLabel": "함께할 일에 필요한 물건을 마련하기",
+  "suffix": "두 출처의 전통적 의미를 구별합니다. / 조건: 제시한 가상 상황에서만 비교합니다. / 한계: 실제 사건을 예측하지 않습니다.",
+  "label": "함께할 일에 부족한 것을 마련할 때",
+  "text": "가까운 사람과 함께 무언가 준비할 때는 필요한 물건이나 도움을 어디서 마련할지도 중요합니다. 이 사주 풀이에서는 부족한 것을 외부에서 마련하는 일에 주목합니다.\n\n가령 가족과 함께 식사를 준비한다면 각자 준비할 재료와 따로 빌리거나 구해야 할 도구를 나눠 볼 수 있습니다. 함께하기로 했다는 사실만으로 필요한 것이 모두 갖춰지는 것은 아닙니다.\n\n이 풀이로 실제 관계의 친밀함이나 서로를 얼마나 배려하는지는 알 수 없습니다."
+ },
+ {
+  "section": "year_2027",
+  "role": "비견",
+  "other": null,
+  "repeat": false,
+  "topic": "change",
+  "oldBody": "전통 사주로 보는 2027년의 한 가지 주제는 여럿이 하는 일에서 스스로 맡을 몫을 분명히 하는 것입니다.\n\n예를 들어 친구들과 여행을 준비한다면 숙소를 예약할 사람과 전체 비용을 계산할 사람을 정해 볼 수 있습니다. 여러 사람이 함께한다고 해서 내가 맡을 부분까지 저절로 정해지는 것은 아닙니다.\n\n사주에서 2027년은 2월 4일 입춘부터 2028년 2월 4일 입춘 직전까지를 뜻합니다. 이 풀이만으로 실제 새로운 역할이나 사건이 생긴다고 판단하지는 않습니다.",
+  "oldLabel": "내가 맡을 부분을 분명히 할 때",
+  "suffix": "2027년의 전통 분류 비견: 자기 몫을 직접 맡는 일. / 조건: 2027년 입춘부터 다음 해 입춘 직전까지의 기본 풀이입니다. / 한계: 새로운 역할이나 사건이 생긴다는 예측이 아닙니다.",
+  "label": "내가 맡을 부분을 분명히 할 때",
+  "text": "2027년 전통 사주 풀이에서는 여러 사람이 함께하는 일에서 내가 맡을 몫을 정하는 데 주목합니다.\n\n가령 일을 함께 맡게 된다면, 내 책임은 어디까지이고 다른 사람에게 맡길 부분은 무엇인지 먼저 확인해 볼 수 있습니다.\n\n이 풀이는 2027년 2월 4일 입춘부터 2028년 2월 4일 입춘 직전까지를 대상으로 합니다. 실제로 새로운 일이 생기거나 책임이 늘어난다는 예측은 아닙니다."
+ },
+ {
+  "section": "year_2027",
+  "role": "비견",
+  "other": null,
+  "repeat": true,
+  "topic": "change",
+  "oldBody": "전통 사주로 보는 2027년의 한 가지 주제는 여럿이 하는 일에서 스스로 맡을 몫을 분명히 하는 것입니다. 태어난 때의 풀이에도 같은 의미가 있어, 올해에만 나타나는 뜻은 아닙니다.\n\n예를 들어 친구들과 여행을 준비한다면 숙소를 예약할 사람과 전체 비용을 계산할 사람을 정해 볼 수 있습니다. 여러 사람이 함께한다고 해서 내가 맡을 부분까지 저절로 정해지는 것은 아닙니다.\n\n사주에서 2027년은 2월 4일 입춘부터 2028년 2월 4일 입춘 직전까지를 뜻합니다. 이 풀이만으로 실제 새로운 역할이나 사건이 생긴다고 판단하지는 않습니다.",
+  "oldLabel": "내가 맡을 부분을 분명히 할 때",
+  "suffix": "2027년의 전통 분류 비견: 자기 몫을 직접 맡는 일 (출생 시 같은 글자와 분류가 반복됨). / 조건: 2027년 입춘부터 다음 해 입춘 직전까지의 기본 풀이입니다. / 한계: 새로운 역할이나 사건이 생긴다는 예측이 아닙니다.",
+  "label": "앞서 살핀 자신의 몫, 2027년에서도",
+  "text": "앞서 기본 성향에서 살펴본 ‘내가 맡을 몫을 정하는 일’은 2027년 풀이에도 다시 나옵니다. 올해 처음 생기는 주제는 아닙니다.\n\n이 풀이는 2027년 2월 4일 입춘부터 2028년 2월 4일 입춘 직전까지를 대상으로 합니다. 같은 주제가 반복된 것이므로 새로운 역할이나 책임이 생긴다는 뜻은 아닙니다."
+ }
+];
+function genericLearningFollowthrough(section,report,gate){
+ try{
+  if(!['career','relationship','year_2027'].includes(section?.id))return null;
+  const secs=report.sections,c=report.meta.deliveryContract,v=c.valueDisclosure,chart=report.meta.chart;
+  const core=genericLearningCoreProjection(secs.find(s=>s.id==='saju_core'),report,gate);
+  if(!core||section!==secs.find(s=>s.id===section.id))return null;
+  const expected={career:['workstyle','growth'],relationship:['closeness'],year_2027:['change']},same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  if(!same(v.knownPublicSourceOverlapTopicIds,['saju_core.strength','money.earning','career.workstyle','year_2027.change'])||
+     v.sameNatalPairAlreadyDeliveredTopicIds?.length!==0||v.annualPairAlreadyNatalTopicIds?.length!==0)return null;
+  const hidden={子:['癸'],丑:['己','癸','辛'],寅:['甲','丙','戊'],卯:['乙'],辰:['戊','乙','癸'],巳:['丙','戊','庚'],午:['丁','己'],未:['己','丁','乙'],申:['庚','壬','戊'],酉:['辛'],戌:['戊','辛','丁'],亥:['壬','甲']};
+  const stems='甲乙丙丁戊己庚辛壬癸',day=stems.indexOf(chart.day[0]),element=i=>Math.floor(i/2),role=i=>{
+    if(i<0||day<0)return null;
+    return (i%2===day%2?['비견','식신','편재','편관','편인']:['겁재','상관','정재','정관','정인'])[(element(i)-element(day)+5)%5];
+  };
+  const names={year:'연',month:'월',day:'일',hour:'시'};
+  if(Object.keys(chart).length!==4||Object.keys(names).some(k=>typeof chart[k]!=='string'||chart[k].length!==2||!stems.includes(chart[k][0])||!hidden[chart[k][1]]))return null;
+  const parse=ref=>{
+   const m=/^natal\.(year|month|day|hour)\.(stem|hidden\.([甲乙丙丁戊己庚辛壬癸])) \(([연월일시][간지]) ([甲乙丙丁戊己庚辛壬癸]) ([가-힣]+)\)$/.exec(ref);
+   if(!m)return null;
+   const [,pos,layer,h,position,stem,declared]=m,visible=layer==='stem',ch=chart[pos],i=stems.indexOf(stem);
+   if(position!==names[pos]+(visible?'간':'지')||(visible?pos==='day'||ch[0]!==stem:h!==stem||!hidden[ch[1]].includes(stem))||role(i)!==declared)return null;
+   return {id:ref.split(' ')[0],pos,layer,role:declared,element:element(i)};
+  };
+  const annualRole=role(stems.indexOf('丁'));
+  if(annualRole!=='비견')return null;
+  // Day's visible stem supplies the reference role, not a second natal
+  // source. The binding ledger considers the other visible stems and hidden stems.
+  const repeated=Object.keys(names).some(k=>k!=='day'&&chart[k][0]==='丁'||hidden[chart[k][1]].includes('丁'));
+  if(!same(v.annualRoleAlreadyNatalTopicIds,repeated?['year_2027.change']:[]))return null;
+  // A prior reader link is allowed only when the projected core paragraph
+  // actually displays the own-role -> completion pair in this report.
+  if(repeated&&core.bodyLabels[0]!=='맡을 몫과 완성할 결과는 서로 연결됩니다')return null;
+  const out={};
+  for(const id of Object.keys(expected)){
+   const s=secs.find(s=>s.id===id),receipt=c.chapters.find(s=>s.id===id),topics=expected[id];
+   if(!s||!same(s.bodyTopics,topics)||!same(receipt?.deliveredTopicIds,topics)||
+    !['body','bodyLabels','evidence'].every(k=>Array.isArray(s[k])&&s[k].length===topics.length))return null;
+   const parts=s.evidence[0].split(' / 해석: ');
+   if(parts.length!==2||!parts[0].startsWith(topics[0]+': '))return null;
+   const refs=parts[0].slice(topics[0].length+2).split('; ');
+   let r1,r2;
+   if(id==='career'){
+    if(refs.length!==2)return null;
+    const a=parse(refs[0]),b=parse(refs[1]);
+    if(!a||!b||a.id===b.id||a.pos!=='year'||b.pos!=='year'||b.layer==='stem'||
+      (b.element-a.element+5)%5!==2)return null;
+    r1=a.role;r2=b.role;
+   }else if(id==='relationship'){
+    if(refs.length!==1)return null;
+    const a=parse(refs[0]);if(!a||a.pos!=='day'||a.layer==='stem')return null;
+    r1=a.role;r2=null;
+   }else{
+    if(refs.length!==1||refs[0]!=='facts.annualTenGods')return null;
+    r1=annualRole;r2=null;
+   }
+   const row=genericFollowthroughRows.find(row=>row.section===id&&row.topic===topics[0]&&row.role===r1&&row.other===r2&&row.repeat===(id==='year_2027'&&repeated)&&
+    row.oldBody===s.body[0]&&row.oldLabel===s.bodyLabels[0]&&row.suffix===parts[1]);
+   if(!row)return null;
+   out[id]={index:0,label:row.label,text:row.text};
+  }
+  return out[section.id];
+ }catch{return null;}
+}
+
 function coreReaderProjection(section,report){
  if(section?.id==='saju_core'&&root.REPORT_VALIDATOR?.validate){const current=answeredWorkCoreProjection(report,root.REPORT_VALIDATOR.validate(report));if(current)return {...section,...current.core,body:[...current.core.body],bodyLabels:[...current.core.bodyLabels]};}
  const exactChart=report?.meta?.chart;
@@ -954,7 +1096,7 @@ function build(report){
      s.body.some(t=>typeof t!=='string'||!t.trim()))
    throw Error('READABLE_EXPORT_INVALID_COMPLETED_CHAPTER:'+(i+1));
   const projected=coreReaderProjection(s,report);
-  return {...projected,position:i+1,readerProjected:projected!==s,genericCore:genericLearningCoreProjection(s,report,headingGate),chapterSubtitle:verifiedChapterSubtitle(s,report,headingGate),mbtiMoneyContext:mbtiMoneyContextProjection(s,report,headingGate),annualProjection:annualDayReaderProjection(s,report),careerDecadeProjection:careerDecadeProjection(s,report,headingGate),annualContinuation:annualContinuationProjection(s,report,headingGate),mbtiProjections:mbtiReaderProjections(s,report)};
+  return {...projected,position:i+1,readerProjected:projected!==s,genericCore:genericLearningCoreProjection(s,report,headingGate),genericFollowthrough:genericLearningFollowthrough(s,report,headingGate),chapterSubtitle:verifiedChapterSubtitle(s,report,headingGate),mbtiMoneyContext:mbtiMoneyContextProjection(s,report,headingGate),annualProjection:annualDayReaderProjection(s,report),careerDecadeProjection:careerDecadeProjection(s,report,headingGate),annualContinuation:annualContinuationProjection(s,report,headingGate),mbtiProjections:mbtiReaderProjections(s,report)};
  });
  if(new Set(sections.map(s=>s.id)).size!==sections.length)
   throw Error('READABLE_EXPORT_DUPLICATE_CHAPTER');
@@ -1025,7 +1167,7 @@ function build(report){
    esc(report.meta.readerDecision.trim())+'</p><small>직접 적어 주신 고민입니다. 사주로 알아낸 내용은 아닙니다.</small></div>':'';
   const paragraphs=s.body.map((text,i)=>{
    const recap=freeMonthRecap(s,i),repeat=annualRepeatNote(report,s.id,s.bodyTopics?.[i]);
-   const projection=s.genericCore?{text:s.genericCore.body[i],label:s.genericCore.bodyLabels[i]}:s.careerDecadeProjection?.index===i?s.careerDecadeProjection:s.annualProjection?.index===i?s.annualProjection:s.mbtiMoneyContext?.projection?.index===i?s.mbtiMoneyContext.projection:s.mbtiProjections.find(p=>p.index===i);
+   const projection=s.genericFollowthrough?.index===i?s.genericFollowthrough:s.genericCore?{text:s.genericCore.body[i],label:s.genericCore.bodyLabels[i]}:s.careerDecadeProjection?.index===i?s.careerDecadeProjection:s.annualProjection?.index===i?s.annualProjection:s.mbtiMoneyContext?.projection?.index===i?s.mbtiMoneyContext.projection:s.mbtiProjections.find(p=>p.index===i);
    return '<section class="topic'+(recap?' free-month-recap':'')+'" id="part-'+s.position+'-topic-'+(i+1)+'">'+
     (recap?'<div class="recap-notice">기존 무료 설계의 출생월 설명 · 별도 유료 가치로 보지 않음</div>':'')+
     (s.annualContinuation?.index===i?annualContinuationHtml(s.annualContinuation,true,repeat):
@@ -1087,5 +1229,5 @@ function save(report){
  anchor.click();
  setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
-root.REPORT_READER_EXPORT={build,save,careerDecadeProjection,answeredWorkCoreProjection,balancedRecapProjection,balancedRecapHtml,annualContinuationProjection,moneyQuestionFlowProjection,annualContinuationHtml,moneyQuestionFlowHtml,valueDisclosureText,verifiedScopeDisclosureHtml,annualRepeatNote,coreReaderProjection,annualDayReaderProjection,mbtiReaderProjections,readerParagraphHtml,verifiedTopicHeadingHtml,verifiedChapterSubtitle,verifiedConditionalRecapLabels,genericLearningScopeProjection,genericLearningCoreProjection,mbtiMoneyContextProjection};
+root.REPORT_READER_EXPORT={build,save,careerDecadeProjection,answeredWorkCoreProjection,balancedRecapProjection,balancedRecapHtml,annualContinuationProjection,moneyQuestionFlowProjection,annualContinuationHtml,moneyQuestionFlowHtml,valueDisclosureText,verifiedScopeDisclosureHtml,annualRepeatNote,coreReaderProjection,annualDayReaderProjection,mbtiReaderProjections,readerParagraphHtml,verifiedTopicHeadingHtml,verifiedChapterSubtitle,verifiedConditionalRecapLabels,genericLearningScopeProjection,genericLearningCoreProjection,genericLearningFollowthrough,mbtiMoneyContextProjection};
 })(window);
