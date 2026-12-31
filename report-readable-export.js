@@ -819,6 +819,24 @@ function relationshipExpressionFamilyProjection(section,report,gate){
 // a legal chart, and the verified financial question context. No change to
 // the earlier public month recap, chapter header, raw source, or paid scope.
 const nativeHourRoleFamilyCopy={
+ // Same canonical source relation as the isolated natal decoder's
+ // resource:편관:편재 APPLICATIONS row. The scene below is a new reviewed
+ // reader example, not retained provider-authored content or a new topic.
+ '편관:편재':{
+  direction:4,canonicalHourPair:true,oldLabel:'갑작스러운 책임의 조건',
+  oldBody:'태어난 시간의 안쪽 글자가 겉글자를 뒷받침합니다. 태어난 시간의 안쪽 글자는 필요한 돈이나 물품을 마련하는 뜻입니다. 겉글자는 갑자기 생긴 요구와 책임을 살피는 뜻입니다. 갑작스러운 요구를 맡을 때 쓸 돈이나 물품을 마련할 길이 있는지가 책임을 감당하는 조건입니다.',
+  evidenceSuffix:' / 해석: 태어난 시간의 안쪽 글자가 겉글자를 뒷받침합니다. 태어난 시간의 안쪽 글자는 필요한 돈이나 물품을 마련하는 뜻입니다. 겉글자는 갑자기 생긴 요구와 책임을 살피는 뜻입니다. / 조건: 갑작스러운 요구를 맡을 때 쓸 돈이나 물품을 마련할 길이 있는지가 책임을 감당하는 조건입니다. / 한계: 출생시간의 두 글자를 대조한 전통 풀이의 범위이며 실제 행동이나 결과는 확인되지 않습니다.',
+  // Adjacent free recap stays untouched. Its independently reviewed role
+  // grammar and full evidence must still match, not just its two references.
+  freeRecapProof:{
+   monthRole:'겁재',mainRole:'정관',
+   label:'함께 쓸 몫과 맡은 역할 복습',
+   body:'태어난 달의 겉글자는 공동 자원을 나누는 뜻이고, 중심 안쪽 글자는 정해진 역할과 규칙을 맡는 뜻입니다. 전통 계산에서는 안쪽 글자의 뜻이 겉글자의 뜻을 제약하는 방향입니다. 예를 들어 무료 풀이에서 보았듯 공동 자원의 사용 몫을 결정하는 상황에서 각자가 쓸 몫이 정해졌다고 사용을 승인하거나 이상이 없는지 확인할 사람까지 정해진 것은 아닙니다. 이 계산으로 실제 행동이나 성과를 확인하지는 않습니다.',
+   evidenceSuffix:' / 해석: 정해진 역할과 규칙의 뜻이 공동 자원을 나누는 뜻을 제약하는 계산 방향입니다. / 조건: 무료 출생월 풀이에서 이미 살핀 공동 자원의 사용 몫과 역할·승인·검수의 기준을 복습합니다. / 한계: 실제 공동 자원이나 성격의 정도, 행동 결과를 판단하지 않습니다.'
+  },
+  label:'뜻밖의 부탁을 감당할 조건',
+  text:'전통 사주에서는 필요한 돈이나 물품을 마련하는 일이 뜻밖의 부탁을 어디까지 맡을 수 있는지 정할 때 도움이 되는 관계로 풀이합니다.\n\n예를 들어 야외 행사에 비를 막을 천막을 준비해 달라는 부탁을 갑자기 받았다고 해 보세요. 천막을 빌릴 곳과 필요한 비용, 행사 전에 가져올 수 있는지를 알아보면 어디까지 맡을 수 있을지 판단하는 데 도움이 됩니다. 준비하기 어렵다면 다른 사람이 맡아야 할 부분을 미리 이야기할 수 있습니다.\n\n이 사례는 두 뜻의 전통적 관계를 설명하기 위한 가정이며 실제로 부탁을 받거나 일을 맡았다는 뜻은 아닙니다.'
+ },
  '겁재:편재':{
   direction:2,oldLabel:'공동 부담과 외부 자원',
   oldBody:'태어난 시간의 겉글자가 안쪽 글자를 제약합니다. 겉글자는 함께 쓰는 자원의 몫을 나누는 뜻이고 안쪽 글자는 밖에서 필요한 돈과 재료를 마련하는 질문입니다. 두 사람이 필요한 장비를 함께 빌린다고 가정하면 빌려 올 곳을 알아도 각자의 부담액이 결정되지 않으면 내가 지불할 금액을 계산할 수 없습니다. 실제 자산이나 행동을 확인한 것은 아닙니다.',
@@ -940,6 +958,18 @@ function nativeHourRoleFamilyProjection(section,report,gate){
   const expected='temperament: natal.hour.stem (시간 '+outer+' '+a+'); natal.hour.hidden.'+inner+' (시지 '+inner+' '+b+')'+
    (row.evidenceSuffix||' / 해석: 두 출처의 전통적 의미를 구별합니다. / 조건: 제시한 가상 상황에서만 비교합니다. / 한계: 실제 사건을 예측하지 않습니다.');
   if(section.bodyLabels[0]!==row.oldLabel||section.body[0]!==row.oldBody||section.evidence[0]!==expected)return null;
+  if(row.canonicalHourPair){
+   const branches='子丑寅卯辰巳午未申酉戌亥',monthStem=chart.month[0],main=hidden[chart.month[1]][0];
+   if(q!=='적금을 유지할지 대출을 상환할지 고민입니다.'||v.kind!=='report-value-disclosure-v2'||v.scope!=='delivered'||
+    stems.indexOf(monthStem)!==((stems.indexOf(chart.year[0])%5)*2+2+(branches.indexOf(chart.month[1])-2+12)%12)%10||
+    stems.indexOf(outer)!==((stems.indexOf(chart.day[0])%5)*2+branches.indexOf(chart.hour[1]))%10||
+    ['year','month','day'].some(k=>(k!=='day'&&chart[k][0]===inner)||hidden[chart[k][1]].includes(inner))||outer===inner)return null;
+   const free=row.freeRecapProof;
+   if(!free||role(monthStem)!==free.monthRole||role(main)!==free.mainRole||
+    (Math.floor(stems.indexOf(main)/2)-Math.floor(stems.indexOf(monthStem)/2)+5)%5!==3)return null;
+   const recapPrefix='strength: natal.month.stem (월간 '+monthStem+' '+free.monthRole+'); natal.month.hidden.'+main+' (월지 '+main+' '+free.mainRole+')';
+   if(section.bodyLabels[1]!==free.label||section.body[1]!==free.body||section.evidence[1]!==recapPrefix+free.evidenceSuffix)return null;
+  }
   if(row.deferredFreeRecap){
    const freeRecap=nativeHourDeferredFreeRecap(section,report,chart,hidden,role,inner,row);
    if(!freeRecap)return null;
