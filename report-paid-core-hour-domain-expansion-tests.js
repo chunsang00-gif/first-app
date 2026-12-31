@@ -19,7 +19,13 @@ const concerns={
 };
 const counts={skill:0,money:0,pressure:0};
 const actuallyEligible={skill:0,money:0,pressure:0},blockedRepeat={skill:0,money:0,pressure:0};
-const examples={};
+const examples={};let blockedWorkRoute=0;
+function growthQualifies(packet){
+ const blueprint=guidance.preflight(packet),batchPlan=require('./report-paid-batch-plan');
+ const cov=require('./report-chapter-selection').select(batchPlan.chapterGroups,blueprint,{mode:'adaptive-v1',readerQuestion:packet.person?.readerDecision,mbti:packet.person?.mbti});
+ const group=batchPlan.plan(cov.groups,packet.person?.readerDecision).find(row=>row.includes('career'));
+ return !!group&&require('./report-native-career-growth-reader').qualify({stage:'body',facts:packet,requestedSections:group,paidCompactDomainContext:true,analysisGuidance:{...guidance.forRequest(group,packet.person?.mbti),editorialBlueprint:blueprint}});
+}
 for(const base of inputs){
  if(base.unknownBirthTime===true||!base.birthTime)continue;
  for(const [domain,q] of Object.entries(concerns)){
@@ -54,8 +60,18 @@ for(const base of inputs){
   const ready=precharge.inspect(input);
   assert.equal(ready.additionalModelCalls,0);
   if(choice.wholeNatalCategoryDistinct){
-   assert.equal(ready.eligible,true,'unrepeated chart-specific symbolic category remains technically eligible');
-   actuallyEligible[domain]++;
+   // A novel symbolic source is not enough for a work/skill purchase:
+   // an exact ordinary career answer must also qualify before charging.
+   if(domain==='skill'){
+    assert.equal(ready.wholeNatalHourRoleNotRepeated,true);
+    assert.equal(growthQualifies(packet),false);
+    assert.equal(ready.eligible,false);
+    assert.equal(ready.reason,'buyer-work-skill-comparison-route-unavailable');
+    blockedWorkRoute++;
+   }else{
+    assert.equal(ready.eligible,true,'unrepeated chart-specific symbolic category remains technically eligible');
+    actuallyEligible[domain]++;
+   }
   }else{
    assert.equal(ready.eligible,false,'repeated category is not independent paid evidence');
    assert.equal(ready.reason,
@@ -95,7 +111,14 @@ assert(counts.skill>0,'existing learning scenario must still work');
 assert(counts.money>0,'at least one non-month finance hour role must be eligible');
 assert(counts.pressure>0,'at least one non-month external-demand hour role must be eligible');
 assert(Object.values(blockedRepeat).some(n=>n>0));
-assert(Object.values(actuallyEligible).some(n=>n>0));
+assert(Object.values(actuallyEligible).some(n=>n>0));assert(blockedWorkRoute>0);
+const supported={calendar:'solar',birthDate:'1964-05-10',birthTime:'02:20',birthCountry:'KR',birthplace:'서울',gender:'male',mbti:'ISFP',readerDecision:'기존 일을 유지할지 새로운 기술을 배울지 고민입니다.'};
+const supportedPacket=facts.build(supported,2027),supportedReady=precharge.inspect(supported);
+assert.equal(growthQualifies(supportedPacket),true);
+assert.equal(supportedReady.wholeNatalHourRoleNotRepeated,true);
+assert.equal(supportedReady.eligible,true);
+assert.equal(supportedReady.reason,'verified-hour-addition-awaits-human-review');
+assert.equal(supportedReady.additionalModelCalls,0);
 const ambiguous={calendar:'lunar',birthDate:'1982-11-24',leapMonth:false,
  birthTime:'14:20',gender:'male',mbti:'ISFP',
  readerDecision:'새 기술을 배우면서 투자할지 고민입니다.'};
@@ -103,5 +126,5 @@ assert.equal(ext.build(facts.build(ambiguous,2027),
  Object.fromEntries(bindings.build(facts.build(ambiguous,2027)).map(x=>[x.id,x]))),null,
  'two concurrent reader domains cannot silently pick the paid meaning');
 console.log('PASS actual hour-source paid first-chapter domain expansion '+JSON.stringify({
- counts,actuallyEligible,blockedRepeat,examples,realProviderCalls:0,merchantCalls:0,saleApproved:false
+ counts,actuallyEligible,blockedRepeat,blockedWorkRoute,supportedWork:1,examples,realProviderCalls:0,merchantCalls:0,saleApproved:false
 }));

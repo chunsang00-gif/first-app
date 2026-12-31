@@ -431,16 +431,35 @@ const names=['NODE_ENV','RENDER','PAID_CORE_DEPTH_V2',
    unknownBirthTime:true,birthTime:'12:00'});
   assert.equal(withoutTime.firstChapterFeasibility.status,'not-qualified');
   assert.equal(withoutTime.purchaseEnabled,false);
-  // Work63: a source-unique case is TECHNICALLY eligible but none of the
-  // nine Work61 cases has a reviewed paid manuscript. Do not imply that
-  // uniqueness authorizes sales on the actual reader-facing screen.
-  const uniqueSource=coverage.calculate({
+  // A novel source alone no longer authorizes a generic work/skill
+  // question for which the exact ordinary career answer is unavailable.
+  const unsupportedInput={
    calendar:'solar',birthDate:'1982-10-15',birthTime:'02:20',
    gender:'male',mbti:'ISFP',
    readerDecision:'기존 일을 유지할지 새로운 기술을 배울지 고민 중입니다.'
-  });
-  assert.equal(uniqueSource.firstChapterFeasibility.status,
-   'source-candidate-not-validated');
+  };
+  const unsupportedPrecharge=require('./report-paid-core-precharge-value').inspect(unsupportedInput);
+  assert.equal(unsupportedPrecharge.wholeNatalHourRoleNotRepeated,true);
+  assert.equal(unsupportedPrecharge.eligible,false);
+  assert.equal(unsupportedPrecharge.reason,'buyer-work-skill-comparison-route-unavailable');
+  const unsupported=coverage.calculate(unsupportedInput);
+  assert.equal(unsupported.firstChapterFeasibility.status,'not-qualified');
+  assert.equal(unsupported.firstChapterFeasibility.buyerQuestionRouteAvailable,false);
+  assert(unsupported.firstChapterFeasibility.message.includes('두 선택의 답변을 따로 검증할 수 없어'));
+  assert.equal(unsupported.firstChapterFeasibility.newPaymentEnabled,false);
+  assert.equal(unsupported.firstChapterFeasibility.customerSaleApproved,false);
+  assert.equal(unsupported.purchaseEnabled,false);
+  // Exact supported 1964 work/skill route is still a source candidate,
+  // not an independently reviewed paid manuscript or live purchase.
+  const uniqueInput={calendar:'solar',birthDate:'1964-05-10',birthTime:'02:20',
+   birthCountry:'KR',birthplace:'서울',gender:'male',mbti:'ISFP',
+   readerDecision:'기존 일을 유지할지 새로운 기술을 배울지 고민입니다.'};
+  const uniquePrecharge=require('./report-paid-core-precharge-value').inspect(uniqueInput);
+  assert.equal(uniquePrecharge.wholeNatalHourRoleNotRepeated,true);
+  assert.equal(uniquePrecharge.eligible,true);
+  assert.equal(uniquePrecharge.reason,'verified-hour-addition-awaits-human-review');
+  const uniqueSource=coverage.calculate(uniqueInput);
+  assert.equal(uniqueSource.firstChapterFeasibility.status,'source-candidate-not-validated');
   assert(uniqueSource.firstChapterFeasibility.message.includes('현재 구매할 수 없습니다'));
   assert.equal(uniqueSource.firstChapterFeasibility.customerSaleApproved,false);
   assert.equal(uniqueSource.purchaseEnabled,false);
