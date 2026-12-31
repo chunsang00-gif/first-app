@@ -28,7 +28,7 @@ function runtime(full){
  for(const file of ['report-paid-reader-question-domain.js','report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-native-mbti-money-context-view.js','report-readable-export.js',...(full?['report-validator.js']:[]),'report-renderer.js'])vm.runInNewContext(fs.readFileSync(file,'utf8'),ctx,{filename:file});
  const reader=window.REPORT_READER_EXPORT,target={innerHTML:'',closest(){return null},querySelector(){return null},querySelectorAll(){return []}};
  function render(report){const before=JSON.stringify(report);freeze(report);const gate=window.REPORT_RENDERER.render(report,target);assert.equal(gate.pass,true,JSON.stringify(gate.errors));const html=reader.build(report);assert.equal(JSON.stringify(report),before);return [target.innerHTML,html];}
- return {reader,render};
+ return {reader,render,validate:report=>window.REPORT_VALIDATOR.validate(report)};
 }
 const actual=runtime(true),annual=runtime(false),reader=actual.reader;
 const clone=structuredClone,core=r=>r.sections.find(s=>s.id==='saju_core'),year=r=>r.sections.find(s=>s.id==='year_2027');
@@ -56,10 +56,11 @@ function verifyCore(report,q,c,raw,decoded){
  for(const term of ['혼자 맡은 일','설명을 듣고 배운 것','각자 맡은 일을 하는 데 힘을 보탠다','실제로 도움을 받았는지'])assert(view.body[1].includes(term));
  assert.doesNotMatch(view.body.join(' '),/[甲乙丙丁戊己庚辛壬癸]|편인|편재|정인|비견/);
  const newRaw=clone(raw);newRaw.chapters.saju_core.paragraphs.temperament.text=view.body[0];assert.throws(()=>D.decode(newRaw,q),/dropped the verified first-chapter comparison/);
- const [live,html]=actual.render(report);
+ const [live,html]=actual.render(report),gate=actual.validate(report);
  for(const x of [live,html]){for(let i=0;i<2;i++)assert(x.includes(reader.readerParagraphHtml(view.body[i],view.bodyLabels[i],true)));assert(x.includes(view.keyJudgment));assert(x.includes('별도 유료 가치로 보지 않음'));assert(!x.includes(s.body[0]));assert(!x.includes(s.body[1]));}
- assert(live.includes('<details class="copy-block free-month-recap" id="topic-saju_core-1">'));assert(!live.includes('<details class="copy-block free-month-recap" id="topic-saju_core-1" open'));
- assert(html.includes('class="topic free-month-recap" id="part-1-topic-2"'));
+ const repeat=reader.mbtiFreeMonthRepeatProjection(report.sections.find(x=>x.id==='mbti_contradiction'),report,gate),focus=repeat?.corePos===0&&repeat.target===1?' tabindex="-1"':'';
+ assert(live.includes('<details class="copy-block free-month-recap" id="topic-saju_core-1"'+focus+'>'));assert(!live.includes('<details class="copy-block free-month-recap" id="topic-saju_core-1"'+focus+' open'));
+ assert(html.includes('class="topic free-month-recap" id="part-1-topic-2"'+focus+'>'));
  assert.equal(reader.coreReaderProjection(s),s);
  const mutations=[
   r=>r.meta.chart.year='乙丑',r=>r.meta.chart.month='甲子',r=>r.meta.chart.day='甲子',r=>r.meta.chart.hour='甲辰',r=>r.meta.chart.extra='x',r=>delete r.meta.chart.hour,r=>r.meta.targetYear=2026,r=>r.meta.targetYear='2027',r=>r.meta.mbti='INTP',

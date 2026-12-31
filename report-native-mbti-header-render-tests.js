@@ -19,6 +19,20 @@ const coherentLabels={
 const topicIndex={information:1,judgment:2,energy:0,planning:3};
 const notice='아래는 입력하신 MBTI 유형의 선호에 관한 설명입니다. 실제 성격이나 능력을 측정한 결과는 아닙니다.';
 const select=r=>r.sections.find(s=>s.id==='mbti_contradiction');
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function assertRawComparisonNotVisible(html,s,r,reader,gate,offline){
+ const view=reader.mbtiFreeMonthRepeatProjection(s,r,gate);
+ if(!view){assert(!html.includes(s.body[0]));return;}
+ assert.equal(view.index,0);assert.equal(view.originalLabel,s.bodyLabels[0]);assert.equal(view.originalText,s.body[0]);
+ const raw=s.body[0].split('\n\n').map(esc).join('<br><br>');
+ const fold='<details class="mbti-free-month-original"><summary>기존 비교 풀이 원문 보기</summary><div><strong>'+esc(s.bodyLabels[0])+'</strong><br><br>'+raw+'</div></details>';
+ assert.equal(html.split(fold).length,2,'exact raw original must be retained once in the closed fold');
+ const visible=html.replace(fold,'');assert(!visible.includes(s.body[0])&&!visible.includes(esc(s.body[0]))&&!visible.includes(raw),'raw comparison leaked outside fold');
+ const link=offline?'part-'+(view.corePos+1)+'-topic-'+(view.target+1):'topic-saju_core-'+view.target;
+ assert(visible.includes('href="#'+link+'" class="mbti-free-month-link"')&&visible.includes('id="'+link+'"'),'verified free recap link must resolve');
+ assert((offline?html:fs.readFileSync('index.html','utf8')).includes('@media print{details.mbti-free-month-original::details-content{content-visibility:visible!important;display:block!important;'));
+}
+
 const files=['report-paid-reader-question-domain.js','report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-native-mbti-money-context-view.js','report-native-mbti-work-context-view.js','report-native-mbti-grouped-stress-view.js','report-readable-export.js','report-validator.js','report-renderer.js'];
 function freeze(x){if(x&&typeof x==='object'){Object.values(x).forEach(freeze);Object.freeze(x);}return x;}
 function runtime(coherent=true){
@@ -64,10 +78,10 @@ function runtime(coherent=true){
    assert.equal(x.includes(header),expected);assert(x.includes('<h2>사주와 MBTI</h2>'));
    assert.equal(x.split(notice).length-1,name==='pressure'?0:1);
    for(const b of now)assert(x.includes(reader.readerParagraphHtml(b.text,b.label,true)),name+' projection not actually rendered');
-   if(family){assert(x.includes(family.keyJudgment));assert(x.includes(reader.readerParagraphHtml(family.text,family.label,true)));assert(!x.includes(s.body[0]));assert(!x.includes('<h3 class="report-chapter-subtitle">'+s.title+'</h3>'));}
+   if(family){assert(x.includes(family.keyJudgment));assert(x.includes(reader.readerParagraphHtml(family.text,family.label,true)));assertRawComparisonNotVisible(x,s,r,reader,out.gate,x===out.html);assert(!x.includes('<h3 class="report-chapter-subtitle">'+s.title+'</h3>'));}
    if(context){
     assert(x.includes(context.keyJudgment));assert(x.includes(reader.readerParagraphHtml(context.projection.text,context.projection.label,true)));
-    assert(!x.includes(s.body[0]));
+    assertRawComparisonNotVisible(x,s,r,reader,out.gate,x===out.html);
    }
   }
   if(expected)assert.deepEqual(r.meta.deliveryContract.chapters.find(c=>c.id===s.id).allowedTopicIds,['agreement','information','judgment','energy','planning']);

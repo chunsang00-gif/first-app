@@ -6,7 +6,23 @@ function render(r,patch=true){const window={addEventListener(){},CHARACTER_ASSET
 const sec=r=>r.sections.find(s=>s.id==='mbti_contradiction');const p=t=>'<p>'+esc(t)+'</p>';
 (async()=>{const rows=[['money00','처음 보는 안내를 이해할 때','편인'],['money64','함께하기로 했다면 무엇을 준비할까','식신'],['money90','뜻밖의 부탁을 받았을 때','편관'],['esfp','뜻밖의 부탁을 받았을 때','편관']];let positive=0,negative=0,oldControls=0;
 for(const [name,title,role] of rows){const r=name==='esfp'?require('./qa-mbti-role-family-esfp.json'):(await require('./qa-authored-'+name+'-full-rehearsal').rehearse()).result.report,s=sec(r),before=render(r,false),after=render(r),v=after.project();A(v,'actual native agreement still generic '+name);A.equal(v.index,0);A.equal(v.subtitle,title);A(v.text.includes('입력하신 '+r.meta.mbti+'에서 S와 F'));A(v.text.includes('전통 사주에서는 이와 별개로'));A(v.text.includes('실제 성격이나 어떤 선택을 했는지 확인한 것은 아닙니다.'));A.equal(require('./report-native-mbti-header-view').chartRole(r.meta.chart.day[0],r.meta.chart.month[0]),role);
-for(const [a,b] of [[before.html,after.html],[before.live,after.live]]){let x=a;const change=(old,newText)=>{A(x.includes(old),'missing '+old.slice(0,70));x=x.replace(old,newText);};change('<h3 class="report-chapter-subtitle">'+esc(s.title)+'</h3>','<h3 class="report-chapter-subtitle">'+esc(v.subtitle)+'</h3>');change(p(s.keyJudgment),p(v.keyJudgment));change('<h3 class="report-topic-heading">'+esc(s.bodyLabels[0])+'</h3>'+p(s.body[0]),'<p><strong>'+esc(v.label)+'</strong><br><br>'+v.text.split('\n\n').map(esc).join('<br><br>')+'</p>');A.equal(b,x);}
+for(const [a,b] of [[before.html,after.html],[before.live,after.live]]){let x=a;const change=(old,newText)=>{A(x.includes(old),'missing '+old.slice(0,70));x=x.replace(old,newText);};change('<h3 class="report-chapter-subtitle">'+esc(s.title)+'</h3>','<h3 class="report-chapter-subtitle">'+esc(v.subtitle)+'</h3>');change(p(s.keyJudgment),p(v.keyJudgment));const reviewed='<p><strong>'+esc(v.label)+'</strong><br><br>'+v.text.split('\n\n').map(esc).join('<br><br>')+'</p>';
+ const rawHeading='<h3 class="report-topic-heading">'+esc(s.bodyLabels[0])+'</h3>'+p(s.body[0]);
+ const fold='<details class="mbti-free-month-original"><summary>기존 비교 풀이 원문 보기</summary><div><strong>'+esc(s.bodyLabels[0])+'</strong><br><br>'+s.body[0].split('\n\n').map(esc).join('<br><br>')+'</div></details>';
+ // Earlier verified role-family display is still the sole visible reviewed
+ // paragraph. New free-month disclosure retains the raw original only in
+ // its closed source fold; preserve that entire wrapper and its link.
+ if(x.includes('<div class="mbti-free-month-repeat">')){
+  A.equal(x.split(fold).length,2,'exact original folded once');
+  A(!x.includes(rawHeading),'raw comparison must not be visible outside fold');
+  change(fold,reviewed+fold);
+  A.equal(b.split(fold).length,2,'exact original still folded once');
+  const visible=b.replace(fold,'');A(!visible.includes(esc(s.body[0]))&&!visible.includes(s.body[0].split('\n\n').map(esc).join('<br><br>')),'raw comparison must not leak outside closed fold');
+  A((b.includes('<style>')?b:fs.readFileSync(__dirname+'/index.html','utf8')).includes('@media print{details.mbti-free-month-original::details-content{content-visibility:visible!important;display:block!important;'),'original fold visible in print');
+  A.equal(b.split(reviewed).length,2,'reviewed paragraph visible once');
+  A(b.includes('class="mbti-free-month-link"'),'existing disclosure link retained');
+ }else change(rawHeading,reviewed);
+ A.equal(b,x);}
 for(const mutate of [b=>{let st='甲乙丙丁戊己庚辛壬癸',x=st.indexOf(b.meta.chart.month[0]);b.meta.chart.month=st[(x+2)%10]+b.meta.chart.month[1];},b=>{let st='甲乙丙丁戊己庚辛壬癸',x=st.indexOf(b.meta.chart.year[0]);b.meta.chart.year=st[x^1]+b.meta.chart.year[1];},b=>b.meta.mbti='ENTP',b=>b.meta.readerDecision='금전 관리에 신경 쓸 점이 궁금합니다.',b=>sec(b).evidence[0]=sec(b).evidence[0].replace('person.mbti','person.name'),b=>sec(b).body[0]+=' 실제 성격임',b=>sec(b).bodyLabels[0]='다른 제목',b=>sec(b).title='다른 제목',b=>sec(b).keyJudgment='다른 판단',b=>b.meta.deliveryContract.actualChapterCount++,b=>b.meta.deliveryContract.actualTopicCount++,b=>b.meta.deliveryContract.valueDisclosure.frameworkComparisonTopicIds=[],b=>b.meta.deliveryContract.saleApproved=true]){let c=structuredClone(r);mutate(c);A.equal(after.project(c),null);negative++;}positive++;}
 for(const name of ['money','money94entp','pressure','stress86','work62']){let r=(await require('./qa-authored-'+name+'-full-rehearsal').rehearse()).result.report,a=render(r,false),b=render(r);A.equal(b.project(),null);A.equal(b.html,a.html);A.equal(b.live,a.live);oldControls++;}
 for(const [d,t,variant] of [['1964-09-15','02:20',''],['1976-02-15','14:20','reverse-generic']]){let r=(await require('./qa-authored-generic-learning-full-rehearsal').rehearse(d,t,variant)).result.report,a=render(r,false),b=render(r);A.equal(b.project(),null);A.equal(b.html,a.html);A.equal(b.live,a.live);oldControls++;}

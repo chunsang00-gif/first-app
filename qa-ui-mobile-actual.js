@@ -408,7 +408,7 @@ async function probe(){
         }
         if(family){
          assert(!expectedContext&&!expectedWork&&!expectedStress);
-         const selector='#topic-mbti_contradiction-0 p',p=detail.locator(selector),heading=family.label,lines=family.paragraphs;
+         const selector='#topic-mbti_contradiction-0 p:has(> strong)',p=detail.locator(selector),heading=family.label,lines=family.paragraphs;
          assert.equal(await detail.locator(':scope > p').textContent(),family.keyJudgment);
          assert.equal(await p.count(),1);assert.equal(await p.locator('strong').textContent(),heading);
          assert.equal(await p.textContent(),heading+lines.join(''));assert.equal(await p.locator('br').count(),lines.length*2);
@@ -418,7 +418,7 @@ async function probe(){
          await layout(width+' role-family MBTI detail');
         }
         if(expectedContext){
-         const expectedJudgment='내 돈을 비교하는 기준과 함께 내기로 한 비용은 별개의 문제입니다.',p=detail.locator('#topic-mbti_contradiction-0 p'),selector='#topic-mbti_contradiction-0 p';
+         const expectedJudgment='내 돈을 비교하는 기준과 함께 내기로 한 비용은 별개의 문제입니다.',p=detail.locator('#topic-mbti_contradiction-0 p:has(> strong)'),selector='#topic-mbti_contradiction-0 p:has(> strong)';
          assert.equal(moneyContext.title,'함께 쓰는 돈이라면 누구와 상의할까');assert.equal(moneyContext.keyJudgment,expectedJudgment);
          assert.equal(await detail.locator(':scope > p').textContent(),expectedJudgment);
          const heading='내가 비교할 돈과 함께 쓰기로 한 돈',lines=moneyContext.projection.text.split('\n\n');
@@ -433,7 +433,7 @@ async function probe(){
          await layout(width+' money context MBTI detail');
         }
         if(expectedWork||expectedStress){
-         const context=expectedWork?workContext:stressContext,p=detail.locator('#topic-mbti_contradiction-0 p'),selector='#topic-mbti_contradiction-0 p';
+         const context=expectedWork?workContext:stressContext,p=detail.locator('#topic-mbti_contradiction-0 p:has(> strong)'),selector='#topic-mbti_contradiction-0 p:has(> strong)';
          const heading=expectedWork?"배울 여건과 갑작스러운 업무 요청":'안내를 읽고 참여할 때';
          const lines=expectedWork?["지금 일을 계속할지 새로운 기술을 배울지 고민이라고 하셨지요. 입력하신 ISFP는 실제 상황을 먼저 확인하고, 결정이 다른 사람에게 미치는 영향도 고려하는 방식을 선호한다는 뜻입니다. 예를 들어 교육 과정을 알아본다면 실제 수업 시간과 장소를 확인할 수 있습니다. 수업 일정이 근무 시간과 겹친다면 함께 일하는 사람에게 어떤 영향이 있을지도 생각해 볼 수 있겠지요.", "태어난 달의 전통 사주 풀이에서는 이와 별도로 뜻밖의 요청이 생겼을 때 어디까지 책임질지를 살핍니다. 가령 퇴근 후 수업을 듣기로 했는데 갑자기 다른 사람의 일을 대신해 달라는 요청이 들어왔다고 해 봅시다. 먼저 원래 맡은 업무인지 뒤늦게 받은 부탁인지 구분할 수 있습니다. 이렇게 수업 시간과 맡아야 할 업무의 범위를 각각 생각해 볼 수 있습니다.", "사주와 MBTI가 실제 성격에서 일치하는지, 어떤 선택을 했는지는 이 풀이로 알 수 없습니다."]:["ISFP라고 답하셨습니다. 이 유형은 정보를 이해할 때 구체적인 사실과 경험부터 살피고, 결정을 내릴 때는 중요하게 여기는 가치와 다른 사람에게 미칠 영향을 고려하는 방식을 선호한다는 뜻입니다. 예를 들어 새로운 모임에 참여할지 알아볼 때는 실제 장소와 일정을 확인하는 문제와 모임의 취지가 마음에 드는지를 생각하는 문제가 있습니다.", "같은 모임에서 여러 사람이 물품을 빌려 쓴다면, 모임의 취지에 공감하는 것과 각자 얼마나 물품을 사용할 수 있는지는 별개의 문제입니다. 출생월의 전통 사주 풀이에서는 이처럼 함께 쓰는 물건을 어떻게 나눌지에 관한 뜻을 읽습니다. 모임이 마음에 든다고 모두에게 충분한 물품이 있다는 뜻은 아닙니다.", "이는 입력한 선호와 전통 풀이를 같은 가상 상황에서 비교한 것입니다. 실제로 어떻게 행동할지나 두 풀이가 실제 성격에서 일치하는지는 알 수 없습니다."];
          const title=expectedWork?"새 기술을 배우려는데 뜻밖의 일이 생긴다면":'입력한 성격 유형과 출생 풀이';
@@ -447,6 +447,15 @@ async function probe(){
          await layout(width+' exact work/stress context MBTI detail');
         }
        }
+      }
+      stage='mbti-source-fold-'+profileKey;
+      const mbtiSourceFold=page.locator('.mbti-free-month-original');
+      if(await mbtiSourceFold.count()){
+       assert.equal(await mbtiSourceFold.count(),1);const original=mbtiSourceFold.locator('div'),raw=expectedReport.sections.find(s=>s.id==='mbti_contradiction').body[0];
+       assert.equal(await mbtiSourceFold.evaluate(e=>e.open),false);assert(!(await original.isVisible()));
+       await mbtiSourceFold.locator('summary').tap();assert(await original.isVisible());assert((await original.textContent()).replace(/\s+/g,'').includes(raw.replace(/\s+/g,'')));
+       await mbtiSourceFold.locator('summary').tap();assert(!(await original.isVisible()));
+       await page.emulateMedia({media:'print'});assert(await original.isVisible());await page.emulateMedia({media:'screen'});
       }
       stage='mbti-notice-'+profileKey;const dimensionNotice=EXPECT.notice;
       assert.equal((await page.locator('#detail-mbti_contradiction').textContent()).split(dimensionNotice).length-1,expectedReport===pressureReport?0:1);
@@ -470,7 +479,7 @@ async function probe(){
        const firstDimension=section.bodyTopics.findIndex(t=>['information','judgment','energy','planning'].includes(t));
        for(let index=0;index<section.bodyTopics.length;index++){
         const topic=section.bodyTopics[index];
-        const locator='#topic-mbti_contradiction-'+index+' p';
+        const locator='#topic-mbti_contradiction-'+index+' p'+(topic==='agreement'?':has(> strong)':'');
         const paragraph=page.locator(locator);
         if(!['information','judgment','energy','planning'].includes(topic)){
          if(topic==='agreement'&&[sfReport,eighthReport].includes(expectedReport)){

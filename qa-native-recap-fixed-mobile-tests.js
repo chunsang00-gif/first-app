@@ -99,6 +99,14 @@ function renderVM(report,expectation){
  for(const s of sources)vm.runInNewContext(s,ctx);
  const raw=JSON.stringify(report);freeze(report);
  const gate=win.REPORT_RENDERER.render(report,target),html=win.REPORT_READER_EXPORT.build(report);assert(gate.pass);assert.equal(gate.scopeVerification,'verified-delivery-contract');assert.equal(gate.customerSaleApproved,false);assert.equal(JSON.stringify(report),raw);
+ const mbtiRaw=report.sections.find(s=>s.id==='mbti_contradiction').body[0];
+ const repeat=win.REPORT_READER_EXPORT.mbtiFreeMonthRepeatProjection(report.sections.find(s=>s.id==='mbti_contradiction'),report,gate);
+ function rawOnlyInFold(x){
+  const original=/<details class="mbti-free-month-original"><summary>기존 비교 풀이 원문 보기<\/summary>[\s\S]*?<\/details>/g,folds=[...x.matchAll(original)];
+  assert.equal(folds.length,repeat?1:0);
+  if(repeat){const rawHtml=mbtiRaw.split('\n\n').map(esc).join('<br><br>');assert(folds[0][0].includes(rawHtml));assert(!x.replace(original,'').includes(rawHtml));}
+  assert(!x.replace(original,'').includes(esc(mbtiRaw)));
+ }
  for(const x of [target.innerHTML,html]){
   for(const s of expectation.summary)assert(x.includes(esc(s)));
   assert.equal(x.split("아래는 입력하신 MBTI 유형의 선호에 관한 설명입니다. 실제 성격이나 능력을 측정한 결과는 아닙니다.").length-1,1);
@@ -117,9 +125,9 @@ function renderVM(report,expectation){
    const c=expectation.moneyContext;
    assert(x.includes('<h3 class="report-chapter-subtitle">'+esc(c.title)+'</h3>'));assert(x.includes(esc(c.keyJudgment)));
    assert(x.includes(win.REPORT_READER_EXPORT.readerParagraphHtml(c.projection.text,c.projection.label,true)));
-   assert(!x.includes(report.sections.find(s=>s.id==='mbti_contradiction').body[0]));
+   rawOnlyInFold(x);
   }
-  for(const c of [expectation.workContext,expectation.stressContext].filter(Boolean)){assert(x.includes(win.REPORT_READER_EXPORT.readerParagraphHtml(c.projection.text,c.projection.label,true)));assert(!x.includes(report.sections.find(s=>s.id==='mbti_contradiction').body[0]));}
+  for(const c of [expectation.workContext,expectation.stressContext].filter(Boolean)){assert(x.includes(win.REPORT_READER_EXPORT.readerParagraphHtml(c.projection.text,c.projection.label,true)));rawOnlyInFold(x);}
   if(expectation.core){
    const c=expectation.core;
    assert(x.includes(esc(c.keyJudgment)));assert(x.includes('별도 유료 가치로 보지 않음'));
@@ -215,14 +223,22 @@ function renderVM(report,expectation){
       assert.equal(await heading.count(),1);assert.equal(await heading.textContent(),c.title);
       if(kind==='live')await section.scrollIntoViewIfNeeded();
       await layout(heading,f.name+' '+kind+' money context subtitle','subtitle');
-      const paragraph=page.locator(kind==='live'?'#topic-mbti_contradiction-0 p':'#part-'+(idx+1)+'-topic-1 p');
+      const paragraph=page.locator(kind==='live'?'#topic-mbti_contradiction-0 p:has(> strong)':'#part-'+(idx+1)+'-topic-1 p:has(> strong)');
       assert.equal(await paragraph.locator('strong').textContent(),c.projection.label);
       assert.equal(await paragraph.textContent(),c.projection.label+c.projection.text.split('\n\n').join(''));
       await layout(paragraph,f.name+' '+kind+' money context agreement');
      }
      for(const c of [f.expectation.workContext,f.expectation.stressContext].filter(Boolean)){
-      const idx=f.report.sections.findIndex(s=>s.id==='mbti_contradiction'),paragraph=page.locator(kind==='live'?'#topic-mbti_contradiction-0 p':'#part-'+(idx+1)+'-topic-1 p');
+      const idx=f.report.sections.findIndex(s=>s.id==='mbti_contradiction'),paragraph=page.locator(kind==='live'?'#topic-mbti_contradiction-0 p:has(> strong)':'#part-'+(idx+1)+'-topic-1 p:has(> strong)');
       assert.equal(await paragraph.locator('strong').textContent(),c.projection.label);assert.equal(await paragraph.textContent(),c.projection.label+c.projection.text.split('\n\n').join(''));await layout(paragraph,f.name+' '+kind+' reviewed contextual MBTI');
+     }
+     const sourceFold=page.locator('.mbti-free-month-original');
+     if(await sourceFold.count()){
+      assert.equal(await sourceFold.count(),1);const body=sourceFold.locator('div'),raw=f.report.sections.find(s=>s.id==='mbti_contradiction').body[0];
+      assert.equal(await sourceFold.evaluate(e=>e.open),false);assert(!(await body.isVisible()));
+      await sourceFold.locator('summary').tap();assert(await body.isVisible());assert((await body.textContent()).replace(/\s+/g,'').includes(raw.replace(/\s+/g,'')));
+      await sourceFold.locator('summary').tap();assert(!(await body.isVisible()));
+      await page.emulateMedia({media:'print'});assert(await body.isVisible());await page.emulateMedia({media:'screen'});
      }
      if(f.expectation.core){
       const c=f.expectation.core,core=page.locator(kind==='live'?'#detail-saju_core':'#part-1');
