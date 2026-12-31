@@ -503,6 +503,13 @@ function genericLearningFollowthrough(section,report,gate){
 }
 
 function coreReaderProjection(section,report){
+ if(section?.id==='saju_core'&&report?.meta?.readerDecision==='새로운 기술을 배울지 기존 일을 유지할지 고민입니다.'&&
+    report.meta.deliveryContract?.actualChapterCount===7&&root.REPORT_VALIDATOR?.validate&&
+    genericLearningScopeProjection(report,root.REPORT_VALIDATOR.validate(report))){
+  const row=reviewedReverseWorkCore(section,report);
+  if(row)return {...section,...row.view,body:[...row.view.body],bodyLabels:[...row.view.bodyLabels]};
+ }
+
  if(section?.id==='saju_core'&&root.REPORT_VALIDATOR?.validate){const current=answeredWorkCoreProjection(report,root.REPORT_VALIDATOR.validate(report));if(current)return {...section,...current.core,body:[...current.core.body],bodyLabels:[...current.core.bodyLabels]};}
  const exactChart=report?.meta?.chart;
  const exactFields=['id','title','keyJudgment','mood','bodyTopics','bodyLabels','body','evidence'];
@@ -874,14 +881,36 @@ const reviewedConditionalRecaps=[{"meta":{"calculationNote":"입력한 출생 �
 // Scope correction for the reviewed ordinary learning answer, not a new
 // interpretation. No birth-profile whitelist; derive the two natal references
 // from the chart and confirm the delivered receipt, answer link and raw copy.
+// Reverse-order answers use independently decoded, exact safe text and receipts.
+// Generic scope remains semantic: no birth-chart whitelist. WORK62 additionally
+// requires its pre-existing exact reviewed core and matching chart.
+const reversedGenericLearning={body:"전통 사주에서는 설명이나 도움을 받아 배우는 일과 낯선 자료를 스스로 이해하는 일을 구별합니다. 어느 쪽이 더 강하다고 보지는 않습니다.\n\n새로운 기술을 배운다면 시범을 보고 지도받을 수 있는 안전한 환경에서 직접 연습할 기회가 있는지 알아보세요. 처음 보는 과제의 방법을 스스로 설명하고 지도자에게 확인받을 수 있는지도 살펴보세요.\n\n기존 일을 유지한다면 지금 하는 일 가운데 설명을 들으면 해결할 수 있는 부분과, 혼자 판단하기 어려운 부분을 나눠 보세요. 모르는 것을 누구에게 물어볼 수 있는지, 받은 설명을 다음 작업에 적용할 수 있는지도 살펴볼 수 있습니다.\n\n이런 배움의 조건은 비교할 수 있지만, 실제로 얼마나 잘 배울지나 어느 직업이 더 나을지는 사주만으로 알 수 없습니다.",suffix:"도움이나 설명을 받아 익히는 뜻과 낯선 내용을 스스로 이해하는 뜻을 같은 계열의 서로 다른 학습 질문으로 구별합니다. 어느 쪽도 다른 쪽을 돕거나 제약한다고 판단하지 않습니다. / 조건: 새로운 기술을 배울 경우 지도받는 안전한 환경에서 시범과 연습 기회를 살피고 이해 여부를 지도자에게 확인받을 수 있는지 살핍니다. 기존 일을 유지할 경우 필요한 설명을 구할 수 있는지와 받은 설명을 다음 작업에 적용할 수 있는지 살핍니다. / 한계: 실제 업무와 배우려는 기술, 학습 성과나 직업의 유불리를 확인하지 않았습니다.",coverDescription:"새 기술을 배울 때와 기존 일을 유지할 때의 배움 조건을 구별했습니다. 실제 선택은 업무와 학습 환경에 따라 달라질 수 있습니다.",finalJudgment:{"headline":"완성된 풀이에서 살펴볼 기준","body":["새로운 기술을 배울 경우에는 지도받을 수 있는 안전한 환경에서 직접 연습할 시간이 있는지 알아보세요. 처음 보는 과제의 방법을 설명하고 지도자에게 확인받을 기회도 필요합니다. 기존 일을 유지한다면 받은 설명과 실제 작업 기록을 함께 보며 더 익힐 업무 절차가 있는지 확인해 보세요."],"strengths":["필요한 설명을 받을 수 있는지와 실제 학습 여건을 따로 확인할 수 있습니다."],"watchouts":["기술을 익혔다는 것만으로 새로운 업무나 책임을 맡게 되었다고 볼 수는 없습니다."],"routines":[],"closingQuestion":"실제로 배우려는 기술과 현재 맡은 업무, 지도받을 여건과 필요한 시간을 알아야 어느 쪽이 더 나은지 비교할 수 있습니다.","afterClosingText":""},receipts:[{"kind":"verified-adaptive-delivery-v1","mode":"adaptive-v1","catalogVersion":"concise-v8","plannedIds":["saju_core","mbti_contradiction","money","career","relationship","year_2027"],"chapters":[{"id":"saju_core","anchorTopic":"strength","allowedTopicIds":["temperament","strength"],"deliveredTopicIds":["temperament","strength"]},{"id":"mbti_contradiction","anchorTopic":"agreement","allowedTopicIds":["agreement","information","judgment","energy","planning"],"deliveredTopicIds":["agreement"]},{"id":"money","anchorTopic":"earning","allowedTopicIds":["earning","spending"],"deliveredTopicIds":["earning"]},{"id":"career","anchorTopic":"workstyle","allowedTopicIds":["workstyle","teamwork","growth","change"],"deliveredTopicIds":["workstyle","growth"]},{"id":"relationship","anchorTopic":"closeness","allowedTopicIds":["closeness","expression","coordination"],"deliveredTopicIds":["closeness"]},{"id":"year_2027","anchorTopic":"change","allowedTopicIds":["change","impact"],"deliveredTopicIds":["change"]}],"evidenceEligibleTopicUpperBound":18,"actualChapterCount":6,"actualTopicCount":8,"valueDisclosure":{"kind":"report-value-disclosure-v2","scope":"delivered","topicCount":8,"independentPaidValueApproved":false,"knownPublicSourceOverlapTopicIds":["saju_core.strength","money.earning","career.workstyle","year_2027.change"],"selfReportedOnlyTopicIds":[],"frameworkComparisonTopicIds":["mbti_contradiction.agreement"],"annualRoleAlreadyNatalTopicIds":["year_2027.change"],"annualPairAlreadyNatalTopicIds":[],"knownPublicSourceOverlapTopicCount":4,"selfReportedOnlyTopicCount":0,"frameworkComparisonTopicCount":1,"annualRoleAlreadyNatalTopicCount":1,"annualPairAlreadyNatalTopicCount":0,"sameNatalPairAlreadyDeliveredTopicIds":[],"sameNatalPairAlreadyDeliveredTopicCount":0,"sameNatalPairPriorTopics":{}},"saleApproved":false},{"kind":"verified-adaptive-delivery-v1","mode":"adaptive-v1","catalogVersion":"concise-v8","plannedIds":["saju_core","mbti_contradiction","money","career","relationship","year_2027","year_2027_career"],"chapters":[{"id":"saju_core","anchorTopic":"strength","allowedTopicIds":["temperament","strength"],"deliveredTopicIds":["temperament","strength"]},{"id":"mbti_contradiction","anchorTopic":"agreement","allowedTopicIds":["agreement","information","judgment","energy","planning"],"deliveredTopicIds":["agreement","energy","planning"]},{"id":"money","anchorTopic":"earning","allowedTopicIds":["earning","spending","risk"],"deliveredTopicIds":["earning","spending","risk"]},{"id":"career","anchorTopic":"workstyle","allowedTopicIds":["workstyle","teamwork","growth"],"deliveredTopicIds":["workstyle","growth"]},{"id":"relationship","anchorTopic":"closeness","allowedTopicIds":["closeness","expression"],"deliveredTopicIds":["closeness"]},{"id":"year_2027","anchorTopic":"change","allowedTopicIds":["change","impact"],"deliveredTopicIds":["change"]},{"id":"year_2027_career","anchorTopic":"change","allowedTopicIds":["change"],"deliveredTopicIds":["change"]}],"evidenceEligibleTopicUpperBound":18,"actualChapterCount":7,"actualTopicCount":13,"valueDisclosure":{"kind":"report-value-disclosure-v2","scope":"delivered","topicCount":13,"independentPaidValueApproved":false,"knownPublicSourceOverlapTopicIds":["saju_core.strength","money.earning","career.workstyle","year_2027.change"],"selfReportedOnlyTopicIds":["mbti_contradiction.energy","mbti_contradiction.planning"],"frameworkComparisonTopicIds":["mbti_contradiction.agreement"],"annualRoleAlreadyNatalTopicIds":["year_2027.change","year_2027_career.change"],"annualPairAlreadyNatalTopicIds":[],"knownPublicSourceOverlapTopicCount":4,"selfReportedOnlyTopicCount":2,"frameworkComparisonTopicCount":1,"annualRoleAlreadyNatalTopicCount":2,"annualPairAlreadyNatalTopicCount":0,"sameNatalPairAlreadyDeliveredTopicIds":["year_2027_career.change"],"sameNatalPairAlreadyDeliveredTopicCount":1,"sameNatalPairPriorTopics":{"year_2027_career.change":["career.growth"]}},"saleApproved":false}]};
+function reviewedReverseWorkCore(section,report){
+ const row=reviewedWorkStressCore.find(x=>x.readerDecision==='기존 일을 유지할지 새로운 기술을 배울지 고민입니다.'&&
+  report.meta.targetYear===x.targetYear&&report.meta.mbti===x.mbti&&
+  Object.keys(report.meta.chart||{}).length===4&&['year','month','day','hour'].every(k=>report.meta.chart[k]===x.chart[k])&&
+  ['id','title','keyJudgment','mood','bodyTopics','bodyLabels','body','evidence'].every(k=>JSON.stringify(section?.[k])===JSON.stringify(x.section[k])));
+ return row||null;
+}
+
 function genericLearningScopeProjection(report,gate){
  try{
   if(gate?.pass!==true||gate.structuralPass!==true||gate.scopeVerification!=='verified-delivery-contract')return null;
   const m=report?.meta,c=m?.deliveryContract,v=c?.valueDisclosure,secs=report?.sections;
-  if(m?.targetYear!==2027||m.readerDecision!=='기존 일을 유지할지 새로운 기술을 배울지 고민입니다.'||
+  const reverse=m?.readerDecision==='새로운 기술을 배울지 기존 일을 유지할지 고민입니다.';
+  if(m?.targetYear!==2027||(!reverse&&m.readerDecision!=='기존 일을 유지할지 새로운 기술을 배울지 고민입니다.')||
    c?.kind!=='verified-adaptive-delivery-v1'||c.saleApproved!==false||v?.independentPaidValueApproved!==false||
    !Array.isArray(secs)||!Array.isArray(c.chapters)||!Array.isArray(c.plannedIds))return null;
   if(c.actualChapterCount!==secs.length||c.actualTopicCount!==secs.reduce((n,s)=>n+s.bodyTopics.length,0))return null;
+  if(reverse){
+   const ri=reversedGenericLearning.receipts.findIndex(rec=>JSON.stringify(rec)===JSON.stringify(c));
+   if(ri<0||Object.hasOwn(m,'decisionContext')||Object.hasOwn(m,'readerDecisionContext')||report.cover?.description!==reversedGenericLearning.coverDescription||
+    JSON.stringify(report.finalJudgment)!==JSON.stringify(reversedGenericLearning.finalJudgment))return null;
+   // Larger report receives no generic 6/8 body projection. Its exact prior
+   // WORK62 core proof is the only permitted larger reverse scope.
+   if(ri===1&&!reviewedReverseWorkCore(secs.find(s=>s.id==='saju_core'),report))return null;
+  }
+
   if(!secs.some(s=>s.id==='year_2027'&&s.bodyTopics.includes('change'))||
    secs.some(s=>s.id==='career'&&s.bodyTopics.includes('change')||s.evidence?.some(e=>typeof e==='string'&&/fortune\.activeDecade|fortune\.decade/.test(e))))return null;
   const career=secs.find(s=>s.id==='career'),ci=secs.indexOf(career),gi=career?.bodyTopics?.indexOf('growth');
@@ -890,11 +919,11 @@ function genericLearningScopeProjection(report,gate){
    v.knownPublicSourceOverlapTopicIds?.includes('career.growth')||v.sameNatalPairAlreadyDeliveredTopicIds?.includes('career.growth'))return null;
   const linked=root.REPORT_BUYER_QUESTION_LINKS?.locateDelivered(report)?.related;
   if(linked?.chapterId!=='career'||linked.topicId!=='growth'||linked.chapterIndex!==ci||linked.topicIndex!==gi)return null;
-  if(career.bodyLabels[gi]!=='설명을 받아 배우기와 스스로 이해하기'||career.body[gi]!=="전통 사주에서는 설명이나 도움을 받아 배우는 일과 낯선 자료를 스스로 이해하는 일을 구별합니다. 어느 쪽이 더 강하다고 보지는 않습니다.\n\n기존 일을 유지한다면 지금 하는 일 가운데 설명을 들으면 해결할 수 있는 부분과, 혼자 판단하기 어려운 부분을 나눠 보세요. 모르는 것을 누구에게 물어볼 수 있는지, 받은 설명을 다음 작업에 적용할 수 있는지도 살펴볼 수 있습니다.\n\n새로운 기술을 배운다면 시범을 따라 해 보는 것뿐 아니라 처음 보는 연습 과제를 혼자 해 볼 기회가 있는지 알아보세요. 이해한 내용이 맞는지 경험이 있는 사람에게 확인받을 수 있는지도 살펴볼 필요가 있습니다.\n\n이런 배움의 조건은 비교할 수 있지만, 실제로 얼마나 잘 배울지나 어느 직업이 더 나을지는 사주만으로 알 수 없습니다.")return null;
+  if(career.bodyLabels[gi]!=='설명을 받아 배우기와 스스로 이해하기'||career.body[gi]!== (reverse?reversedGenericLearning.body:"전통 사주에서는 설명이나 도움을 받아 배우는 일과 낯선 자료를 스스로 이해하는 일을 구별합니다. 어느 쪽이 더 강하다고 보지는 않습니다.\n\n기존 일을 유지한다면 지금 하는 일 가운데 설명을 들으면 해결할 수 있는 부분과, 혼자 판단하기 어려운 부분을 나눠 보세요. 모르는 것을 누구에게 물어볼 수 있는지, 받은 설명을 다음 작업에 적용할 수 있는지도 살펴볼 수 있습니다.\n\n새로운 기술을 배운다면 시범을 따라 해 보는 것뿐 아니라 처음 보는 연습 과제를 혼자 해 볼 기회가 있는지 알아보세요. 이해한 내용이 맞는지 경험이 있는 사람에게 확인받을 수 있는지도 살펴볼 필요가 있습니다.\n\n이런 배움의 조건은 비교할 수 있지만, 실제로 얼마나 잘 배울지나 어느 직업이 더 나을지는 사주만으로 알 수 없습니다."))return null;
   const e=career.evidence.filter(t=>typeof t==='string'&&t.startsWith('growth: '));
   if(e.length!==1)return null;
   const parts=e[0].split(' / 해석: ');if(parts.length!==2)return null;const [prefix,suffix]=parts;
-  if(suffix!=="도움이나 설명을 받아 익히는 뜻과 낯선 내용을 스스로 이해하는 뜻을 같은 계열의 서로 다른 학습 질문으로 구별합니다. 어느 쪽도 다른 쪽을 돕거나 제약한다고 판단하지 않습니다. / 조건: 기존 일을 유지할 경우 필요한 설명을 구할 수 있는지와 받은 설명을 다음 작업에 적용할 수 있는지 살핍니다. 새로운 기술을 배울 경우 시범 학습과 처음 보는 연습을 스스로 해 본 뒤 이해 여부를 확인받을 수 있는지 살핍니다. / 한계: 실제 업무와 배우려는 기술, 학습 성과나 직업의 유불리를 확인하지 않았습니다.")return null;
+  if(suffix!==(reverse?reversedGenericLearning.suffix:"도움이나 설명을 받아 익히는 뜻과 낯선 내용을 스스로 이해하는 뜻을 같은 계열의 서로 다른 학습 질문으로 구별합니다. 어느 쪽도 다른 쪽을 돕거나 제약한다고 판단하지 않습니다. / 조건: 기존 일을 유지할 경우 필요한 설명을 구할 수 있는지와 받은 설명을 다음 작업에 적용할 수 있는지 살핍니다. 새로운 기술을 배울 경우 시범 학습과 처음 보는 연습을 스스로 해 본 뒤 이해 여부를 확인받을 수 있는지 살핍니다. / 한계: 실제 업무와 배우려는 기술, 학습 성과나 직업의 유불리를 확인하지 않았습니다."))return null;
   const refs=prefix.slice('growth: '.length).split('; ');
   if(refs.length!==2)return null;
   const hidden={子:['癸'],丑:['己','癸','辛'],寅:['甲','丙','戊'],卯:['乙'],辰:['戊','乙','癸'],巳:['丙','戊','庚'],午:['丁','己'],未:['己','丁','乙'],申:['庚','壬','戊'],酉:['辛'],戌:['戊','辛','丁'],亥:['壬','甲']};
@@ -911,6 +940,7 @@ function genericLearningScopeProjection(report,gate){
   }
   if(sourceRefs[0]===sourceRefs[1]||career.evidence.filter(t=>typeof t==='string'&&t.startsWith('workstyle: ')).some(t=>sourceRefs.every(id=>t.split(' / 해석: ')[0].includes(id+' ('))))return null;
   const exact=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  if(reverse)return {coverDescription:reversedGenericLearning.coverDescription};
   if(!['출생 때의 전통 풀이와 10년 동안의 풀이를 구별했습니다.','출생 때의 풀이와 2027년 풀이를 함께 살펴봤습니다.'].includes(report.cover?.description)||!exact(report.finalJudgment,{"headline": "완성된 풀이에서 살펴볼 기준", "body": ["기존 일을 유지한다면 설명을 받아 해결할 부분과 스스로 이해할 부분을 나누어 확인하세요. 새로운 기술을 배우는 경우에는 시범을 보고 처음 보는 연습 과제를 직접 풀어 이해한 내용이 맞는지 확인받을 기회가 있는지 알아보세요. 실제 업무와 학습 환경을 모르므로 어느 쪽이 더 나은지는 정할 수 없습니다."], "strengths": ["실제로 맡은 업무의 기준과 새 요청의 범위를 구별하는 관점"], "watchouts": ["새 기술을 배웠다고 실제 역할과 책임 범위가 바뀌었다고 보지 않습니다."], "routines": [], "closingQuestion": "실제 하는 업무와 배우려는 기술, 필요한 지원과 시간을 알아야 구체적으로 비교할 수 있습니다.", "afterClosingText": ""}))return null;
   return {coverDescription:'출생 때의 풀이와 2027년 풀이를 함께 살펴봤습니다.'};
  }catch{return null;}
