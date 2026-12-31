@@ -509,6 +509,138 @@ function genericLearningFollowthrough(section,report,gate){
  }catch{return null;}
 }
 
+
+// Reviewed generic forward-only final reader layer. Each paragraph uses the
+// exact canonical role and evidence direction; MBTI is only the entered type.
+const genericFinalRows=[
+ {
+  "section": "mbti_contradiction",
+  "role": "편관",
+  "repeat": false,
+  "oldBody": "지인이 주말 행사 준비를 같이하자고 했다고 해 볼까요. 입력하신 ISFP의 S와 F는 구체적인 사실과 사람에게 미칠 영향을 먼저 살피는 선호를 뜻합니다. 행사에서 실제로 맡을 일이 무엇인지 살펴본 뒤 가족이나 함께 준비하는 사람이 받을 부담도 생각해 볼 수 있겠지요.\n\n태어난 달의 전통 사주 풀이에서는 예상 밖의 요청이나 부담이 생겼을 때 맡을 책임에 주목합니다. 행사 도중 갑자기 사람이 빠졌을 때 어디까지 대신 맡기로 했는지 생각해 볼 수 있습니다. 꼭 돕고 싶더라도 감당할 수 없는 부분까지 처음부터 약속할 필요는 없습니다.\n\n사주와 MBTI가 실제 성격에서 일치하는지, 어떤 선택을 했는지는 이 풀이로 알 수 없습니다.",
+  "oldLabel": "참여 의사와 갑작스러운 요청의 범위",
+  "suffix": "직접 입력한 정보·판단 선호와 태어난 달의 전통 분류 편관 (예상 밖의 요청이나 부담이 생겼을 때 맡을 책임)는 서로 별개의 해석입니다. / 조건: 가정한 행사 준비에서 참여 조건과 별도로 확인할 준비 사항을 살피는 경우입니다. / 한계: 사주와 MBTI가 실제 성격에서 일치하는지, 어떤 선택을 했는지는 이 풀이로 알 수 없습니다.",
+  "label": "하고 싶은 일과 맡을 책임은 다릅니다",
+  "text": "입력하신 ISFP에서는 구체적인 상황과 다른 사람이 받을 영향을 살피는 선호를 읽습니다. 전통 사주에서는 예상하지 못한 부탁을 받았을 때 어디까지 맡을지도 따로 살핍니다.\n\n예를 들어 함께 일하는 사람이 갑자기 도움을 부탁했다면, 실제로 필요한 일이 무엇인지 알아보고 도와줄 수 있는 부분을 정해 볼 수 있습니다. 상대의 사정을 이해했다고 해서 모든 책임까지 맡아야 하는 것은 아닙니다.\n\n두 풀이는 서로 다른 기준입니다. 실제로 어떤 선택을 하거나 그런 성격을 지녔는지는 확인한 것이 아닙니다."
+ },
+ {
+  "section": "mbti_contradiction",
+  "role": "정재",
+  "repeat": false,
+  "oldBody": "지인이 주말 행사 준비를 같이하자고 했다고 해 볼까요. 입력하신 ISFP의 S와 F는 구체적인 사실과 사람에게 미칠 영향을 먼저 살피는 선호를 뜻합니다. 행사에서 실제로 맡을 일이 무엇인지 살펴본 뒤 가족이나 함께 준비하는 사람이 받을 부담도 생각해 볼 수 있겠지요.\n\n태어난 달의 전통 사주 풀이에서는 일정하게 들어가는 비용을 관리하는 문제에 주목합니다. 행사가 한 번으로 끝나지 않고 정기적으로 열린다면 매번 부담할 참가비나 교통비부터 계산해 보세요. 첫 회 비용이 괜찮다고 해서 다음 회차까지 같은 부담을 감당할 수 있다는 뜻은 아닙니다.\n\n사주와 MBTI가 실제 성격에서 일치하는지, 어떤 선택을 했는지는 이 풀이로 알 수 없습니다.",
+  "oldLabel": "참여 여부와 반복해서 드는 비용",
+  "suffix": "직접 입력한 정보·판단 선호와 태어난 달의 전통 분류 정재 (일정하게 들어가는 비용을 관리하는 문제)는 서로 별개의 해석입니다. / 조건: 가정한 행사 준비에서 참여 조건과 별도로 확인할 준비 사항을 살피는 경우입니다. / 한계: 사주와 MBTI가 실제 성격에서 일치하는지, 어떤 선택을 했는지는 이 풀이로 알 수 없습니다.",
+  "label": "함께하는 일과 계속 드는 부담",
+  "text": "입력하신 ISFP에서는 구체적인 상황과 다른 사람이 받을 영향을 살피는 선호를 읽습니다. 전통 사주에서는 한 번의 결정으로 계속 드는 비용도 따로 살핍니다.\n\n예를 들어 함께 정기 교육을 받을 계획이라면 교육 일정과 가족이 받게 될 부담뿐 아니라 매달 내야 할 수강료와 교통비도 확인해 볼 수 있습니다. 처음에는 좋은 선택처럼 보여도 계속 감당할 수 있는지는 다른 문제입니다.\n\n두 풀이는 서로 다른 기준입니다. 실제로 어떤 선택을 하거나 그런 성격을 지녔는지는 확인한 것이 아닙니다."
+ },
+ {
+  "section": "money",
+  "role": "편재",
+  "repeat": true,
+  "oldBody": "태어난 해의 안쪽 글자는 기존 방식을 바꾸어 제안하는 뜻이고 태어난 달의 안쪽 글자는 밖에서 필요한 돈이나 물건을 마련하는 뜻입니다. 첫 번째 뜻이 두 번째 뜻을 뒷받침하는 관계로 읽습니다. 자원을 마련하는 뜻은 태어난 달의 안쪽 글자와 태어난 시간의 겉글자에도 같은 글자로 확인되며 더 강하다는 뜻은 아닙니다. 가령 포장재를 바꾸어 쓰자고 제안한다면 바꿀 방법을 승인받을 기준과 새 재료를 어디서 확보할지 모두 확인해야 합니다. 제안만 하면 필요한 자원을 어디서 확보할지가 빠집니다. 반대로 재료만 구하면 바뀐 방법을 승인할 기준이 남습니다. 실제 수입이나 거래 성사를 예측하지 않습니다.",
+  "oldLabel": "방법 변경과 필요한 자원을 구할 길",
+  "suffix": "두 출처의 전통적 의미를 구별합니다. / 조건: 가상으로 결과물을 제공하고 그 대가를 정하는 상황에서 연지 지장간의 상관은 기존 절차를 바꿀 때의 승인과 근거을 묻고, 월지 지장간의 편재은 외부에서 필요한 자원을 확보할 경로을 묻는다. 첫 번째만 검토하면 필요한 자원을 어디서 확보할지가 빠집니다. 반대로 두 번째만 검토하면 바뀐 방법을 승인할 기준이 남아 있습니다. 이 비교는 실제 수입·성격·재물운을 확인하거나 보장하지 않는다. / 한계: 실제 사건을 예측하지 않습니다.",
+  "label": "제안을 실제 거래로 이어 가는 조건",
+  "text": "새로운 방법을 내놓았더라도 필요한 돈과 물건을 마련할 수 있어야 실제 거래로 이어집니다. 전통 사주에서는 새롭게 제안하는 일이 외부에서 필요한 자원을 마련하는 데 도움이 되는 관계로 읽습니다.\n\n예를 들어 판매할 물건의 포장을 바꾸고 싶다면 고객이 새 포장을 받아들일지와 쓸 재료를 정해진 비용 안에서 구할 수 있는지를 따로 확인해 보세요. 자금과 물품이 준비돼도 제안 자체가 받아들여졌는지는 별개의 문제입니다.\n\n필요한 자원을 마련하는 뜻은 태어난 때의 풀이에서 두 번 나타나지만, 더 강하게 작용한다고 판단하지는 않습니다.\n\n실제로 거래가 성사되거나 수입이 늘어날지는 이 풀이만으로 알 수 없습니다."
+ },
+ {
+  "section": "money",
+  "role": "편재",
+  "repeat": false,
+  "oldBody": "전통 사주에서 이 조합은 기존 방법을 바꾸려는 제안이 새로운 거래에 필요한 돈이나 물품을 마련하는 데 도움이 되는 관계로 읽습니다. 좋은 아이디어가 실제 거래로 이어지려면 필요한 자금과 물품도 제때 준비할 수 있어야 합니다.\n\n예를 들어 동네 모임에 판매할 답례품의 구성을 새롭게 바꾸자는 제안을 했다고 해 봅시다. 주문할 사람들이 새 구성을 좋아해도 포장재를 구할 곳과 첫 주문을 준비할 돈이 없으면 계획만 남습니다. 반대로 돈과 재료가 있어도 사람들이 새 구성을 받아들일지는 확인해야 합니다.\n\n실제로 수입이나 재산이 늘지, 거래가 성공할지, 어느 쪽의 영향이 더 큰지는 이 풀이만으로 알 수 없습니다.",
+  "oldLabel": "새로운 제안을 첫 거래로 이어 갈 조건",
+  "suffix": "새 상품을 제안해도 필요한 돈과 물건을 제때 마련하지 못하면 실제 거래로 이어지기 어렵습니다. 전통 사주 풀이에서 태어난 해의 아랫글자에 담긴 한 글자는 기존 방식을 바꾸려는 제안을, 태어난 달의 아랫글자에 담긴 한 글자는 외부에서 필요한 자원인 돈과 물건을 마련하는 일을 뜻합니다. 첫 번째 관점이 두 번째를 뒷받침하는 관계로 읽습니다. / 조건: 가상으로 결과물을 제공하고 그 대가를 정하는 상황에서 연지 지장간의 상관은 기존 절차를 바꿀 때의 승인과 근거을 묻고, 월지 지장간의 편재은 외부에서 필요한 자원을 확보할 경로을 묻는다. 첫 번째만 검토하면 필요한 자원을 어디서 확보할지가 빠집니다. 반대로 두 번째만 검토하면 바뀐 방법을 승인할 기준이 남아 있습니다. 이 비교는 실제 수입·성격·재물운을 확인하거나 보장하지 않는다. / 한계: 이 풀이는 사주표 속 두 글자의 관계를 설명한 것입니다. 실제 수입이나 재산이 얼마나 늘지, 거래가 성공할지, 어느 글자의 영향이 더 강하거나 중요한지는 확인할 수 없습니다.",
+  "label": "제안을 실제 거래로 이어 가는 조건",
+  "text": "새로운 방법을 내놓았더라도 필요한 돈과 물건을 마련할 수 있어야 실제 거래로 이어집니다. 전통 사주에서는 새롭게 제안하는 일이 외부에서 필요한 자원을 마련하는 데 도움이 되는 관계로 읽습니다.\n\n예를 들어 판매할 물건의 포장을 바꾸고 싶다면 고객이 새 포장을 받아들일지와 쓸 재료를 정해진 비용 안에서 구할 수 있는지를 따로 확인해 보세요. 자금과 물품이 준비돼도 제안 자체가 받아들여졌는지는 별개의 문제입니다.\n\n실제로 거래가 성사되거나 수입이 늘어날지는 이 풀이만으로 알 수 없습니다."
+ },
+ {
+  "section": "money",
+  "role": "정재",
+  "repeat": false,
+  "oldBody": "전통 사주에서 이 조합은 기존 방법을 바꾸는 제안이 계속 드는 비용을 관리하는 데 도움이 되는 관계로 읽습니다. 새로운 방식이 좋아 보여도 반복 비용이 늘었다면 실제로 돈을 아낀 것은 아닐 수 있습니다.\n\n예를 들어 소규모 수업을 종이 교재 대신 온라인 교재로 바꾸려 한다고 해 봅시다. 인쇄비는 줄어도 매달 이용료와 자료를 준비하는 시간이 늘어난다면 비용을 함께 따져야 합니다. 반대로 이용료가 저렴해도 참여자가 자료를 열 수 없거나 수업에 필요한 내용을 담지 못한다면 굳이 바꿀 필요가 줄어듭니다.\n\n실제로 수입이나 재산이 늘지, 거래가 성공할지, 어느 쪽의 영향이 더 큰지는 이 풀이만으로 알 수 없습니다.",
+  "oldLabel": "새 방법이 정말 반복 비용을 줄이는지",
+  "suffix": "새롭게 바꾼 방법이 좋아 보여도 계속 드는 비용이 늘면 실제로 아낀 것이 아닐 수 있습니다. 전통 사주 풀이에서 태어난 해의 아랫글자에 담긴 한 글자는 기존 방법을 바꾸자는 제안과, 태어난 달의 윗글자는 반복해서 들어가는 비용과 자원을 꾸준히 관리하는 일과 연결됩니다. 첫 번째 역할이 두 번째를 뒷받침하는 것으로 읽습니다. / 조건: 가상으로 결과물을 제공하고 그 대가를 정하는 상황에서 연지 지장간의 상관은 기존 절차를 바꿀 때의 승인과 근거을 묻고, 월간 천간의 정재은 반복해서 들어갈 비용과 관리 자원을 묻는다. 첫 번째만 검토하면 일을 이어갈 비용과 자원 계획이 빠집니다. 반대로 두 번째만 검토하면 바뀐 방법을 승인할 기준이 남아 있습니다. 이 비교는 실제 수입·성격·재물운을 확인하거나 보장하지 않는다. / 한계: 이 풀이는 사주표 속 두 글자의 관계를 설명한 것입니다. 실제 수입이나 재산이 얼마나 늘지, 거래가 성공할지, 어느 글자의 영향이 더 강하거나 중요한지는 확인할 수 없습니다.",
+  "label": "새로운 방식을 오래 유지할 수 있는지",
+  "text": "새로운 제안이 계속 드는 비용을 관리하는 데 도움이 되는 관계로 풀이합니다. 한 번 비용을 줄이는 것과 앞으로도 부담을 줄이는 것은 다릅니다.\n\n예를 들어 매장이나 일을 운영하면서 쓰던 도구를 월 이용료가 드는 서비스로 바꾼다면, 처음 구입할 돈뿐 아니라 몇 달 동안 내야 할 비용과 실제 필요한 기능을 같이 비교해 볼 수 있습니다. 첫 비용만 저렴하다고 계속 쓰는 데도 유리하다고 볼 수는 없습니다.\n\n실제로 수입이 늘거나 비용이 줄어들지는 이 풀이만으로 알 수 없습니다."
+ }
+];
+const genericFinalSummary={
+ "headline": "지금의 일과 새로운 배움, 무엇부터 확인할까요",
+ "body": [
+  "지금 일을 계속하면서 필요한 설명이나 지도를 받을 수 있는지 먼저 알아보고, 새 기술은 지도받는 안전한 환경에서 연습할 시간과 기회가 있는지 확인해 보세요.",
+  "두 선택 중 하나를 사주로 정할 수는 없습니다. 실제 업무의 범위와 필요한 지원, 배움에 쓸 시간을 알면 구체적으로 비교할 수 있습니다."
+ ],
+ "strengths": [
+  "설명을 받을 방법과 연습 여건을 각각 확인하기."
+ ],
+ "watchouts": [
+  "교육을 마쳐도 새 업무나 책임을 맡는 것이 자동으로 결정되지는 않습니다."
+ ],
+ "routines": [],
+ "closingQuestion": "현재 할 수 있는 배움과 새 기술을 위해 따로 마련해야 할 여건 중 어떤 쪽이 현실적으로 준비돼 있나요?",
+ "afterClosingText": ""
+};
+function genericLearningFinalReader(report,gate){
+ try{
+  const m=report?.meta,c=m?.deliveryContract,v=c?.valueDisclosure,secs=report?.sections;
+  if(m?.readerDecision!=='기존 일을 유지할지 새로운 기술을 배울지 고민입니다.'||m.mbti!=='ISFP'||
+    c?.actualChapterCount!==6||c.actualTopicCount!==8||
+    !genericLearningScopeProjection(report,gate)||
+    !genericLearningCoreProjection(secs.find(s=>s.id==='saju_core'),report,gate)||
+    !genericLearningFollowthrough(secs.find(s=>s.id==='career'),report,gate))return null;
+  if(!v.frameworkComparisonTopicIds?.includes('mbti_contradiction.agreement')||
+    v.selfReportedOnlyTopicIds?.length!==0||!v.knownPublicSourceOverlapTopicIds?.includes('money.earning'))return null;
+  const chart=m.chart,hidden={子:['癸'],丑:['己','癸','辛'],寅:['甲','丙','戊'],卯:['乙'],辰:['戊','乙','癸'],巳:['丙','戊','庚'],午:['丁','己'],未:['己','丁','乙'],申:['庚','壬','戊'],酉:['辛'],戌:['戊','辛','丁'],亥:['壬','甲']};
+  const stems='甲乙丙丁戊己庚辛壬癸',day=stems.indexOf(chart.day[0]),elem=x=>Math.floor(x/2),names={year:'연',month:'월',day:'일',hour:'시'};
+  if(day<0)return null;
+  const parse=ref=>{
+   const m=/^natal\.(year|month|day|hour)\.(stem|hidden\.([甲乙丙丁戊己庚辛壬癸])) \(([연월일시][간지]) ([甲乙丙丁戊己庚辛壬癸]) ([가-힣]+)\)$/.exec(ref);
+   if(!m)return null;
+   const [,pos,layer,h,position,stem,role]=m,visible=layer==='stem',p=chart[pos],si=stems.indexOf(stem);
+   if(!p||p.length!==2||si<0||position!==names[pos]+(visible?'간':'지')||
+    (visible?pos==='day'||p[0]!==stem:h!==stem||!hidden[p[1]]?.includes(stem)))return null;
+   const relation=(elem(si)-elem(day)+5)%5,same=si%2===day%2;
+   if(role!==(same?['비견','식신','편재','편관','편인']:['겁재','상관','정재','정관','정인'])[relation])return null;
+   return {id:ref.split(' ')[0],pos,layer,role,stem,element:elem(si)};
+  };
+  const out={},expected={mbti_contradiction:'agreement',money:'earning'};
+  for(const id of Object.keys(expected)){
+   const s=secs.find(s=>s.id===id),receipt=c.chapters.find(s=>s.id===id),topic=expected[id],same=a=>JSON.stringify(a)===JSON.stringify([topic]);
+   if(!s||!same(s.bodyTopics)||!same(receipt?.deliveredTopicIds)||!['body','bodyLabels','evidence'].every(k=>Array.isArray(s[k])&&s[k].length===1))return null;
+   const parts=s.evidence[0].split(' / 해석: ');if(parts.length!==2||!parts[0].startsWith(topic+': '))return null;
+   const refs=parts[0].slice(topic.length+2).split('; ');
+   let role,repeat=false;
+   if(id==='mbti_contradiction'){
+    if(refs.length!==2||refs[0]!=='person.mbti')return null;
+    const a=parse(refs[1]);if(!a||a.pos!=='month'||a.layer!=='stem')return null;
+    role=a.role;
+   }else{
+    if(refs.length!==2&&refs.length!==3)return null;
+    const a=parse(refs[0]),b=parse(refs[1]);
+    if(!a||!b||a.role!=='상관'||a.pos!=='year'||a.layer==='stem'||b.pos!=='month'||
+      (b.element-a.element+5)%5!==1)return null;
+    role=b.role;
+    if(role==='편재'&&b.layer==='stem'||role==='정재'&&b.layer!=='stem')return null;
+    if(refs.length===3){
+     const d=parse(refs[2]);if(!d||d.pos!=='hour'||d.layer!=='stem'||d.stem!==b.stem||d.role!==b.role||d.id===b.id)return null;
+     repeat=true;
+    }
+    if(repeat!==(chart.hour[0]===b.stem))return null;
+   }
+   const row=genericFinalRows.find(r=>r.section===id&&r.role===role&&r.repeat===repeat&&r.oldBody===s.body[0]&&r.oldLabel===s.bodyLabels[0]&&r.suffix===parts[1]);
+   if(!row)return null;
+   let header={};
+   if(id==='mbti_contradiction'){
+    const known=({"편관":{"title":"행사 도중 뜻밖의 부탁을 받는다면","oldJudgment":"입력하신 MBTI 유형은 구체적인 사실과 참가자에게 미칠 영향을 먼저 살피는 방식을 뜻합니다. 사주에서는 그와 별도로 갑자기 사람이 빠졌을 때 어디까지 대신 맡기로 했는지도 살핍니다.","subtitle":"뜻밖의 부탁을 받았을 때","keyJudgment":"입력하신 MBTI에서는 구체적인 상황과 사람에게 미칠 영향을 살피는 선호를 읽습니다. 사주에서는 예상 밖의 부탁을 받았을 때 어디까지 맡을지도 따로 살핍니다."},"정재":{"title":"행사에 계속 참여하려면 드는 비용","oldJudgment":"입력하신 MBTI 유형은 구체적인 사실과 참가자에게 미칠 영향을 먼저 살피는 방식을 뜻합니다. 사주에서는 그와 별도로 정기적으로 열릴 때 부담할 참가비와 교통비가 얼마인지도 살핍니다.","subtitle":"함께하는 일이 계속될 때","keyJudgment":"입력하신 MBTI에서는 구체적인 상황과 사람에게 미칠 영향을 살피는 선호를 읽습니다. 사주에서는 그 선택으로 계속 부담할 비용도 따로 살핍니다."}})[role];
+    if(!known||s.title!==known.title||s.keyJudgment!==known.oldJudgment)return null;
+    header={subtitle:known.subtitle,keyJudgment:known.keyJudgment};
+   }
+   out[id]={index:0,label:row.label,text:row.text,...header};
+  }
+  return {topics:out,final:{...genericFinalSummary,body:[...genericFinalSummary.body],strengths:[...genericFinalSummary.strengths],watchouts:[...genericFinalSummary.watchouts],routines:[]}};
+ }catch{return null;}
+}
+
 function coreReaderProjection(section,report){
  if(section?.id==='saju_core'&&report?.meta?.readerDecision==='새로운 기술을 배울지 기존 일을 유지할지 고민입니다.'&&
     report.meta.deliveryContract?.actualChapterCount===7&&root.REPORT_VALIDATOR?.validate&&
@@ -1127,13 +1259,14 @@ function build(report){
  const headingGate=report?.meta?.deliveryContract&&root.REPORT_VALIDATOR?.validate?
   root.REPORT_VALIDATOR.validate(report):null;
  const moneyFlow=moneyQuestionFlowProjection(report,headingGate);
+ const genericFinal=genericLearningFinalReader(report,headingGate);
  const sections=raw.map((s,i)=>{
   if(!s||typeof s.id!=='string'||!Object.hasOwn(named,s.id)||
      !Array.isArray(s.body)||!s.body.length||
      s.body.some(t=>typeof t!=='string'||!t.trim()))
    throw Error('READABLE_EXPORT_INVALID_COMPLETED_CHAPTER:'+(i+1));
   const projected=coreReaderProjection(s,report);
-  return {...projected,position:i+1,readerProjected:projected!==s,genericCore:genericLearningCoreProjection(s,report,headingGate),genericFollowthrough:genericLearningFollowthrough(s,report,headingGate),chapterSubtitle:verifiedChapterSubtitle(s,report,headingGate),mbtiMoneyContext:mbtiMoneyContextProjection(s,report,headingGate),annualProjection:annualDayReaderProjection(s,report),careerDecadeProjection:careerDecadeProjection(s,report,headingGate),annualContinuation:annualContinuationProjection(s,report,headingGate),mbtiProjections:mbtiReaderProjections(s,report)};
+  return {...projected,position:i+1,readerProjected:projected!==s,genericCore:genericLearningCoreProjection(s,report,headingGate),genericFollowthrough:genericLearningFollowthrough(s,report,headingGate),genericFinalTopic:genericFinal?.topics?.[s.id]||null,chapterSubtitle:genericFinal?.topics?.[s.id]?.subtitle?'<h3 class="report-chapter-subtitle">'+esc(genericFinal.topics[s.id].subtitle)+'</h3>':verifiedChapterSubtitle(s,report,headingGate),mbtiMoneyContext:mbtiMoneyContextProjection(s,report,headingGate),annualProjection:annualDayReaderProjection(s,report),careerDecadeProjection:careerDecadeProjection(s,report,headingGate),annualContinuation:annualContinuationProjection(s,report,headingGate),mbtiProjections:mbtiReaderProjections(s,report)};
  });
  if(new Set(sections.map(s=>s.id)).size!==sections.length)
   throw Error('READABLE_EXPORT_DUPLICATE_CHAPTER');
@@ -1192,7 +1325,7 @@ function build(report){
   (hourUnknown?'<tr><th scope="row">태어난 시간</th><td>시간 모름 — 출생시간을 입력하지 않아 계산하지 않음</td></tr>':'')+
   '</tbody></table>':'';
  const body=sections.map(s=>{
-  const judgment=String(s.mbtiMoneyContext?.keyJudgment||s.keyJudgment||'').trim();
+  const judgment=String(s.genericFinalTopic?.keyJudgment||s.mbtiMoneyContext?.keyJudgment||s.keyJudgment||'').trim();
   const questionOwner=s.id==='decision'||
    (buyerChoice?.decisionChapterId===null&&
     (buyerChoice?.related?.chapterId===s.id||
@@ -1204,7 +1337,7 @@ function build(report){
    esc(report.meta.readerDecision.trim())+'</p><small>직접 적어 주신 고민입니다. 사주로 알아낸 내용은 아닙니다.</small></div>':'';
   const paragraphs=s.body.map((text,i)=>{
    const recap=freeMonthRecap(s,i),repeat=annualRepeatNote(report,s.id,s.bodyTopics?.[i]);
-   const projection=s.genericFollowthrough?.index===i?s.genericFollowthrough:s.genericCore?{text:s.genericCore.body[i],label:s.genericCore.bodyLabels[i]}:s.careerDecadeProjection?.index===i?s.careerDecadeProjection:s.annualProjection?.index===i?s.annualProjection:s.mbtiMoneyContext?.projection?.index===i?s.mbtiMoneyContext.projection:s.mbtiProjections.find(p=>p.index===i);
+   const projection=s.genericFinalTopic?.index===i?s.genericFinalTopic:s.genericFollowthrough?.index===i?s.genericFollowthrough:s.genericCore?{text:s.genericCore.body[i],label:s.genericCore.bodyLabels[i]}:s.careerDecadeProjection?.index===i?s.careerDecadeProjection:s.annualProjection?.index===i?s.annualProjection:s.mbtiMoneyContext?.projection?.index===i?s.mbtiMoneyContext.projection:s.mbtiProjections.find(p=>p.index===i);
    return '<section class="topic'+(recap?' free-month-recap':'')+'" id="part-'+s.position+'-topic-'+(i+1)+'">'+
     (recap?'<div class="recap-notice">기존 무료 설계의 출생월 설명 · 별도 유료 가치로 보지 않음</div>':'')+
     (s.annualContinuation?.index===i?annualContinuationHtml(s.annualContinuation,true,repeat):
@@ -1217,7 +1350,7 @@ function build(report){
    (judgment?'<p>'+esc(judgment)+'</p>':'')+
    customerQuestion+paragraphs+'</article>';
  }).join('');
- const final=report?.finalJudgment,recapLabels=verifiedConditionalRecapLabels(report,headingGate),balancedRecap=balancedRecapProjection(report,headingGate);
+ const final=genericFinal?.final||report?.finalJudgment,recapLabels=verifiedConditionalRecapLabels(report,headingGate),balancedRecap=balancedRecapProjection(report,headingGate);
  const finalContent=final&&typeof final==='object'?(
   '<section class="final" id="final"><h2>총평</h2>'+
   (final.headline?'<p>'+esc(final.headline)+'</p>':'')+
@@ -1266,5 +1399,5 @@ function save(report){
  anchor.click();
  setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
-root.REPORT_READER_EXPORT={build,save,careerDecadeProjection,answeredWorkCoreProjection,balancedRecapProjection,balancedRecapHtml,annualContinuationProjection,moneyQuestionFlowProjection,annualContinuationHtml,moneyQuestionFlowHtml,valueDisclosureText,verifiedScopeDisclosureHtml,annualRepeatNote,coreReaderProjection,annualDayReaderProjection,mbtiReaderProjections,readerParagraphHtml,verifiedTopicHeadingHtml,verifiedChapterSubtitle,verifiedConditionalRecapLabels,genericLearningScopeProjection,genericLearningCoreProjection,genericLearningFollowthrough,mbtiMoneyContextProjection};
+root.REPORT_READER_EXPORT={build,save,careerDecadeProjection,answeredWorkCoreProjection,balancedRecapProjection,balancedRecapHtml,annualContinuationProjection,moneyQuestionFlowProjection,annualContinuationHtml,moneyQuestionFlowHtml,valueDisclosureText,verifiedScopeDisclosureHtml,annualRepeatNote,coreReaderProjection,annualDayReaderProjection,mbtiReaderProjections,readerParagraphHtml,verifiedTopicHeadingHtml,verifiedChapterSubtitle,verifiedConditionalRecapLabels,genericLearningScopeProjection,genericLearningCoreProjection,genericLearningFollowthrough,genericLearningFinalReader,mbtiMoneyContextProjection};
 })(window);
