@@ -102,12 +102,39 @@ async function reopen(result){
   '이 풀이에서 확인한 것은 태어난 날과 달의 글자 배치입니다. 실제로 다투거나 헤어질 일을 예측한 것은 아닙니다.'
  ];
  assert.equal(projected.text,clashReaderParagraphs.join('\n\n'));
+ // Keep the exact old canonical rows/refs in the owner's reopened report;
+ // the separately reviewed repeated-year prose is a presentation-only view.
+ const annualExpected={
+ "year_2027_career": {
+  "subtitle": "2027년에 다시 보는 정해진 업무",
+  "keyJudgment": "정해진 일과 갑작스러운 부탁은 맡을 범위와 확인할 절차가 다릅니다.",
+  "label": "정해진 역할과 예외적인 요청",
+  "text": "출생 때의 사주 풀이에서는 예상하지 못한 요청에 대응하는 뜻을, 2027년 풀이에서는 이미 정해진 역할과 절차에 따르는 뜻을 살핍니다. 두 뜻은 태어난 때에도 함께 나옵니다. 올해 새로 생긴 주제는 아닙니다.\n\n가령 업무가 이미 정해져 있다면 맡은 범위와 따를 절차부터 확인할 수 있습니다. 원래 범위를 벗어난 부탁이라면 누구에게 승인받고 어디까지 맡을지 따로 확인하는 문제입니다.\n\n이 계산으로 실제 업무 변화나 승진, 이직, 학습 성과를 예측하지 않습니다."
+ },
+ "year_2027_relationship": {
+  "subtitle": "2027년에도 나타나는 출생 때의 글자 배치",
+  "keyJudgment": "같은 짝 관계가 반복된 것이므로 새 만남을 뜻하지는 않습니다.",
+  "label": "말과 양의 짝 관계",
+  "text": "태어난 날의 말과 2027년의 양은 전통 사주에서 서로 짝을 이루는 배치입니다. 태어난 시간에도 양이 있어 이 짝 관계는 출생 때에도 확인됩니다. 다른 글자 배치도 함께 있으므로 이 짝만으로 어느 관계가 더 중요하다고 판단하지는 않습니다.\n\n가령 두 사람이 만나기로 했어도 가능한 시간이 다르다면 서로 동의할 시간을 다시 의논해야 합니다. 이 예는 함께할 약속의 조건을 살펴보는 경우입니다.\n\n실제 만남이나 이별이 생길지, 상대와 잘 맞을지는 이 풀이로 알 수 없습니다."
+ }
+};
+ for(const [id,topic,fixed,refs] of expected){
+  if(!annualExpected[id])continue;
+  const s=report.sections.find(z=>z.id===id),original=r.report.sections.find(z=>z.id===id),i=s.bodyTopics.indexOf(topic);
+  assert.equal(s.body[i],fixed.text);assert.equal(s.bodyLabels[i],fixed.label);assert.equal(s.evidence[i],original.evidence[i]);assert.deepEqual(usedPaths(s,topic),refs);
+  const v=window.REPORT_READER_EXPORT.annualRepeatFamilyProjection(s,report,gate);
+  assert.deepEqual(JSON.parse(JSON.stringify(v)),{index:i,...annualExpected[id]});
+ }
  for(const output of [target.innerHTML,window.REPORT_READER_EXPORT.build(report)]){
   assert(output.includes('8개 장 · 세부 풀이 13개'));
   for(const [id,topic,fixed] of expected){
    if(id==='relationship'&&topic==='conflict'){
     assert(!output.includes(fixed.text));assert(output.includes(projected.label));
     for(const paragraph of clashReaderParagraphs)assert(output.includes(paragraph));
+   }else if(annualExpected[id]){
+    const v=annualExpected[id],html=window.REPORT_READER_EXPORT.readerParagraphHtml(v.text,v.label,true);
+    assert.equal(output.split(html).length-1,1);assert(!output.includes(fixed.text));
+    assert(output.includes('<h3 class="report-chapter-subtitle">'+v.subtitle+'</h3>'));assert(output.includes(v.keyJudgment));
    }else assert(output.includes(fixed.text));
   }
  }
