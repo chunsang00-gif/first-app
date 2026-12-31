@@ -8,3 +8,14 @@
 .money-decision input[aria-invalid=true]{border:2px solid #b03737}
 .money-decision .money-consent{margin-top:15px;font-size:13px;line-height:1.6}
 .money-decision .money-result{border:1px solid #c6d8d2;border-radius:12px;padding:14px;background:#fff;white-space:pre-line;overflow-wrap:anywhere;font-size:14px;line-height:1.8;color:#263a38}
+.report-money-tool-entry{margin-top:12px}
+.report-money-tool-entry p{font-size:14px;line-height:1.6;overflow-wrap:anywhere;color:#586371}
+.report-money-tool-entry button{max-width:100%;white-space:normal;text-align:left}
+#moneyDecisionDialog{box-sizing:border-box;border:1px solid #c6d8d2;border-radius:16px;padding:14px;width:min(95vw,520px);max-width:95vw;max-height:90dvh;overflow:auto;color:#263a38;background:white}
+#moneyDecisionDialog::backdrop{background:#263a3870}
+.money-dialog-header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.money-dialog-header h2{font-size:18px;line-height:1.5;margin:0}
+#moneyDecisionDialog .money-decision{margin:0;min-width:0}
+#moneyDecisionDialog .workbook-fields{grid-template-columns:minmax(0,1fr)}
+#moneyDecisionDialog input,#moneyDecisionDialog select{box-sizing:border-box;width:100%;min-width:0}
+@media print{#moneyDecisionDialog,.report-money-tool-entry,#moneyDecisionHome{display:none!important}}

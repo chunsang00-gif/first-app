@@ -70,10 +70,11 @@ async function run(){
       const open=async()=>{await toggle.click();await panel.waitFor();assert.equal(await toggle.getAttribute('aria-expanded'),'true')};
       const empty=async()=>{
        for(const key of Object.keys(sample))assert.equal(await field(key).inputValue(),'','stale value: '+key);
-       assert.equal(await $('moneyDecisionConfirm').isChecked(),false);
+       assert.equal(await $('moneyDecisionConfirm').isChecked(),false);assert.equal(await $('moneyDecisionMethod').inputValue(),'');
        assert.ok(!(await result.textContent()).includes('338,400원'));
       };
       const fill=async(overrides={})=>{
+       if(await $('moneyDecisionMethod').inputValue()!=='fixed-simple')await $('moneyDecisionMethod').selectOption('fixed-simple');
        for(const [key,value] of Object.entries({...sample,...overrides}))await field(key).fill(value);
        await $('moneyDecisionConfirm').check();
       };
