@@ -363,7 +363,17 @@ async function v6PreviewHandler(req,res){
  }catch{return json(res,500,{status:'error',code:'EDITORIAL_PREVIEW_ERROR'})}
 }
 
-async function handler(req,res){try{if(req.url.split('?')[0]===V6_PREVIEW_PATH)return await v6PreviewHandler(req,res);if(req.url.split('?')[0]==='/api/internal/report-qa')return await qaHandler(req,res);if(req.method==='GET'&&req.url.split('?')[0]==='/api/health'){const c=diagnostics.configuration();return json(res,200,{status:'ok',reportServiceConfigured:c.configured,premiumSalesReady:paymentSalesReady(),reportGenerationEnabled:(localMockEnabled(req)||paymentSalesReady())&&c.configured,configurationIssues:c.issues,deployCommit:process.env.RENDER_GIT_COMMIT||process.env.GIT_COMMIT||null})}if(req.method==='GET'&&req.url==='/api/checkout/config'){
+const REFLECTION_PREVIEW_CONFIG='/api/internal/reader-reflection-preview-config';
+function reflectionPreviewConfigAllowed(req){
+ const socket=req.socket,h=req.headers||{};
+ return req.method==='GET'&&req.url===REFLECTION_PREVIEW_CONFIG&&process.env.READER_REFLECTION_PREVIEW_UI_ENABLED==='1'&&
+  ['test','development'].includes(process.env.NODE_ENV)&&!Object.keys(process.env).some(k=>k==='RENDER'||k.startsWith('RENDER_'))&&
+  ['127.0.0.1','::1','::ffff:127.0.0.1'].includes(socket?.remoteAddress)&&Number.isSafeInteger(socket?.localPort)&&
+  ['127.0.0.1','localhost','[::1]'].map(x=>x+':'+socket.localPort).includes(String(h.host||'').toLowerCase())&&
+  !Object.keys(h).some(k=>k==='origin'||k==='forwarded'||k.startsWith('x-forwarded-')||k==='x-real-ip'||k.startsWith('access-control-request-'))&&
+  !['cross-site','same-site'].includes(h['sec-fetch-site']);
+}
+async function handler(req,res){try{if(req.url.split('?')[0]===REFLECTION_PREVIEW_CONFIG)return reflectionPreviewConfigAllowed(req)?json(res,200,{status:'ready',previewOnly:true,purchaseEnabled:false}):json(res,404,{status:'not-found'});if(req.url.split('?')[0]===V6_PREVIEW_PATH)return await v6PreviewHandler(req,res);if(req.url.split('?')[0]==='/api/internal/report-qa')return await qaHandler(req,res);if(req.method==='GET'&&req.url.split('?')[0]==='/api/health'){const c=diagnostics.configuration();return json(res,200,{status:'ok',reportServiceConfigured:c.configured,premiumSalesReady:paymentSalesReady(),reportGenerationEnabled:(localMockEnabled(req)||paymentSalesReady())&&c.configured,configurationIssues:c.issues,deployCommit:process.env.RENDER_GIT_COMMIT||process.env.GIT_COMMIT||null})}if(req.method==='GET'&&req.url==='/api/checkout/config'){
  // Client key is publishable. Merchant secret and API tokens stay server-only.
  // Never advertise an active checkout unless every existing approval passes.
  if(!paymentSalesReady())return json(res,200,{enabled:false,productMode:'adaptive-v1'});
