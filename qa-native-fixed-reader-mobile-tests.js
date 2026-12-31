@@ -9,6 +9,12 @@ if(process.env.NODE_ENV!=='test'||Object.keys(process.env).some(k=>/^(?:OPENAI_|
 let deniedFetches=0;
 global.fetch=()=>{deniedFetches++;throw Error('QA_NATIVE_FIXED_NETWORK_DENIED')};
 const read=f=>fs.readFileSync(path.join(__dirname,f),'utf8');
+// Earlier approved promise reader changes exactly these two sentences and
+// the displayed watchout, while the raw source proof and topic heading stay.
+const oldPromise='새 책을 구하면 함께 읽기로 한 계획은 이어 갈 수 있지만, 원래 빌린 책을 돌려주기로 한 날짜나 담당자가 저절로 달라지는 것은 아닙니다. 반환일을 늦추거나 반환할 사람을 바꾸려면 서로 다시 이야기를 나눠야 합니다.';
+const revisedPromise='새 책을 구하면 함께 읽기로 한 계획은 이어 갈 수 있습니다. 다만 먼저 빌린 책을 일요일까지 돌려주기로 한 약속은 그대로입니다. 반환 약속 자체를 바꾸고 싶다면 다시 합의해야 합니다.';
+const oldWatchout='함께 쓰는 물건을 다른 곳에서 구하더라도 반납 날짜나 담당자가 함께 바뀌는 건 아닙니다.';
+const revisedWatchout='책을 다른 곳에서 구했더라도 기존 반납 날짜까지 저절로 바뀌지는 않습니다.';
 const source=['report-paid-reader-question-domain.js','report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-native-mbti-money-context-view.js','report-readable-export.js','report-validator.js','report-renderer.js'].map(read);
 
 function stubs(win=window){
@@ -26,6 +32,10 @@ function vmOutput(report,standalone=false){
  assert.equal(JSON.stringify(report),before);
  const expectations={};
  const exp=win.REPORT_READER_EXPORT;
+ const promise=exp.relationshipPromiseProjection(report.sections.find(s=>s.id==='relationship'),report,gate);
+ const promiseSummary=exp.promiseSummaryProjection(report,gate);
+ const visibleFinal=promiseSummary?{...report.finalJudgment,watchouts:[revisedWatchout]}:report.finalJudgment;
+ if(promiseSummary){assert.deepEqual(report.finalJudgment.watchouts,[oldWatchout]);assert.equal(JSON.stringify(promiseSummary),JSON.stringify(visibleFinal));}
  const escapeHtml=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const assertParagraph=(markup,id,expected,heading)=>{
   const offset=markup.indexOf('id="'+id+'"');
@@ -45,8 +55,11 @@ function vmOutput(report,standalone=false){
   const annual=exp.annualDayReaderProjection(section,report),mbti=exp.mbtiReaderProjections(section,report),moneyContext=exp.mbtiMoneyContextProjection(section,report,gate);
   for(const [i,topic] of section.bodyTopics.entries()){
    const row=annual?.index===i?annual:moneyContext?.projection?.index===i?moneyContext.projection:mbti.find(p=>p.index===i);
+   const promiseRow=section.id==='relationship'&&promise?.index===i?promise:null;
+   if(promiseRow){assert.equal(topic,'closeness');assert(promiseRow.formatOnly);assert(section.body[i].includes(oldPromise));assert.equal(promiseRow.text,section.body[i].replace(oldPromise,revisedPromise));assert.equal(promiseRow.label,section.bodyLabels[i]);}
    const label=row?.label||(projected?core.bodyLabels[i]:null);
-   const text=row?.text||(projected?core.body[i]:section.body[i]);
+   // formatOnly preserves the original h3 + plain paragraph.
+   const text=promiseRow?section.body[i].replace(oldPromise,revisedPromise):row?.text||(projected?core.body[i]:section.body[i]);
    const heading=!standalone&&!label?section.bodyLabels[i]:null;
    expectations[section.id+'.'+topic]={raw:label?label+text.split('\n\n').join(''):text,visible:label?label+' '+text:text,heading};
    const expectedMarkup=label?'<strong>'+escapeHtml(label)+'</strong><br><br>'+text.split('\n\n').map(escapeHtml).join('<br><br>'):escapeHtml(text);
@@ -55,7 +68,7 @@ function vmOutput(report,standalone=false){
   }
  }
  if(!standalone){
-  const final=report.finalJudgment;
+  const final=visibleFinal;
   for(const line of [...final.body,final.closingQuestion]){
    if(gate.pass)assert(target.innerHTML.includes('<p>'+escapeHtml(line)+'</p>')||target.innerHTML.includes('<p class="quote">'+escapeHtml(line)+'</p>'));
    assert(html.slice(html.indexOf('id="final"')).includes('<p>'+escapeHtml(line)+'</p>'));
@@ -65,7 +78,7 @@ function vmOutput(report,standalone=false){
    assert(html.slice(html.indexOf('id="final"')).includes('<li>'+escapeHtml(line)+'</li>'));
   }
  }
- return {renderer:target.innerHTML,offline:html,gate,expectations};
+ return {renderer:target.innerHTML,offline:html,gate,expectations,visibleFinal,promise:!!promise};
 }
 const digest=x=>createHash('sha256').update(x).digest('hex');
 const noSaleBanner='<aside role="note" style="padding:16px;background:#fff2ca;color:#312000;border:2px solid #925c00;font:700 16px/1.6 sans-serif;margin:12px">가상 입력값·모의 응답으로 정상 생성 흐름을 검수한 전체 보고서입니다. 실제 유료 분석 또는 판매용이 아닙니다.</aside>';
@@ -117,7 +130,12 @@ async function run(){
   const total=report.sections.reduce((n,s)=>n+s.bodyTopics.length,0);
   assert(actual.renderer.includes(report.sections.length+'개 장 · 세부 풀이 '+total+'개'));
   assert(actual.offline.includes(report.sections.length+'개 장'));
-  assert(actual.renderer.includes(s.body[i])&&actual.offline.includes(s.body[i]));
+  // Exactly the native forward/reverse fixture qualifies; legacy raw text
+  // is unchanged and all non-target topic checks remain exact.
+  assert.equal(actual.promise,!legacy);
+  const visible=actual.promise?s.body[i].replace(oldPromise,revisedPromise):s.body[i];
+  assert(actual.renderer.includes(visible)&&actual.offline.includes(visible));
+  if(actual.promise){assert(s.body[i].includes(oldPromise));assert(!actual.renderer.includes(oldPromise)&&!actual.offline.includes(oldPromise));}
   assert.match(actual.offline,/Content-Security-Policy/);assert.doesNotMatch(actual.offline,/<script\b/i);
   for(const html of [actual.renderer,actual.offline])assert.doesNotMatch(html,/sourceProofSha256|natal\.hour\.hidden/);
   return {id,report,actual,i,total,legacy};
@@ -253,7 +271,7 @@ async function run(){
      }
      async function inspectSummary(selector){
       const final=page.locator(selector);
-      const texts=[...f.report.finalJudgment.body,f.report.finalJudgment.closingQuestion];
+      const texts=[...f.actual.visibleFinal.body,f.actual.visibleFinal.closingQuestion];
       for(const t of texts){
        const p=final.locator('p').filter({hasText:t});assert.equal(await p.count(),1);await p.scrollIntoViewIfNeeded();
        assert.equal(await p.textContent(),t);assert.equal(await p.innerText(),t);
@@ -261,7 +279,7 @@ async function run(){
        const m=await p.evaluate(el=>{const cs=getComputedStyle(el);return {font:parseFloat(cs.fontSize),line:parseFloat(cs.lineHeight),scroll:el.scrollWidth,client:el.clientWidth};});
        assert(m.font>=14&&m.line>=m.font*1.5&&m.scroll<=m.client+1,JSON.stringify(m));
       }
-      for(const t of [...f.report.finalJudgment.strengths,...f.report.finalJudgment.watchouts]){
+      for(const t of [...f.actual.visibleFinal.strengths,...f.actual.visibleFinal.watchouts]){
        const li=final.locator('li').filter({hasText:t});assert.equal(await li.count(),1);await li.scrollIntoViewIfNeeded();await li.waitFor({state:'visible'});
        assert.equal(await li.textContent(),t);assert.equal(await li.innerText(),t);
        const b=await li.boundingBox();assert(b&&b.x>=0&&b.x+b.width<=width+1&&b.y<844&&b.y+b.height>0);
@@ -274,7 +292,8 @@ async function run(){
       for(const [j,body] of s.body.entries()){
        const selector='#topic-'+s.id+'-'+j,topic=page.locator(selector),key=s.id+'.'+s.bodyTopics[j],target=targetKeys.includes(key);
        if(await topic.evaluate(el=>el.tagName==='DETAILS'))await topic.evaluate(el=>el.open=true);
-       const info=await inspect(topic,selector,key,'normal',body,target);snapshots.normal[key]=info.text;if(target)normalLines=Math.max(normalLines,info.lines);
+       const visibleBody=f.actual.promise&&key==='relationship.closeness'?body.replace(oldPromise,revisedPromise):body;
+       const info=await inspect(topic,selector,key,'normal',visibleBody,target);snapshots.normal[key]=info.text;if(target)normalLines=Math.max(normalLines,info.lines);
       }
      }
      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
@@ -284,7 +303,8 @@ async function run(){
       assert.equal(await page.locator('article#part-'+(k+1)+' section.topic').count(),s.body.length);
       for(const [j,body] of s.body.entries()){
        const selector='#part-'+(k+1)+'-topic-'+(j+1),topic=page.locator(selector),key=s.id+'.'+s.bodyTopics[j],target=targetKeys.includes(key);
-       const info=await inspect(topic,selector,key,'offline',body,target);snapshots.offline[key]=info.text;if(target)offlineLines=Math.max(offlineLines,info.lines);
+       const visibleBody=f.actual.promise&&key==='relationship.closeness'?body.replace(oldPromise,revisedPromise):body;
+       const info=await inspect(topic,selector,key,'offline',visibleBody,target);snapshots.offline[key]=info.text;if(target)offlineLines=Math.max(offlineLines,info.lines);
       }
      }
      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
