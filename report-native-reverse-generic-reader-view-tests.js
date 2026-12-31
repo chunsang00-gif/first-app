@@ -1,6 +1,6 @@
 'use strict';const A=require('assert/strict'),fs=require('fs'),vm=require('vm');
 const paths=['report-paid-reader-question-domain.js','report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-native-mbti-money-context-view.js','report-native-mbti-work-context-view.js','report-native-mbti-grouped-stress-view.js','report-native-annual-continuation-view.js','report-native-money-question-flow-view.js','report-native-balanced-recap-view.js','report-native-answered-work-core-view.js','report-native-career-decade-view.js','report-readable-export.js','report-validator.js','report-renderer.js'];
-function render(r,patched){const window={addEventListener(){},CHARACTER_ASSETS:{badge:()=>'',hero:()=>'',detail:()=>''},LIVE_REPORT_UI:{input:()=>({mbti:r.meta.mbti})},REPORT_SHARE:{mount(){},mountFull(){}}},target={innerHTML:'',closest(){return null},querySelector(){return null},querySelectorAll(){return []}},ctx={window,document:{body:{classList:{add(){}}},getElementById(){return null}},console,requestAnimationFrame:f=>f()};for(const n of paths){let js=fs.readFileSync(__dirname+'/'+n,'utf8');if(!patched&&n==='report-readable-export.js')js=js.replace("const reverse=m?.readerDecision==='새로운 기술을 배울지 기존 일을 유지할지 고민입니다.';","const reverse=false;");vm.runInNewContext(js,ctx,{filename:n});} const snap=JSON.stringify(r),gate=window.REPORT_RENDERER.render(r,target);A(gate.pass);const api=window.REPORT_READER_EXPORT,projection=api.genericLearningScopeProjection(r,gate),html=api.build(r),generic=api.genericLearningCoreProjection(r.sections[0],r,gate),core=api.coreReaderProjection(r.sections[0],r),follow=['career','relationship','year_2027'].map(id=>api.genericLearningFollowthrough(r.sections.find(s=>s.id===id),r,gate));A.equal(JSON.stringify(r),snap);return {projection,html,live:target.innerHTML,generic,core,follow,probe:(x,g=gate)=>api.genericLearningScopeProjection(x,g),gate};}
+function render(r,patched){const window={addEventListener(){},CHARACTER_ASSETS:{badge:()=>'',hero:()=>'',detail:()=>''},LIVE_REPORT_UI:{input:()=>({mbti:r.meta.mbti})},REPORT_SHARE:{mount(){},mountFull(){}}},target={innerHTML:'',closest(){return null},querySelector(){return null},querySelectorAll(){return []}},ctx={window,document:{body:{classList:{add(){}}},getElementById(){return null}},console,requestAnimationFrame:f=>f()};for(const n of paths){let js=fs.readFileSync(__dirname+'/'+n,'utf8');if(!patched&&n==='report-readable-export.js')js=js.replace("const reverse=m?.readerDecision==='새로운 기술을 배울지 기존 일을 유지할지 고민입니다.';","const reverse=false;");vm.runInNewContext(js,ctx,{filename:n});} const snap=JSON.stringify(r),gate=window.REPORT_RENDERER.render(r,target);A(gate.pass);const api=window.REPORT_READER_EXPORT,projection=api.genericLearningScopeProjection(r,gate),html=api.build(r),generic=api.genericLearningCoreProjection(r.sections[0],r,gate),core=api.coreReaderProjection(r.sections[0],r),follow=['career','relationship','year_2027'].map(id=>api.genericLearningFollowthrough(r.sections.find(s=>s.id===id),r,gate));A.equal(JSON.stringify(r),snap);return {projection,html,live:target.innerHTML,generic,core,follow,final:api.genericLearningFinalReader(r,gate),probe:(x,g=gate)=>api.genericLearningScopeProjection(x,g),gate};}
 
 
 
@@ -20,13 +20,22 @@ function render(r,patched){const window={addEventListener(){},CHARACTER_ASSETS:{
    let expected=before;
    if(name==='generic'){
     A(b.generic);A(b.follow.every(Boolean));
+    // The verified reverse MBTI projection is now a downstream consumer of
+    // this exact scope. Keep the whole diff exact, including this reviewed
+    // paragraph and heading; do not disable it or relax the comparison.
+    A(!a.final);A(b.final);A.deepEqual(Object.keys(b.final.topics),['mbti_contradiction']);A.equal(b.final.final,null);
+    const mbti=r.sections.find(s=>s.id==='mbti_contradiction'),mbtiView=b.final.topics.mbti_contradiction;
+    A.equal(mbtiView.subtitle,'함께하기로 한 일이 계속될 때');A.equal(mbtiView.keyJudgment,'함께할 마음이 있는 것과 계속 부담할 비용이 마련되는 것은 다른 문제입니다.');A.equal(mbtiView.label,'참여 여부와 매번 드는 비용');
+    expected=topic(expected,mbti,0,mbtiView.label,mbtiView.text);
+    expected=replace(expected,'<h3 class="report-chapter-subtitle">'+escape(mbti.title)+'</h3>','<h3 class="report-chapter-subtitle">'+escape(mbtiView.subtitle)+'</h3>');
+    expected=replace(expected,'<p>'+escape(mbti.keyJudgment)+'</p>','<p>'+escape(mbtiView.keyJudgment)+'</p>');
     for(let i=0;i<2;i++)expected=topic(expected,r.sections[0],i,b.generic.bodyLabels[i],b.generic.body[i]);
     for(const [i,id] of ['career','relationship','year_2027'].entries()){
      const s=r.sections.find(s=>s.id===id),view=b.follow[i];
      expected=topic(expected,s,0,view.label,view.text);
     }
    }else{
-    A(!b.generic);A(b.follow.every(v=>!v));A.notEqual(b.core,r.sections[0]);
+    A(!b.generic);A(b.follow.every(v=>!v));A(!b.final);A.notEqual(b.core,r.sections[0]);
     expected=replace(expected,'<h2>사주 기본</h2>','<h2>사주 기본</h2><h3>'+escape(b.core.title)+'</h3>');
     expected=replace(expected,'<p>'+escape(r.sections[0].keyJudgment)+'</p>','<p>'+escape(b.core.keyJudgment)+'</p>');
     for(let i=0;i<2;i++)expected=topic(expected,r.sections[0],i,b.core.bodyLabels[i],b.core.body[i]);

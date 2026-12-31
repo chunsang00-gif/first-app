@@ -87,10 +87,30 @@ async function reopen(result){
  const target={innerHTML:'',closest(){return null},querySelector(){return null},querySelectorAll(){return []}};
  const c={window,document,console,requestAnimationFrame:f=>f()};
  for(const file of ['report-validator.js','report-renderer.js','report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-native-mbti-money-context-view.js','report-readable-export.js'])vm.runInNewContext(fs.readFileSync(path.join(__dirname,file),'utf8'),c);
+ const archiveSnapshot=JSON.stringify(report);
  const gate=window.REPORT_RENDERER.render(report,target);assert(gate.pass,JSON.stringify(gate.errors));
  assert.equal(gate.scopeVerification,'verified-delivery-contract');
+ // The raw canonical clash evidence above and owner archive remain exact.
+ // The separately reviewed reader projection is presentation only.
+ const relSection=report.sections.find(s=>s.id==='relationship'),clashIndex=relSection.bodyTopics.indexOf('conflict');
+ const projected=window.REPORT_READER_EXPORT.natalClashReaderProjection(relSection,report,gate);
+ assert(projected);assert.equal(projected.index,clashIndex);assert.equal(projected.pairCount,1);
+ assert.equal(projected.label,'서로 다른 요구를 받아들일 때');
+ const clashReaderParagraphs=[
+  '전통 사주에서는 태어난 날의 말과 태어난 달의 쥐가 서로 반대편에 있는 배치로 풀이됩니다.',
+  '가령 함께 쓰는 물건을 한 사람은 남겨 두고 싶고 다른 사람은 정리하고 싶다면, 두 사람이 원하는 대로 동시에 할 수는 없겠지요. 누가 결정할 수 있는 물건인지, 서로 왜 그렇게 생각하는지 먼저 이야기해 볼 수 있습니다.',
+  '이 풀이에서 확인한 것은 태어난 날과 달의 글자 배치입니다. 실제로 다투거나 헤어질 일을 예측한 것은 아닙니다.'
+ ];
+ assert.equal(projected.text,clashReaderParagraphs.join('\n\n'));
  for(const output of [target.innerHTML,window.REPORT_READER_EXPORT.build(report)]){
-  assert(output.includes('8개 장 · 세부 풀이 13개'));for(const [,,fixed] of expected)assert(output.includes(fixed.text));
+  assert(output.includes('8개 장 · 세부 풀이 13개'));
+  for(const [id,topic,fixed] of expected){
+   if(id==='relationship'&&topic==='conflict'){
+    assert(!output.includes(fixed.text));assert(output.includes(projected.label));
+    for(const paragraph of clashReaderParagraphs)assert(output.includes(paragraph));
+   }else assert(output.includes(fixed.text));
+  }
  }
+ assert.equal(JSON.stringify(report),archiveSnapshot);
  console.log('PASS fourth normal authored full report: 8 chapters/13 delivered of 19; three new distinct source topics retained, owner 200/other 403, client/UI/export render, provider 0; sale HOLD');
 })().catch(e=>{console.error(e);process.exitCode=1});
