@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  isolated-preview:
+  isolated-node-1:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -24,8 +24,6 @@ jobs:
           node-version: '24'
       - name: Install pinned test dependencies
         run: npm install --no-save --ignore-scripts --no-audit --no-fund --no-package-lock playwright@1.65.2
-      - name: Install Chromium
-        run: PLAYWRIGHT_BROWSERS_PATH=0 npx --no-install playwright install --with-deps chromium
       - name: Isolated factual comparison preview
         run: |
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node qa-money-decision-context-v1-tests.js
@@ -88,6 +86,20 @@ jobs:
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-relationship-annual-preview-guard-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-relationship-annual-v2-full-rehearsal-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-verified-topic-heading-tests.js
+  isolated-node-2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Install pinned test dependencies
+        run: npm install --no-save --ignore-scripts --no-audit --no-fund --no-package-lock playwright@1.65.2
+      - name: Isolated factual comparison preview
+        run: |
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-fixed-reader-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-fixed-normal-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-checkpoint-identity-tests.js
@@ -164,6 +176,22 @@ jobs:
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-reader-header-server-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-native-work-stress-core-display-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test node report-v6-editorial-preview-http-tests.js
+  isolated-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Install pinned test dependencies
+        run: npm install --no-save --ignore-scripts --no-audit --no-fund --no-package-lock playwright@1.65.2
+      - name: Install Chromium
+        run: PLAYWRIGHT_BROWSERS_PATH=0 npx --no-install playwright install --with-deps chromium
+      - name: Isolated factual comparison preview
+        run: |
           CHROME_BIN="$(PLAYWRIGHT_BROWSERS_PATH=0 node -p "require('playwright').chromium.executablePath()")"
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test PLAYWRIGHT_MODULE=playwright CHROME_PATH="$CHROME_BIN" node qa-native-recap-fixed-mobile-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test PLAYWRIGHT_MODULE=playwright CHROME_PATH="$CHROME_BIN" node qa-reader-flow-mobile-tests.js
@@ -204,6 +232,26 @@ jobs:
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test PLAYWRIGHT_MODULE=playwright CHROME_PATH="$CHROME_BIN" node report-return-navigation-tests.js --browser
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test PLAYWRIGHT_MODULE=playwright CHROME_PATH="$CHROME_BIN" node qa-report-disclosure-accessibility-mobile-tests.js
           env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test PLAYWRIGHT_MODULE=playwright CHROME_PATH="$CHROME_BIN" node qa-money95-focused-mobile-tests.js
+  # Preserve the existing isolated-preview check as an explicit all-success gate.
+  # always() makes skipped/cancelled shards fail this check instead of silently passing.
+  isolated-preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs: [isolated-node-1, isolated-node-2, isolated-browser]
+    if: ${{ always() }}
+    steps:
+      - name: Require every isolated preview shard to succeed
+        env:
+          SHARD_1: ${{ needs.isolated-node-1.result }}
+          SHARD_2: ${{ needs.isolated-node-2.result }}
+          SHARD_3: ${{ needs.isolated-browser.result }}
+        run: |
+          for result in "$SHARD_1" "$SHARD_2" "$SHARD_3"; do
+            if [[ "$result" != success ]]; then
+              echo "An isolated preview shard did not succeed."
+              exit 1
+            fi
+          done
   offline-quality:
     runs-on: ubuntu-latest
     # Runner maximum: npm 26m + HTTP 10m + Chromium 10m; leave 9m
