@@ -8,10 +8,24 @@ const opts={paidWholeNatalContext:true,enforceBuyerRoute:true};
   await assert.rejects(generate(poison,()=>{calls++},()=>{calls++},()=>{calls++},poison,opt),/NATIVE_CAREER_GROWTH_NOT_GENERATION_OPTION/);negative++;
  }
  assert.equal(reads,0);assert.equal(calls,0);
- const legacyQualify=helper.qualify;helper.qualify=()=>false;let legacy;try{legacy=await fixture.rehearse();}finally{helper.qualify=legacyQualify;}
- const now=await fixture.rehearse(),input=fixture.INPUT;
+ const input=fixture.INPUT,legacyQualify=helper.qualify;
+ // Mandatory buyer-route gate must refuse unsupported legacy generation before transport;
+ // its exact archived text remains derivable as the original proof in the current request.
+ helper.qualify=()=>false;
+ try{
+  const before=require('./report-paid-core-precharge-value').inspect(input);
+  assert.equal(before.eligible,false);
+  assert.equal(before.reason,'buyer-work-skill-comparison-route-unavailable');
+  const blocked=await generate(input,()=>{calls++;throw Error('unexpected legacy callback')},()=>{},()=>{},[],opts);
+  assert.equal(blocked.status,'blocked');assert.equal(calls,0);
+ }finally{helper.qualify=legacyQualify;}
+ const now=await fixture.rehearse();
  assert.equal(now.result.status,'ready');assert.equal(now.actualModelCalls,0);assert.equal(now.merchantCalls,0);
- const idx=now.checkpoints.findIndex(b=>b.sections.some(s=>s.id==='career')),oldCareer=legacy.checkpoints[idx].sections.find(s=>s.id==='career');assert(idx>=0);
+ const idx=now.checkpoints.findIndex(b=>b.sections.some(s=>s.id==='career'));assert(idx>=0);
+ const careerRequest=now.requests.find(r=>r.priorGrowthLock),oldGrowth=careerRequest.priorGrowthLock;
+ assert.equal(oldGrowth.kind,'verified-growth-work-and-skill-conditional-reader-v1');
+ assert.deepEqual(oldGrowth.sourceRefs,careerRequest.growthLock.sourceRefs);
+ assert.notEqual(oldGrowth.text,careerRequest.growthLock.text);
  const originalFetch=global.fetch;global.fetch=()=>{network++;throw Error('unexpected network')};
  try{
   let cursor=0,saved=0,marked=0;
@@ -20,7 +34,7 @@ const opts={paidWholeNatalContext:true,enforceBuyerRoute:true};
   cursor=0;await assert.rejects(generate(input,p=>{cursor++;assert.equal(p.stage,'synthesis');throw Error('EXPECTED_SYNTHESIS')},()=>{},()=>{},now.checkpoints,opts),/EXPECTED_SYNTHESIS/);assert.equal(cursor,1);
   const pattern=/NATIVE_CAREER_GROWTH_ROW_DRIFT|PAID_CAREER_GROWTH_RESPONSE_REQUIRED|QA resume factual mismatch|invalid report structure|factually inconsistent report data/;
   for(const mutate of [
-   s=>s.body[s.bodyTopics.indexOf('growth')]=oldCareer.body[oldCareer.bodyTopics.indexOf('growth')],
+   s=>s.body[s.bodyTopics.indexOf('growth')]=oldGrowth.text,
    s=>s.body[s.bodyTopics.indexOf('growth')]+=' 취업할 것입니다.',
    s=>s.bodyLabels[s.bodyTopics.indexOf('growth')]+='!',
    s=>s.evidence[s.evidence.findIndex(e=>e.startsWith('growth: '))]+='!',
