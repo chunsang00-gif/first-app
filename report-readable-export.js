@@ -438,6 +438,13 @@ const genericFollowthroughRows=[
   "text": "앞서 기본 성향에서 살펴본 ‘내가 맡을 몫을 정하는 일’은 2027년 풀이에도 다시 나옵니다. 올해 처음 생기는 주제는 아닙니다.\n\n이 풀이는 2027년 2월 4일 입춘부터 2028년 2월 4일 입춘 직전까지를 대상으로 합니다. 같은 주제가 반복된 것이므로 새로운 역할이나 책임이 생긴다는 뜻은 아닙니다."
  }
 ];
+// The historical mock archive used a generic two-source sentence even
+// for one source. Keep its display proof unchanged, and recognize only the
+// separately reviewed one-source synthetic evidence for the exact role.
+const truthfulSingletonReaderSuffixes=Object.freeze({
+ '편인':'태어난 날의 한 가지 전통 분류에서 낯선 설명을 스스로 이해하는 뜻을 읽습니다. / 조건: 가상의 가족 대화에서 처음 듣는 모임 장소의 뜻을 확인하는 경우입니다. / 한계: 실제 사건을 예측하지 않습니다.',
+ '편재':'태어난 날의 한 가지 전통 분류에서 필요한 물건이나 도움을 밖에서 마련하는 뜻을 읽습니다. / 조건: 가상의 공동 요리에서 재료나 도구를 마련하는 경우입니다. / 한계: 실제 사건을 예측하지 않습니다.'
+});
 function genericLearningFollowthrough(section,report,gate){
  try{
   if(!['career','relationship','year_2027'].includes(section?.id))return null;
@@ -494,7 +501,7 @@ function genericLearningFollowthrough(section,report,gate){
     r1=annualRole;r2=null;
    }
    const row=genericFollowthroughRows.find(row=>row.section===id&&row.topic===topics[0]&&row.role===r1&&row.other===r2&&row.repeat===(id==='year_2027'&&repeated)&&
-    row.oldBody===s.body[0]&&row.oldLabel===s.bodyLabels[0]&&row.suffix===parts[1]);
+    row.oldBody===s.body[0]&&row.oldLabel===s.bodyLabels[0]&&(row.suffix===parts[1]||id==='relationship'&&refs.length===1&&truthfulSingletonReaderSuffixes[r1]===parts[1]));
    if(!row)return null;
    out[id]={index:0,label:row.label,text:row.text};
   }
