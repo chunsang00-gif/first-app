@@ -37,6 +37,7 @@ function completedResult(value,jobId=null){
 }
 async function poll(jobId){
  const token=sessionStorage.getItem('reportJobAccessToken');
+ const checkoutKey='sajuAdaptiveCheckoutPendingV1',checkoutSnapshot=sessionStorage.getItem(checkoutKey);
  if(!/^[a-f0-9]{64}$/.test(token||''))
   return {status:'error',errors:['이전 보고서의 접근 확인 정보가 없어 결과를 조회할 수 없습니다.']};
  const current=()=>sessionStorage.getItem('reportJobId')===jobId&&sessionStorage.getItem('reportJobAccessToken')===token;
@@ -52,6 +53,31 @@ async function poll(jobId){
   catch{return interrupted()}
   if(!current())return superseded();
   if(s.status===404){
+   // Report 404 alone proves neither payment nor ownership. A prior
+   // confirmed local checkout is only a hint; use the read-only owner
+   // status route and require exact order/job binding before claiming it.
+   const sameCheckout=()=>current()&&sessionStorage.getItem(checkoutKey)===checkoutSnapshot;
+   if(!sameCheckout())return superseded();
+   let p=null;try{p=JSON.parse(checkoutSnapshot||'null')}catch{}
+   if(p?.confirmed===true&&p.ownerToken===token&&
+      /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(p.orderId||'')&&
+      /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(jobId)){
+    let lookup,info;
+    try{
+     lookup=await fetch('/api/checkout/status',{method:'POST',cache:'no-store',
+      headers:{'content-type':'application/json'},body:JSON.stringify({orderId:p.orderId,ownerToken:token})});
+     if(!sameCheckout())return superseded();
+     if(lookup.ok)info=await lookup.json();
+    }catch{return sameCheckout()?interrupted():superseded()}
+    if(!sameCheckout())return superseded();
+    if(lookup.ok&&info?.status==='ready'&&info.orderId===p.orderId&&info.jobId===jobId&&
+       info.state==='delivery-bound'&&info.deliveryStatus==='missing'&&
+       info.humanSupportRequired===true&&info.automaticRetryAllowed===false&&info.refundCompleted===false){
+     sessionStorage.removeItem('reportQualityDraft');sessionStorage.removeItem('reportCompleted');
+     return {status:'paid-missing',jobId,orderId:p.orderId,canRetryExisting:true};
+    }
+    if(lookup.status===429||lookup.status>=500)return interrupted();
+   }
    sessionStorage.removeItem('reportJobId');sessionStorage.removeItem('reportJobAccessToken');
    return {status:'missing'};
   }

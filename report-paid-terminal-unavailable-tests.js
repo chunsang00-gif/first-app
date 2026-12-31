@@ -33,6 +33,11 @@ async function main(){
  function get(jobId,token){
   return new Promise((resolve,reject)=>{http.get({hostname:'127.0.0.1',port:server.address().port,path:'/api/report-status?id='+jobId,headers:token?{'x-report-access-token':token}:{}},r=>{let b='';r.on('data',c=>b+=c);r.on('end',()=>resolve({status:r.statusCode,body:JSON.parse(b)}));}).on('error',reject);});
  }
+ function checkout(orderId,ownerToken){
+  return new Promise((resolve,reject)=>{const payload=JSON.stringify({orderId,ownerToken});
+   const req=http.request({hostname:'127.0.0.1',port:server.address().port,path:'/api/checkout/status',method:'POST',headers:{'content-type':'application/json','content-length':Buffer.byteLength(payload)}},r=>{let b='';r.on('data',c=>b+=c);r.on('end',()=>resolve({status:r.statusCode,body:JSON.parse(b)}));});req.on('error',reject);req.end(payload);
+  });
+ }
  for(const [name,x] of Object.entries(seeded)){
   const priorRecord=JSON.stringify(store.load(x.jobId));
   const owner=await get(x.jobId,x.order.ownerToken);
@@ -59,22 +64,27 @@ async function main(){
   const entries=new Map([['reportJobId',x.jobId],['reportJobAccessToken',x.order.ownerToken],
    ['sajuAdaptiveCheckoutPendingV1',JSON.stringify({orderId:x.order.orderId,ownerToken:x.order.ownerToken,confirmed:true,amount:9900})]]);
   const calls=[],listeners={},body={innerHTML:'',querySelector(){return null},querySelectorAll(){return []},replaceChildren(){},append(){}};
-  let switchDuringBody=false;
+  let switchDuringBody=false,switchDuringStatus=false,choiceOverride=null;
   const document={querySelector:s=>s==='#reportBody'?body:s[0]==='#'&&body.innerHTML.includes('id="'+s.slice(1)+'"')?{addEventListener:(e,f)=>listeners[s]=f}:null,
    querySelectorAll:()=>[],getElementById:()=>null,addEventListener(){},createElement(){return {addEventListener(){}}}};
   const ctx={window:null,document,console,Date,JSON,Promise,Map,Set,Array,Object,Math,Number,setTimeout:f=>{f();return 1},setInterval:()=>1,clearInterval(){},clearTimeout(){},
    CHARACTER_ASSETS:{state:()=>'<span>상태</span>'},REPORT_RENDERER:{render(){throw Error('not ready')}},
    sessionStorage:{getItem:k=>entries.get(k)||null,setItem:(k,v)=>entries.set(k,v),removeItem:k=>entries.delete(k)},
    fetch:async(u,o)=>{calls.push({u,method:o?.method||'GET',token:o?.headers?.['x-report-access-token']});
-    assert(u.startsWith('/api/report-status?id='));return {status:owner.status,ok:owner.status>=200&&owner.status<300,json:async()=>{
-      if(switchDuringBody){entries.set('reportJobId',seeded.ready.jobId);entries.set('reportJobAccessToken',seeded.ready.order.ownerToken);entries.set('reportCompleted','new owner cache');body.innerHTML='<section>new owner screen</section>';}
-      return owner.body;},clone(){return this}}}};
+    let reply=owner;
+    if(u==='/api/checkout/status'){
+      assert.equal(name,'missing');assert.equal(o.method,'POST');
+      const request=JSON.parse(o.body);reply=choiceOverride||await checkout(request.orderId,request.ownerToken);
+    }else{assert(u.startsWith('/api/report-status?id='));assert.equal(o?.method||'GET','GET');}
+    return {status:reply.status,ok:reply.status>=200&&reply.status<300,json:async()=>{
+      if(switchDuringBody||(switchDuringStatus&&u==='/api/checkout/status')){entries.set('reportJobId',seeded.ready.jobId);entries.set('reportJobAccessToken',seeded.ready.order.ownerToken);entries.set('reportCompleted','new owner cache');body.innerHTML='<section>new owner screen</section>';}
+      return reply.body;},clone(){return this}}}};
   ctx.window=ctx;vm.createContext(ctx);
   for(const f of ['report-api-contract.js','live-report-ui.js'])vm.runInContext(fs.readFileSync(require.resolve('./'+f),'utf8'),ctx);
   await ctx.LIVE_REPORT_UI.resume();
   const bound=ledger.status({orderId:x.order.orderId,ownerToken:x.order.ownerToken});
   assert.equal(bound.state,'delivery-bound');assert.equal(bound.jobId,x.jobId);
-  assert.equal(calls.length,1);assert.equal(calls[0].method,'GET');
+  assert.equal(calls.length,name==='missing'?2:1);assert.equal(calls[0].method,'GET');
   if(['corruptedReady','failed','quality'].includes(name)){
    const msg={corruptedReady:'저장된 보고서를 확인하는 과정에서 문제가 발견됐습니다.',failed:'보고서 작성 과정에서 문제가 발생해 완료하지 못했습니다.',quality:'보고서의 품질 확인을 통과하지 못했습니다.'}[name];
    assert(body.innerHTML.includes(msg));assert(body.innerHTML.includes('추가 결제나 새 보고서 생성은 하지 않습니다.'));
@@ -97,13 +107,48 @@ async function main(){
    assert.equal(calls.length,3);assert(calls.every(c=>c.method==='GET'&&c.token===x.order.ownerToken));
    assert.equal(JSON.stringify(store.load(x.jobId)),priorRecord);snap.ownerSwitchPreserved=true;
   }
+  if(name==='missing'){
+   assert(body.innerHTML.includes('주문 번호: '+x.order.orderId));
+   assert(body.innerHTML.includes('다시 결제하거나 새 보고서를 생성하지 마세요.'));
+   assert(!body.innerHTML.includes(x.order.ownerToken));
+   assert(!body.innerHTML.includes('returnToInput'));assert(body.innerHTML.includes('retryExistingReport'));
+   assert.equal(calls[1].u,'/api/checkout/status');
+   const existing=JSON.stringify({orderId:x.order.orderId,ownerToken:x.order.ownerToken,confirmed:true,amount:9900});
+   await listeners['#retryExistingReport']();assert.equal(calls.length,4);
+   // Invalid owner hints, unknown job/response binding, refund state, missing flags:
+   // no paid-support claim, no new order/confirm/generate.
+   const reset=()=>{entries.set('reportJobId',x.jobId);entries.set('reportJobAccessToken',x.order.ownerToken);entries.set('sajuAdaptiveCheckoutPendingV1',existing);};
+   const real=await checkout(x.order.orderId,x.order.ownerToken);assert.equal(real.status,200);assert.equal(real.body.deliveryStatus,'missing');
+   const wrongOrder=await checkout(seeded.ready.order.orderId,x.order.ownerToken);assert.equal(wrongOrder.status,403);
+   for(const reply of [wrongOrder,...[
+    {orderId:seeded.ready.order.orderId},{jobId:seeded.ready.jobId},{state:'refunded'},
+    {deliveryStatus:'ready'},{humanSupportRequired:false},{automaticRetryAllowed:true},{refundCompleted:true}
+   ].map(delta=>({status:200,body:{...real.body,...delta}}))]){
+    reset();choiceOverride=reply;await ctx.LIVE_REPORT_UI.resume();
+    assert(body.innerHTML.includes('이전 분석 작업이 만료됐습니다.'));assert(!body.innerHTML.includes('주문 번호:'));
+   }
+   // Unverified local hint (no order, wrong owner or unconfirmed) remains old path.
+   choiceOverride=null;
+   for(const hint of [null,{orderId:x.order.orderId,ownerToken:seeded.ready.order.ownerToken,confirmed:true},{orderId:x.order.orderId,ownerToken:x.order.ownerToken,confirmed:false}]){
+    reset();if(hint)entries.set('sajuAdaptiveCheckoutPendingV1',JSON.stringify(hint));else entries.delete('sajuAdaptiveCheckoutPendingV1');
+    const n=calls.length;await ctx.LIVE_REPORT_UI.resume();assert.equal(calls.length,n+1);
+    assert(body.innerHTML.includes('이전 분석 작업이 만료됐습니다.'));
+   }
+   // Transient checkout failure preserves exact current job without claiming ownership.
+   reset();choiceOverride={status:503,body:{status:'blocked'}};await ctx.LIVE_REPORT_UI.resume();
+   assert.equal(entries.get('reportJobId'),x.jobId);assert(body.innerHTML.includes('기존 보고서 상태를 확인하지 못했습니다.'));
+   choiceOverride=null;reset();switchDuringStatus=true;await ctx.LIVE_REPORT_UI.resume();
+   assert.equal(entries.get('reportJobId'),seeded.ready.jobId);assert.equal(entries.get('reportJobAccessToken'),seeded.ready.order.ownerToken);assert.equal(entries.get('reportCompleted'),'new owner cache');assert.equal(body.innerHTML,'<section>new owner screen</section>');
+   assert(calls.every(c=>c.method==='GET'||(c.method==='POST'&&c.u==='/api/checkout/status')));
+   snap.ownerSwitchPreserved=true;snap.checkoutVerified=true;
+  }
   out.push(snap);
  }
  assert.deepEqual(out.map(x=>x.http),[422,422,503,404,422]);
  assert.deepEqual(out.map(x=>x.wrongOwnerHTTP),[403,403,403,404,403]);
- assert.deepEqual(out.map(x=>x.retainedClientJob),[true,true,true,false,true]);
- assert.deepEqual(out.map(x=>x.retainedClientToken),[true,true,true,false,true]);
- assert.equal(out[2].retryExistingShown,true);assert.equal(out[3].inputReturnShown,true);
+ assert.deepEqual(out.map(x=>x.retainedClientJob),[true,true,true,true,true]);
+ assert.deepEqual(out.map(x=>x.retainedClientToken),[true,true,true,true,true]);
+ assert.equal(out[2].retryExistingShown,true);assert.equal(out[3].inputReturnShown,false);
  // Explicit local non-production loopback retains prior diagnostics exactly.
  process.env.REPORT_MODEL_URL='http://127.0.0.1:12345/never-called';
  assert.equal((await get(seeded.failed.jobId,seeded.failed.order.ownerToken)).body.code,'PAID_REPORT_GENERATION_UNAVAILABLE');
