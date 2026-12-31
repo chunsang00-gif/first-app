@@ -259,6 +259,107 @@ function answeredWorkCoreProjection(report,gate){
  if(!current||related?.chapterId!==current.answer.chapterId||related.topicId!==current.answer.topicId||related.chapterIndex!==current.answer.chapterIndex||related.topicIndex!==current.answer.topicIndex)return null;
  return current;
 }
+
+// Generic learning: source-proven directional pairs, not a chart whitelist.
+// The reviewed raw language and evidence suffix must still match exactly.
+// This only changes how the existing paragraphs are read (free month remains free).
+const genericCoreRows=[
+ {
+  "topic": "temperament",
+  "fromRole": "식신",
+  "toRole": "편재",
+  "edge": "supports",
+  "oldLabel": "완성할 물건과 필요한 재료",
+  "oldBody": "태어난 시간의 안쪽 글자가 겉글자를 뒷받침합니다. 안쪽 글자는 완성한 결과물을 내놓는 뜻이고 겉글자는 필요한 돈이나 재료를 마련하는 뜻입니다. 가령 나무 상자를 만들기로 했다면 어느 크기와 수량의 상자를 끝낼지 정해야 그에 필요한 재료도 알아볼 수 있습니다. 재료를 구할 곳만 알아보면 완성해야 할 상자의 조건이 아직 남습니다. 이 사례는 전통 풀이의 가정이며 실제 작업 경험을 뜻하지 않습니다.",
+  "evidenceSuffix": "두 출처의 전통적 의미를 구별합니다. / 조건: 제시한 가상 상황에서만 비교합니다. / 한계: 실제 사건을 예측하지 않습니다.",
+  "monthCommand": false,
+  "label": "무엇을 끝낼지 정하면 준비가 쉬워집니다",
+  "text": "이 사주 풀이에서는 완성할 결과가 돈이나 재료를 마련하는 기준이 된다고 봅니다.\n\n예를 들어 나무 상자를 만들기로 했다면, 먼저 필요한 크기와 수량을 정해 보세요. 그래야 어떤 재료를 얼마나 구해야 할지 알 수 있습니다. 재료를 구할 곳만 알아두었다고 일이 완성되는 것은 아닙니다.\n\n실제로 이런 일을 하셨거나 작업에 필요한 돈을 잘 마련한다는 뜻은 아닙니다."
+ },
+ {
+  "topic": "temperament",
+  "fromRole": "비견",
+  "toRole": "식신",
+  "edge": "supports",
+  "oldLabel": "각자 맡을 일과 완성할 결과",
+  "oldBody": "태어난 시간의 겉글자가 안쪽 글자를 뒷받침합니다. 겉글자는 각자 맡을 몫을 정하는 뜻이고 안쪽 글자는 완성한 결과물을 내놓는 뜻입니다. 가령 여러 사람이 행사 안내판을 만들기로 했다면 누가 문구를 쓰고 누가 그림을 그릴지 정해야 어떤 안내판을 언제까지 완성할지 구체적으로 정할 수 있습니다. 맡을 일을 나누었어도 완성할 안내판이 무엇인지는 따로 확인해야 합니다. 실제 협업이나 작업 성과를 판단한 것은 아닙니다.",
+  "evidenceSuffix": "두 출처의 전통적 의미를 구별합니다. / 조건: 제시한 가상 상황에서만 비교합니다. / 한계: 실제 사건을 예측하지 않습니다.",
+  "monthCommand": false,
+  "label": "맡을 몫과 완성할 결과는 서로 연결됩니다",
+  "text": "이 사주 풀이에서는 각자 맡을 일을 분명히 하는 것이 결과를 완성하는 데 도움이 되는 관계로 봅니다.\n\n예를 들어 여럿이 안내판을 만들기로 했다면, 누가 문구를 쓰고 누가 그림을 그릴지 정해 보세요. 역할을 나누면 진행하기가 쉬워지지만, 어떤 결과물을 언제까지 완성할지는 별도로 맞춰야 합니다.\n\n실제로 협업을 잘하거나 좋은 성과를 낸다는 판단은 아닙니다."
+ },
+ {
+  "topic": "strength",
+  "fromRole": "편재",
+  "toRole": "편관",
+  "edge": "supports",
+  "oldLabel": "태어난 달의 두 글자 복습",
+  "oldBody": "태어난 달의 겉글자는 갑작스러운 요구에 대응하는 책임 범위를 정하는 질문이고, 중심 안쪽 글자는 외부에서 필요한 자원을 확보하는 질문입니다. 전통 계산에서는 안쪽 글자의 뜻이 겉글자의 뜻을 뒷받침하는 방향입니다. 이 계산으로 실제 행동이나 성과를 확인하지는 않습니다.",
+  "evidenceSuffix": "태어난 달의 겉글자는 갑작스러운 요구에 대응하는 책임 범위를 정하는 질문이고, 중심 안쪽 글자는 외부에서 필요한 자원을 확보하는 질문입니다. 전통 계산에서는 안쪽 글자의 뜻이 겉글자의 뜻을 뒷받침하는 방향입니다. / 조건: 태어난 달에 계산된 두 글자의 뜻만 비교하는 복습입니다. / 한계: 이 계산으로 실제 행동이나 성과를 확인하지는 않습니다.",
+  "monthCommand": false,
+  "label": "갑작스러운 부탁을 받을 때 맡을 범위",
+  "text": "태어난 달의 풀이에서는 외부에서 필요한 도움이나 물건을 마련할 수 있는 조건이, 뜻밖의 부탁에 대응할 책임 범위를 정하는 데 도움이 된다고 봅니다.\n\n갑자기 일을 더 맡아 달라는 요청이 있다면, 그 일을 처리할 인력이나 필요한 도구를 구할 수 있는지부터 확인해 보세요. 준비가 가능하다는 것과 모든 책임을 맡아야 한다는 것은 다릅니다.\n\n이 내용은 출생월 무료 풀이의 복습이며 실제로 그런 부탁을 받았다는 뜻은 아닙니다."
+ },
+ {
+  "topic": "strength",
+  "fromRole": "정재",
+  "toRole": "정인",
+  "edge": "restrains",
+  "oldLabel": "태어난 달의 두 글자 복습",
+  "oldBody": "태어난 달의 겉글자는 매달 드는 비용을 꾸준히 관리하는 뜻이고 안쪽 글자는 설명이나 도움을 받아 배우는 뜻입니다. 전통 사주에서는 겉의 뜻이 안쪽의 뜻에 제한을 두는 관계로 풀이합니다. 예를 들어 교육을 받으려고 해도 매달 감당할 수 있는 비용에 따라 어떤 교육을 받을 수 있는지가 달라집니다. 실제로 교육을 받고 있거나 학습 성과가 좋다는 뜻은 아닙니다.",
+  "evidenceSuffix": "두 출처의 전통적 의미를 구별합니다. / 조건: 제시한 가상 상황에서만 비교합니다. / 한계: 실제 사건을 예측하지 않습니다.",
+  "monthCommand": true,
+  "label": "꾸준히 배우려면 감당할 비용도 조건입니다",
+  "text": "태어난 달의 두 의미를 함께 보면, 매달 꾸준히 감당할 수 있는 비용에 따라 도움을 받거나 설명을 들어 배우는 조건이 달라질 수 있다고 풀이합니다.\n\n교육을 새로 받으려면 한 번 내는 비용뿐 아니라 지속해서 내야 할 금액도 확인해 보세요. 배우고 싶은 마음이 있어도 비용을 오래 감당할 수 있는지는 별개의 문제입니다.\n\n이 내용은 출생월 무료 풀이의 복습이며 실제로 교육을 받고 있거나 학습 성과가 좋다는 뜻은 아닙니다."
+ }
+];
+function genericLearningCoreProjection(section,report,gate){
+ try{
+  if(section?.id!=='saju_core'||report?.meta?.deliveryContract?.actualChapterCount!==6||
+     report.meta.deliveryContract.actualTopicCount!==8||
+     !genericLearningScopeProjection(report,gate))return null;
+  const c=report.meta.deliveryContract,chart=report.meta.chart,receipt=c.chapters.find(s=>s.id==='saju_core');
+  if(section!==report.sections.find(s=>s.id==='saju_core')||
+    JSON.stringify(section.bodyTopics)!=='["temperament","strength"]'||
+    JSON.stringify(receipt?.deliveredTopicIds)!=='["temperament","strength"]'||
+    !c.valueDisclosure.knownPublicSourceOverlapTopicIds.includes('saju_core.strength')||
+    c.valueDisclosure.knownPublicSourceOverlapTopicIds.includes('saju_core.temperament')||
+    !['body','bodyLabels','evidence'].every(k=>Array.isArray(section[k])&&section[k].length===2))return null;
+  const hidden={子:['癸'],丑:['己','癸','辛'],寅:['甲','丙','戊'],卯:['乙'],辰:['戊','乙','癸'],巳:['丙','戊','庚'],午:['丁','己'],未:['己','丁','乙'],申:['庚','壬','戊'],酉:['辛'],戌:['戊','辛','丁'],亥:['壬','甲']};
+  const stems='甲乙丙丁戊己庚辛壬癸',day=stems.indexOf(chart.day[0]),elem=si=>Math.floor(si/2);
+  if(day<0)return null;
+  const parse=(ref,pillar,layer)=>{
+   const p=layer==='stem'?'간':'지',name=pillar==='hour'?'시':'월';
+   const m=/^natal\.(hour|month)\.(stem|hidden\.([甲乙丙丁戊己庚辛壬癸])) \(([시월][간지]) ([甲乙丙丁戊己庚辛壬癸]) ([가-힣]+)\)$/.exec(ref);
+   if(!m||m[1]!==pillar||m[4]!==name+p)return null;
+   const ch=chart[pillar],si=stems.indexOf(m[5]),visible=layer==='stem';
+   if(typeof ch!=='string'||ch.length!==2||si<0||
+     (visible?m[2]!=='stem'||ch[0]!==m[5]:m[3]!==m[5]||!hidden[ch[1]]?.includes(m[5])))return null;
+   if(pillar==='month'&&!visible&&hidden[ch[1]][0]!==m[5])return null;
+   const relation=(elem(si)-elem(day)+5)%5,same=si%2===day%2;
+   const role=(same?['비견','식신','편재','편관','편인']:['겁재','상관','정재','정관','정인'])[relation];
+   return m[6]===role?{role,element:elem(si)}:null;
+  };
+  const body=[],bodyLabels=[];
+  for(let i=0;i<2;i++){
+   const topic=section.bodyTopics[i],pillar=i===0?'hour':'month',parts=section.evidence[i].split(' / 해석: ');
+   if(parts.length!==2||!parts[0].startsWith(topic+': '))return null;
+   const refs=parts[0].slice(topic.length+2).split('; '),monthCommand=refs.length===3&&refs[2]==='facts.structuralEvidence.monthCommand';
+   if(refs.length!==(monthCommand?3:2)||i===0&&monthCommand)return null;
+   const a=parse(refs[0],pillar,'stem'),b=parse(refs[1],pillar,'hidden');
+   if(!a||!b)return null;
+   const forward=(b.element-a.element+5)%5,backward=(a.element-b.element+5)%5;
+   const edge=forward===1||backward===1?'supports':forward===2||backward===2?'restrains':null;
+   const [from,to]=forward===1||forward===2?[a,b]:[b,a];
+   const row=genericCoreRows.find(r=>r.topic===topic&&r.fromRole===from.role&&r.toRole===to.role&&r.edge===edge&&
+     r.monthCommand===monthCommand&&r.oldLabel===section.bodyLabels[i]&&r.oldBody===section.body[i]&&r.evidenceSuffix===parts[1]);
+   if(!row)return null;
+   body.push(row.text);bodyLabels.push(row.label);
+  }
+  return {...section,body,bodyLabels};
+ }catch{return null;}
+}
+
 function coreReaderProjection(section,report){
  if(section?.id==='saju_core'&&root.REPORT_VALIDATOR?.validate){const current=answeredWorkCoreProjection(report,root.REPORT_VALIDATOR.validate(report));if(current)return {...section,...current.core,body:[...current.core.body],bodyLabels:[...current.core.bodyLabels]};}
  const exactChart=report?.meta?.chart;
@@ -853,7 +954,7 @@ function build(report){
      s.body.some(t=>typeof t!=='string'||!t.trim()))
    throw Error('READABLE_EXPORT_INVALID_COMPLETED_CHAPTER:'+(i+1));
   const projected=coreReaderProjection(s,report);
-  return {...projected,position:i+1,readerProjected:projected!==s,chapterSubtitle:verifiedChapterSubtitle(s,report,headingGate),mbtiMoneyContext:mbtiMoneyContextProjection(s,report,headingGate),annualProjection:annualDayReaderProjection(s,report),careerDecadeProjection:careerDecadeProjection(s,report,headingGate),annualContinuation:annualContinuationProjection(s,report,headingGate),mbtiProjections:mbtiReaderProjections(s,report)};
+  return {...projected,position:i+1,readerProjected:projected!==s,genericCore:genericLearningCoreProjection(s,report,headingGate),chapterSubtitle:verifiedChapterSubtitle(s,report,headingGate),mbtiMoneyContext:mbtiMoneyContextProjection(s,report,headingGate),annualProjection:annualDayReaderProjection(s,report),careerDecadeProjection:careerDecadeProjection(s,report,headingGate),annualContinuation:annualContinuationProjection(s,report,headingGate),mbtiProjections:mbtiReaderProjections(s,report)};
  });
  if(new Set(sections.map(s=>s.id)).size!==sections.length)
   throw Error('READABLE_EXPORT_DUPLICATE_CHAPTER');
@@ -924,7 +1025,7 @@ function build(report){
    esc(report.meta.readerDecision.trim())+'</p><small>직접 적어 주신 고민입니다. 사주로 알아낸 내용은 아닙니다.</small></div>':'';
   const paragraphs=s.body.map((text,i)=>{
    const recap=freeMonthRecap(s,i),repeat=annualRepeatNote(report,s.id,s.bodyTopics?.[i]);
-   const projection=s.careerDecadeProjection?.index===i?s.careerDecadeProjection:s.annualProjection?.index===i?s.annualProjection:s.mbtiMoneyContext?.projection?.index===i?s.mbtiMoneyContext.projection:s.mbtiProjections.find(p=>p.index===i);
+   const projection=s.genericCore?{text:s.genericCore.body[i],label:s.genericCore.bodyLabels[i]}:s.careerDecadeProjection?.index===i?s.careerDecadeProjection:s.annualProjection?.index===i?s.annualProjection:s.mbtiMoneyContext?.projection?.index===i?s.mbtiMoneyContext.projection:s.mbtiProjections.find(p=>p.index===i);
    return '<section class="topic'+(recap?' free-month-recap':'')+'" id="part-'+s.position+'-topic-'+(i+1)+'">'+
     (recap?'<div class="recap-notice">기존 무료 설계의 출생월 설명 · 별도 유료 가치로 보지 않음</div>':'')+
     (s.annualContinuation?.index===i?annualContinuationHtml(s.annualContinuation,true,repeat):
@@ -986,5 +1087,5 @@ function save(report){
  anchor.click();
  setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
-root.REPORT_READER_EXPORT={build,save,careerDecadeProjection,answeredWorkCoreProjection,balancedRecapProjection,balancedRecapHtml,annualContinuationProjection,moneyQuestionFlowProjection,annualContinuationHtml,moneyQuestionFlowHtml,valueDisclosureText,verifiedScopeDisclosureHtml,annualRepeatNote,coreReaderProjection,annualDayReaderProjection,mbtiReaderProjections,readerParagraphHtml,verifiedTopicHeadingHtml,verifiedChapterSubtitle,verifiedConditionalRecapLabels,genericLearningScopeProjection,mbtiMoneyContextProjection};
+root.REPORT_READER_EXPORT={build,save,careerDecadeProjection,answeredWorkCoreProjection,balancedRecapProjection,balancedRecapHtml,annualContinuationProjection,moneyQuestionFlowProjection,annualContinuationHtml,moneyQuestionFlowHtml,valueDisclosureText,verifiedScopeDisclosureHtml,annualRepeatNote,coreReaderProjection,annualDayReaderProjection,mbtiReaderProjections,readerParagraphHtml,verifiedTopicHeadingHtml,verifiedChapterSubtitle,verifiedConditionalRecapLabels,genericLearningScopeProjection,genericLearningCoreProjection,mbtiMoneyContextProjection};
 })(window);

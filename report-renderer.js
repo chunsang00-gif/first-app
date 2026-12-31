@@ -22,6 +22,7 @@ function readableChapterTitle(id,hasMbti){
 }
 function section(s,hasMbti,report,choiceLinks,gate){
  const projected=window.REPORT_READER_EXPORT?.coreReaderProjection?.(s,report)||s;
+ const genericCore=window.REPORT_READER_EXPORT?.genericLearningCoreProjection?.(s,report,gate)||null;
  const annualProjection=window.REPORT_READER_EXPORT?.annualDayReaderProjection?.(s,report);
  const careerDecade=window.REPORT_READER_EXPORT?.careerDecadeProjection?.(s,report,gate);
  const annualContinuation=window.REPORT_READER_EXPORT?.annualContinuationProjection?.(s,report,gate);
@@ -30,7 +31,7 @@ function section(s,hasMbti,report,choiceLinks,gate){
  const chapterSubtitle=window.REPORT_READER_EXPORT?.verifiedChapterSubtitle?.(s,report,gate)||'';
  const readerProjected=projected!==s;s=projected;
  const topicParagraph=(text,index)=>{
-  const projection=careerDecade?.index===index?careerDecade:annualProjection?.index===index?annualProjection:mbtiMoneyContext?.projection?.index===index?mbtiMoneyContext.projection:mbtiProjections.find(p=>p.index===index);
+  const projection=genericCore?{text:genericCore.body[index],label:genericCore.bodyLabels[index]}:careerDecade?.index===index?careerDecade:annualProjection?.index===index?annualProjection:mbtiMoneyContext?.projection?.index===index?mbtiMoneyContext.projection:mbtiProjections.find(p=>p.index===index);
   return projection?window.REPORT_READER_EXPORT.readerParagraphHtml(projection.text,projection.label,true):readerProjected?window.REPORT_READER_EXPORT.readerParagraphHtml(text,s.bodyLabels[index],true):
    (window.REPORT_READER_EXPORT?.verifiedTopicHeadingHtml?.(s,index,report,gate)||'')+paragraph(text);
  };
