@@ -20,7 +20,11 @@ function render(report,baseline=false){
  const ctx={window,document:{body:{classList:{add(){}}},getElementById(){return null}},console,requestAnimationFrame:f=>f()};
  for(const f of modules){
   let code=fs.readFileSync(path.join(__dirname,f),'utf8');
-  if(baseline&&f==='report-readable-export.js')code=code.replace('function annualLearningRepeatProjection(section,report,gate){','function annualLearningRepeatProjection(section,report,gate){return null;');
+  if(baseline&&f==='report-readable-export.js'){
+   // The later general allocation owns the same reviewed 1968 row. Disable
+   // both learning projections to reconstruct its exact original display.
+   for(const name of ['annualLearningRepeatProjection','annualLearningAllocationProjection']){const marker='function '+name+'(section,report,gate){';A.equal(code.split(marker).length,2);code=code.replace(marker,marker+'return null;');}
+  }
   vm.runInNewContext(code,ctx);
  }
  const gate=window.REPORT_RENDERER.render(report,target);A(gate.pass);
@@ -60,7 +64,7 @@ const copy=x=>JSON.parse(JSON.stringify(x));
  for(const [kind,oldHtml,newHtml] of [['live',baseline.live,fresh.live],['saved',baseline.saved,fresh.saved]]){
   const first=kind==='live'?'id="detail-year_2027"':'<article id="part-'+(count-1)+'">';
   const second=kind==='live'?'id="detail-year_2027_career"':'<article id="part-'+count+'">';
-  const end=kind==='live'?'<section class="section final-card"':'<section class="final" id="final">';
+  const end=kind==='live'?'<section class="section final-card"':'<section class="final" id="final"';
   function split(h){const a=h.indexOf(first),b=h.indexOf(second),c=h.indexOf(end,b);A(a>=0&&b>a&&c>b);return [h.slice(0,a),h.slice(a,b),h.slice(b,c),h.slice(c)];}
   const old=split(oldHtml),now=split(newHtml);A.equal(old[0],now[0]);A.equal(old[3],now[3]);
   for(const [i,id] of Object.keys(EXPECT).entries()){
