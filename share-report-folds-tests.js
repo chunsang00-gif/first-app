@@ -9,7 +9,7 @@ function actualMarkup(r){
  const snap=JSON.stringify(r),gate=win.REPORT_RENDERER.render(r,target);A(gate.pass);A.equal(JSON.stringify(r),snap);
  return target.innerHTML;
 }
-const allowed=new Set(['free-month-recap','report-source-fold','report-scope-details']);
+const allowed=new Set(['free-month-recap','report-source-fold','report-scope-details','mbti-free-month-original']);
 const records=html=>[...html.matchAll(/<details\b([^>]*?)>([\s\S]*?)<\/details>/g)].map(([,attr,markup])=>({classes:(attr.match(/class="([^"]+)"/)?.[1]||'').split(/\s+/),open:/\bopen(?:[= ])?/.test(attr),markup})).filter(r=>r.classes.some(c=>allowed.has(c)));
 // Isolated DOM/layout model for the capture pipeline. Actual report fold
 // class/content comes from the normal decoder and renderer above. This is
@@ -32,6 +32,7 @@ function details(rec){const d=new Node('details',rec.classes,'',rec.open);d.appe
 async function captureFixture(folds,unlinked=null,linked=null){
  const root=new Node('section',['detail-section']);const body=new Node('div',['detail-copy']);root.append(body);body.append(...folds.map(details));
  const privateFold=new Node('details',['report-source-fold'],'',false);privateFold.attrs['data-share-exclude']='';privateFold.append(new Node('summary',[],'private'),new Node('div',[],'PRIVATE_SENTINEL'));root.append(privateFold);
+ const privateMbti=new Node('details',['mbti-free-month-original'],'',false);privateMbti.attrs['data-share-exclude']='';privateMbti.append(new Node('summary',[],'private'),new Node('div',[],'PRIVATE_MBTI_SENTINEL'));root.append(privateMbti);
  if(unlinked){const notice=new Node('aside',['report-question-guide'],unlinked);notice.attrs['data-share-exclude']='';root.append(notice);}
  if(linked)root.append(new Node('div',['reader-decision-note'],linked));
  const unknown=new Node('details',['unknown-private-fold'],'',false);unknown.append(new Node('summary',[],'unrecognized'),new Node('div',[],'UNKNOWN_SENTINEL'));root.append(unknown);
@@ -52,14 +53,14 @@ async function captureFixture(folds,unlinked=null,linked=null){
  await capture(root,{fullReport:true});
  A.equal(snapshots.length,2);
  const [first,full]=snapshots;
- const relevant=n=>n.querySelectorAll('details.free-month-recap,details.report-source-fold,details.report-scope-details');
+ const relevant=n=>n.querySelectorAll('details.free-month-recap,details.report-source-fold,details.report-scope-details,details.mbti-free-month-original');
  A.equal(relevant(first).length,folds.length);A.equal(relevant(full).length,folds.length);
  for(const d of relevant(first))A.equal(d.open,false,'cover/default capture must preserve collapsed reader state');
  for(const d of relevant(full)){A.equal(d.open,true,'full-image capture omitted closed delivered report fold');A.equal(d.style.height,'auto','full-image clone must not retain collapsed height');A.equal(d.parentElement.style.blockSize,'auto','ancestor chapter wrapper cannot retain collapsed block size');}A.equal(full.style.blockSize,'auto');
  for(const n of relevant(root))A.equal(n.open,false,'live report must not be mutated');
  for(const n of [first,full]){
   A(!n.querySelector('[data-share-exclude]'));A(!n.querySelector('.chart-explanation'));A.equal(n.querySelector('details.unknown-private-fold').open,false);
-  const text=[n,...n.querySelectorAll('*')].map(x=>x.text).join(' ');
+  const text=[n,...n.querySelectorAll('*')].map(x=>x.text).join(' ');A(!text.includes('PRIVATE_SENTINEL'));A(!text.includes('PRIVATE_MBTI_SENTINEL'));
   if(unlinked)A(!text.includes(unlinked),'unlinked personal question must never enter share clone');
   if(linked)A(text.includes(linked),'do not silently remove previously visible linked buyer question from full share');
  }
@@ -84,7 +85,7 @@ async function browserCapture(fixtures){
     await page.setContent('<!doctype html><meta charset="utf-8"><style>body{margin:0;font:15px sans-serif}#capture-fixture{box-sizing:border-box;width:100%;padding:12px;color:#222;background:white}'+css+'</style><section id="capture-fixture">'+f.fragments+'</section>');
     await page.addScriptTag({content:source});
     const info=await page.evaluate(async({question,linked})=>{
-     const element=document.querySelector('#capture-fixture'),allowed='details.free-month-recap,details.report-source-fold,details.report-scope-details';
+     const element=document.querySelector('#capture-fixture'),allowed='details.free-month-recap,details.report-source-fold,details.report-scope-details,details.mbti-free-month-original';
      const originals=[...element.querySelectorAll(allowed)],before=originals.map(d=>d.open),records=[];
      const native=XMLSerializer.prototype.serializeToString;
      XMLSerializer.prototype.serializeToString=function(node){

@@ -6,7 +6,7 @@ async function dataURL(url){const response=await fetch(url);if(!response.ok)thro
 // the buyer left the reader-only folds collapsed. Expand only known public
 // report folds in a detached clone, AFTER excluding private/share controls.
 function expandReportFolds(clone){
- for(const detail of clone.querySelectorAll('details.free-month-recap,details.report-source-fold,details.report-scope-details')){
+ for(const detail of clone.querySelectorAll('details.free-month-recap,details.report-source-fold,details.report-scope-details,details.mbti-free-month-original')){
   detail.setAttribute('open','');
   // The style-copy pass may preserve a closed detail's measured height.
   // Reflow its text in the detached width; never expand the live page.
