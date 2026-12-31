@@ -78,8 +78,8 @@ function validate(r){
  // distinctive reader manuscript and basis are independent signals, not
  // authentication. Ordinary historical decision rows remain supported.
  const offlineDecisionStage=s=>s?.id==='decision'&&(
-  (Array.isArray(s.body)&&s.body.some(t=>typeof t==='string'&&t.includes('이 보고서의 직업과 금전 풀이에서는 태어난 해의 같은 안쪽 글자가 쓰였습니다.')&&t.includes('두 방식에서 확인된 사실이 서로 다르므로 이 상태만으로 같은 정도로 검증됐다거나 어느 쪽이 앞선다고 볼 수는 없습니다.')))||
-  (Array.isArray(s.evidence)&&s.evidence.some(e=>typeof e==='string'&&e.includes('같은 연지 안쪽 丁 식신을 기존 직업과 금전 풀이가 함께 인용합니다.')&&e.includes('같은 정기 결과물과 같은 알려진 기준을 전제로 한 가상의 두 방식에서')))||
+  (Array.isArray(s.body)&&s.body.some(t=>typeof t==='string'&&/이 보고서의 직업과 금전 풀이에서는 태어난 (해|달|날|시간)의 같은 안쪽 글자가 쓰였습니다\./.test(t)&&t.includes('두 방식에서 확인된 사실이 서로 다르므로 이 상태만으로 같은 정도로 검증됐다거나 어느 쪽이 앞선다고 볼 수는 없습니다.')))||
+  (Array.isArray(s.evidence)&&s.evidence.some(e=>typeof e==='string'&&/같은 (연지|월지|일지|시지) 안쪽 [甲乙丙丁戊己庚辛壬癸] 식신을 기존 직업과 금전 풀이가 함께 인용합니다\./.test(e)&&e.includes('같은 정기 결과물과 같은 알려진 기준을 전제로 한 가상의 두 방식에서')))||
   ((declared||version==='concise-v8')&&Array.isArray(s.evidence)&&s.evidence.some(e=>typeof e==='string'&&e.startsWith('approach: ')&&['natal.month.hidden.壬','natal.year.hidden.丁','natal.year.hidden.戊'].every(ref=>e.split(' / 해석: ')[0].includes(ref)))));
  if(r.sections.some(offlineDecisionStage))issue('offline decision evidence stage not supported by ordinary verified delivery');
  // Specific development-only alternative money risk manuscript/basis, independent

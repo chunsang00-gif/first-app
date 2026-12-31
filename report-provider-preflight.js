@@ -31,7 +31,7 @@ function inspect(prompt,payload,schema){
  }
  if('qaDecisionEvidenceStageLocalV1' in prompt){
   try{const H=require('./qa-decision-evidence-stage-local'),row=H.row(prompt),c=writer.compile(prompt),p0=schema.properties.chapters.properties.decision.properties.paragraphs.properties,slot=p0.approach,p=slot.properties,b=p.basis.properties,exact=(x,v)=>eq(x?.enum,[v]);
-  if(!eq(payload,c)||!eq(c.task.chapters.decision.topics.approach[H.KEY],row)||slot.type!=='object'||slot.anyOf||p0.followthrough.type!=='null'||!exact(p.label,row.label)||!exact(p.text,row.text)||!eq(b.refs.items.enum,row.sourceRefs)||b.refs.minItems!==3||b.refs.maxItems!==3||!['interpretation','condition','limit'].every(k=>exact(b[k],row[k])))return ['qa-decision-stage-local-schema-drift'];
+  if(!eq(payload,c)||!eq(c.task.chapters.decision.topics.approach[H.KEY],row)||slot.type!=='object'||slot.anyOf||p0.followthrough.type!=='null'||!exact(p.label,row.label)||!exact(p.text,row.text)||!eq(b.refs.items.enum,row.sourceRefs)||b.refs.minItems!==3||b.refs.maxItems!==3||!['title','keyJudgment','mood'].every(k=>exact(schema.properties.chapters.properties.decision.properties[k],H.HEADER[k]))||!['interpretation','condition','limit'].every(k=>exact(b[k],row[k])))return ['qa-decision-stage-local-schema-drift'];
   }catch{return ['qa-decision-stage-local-scope-unverified'];}
  }
  if('qaMoneySharedAllocationRiskLocalV1' in prompt){

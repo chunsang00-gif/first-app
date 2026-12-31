@@ -11,6 +11,7 @@ const freeScope=require('./report-paid-free-recap-scope');
 // the exact permitted plan from the calculated packet; unmarked old receipts
 // retain their original structural count contract.
 function deliveryBlueprint(packet,coverage,report){
+ const combined=require('./qa-money95-composite-run').coverageProof(coverage,packet,report);if(combined)return combined;
  const secondaryStress=require('./qa-secondary-stress-criterion-local').coverageProof(coverage,packet,report);if(secondaryStress)return secondaryStress;
  const opposite=require('./qa-annual-opposite-career-local').coverageProof(coverage,packet,report);if(opposite)return opposite;
  const overlapRisk=require('./qa-money-overlap-risk-local').coverageProof(coverage,packet,report);if(overlapRisk)return overlapRisk;
@@ -160,9 +161,10 @@ function clientContract({report,packet,coverage,qa}={}){
  const career=!!require('./qa-annual-career-peer-action-local').coverageProof(coverage,packet,report);
  const opposite=!!require('./qa-annual-opposite-career-local').coverageProof(coverage,packet,report);
  const secondaryStress=!!require('./qa-secondary-stress-criterion-local').coverageProof(coverage,packet,report);
- return {kind:secondaryStress?'offline-secondary-stress-criterion-structural-v1':require('./qa-money-overlap-risk-local').coverageProof(coverage,packet,report)?'offline-money-shared-allocation-risk-structural-v1':opposite?'offline-annual-opposite-career-structural-v1':require('./qa-decision-evidence-stage-local').coverageProof(coverage,packet,report)?'offline-decision-evidence-stage-structural-v1':require('./qa-integrated-shared-output-local').coverageProof(coverage,packet,report)?'offline-integrated-shared-output-structural-v1':career?'offline-annual-career-peer-exception-structural-v1':require('./qa-annual-relation-action-local').coverageProof(coverage,packet,report)?'offline-annual-relationship-conditions-structural-v1':require('./qa-annual-money-action-local').coverageProof(coverage,packet,report)?'offline-annual-money-shared-structural-v1':'verified-adaptive-delivery-v1',mode:'adaptive-v1',catalogVersion:outline.version,
+ const combined=!!require('./qa-money95-composite-run').coverageProof(coverage,packet,report);
+ return {kind:combined?'offline-combined-money95-structural-v1':secondaryStress?'offline-secondary-stress-criterion-structural-v1':require('./qa-money-overlap-risk-local').coverageProof(coverage,packet,report)?'offline-money-shared-allocation-risk-structural-v1':opposite?'offline-annual-opposite-career-structural-v1':require('./qa-decision-evidence-stage-local').coverageProof(coverage,packet,report)?'offline-decision-evidence-stage-structural-v1':require('./qa-integrated-shared-output-local').coverageProof(coverage,packet,report)?'offline-integrated-shared-output-structural-v1':career?'offline-annual-career-peer-exception-structural-v1':require('./qa-annual-relation-action-local').coverageProof(coverage,packet,report)?'offline-annual-relationship-conditions-structural-v1':require('./qa-annual-money-action-local').coverageProof(coverage,packet,report)?'offline-annual-money-shared-structural-v1':'verified-adaptive-delivery-v1',mode:'adaptive-v1',catalogVersion:outline.version,
   plannedIds,chapters,evidenceEligibleTopicUpperBound:checked.evidenceEligibleTopicUpperBound,
   actualChapterCount:checked.actualDeliveredChapters,actualTopicCount:checked.actualDeliveredTopics,
-  valueDisclosure:checked.valueDisclosure,saleApproved:false,...((career||opposite||secondaryStress)?{developmentOnly:true,authenticatedPaidReceipt:false,independentPaidValueApproved:false}:{}),...(admission?{reflectionAdmission:admission}:{})};
+  valueDisclosure:checked.valueDisclosure,saleApproved:false,...((career||opposite||secondaryStress||combined)?{developmentOnly:true,authenticatedPaidReceipt:false,independentPaidValueApproved:false}:{}),...(admission?{reflectionAdmission:admission}:{})};
 }
 module.exports={inspect,clientContract};
