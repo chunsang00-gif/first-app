@@ -72,12 +72,23 @@ function exactFixtures(name,report){
  assert.equal(contract.evidenceEligibleTopicUpperBound,expected.beforeUpper-1);
  assert.deepEqual(contract.chapters.find(s=>s.id==='mbti_contradiction').allowedTopicIds,['agreement','information','judgment','energy','planning']);
  assert(!ids.includes('mbti_contradiction.difference'));assert.equal(contract.saleApproved,false);
- const final=report.finalJudgment,summary=[final.headline,...final.body,...final.strengths,...final.watchouts,final.closingQuestion];
- for(const f of expected.fragments)assert(summary.some(s=>s.includes(f)),name+' recap copy changed: '+f);
+ const rawFinal=report.finalJudgment,rawSummary=[rawFinal.headline,...rawFinal.body,...rawFinal.strengths,...rawFinal.watchouts,rawFinal.closingQuestion];
+ for(const f of expected.fragments)assert(rawSummary.some(s=>s.includes(f)),name+' raw recap copy changed: '+f);
+ // The source-owned money94 reader promise projection changes just one
+ // displayed relationship example and watchout, never the raw snapshot.
+ const oldWatchout='함께 쓰는 물건을 다른 곳에서 구하더라도 반납 날짜나 담당자가 함께 바뀌는 건 아닙니다.';
+ const revisedWatchout='책을 다른 곳에서 구했더라도 기존 반납 날짜까지 저절로 바뀌지는 않습니다.';
+ const oldPromise='반환일을 늦추거나 반환할 사람을 바꾸려면 서로 다시 이야기를 나눠야 합니다.';
+ const revisedPromise='반환 약속 자체를 바꾸고 싶다면 다시 합의해야 합니다.';
+ const promise=name==='isfp'?{oldWatchout,revisedWatchout,oldPromise,revisedPromise}:null;
+ if(promise)assert.deepEqual(rawFinal.watchouts,[oldWatchout]);
+ const final=promise?{...rawFinal,watchouts:[revisedWatchout]}:rawFinal;
+ const summary=[final.headline,...final.body,...final.strengths,...final.watchouts,final.closingQuestion];
  const fixed=Object.entries(expected.fixed||{}).map(([key,fragments])=>{
   const [id,topic]=key.split('.'),sectionIndex=report.sections.findIndex(s=>s.id===id),sec=report.sections[sectionIndex],i=sec?.bodyTopics.indexOf(topic);
   assert(i>=0);const text=sec.body[i];for(const f of fragments)assert(text.includes(f),key+' fixed body changed');
-  return {key,id,i,sectionIndex,label:sec.bodyLabels[i],text,fragments};
+  const displayFragments=promise&&key==='relationship.closeness'?fragments.map(f=>f===oldPromise?revisedPromise:f):fragments;
+  return {key,id,i,sectionIndex,label:sec.bodyLabels[i],text,fragments:displayFragments};
  });
  const core=coreViews[name]||null;
  if(core){
@@ -92,7 +103,7 @@ function exactFixtures(name,report){
  assert.equal(Boolean(workContext),name==='work62');assert.equal(Boolean(stressContext),name==='stress86');
  const careerSubtitle=currentCareerSubtitles[name]||null;
  if(careerSubtitle)assert(subtitles.career);
- return {summary,final,fixed,core,subtitles,careerSubtitle,moneyContext,workContext,stressContext};
+ return {summary,final,fixed,core,subtitles,careerSubtitle,moneyContext,workContext,stressContext,promise};
 }
 function renderVM(report,expectation){
  const win={};stubs(win);const target={innerHTML:'',closest(){return null},querySelector(){return null},querySelectorAll(){return []}},ctx={window:win,document:{body:{classList:{add(){}}},getElementById(){return null}},console,requestAnimationFrame:f=>f()};
@@ -107,8 +118,15 @@ function renderVM(report,expectation){
   if(repeat){const rawHtml=mbtiRaw.split('\n\n').map(esc).join('<br><br>');assert(folds[0][0].includes(rawHtml));assert(!x.replace(original,'').includes(rawHtml));}
   assert(!x.replace(original,'').includes(esc(mbtiRaw)));
  }
+ const relationship=report.sections.find(s=>s.id==='relationship');
+ const projected=win.REPORT_READER_EXPORT.relationshipPromiseProjection(relationship,report,gate);
+ const summaryProjection=win.REPORT_READER_EXPORT.promiseSummaryProjection(report,gate);
+ assert.equal(Boolean(projected),Boolean(expectation.promise));
+ assert.equal(Boolean(summaryProjection),Boolean(expectation.promise));
+ if(expectation.promise){assert(projected.text.includes(expectation.promise.revisedPromise));assert.equal(JSON.stringify(summaryProjection),JSON.stringify(expectation.final));}
  for(const x of [target.innerHTML,html]){
   for(const s of expectation.summary)assert(x.includes(esc(s)));
+  if(expectation.promise){assert(!x.includes(esc(expectation.promise.oldWatchout)));assert(!x.includes(esc(expectation.promise.oldPromise)));}
   assert.equal(x.split("아래는 입력하신 MBTI 유형의 선호에 관한 설명입니다. 실제 성격이나 능력을 측정한 결과는 아닙니다.").length-1,1);
   assert.equal([...x.matchAll(/class="conditional-recap-note"/g)].length,1);
   assert(x.includes('<strong>살려 볼 점</strong>')&&x.includes('<strong>주의할 점</strong>'));
@@ -267,6 +285,7 @@ function renderVM(report,expectation){
       const detail=page.locator(selector),p=detail.locator('p');assert.equal(await p.count(),1);
       if(kind==='live')await detail.locator('xpath=ancestor::section[contains(@class,"detail-section")]').scrollIntoViewIfNeeded();
       for(const fragment of row.fragments)assert((await p.textContent()).includes(fragment));
+      if(f.expectation.promise&&row.key==='relationship.closeness')assert(!(await p.textContent()).includes(f.expectation.promise.oldPromise));
       await layout(p,f.name+' '+kind+' '+row.key);
      }
      assert.equal(await page.locator(kind==='live'?'#topic-mbti_contradiction-5':'#part-2-topic-6').count(),0);
