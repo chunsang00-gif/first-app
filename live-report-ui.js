@@ -19,7 +19,7 @@ function loading(sec=0,mode='scope'){
  }
  body.innerHTML=`<section class="section analysis-loading">${window.CHARACTER_ASSETS.state('loading')}<div class="num">ANALYSIS</div><h2>${esc(stage)}</h2><p class="analysis-notice">${esc(notice)}</p><p class="analysis-average">${esc(average)}</p><p class="meta">${activeJob?'이전 보고서 작업의 완료 여부를 확인하고 있습니다. 서버 재시작 또는 만료 시 작업이 사라질 수 있습니다.':'조회가 실패하면 입력 화면에서 확인 후 재시도할 수 있습니다.'}</p><div class="status">경과 시간 <strong>${sec}초</strong></div></section>`;
 }
-function renderFallback(report){const body=$('#reportBody');const sections=Array.isArray(report?.sections)?report.sections:[];body.innerHTML=sections.map(s=>`<section class="section"><h2>${esc(s.title||'분석 결과')}</h2>${(Array.isArray(s.body)?s.body:[]).map(p=>`<p>${esc(p)}</p>`).join('')}</section>`).join('')+(report?.finalJudgment?`<section class="section"><h2>최종 정리</h2>${(report.finalJudgment.body||[]).map(p=>`<p>${esc(p)}</p>`).join('')}<p class="quote">${esc(report.finalJudgment.closingQuestion||'')}</p></section>`:'')}async function generate(analysisInput,purchase=null){if(sessionStorage.getItem('reportJobId'))return resume();window.REPORT_API.progress=null;let sec=0;loading(sec,'paid');clearInterval(timer);timer=setInterval(()=>loading(++sec,'paid'),1000);try{const out=await REPORT_API.generate({analysisInput,purchase});clearInterval(timer);if(out.status==='rejected'){showReview(out);return}if(showExistingRetry(out))return;if(out.status!=='ready')throw Error(out?.errors?.join(' / ')||out?.message||'분석 결과를 만드는 중 문제가 생겼습니다. 다시 시도해 주세요.');window.REPORT_RENDERER?.render ? window.REPORT_RENDERER.render(out.report,$('#reportBody')) : renderFallback(out.report)}catch(e){clearInterval(timer);$('#reportBody').innerHTML=`<section class="section analysis-error">${window.CHARACTER_ASSETS.state('error')}<h2>분석을 완료하지 못했습니다.</h2><p>${esc(e.message||e)}</p>${purchase?'':`<button class="btn primary" id="retryReport" style="width:100%;margin-top:12px">입력 정보 그대로 다시 생성</button>`}</section>`;if(!purchase)$('#retryReport')?.addEventListener('click',()=>generate(lastAnalysis))}}function backToInput(){
+function renderFallback(report){const body=$('#reportBody');const sections=Array.isArray(report?.sections)?report.sections:[];body.innerHTML=sections.map(s=>`<section class="section"><h2>${esc(s.title||'분석 결과')}</h2>${(Array.isArray(s.body)?s.body:[]).map(p=>`<p>${esc(p)}</p>`).join('')}</section>`).join('')+(report?.finalJudgment?`<section class="section"><h2>최종 정리</h2>${(report.finalJudgment.body||[]).map(p=>`<p>${esc(p)}</p>`).join('')}<p class="quote">${esc(report.finalJudgment.closingQuestion||'')}</p></section>`:'')}async function generate(analysisInput,purchase=null){if(sessionStorage.getItem('reportJobId'))return resume();window.REPORT_API.progress=null;let sec=0;loading(sec,'paid');clearInterval(timer);timer=setInterval(()=>loading(++sec,'paid'),1000);const pollTimer=timer;try{const out=await REPORT_API.generate({analysisInput,purchase});clearInterval(pollTimer);if(out?.status==='superseded')return;if(showPaidUnavailable(out))return;if(out.status==='rejected'){showReview(out);return}if(showExistingRetry(out))return;if(out.status!=='ready')throw Error(out?.errors?.join(' / ')||out?.message||'분석 결과를 만드는 중 문제가 생겼습니다. 다시 시도해 주세요.');window.REPORT_RENDERER?.render ? window.REPORT_RENDERER.render(out.report,$('#reportBody')) : renderFallback(out.report)}catch(e){clearInterval(pollTimer);$('#reportBody').innerHTML=`<section class="section analysis-error">${window.CHARACTER_ASSETS.state('error')}<h2>분석을 완료하지 못했습니다.</h2><p>${esc(e.message||e)}</p>${purchase?'':`<button class="btn primary" id="retryReport" style="width:100%;margin-top:12px">입력 정보 그대로 다시 생성</button>`}</section>`;if(!purchase)$('#retryReport')?.addEventListener('click',()=>generate(lastAnalysis))}}function backToInput(){
  const navigate=window.REPORT_STEP_NAVIGATION?.returnToInput;
  if(typeof navigate==='function'){navigate();return}
  // The older host fallback must still invalidate outstanding free requests.
@@ -181,7 +181,17 @@ async function run(verifiedResult,verifiedInput){
  }catch(e){
   if(!isCurrent())return;
   clearInterval(timer);showScopeError(e);
- }}function showExistingRetry(out){
+ }}function showPaidUnavailable(out){
+ if(out?.status!=='unavailable'||out.code!=='PAID_REPORT_QUALITY_UNAVAILABLE'||
+  out.canRetryExisting!==true||!out.jobId||out.jobId!==sessionStorage.getItem('reportJobId')||
+  !/^[a-f0-9]{64}$/.test(sessionStorage.getItem('reportJobAccessToken')||''))return false;
+ openResult();
+ const body=$('#reportBody');
+ body.innerHTML=`<section class="section analysis-error">${window.CHARACTER_ASSETS.state('error')}<h2>보고서를 아직 제공할 수 없습니다.</h2><p>보고서의 품질 확인을 통과하지 못했습니다. 기존 결제 내역과 보고서 작업은 유지됩니다. 아래 버튼은 기존 보고서만 조회하며 추가 결제나 새 보고서 생성은 하지 않습니다.</p><p>수정 또는 환불 가능 여부는 기존 주문 번호로 운영자에게 확인해 주세요.</p><button class="btn primary" type="button" id="retryExistingReport">기존 보고서 다시 조회</button></section>`;
+ $('#retryExistingReport')?.addEventListener('click',()=>resume(),{once:true});
+ return true;
+}
+function showExistingRetry(out){
  if(out?.canRetryExisting!==true||!sessionStorage.getItem('reportJobId')||
   !/^[a-f0-9]{64}$/.test(sessionStorage.getItem('reportJobAccessToken')||''))return false;
  const body=$('#reportBody');
@@ -189,7 +199,7 @@ async function run(verifiedResult,verifiedInput){
  $('#retryExistingReport')?.addEventListener('click',()=>resume(),{once:true});
  return true;
 }
-async function resume(){const body=$('#reportBody');if(!body)return false;const id=sessionStorage.getItem('reportJobId');if(!id&&!sessionStorage.getItem('reportQualityDraft')&&!sessionStorage.getItem('reportCompleted'))return false;let sec=0;loading(sec,'paid');clearInterval(timer);timer=setInterval(()=>loading(++sec,'paid'),1000);let out;
+async function resume(){const body=$('#reportBody');if(!body)return false;const id=sessionStorage.getItem('reportJobId');if(!id&&!sessionStorage.getItem('reportQualityDraft')&&!sessionStorage.getItem('reportCompleted'))return false;let sec=0;loading(sec,'paid');clearInterval(timer);timer=setInterval(()=>loading(++sec,'paid'),1000);const pollTimer=timer;let out;
  try{
   out=await REPORT_API.resume();
  }catch{
@@ -201,8 +211,9 @@ async function resume(){const body=$('#reportBody');if(!body)return false;const 
   retry.addEventListener('click',()=>resume(),{once:true});
   body.append(message,retry);
   return true;
- }finally{clearInterval(timer)}
- if(out?.status==='rejected'){showReview(out);return true}if(out?.status==='ready'){openResult();window.REPORT_RENDERER?.render?window.REPORT_RENDERER.render(out.report,body):renderFallback(out.report);return true}if(out?.status==='missing'){body.innerHTML=`<section class="section analysis-error">${window.CHARACTER_ASSETS.state('error')}<h2>이전 분석 작업이 만료됐습니다.</h2><p>입력 화면에서 정보를 확인한 뒤 다시 분석해주세요.</p><button class="btn primary" id="returnToInput" style="width:100%">입력 화면으로 돌아가기</button></section>`;$('#returnToInput').addEventListener('click',backToInput);return true}if(showExistingRetry(out))return true;
+ }finally{clearInterval(pollTimer)}
+ if(out?.status==='superseded')return true;
+ if(showPaidUnavailable(out))return true;if(out?.status==='rejected'){showReview(out);return true}if(out?.status==='ready'){openResult();window.REPORT_RENDERER?.render?window.REPORT_RENDERER.render(out.report,body):renderFallback(out.report);return true}if(out?.status==='missing'){body.innerHTML=`<section class="section analysis-error">${window.CHARACTER_ASSETS.state('error')}<h2>이전 분석 작업이 만료됐습니다.</h2><p>입력 화면에서 정보를 확인한 뒤 다시 분석해주세요.</p><button class="btn primary" id="returnToInput" style="width:100%">입력 화면으로 돌아가기</button></section>`;$('#returnToInput').addEventListener('click',backToInput);return true}if(showExistingRetry(out))return true;
  body.innerHTML=`<section class="section analysis-error">${window.CHARACTER_ASSETS.state('error')}<h2>분석을 완료하지 못했습니다.</h2><p>${esc(out?.message||'분석 결과를 만드는 중 문제가 생겼습니다. 다시 시도해 주세요.')}</p></section>`;return true}
 function updateGuides(){document.querySelectorAll('[data-character-guide]').forEach(el=>{el.innerHTML=window.CHARACTER_ASSETS.guide(input(),el.dataset.characterGuide==='confirm')})}
 async function generatePurchased(analysisInput,purchase){

@@ -39,35 +39,77 @@ async function poll(jobId){
  const token=sessionStorage.getItem('reportJobAccessToken');
  if(!/^[a-f0-9]{64}$/.test(token||''))
   return {status:'error',errors:['이전 보고서의 접근 확인 정보가 없어 결과를 조회할 수 없습니다.']};
+ const current=()=>sessionStorage.getItem('reportJobId')===jobId&&sessionStorage.getItem('reportJobAccessToken')===token;
+ const superseded=()=>({status:'superseded'});
  // Only a previously established, unchanged owner job can be retried.
- // Never turn a failed initial POST into another purchase/generation.
- const interrupted=()=>({status:'error',errors:['기존 보고서 조회 중 연결이 끊겼습니다.'],
-  canRetryExisting:sessionStorage.getItem('reportJobId')===jobId&&sessionStorage.getItem('reportJobAccessToken')===token});
- const deadline=Date.now()+1800000;while(Date.now()<deadline){await wait(2000);
- let s;
- try{s=await fetch(`/api/report-status?id=${encodeURIComponent(jobId)}`,{cache:'no-store',headers:{'x-report-access-token':token}})}
- catch{return interrupted()}
- if(s.status===404){sessionStorage.removeItem('reportJobId');sessionStorage.removeItem('reportJobAccessToken');return {status:'missing'}}if(!s.ok){if(s.status===422){const rejected=await s.clone().json().catch(()=>null);if(rejected?.code==='REPORT_QUALITY_REJECTED'&&rejected.report){try{sessionStorage.setItem('reportQualityDraft',JSON.stringify(rejected))}catch{}sessionStorage.removeItem('reportJobId');return rejected;}}if(s.status===422)sessionStorage.removeItem('reportJobId');const detail=await errorDetail(s);return {status:'error',errors:[detail||`report status ${s.status}`],...((s.status===429||s.status>=500)?{canRetryExisting:true}:{})}}let x;
- try{x=await s.json()}catch(e){
-  // A body stream can disconnect even after successful HTTP headers.
-  if(e?.name==='TypeError'||e?.name==='AbortError')return interrupted();
-  throw e; // malformed JSON or an unexpected client failure is not transient
+ // Never let stale results for an old owner change the active job or cache.
+ const interrupted=()=>current()?{status:'error',errors:['기존 보고서 조회 중 연결이 끊겼습니다.'],
+  canRetryExisting:true}:superseded();
+ const deadline=Date.now()+1800000;while(Date.now()<deadline){
+  await wait(2000);if(!current())return superseded();
+  let s;
+  try{s=await fetch(`/api/report-status?id=${encodeURIComponent(jobId)}`,{cache:'no-store',headers:{'x-report-access-token':token}})}
+  catch{return interrupted()}
+  if(!current())return superseded();
+  if(s.status===404){
+   sessionStorage.removeItem('reportJobId');sessionStorage.removeItem('reportJobAccessToken');
+   return {status:'missing'};
+  }
+  if(!s.ok){
+   if(s.status===422){
+    const rejected=await s.clone().json().catch(()=>null);
+    if(!current())return superseded();
+    if(rejected?.code==='PAID_REPORT_QUALITY_UNAVAILABLE'){
+     // A terminal quality failure in a verified paid job is not a transient
+     // network failure, not a local review draft, and not permission to start over.
+     // Keep only the current owner job for explicit status lookup.
+     if(rejected.status!=='unavailable'||rejected.jobId!==jobId||rejected.canRetryExisting!==true)
+      return {status:'error',errors:['기존 보고서의 응답 정보를 확인할 수 없습니다.']};
+     sessionStorage.removeItem('reportQualityDraft');sessionStorage.removeItem('reportCompleted');
+     return {status:'unavailable',code:'PAID_REPORT_QUALITY_UNAVAILABLE',jobId,canRetryExisting:true};
+    }
+    if(rejected?.code==='REPORT_QUALITY_REJECTED'&&rejected.report){
+     try{sessionStorage.setItem('reportQualityDraft',JSON.stringify(rejected))}catch{}
+     sessionStorage.removeItem('reportJobId');return rejected;
+    }
+   }
+   const detail=await errorDetail(s);
+   if(!current())return superseded();
+   if(s.status===422)sessionStorage.removeItem('reportJobId');
+   return {status:'error',errors:[detail||`report status ${s.status}`],...((s.status===429||s.status>=500)?{canRetryExisting:true}:{})};
+  }
+  let x;
+  try{x=await s.json()}catch(e){
+   if(!current())return superseded();
+   // A body stream can disconnect even after successful HTTP headers.
+   if(e?.name==='TypeError'||e?.name==='AbortError')return interrupted();
+   throw e; // malformed JSON or an unexpected client failure is not transient
+  }
+  if(!current())return superseded();
+  acceptTiming(x.timing);
+  if(x.status==='processing'){window.REPORT_API.progress=x.progress;continue;}
+  if(x.status==='ready')return completedResult(x,jobId);
+  sessionStorage.removeItem('reportJobId');return {status:'error',errors:[x.message||'report generation failed']};
  }
- acceptTiming(x.timing);if(x.status==='processing'){window.REPORT_API.progress=x.progress;continue;}if(x.status==='ready')return completedResult(x,jobId);sessionStorage.removeItem('reportJobId');return {status:'error',errors:[x.message||'report generation failed']}}return {status:'error',errors:['분석이 아직 진행 중입니다. 잠시 후 기존 작업의 완료 여부를 다시 조회해 주세요.'],canRetryExisting:true}}
+ return current()?{status:'error',errors:['분석이 아직 진행 중입니다. 잠시 후 기존 작업의 완료 여부를 다시 조회해 주세요.'],canRetryExisting:true}:superseded();
+}
 async function resume(){
  timing=null;
  const raw=sessionStorage.getItem('reportCompleted'),id=sessionStorage.getItem('reportJobId');
+ // An established owner job is authoritative. Old diagnostic/cache data
+ // cannot preempt its status lookup. Completed/review archives without any
+ // active job remain available exactly as before.
+ if(id)return poll(id);
  if(raw){
   let value;
   try{value=JSON.parse(raw)}catch{}
   if(value?.status==='ready')return completedResult(value);
-  if(id)return poll(id); // existing owner GET only; never start a replacement
   // Keep corrupt raw cache instead of removing the owner's only local copy.
   return {status:'rejected',code:'CLIENT_REPORT_CACHE_INVALID',report:null,rawCache:raw,
    qa:{pass:false,errors:['저장된 보고서 형식이 올바르지 않습니다. 원본을 보관하고 다시 생성하지 않습니다.']}};
  }
  try{const saved=sessionStorage.getItem('reportQualityDraft');if(saved){const v=JSON.parse(saved);if(v?.status==='rejected')return v}}catch{}
- if(!id)return null;return poll(id);
+ return null;
 }
 async function generate({endpoint='/api/report',analysisInput,purchase=null}){timing=null;if(!analysisInput||analysisInput.status!=='ready')return {status:'blocked',errors:['analysis input is not ready']};try{
  sessionStorage.removeItem('reportQualityDraft');sessionStorage.removeItem('reportCompleted');
