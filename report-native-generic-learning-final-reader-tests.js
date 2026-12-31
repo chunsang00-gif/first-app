@@ -11,6 +11,25 @@ function render(r,patched){const window={addEventListener(){},CHARACTER_ASSETS:{
  const esc=v=>v.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const replace=(str,from,to)=>{A(str.includes(from),'missing '+from.slice(0,60));return str.replace(from,to);};
  const sec=(r,id)=>r.sections.find(s=>s.id===id),p=t=>'<p>'+esc(t)+'</p>',li=t=>'<li>'+esc(t)+'</li>';
+ // The independently verified free-month disclosure may now allocate this
+ // MBTI comparison to a collapsed, printable original. Keep the exact
+ // reviewed projection visible ahead of that fold; all unrelated HTML
+ // (including the source link, original, and focusable target) stays exact.
+ function replaceTopic(expected,section,topic){
+  const original='<h3 class="report-topic-heading">'+esc(section.bodyLabels[0])+'</h3>'+p(section.body[0]);
+  const reviewed='<p><strong>'+esc(topic.label)+'</strong><br><br>'+topic.text.split('\n\n').map(esc).join('<br><br>')+'</p>';
+  if(section.id!=='mbti_contradiction'||expected.includes(original))return replace(expected,original,reviewed);
+  const fold='<details class="mbti-free-month-original"><summary>기존 비교 풀이 원문 보기</summary><div><strong>'+esc(section.bodyLabels[0])+'</strong><br><br>'+section.body[0].split('\n\n').map(esc).join('<br><br>')+'</div></details>';
+  const start=expected.indexOf('<div class="mbti-free-month-repeat">'),end=expected.indexOf(fold,start);
+  A(start>=0&&end>start);A.equal(expected.split(fold).length,2);
+  A(expected.slice(start,end).includes('class="mbti-free-month-link"'));
+  A(expected.slice(start,end).includes('무료 출생월 설명 다시 보기'));
+  const href=/href="(#[^"]+)" class="mbti-free-month-link"/.exec(expected.slice(start,end));A(href);
+  A(expected.includes('id="'+href[1].slice(1)+'" tabindex="-1"'));
+  A(!expected.slice(0,end).includes(esc(section.body[0].split('\n\n')[0])));
+  A(!expected.slice(end+fold.length).includes(esc(section.body[0].split('\n\n')[0])));
+  return replace(expected,fold,reviewed+fold);
+ }
  for(const [date,time] of [['1964-09-15','02:20'],['1964-09-15','14:20'],['1976-02-15','02:20'],['1976-02-15','14:20']]){
  const x=await rehearse(date,time),r=x.result.report,a=render(r,false),b=render(r,true);A.equal(x.actualProviderCalls,0);A(b.projection);samples.push(r);
  const view=b.projection,final=view.final;
@@ -21,8 +40,8 @@ function render(r,patched){const window={addEventListener(){},CHARACTER_ASSETS:{
  for(const [before,after] of [[a.html,b.html],[a.live,b.live]]){
   let expected=before;
   for(const id of ['mbti_contradiction','money']){
-    const s=sec(r,id),topic=view.topics[id],from='<h3 class="report-topic-heading">'+esc(s.bodyLabels[0])+'</h3>'+p(s.body[0]),to='<p><strong>'+esc(topic.label)+'</strong><br><br>'+topic.text.split('\n\n').map(esc).join('<br><br>')+'</p>';
-    expected=replace(expected,from,to);
+    const s=sec(r,id),topic=view.topics[id];
+    expected=replaceTopic(expected,s,topic);
     if(topic.subtitle){expected=replace(expected,'<h3 class="report-chapter-subtitle">'+esc(s.title)+'</h3>','<h3 class="report-chapter-subtitle">'+esc(topic.subtitle)+'</h3>');expected=replace(expected,p(s.keyJudgment),p(topic.keyJudgment));}
   }
   const j=r.finalJudgment;
@@ -41,7 +60,7 @@ function render(r,patched){const window={addEventListener(){},CHARACTER_ASSETS:{
  for(const [d,t,variant] of [['1964-09-15','02:20','context'],['1976-02-15','14:20','reverse']]){unchanged((await rehearse(d,t,variant)).result.report);context++;}
  const rReverse=(await rehearse('1976-02-15','14:20','reverse-generic')).result.report,pr=render(rReverse,false),nr=render(rReverse,true);A(nr.projection,'verified reverse MBTI still has repetitive original heading');A.deepEqual(Object.keys(nr.projection.topics),['mbti_contradiction']);A.equal(nr.projection.final,null);
  const rv=nr.projection.topics.mbti_contradiction,rs=sec(rReverse,'mbti_contradiction');A.equal(rv.subtitle,'함께하기로 한 일이 계속될 때');A.equal(rv.keyJudgment,'함께할 마음이 있는 것과 계속 부담할 비용이 마련되는 것은 다른 문제입니다.');A.equal(rv.label,'참여 여부와 매번 드는 비용');
- for(const [before,after] of [[pr.html,nr.html],[pr.live,nr.live]]){let expected=before;expected=replace(expected,'<h3 class="report-topic-heading">'+esc(rs.bodyLabels[0])+'</h3>'+p(rs.body[0]),'<p><strong>'+esc(rv.label)+'</strong><br><br>'+rv.text.split('\n\n').map(esc).join('<br><br>')+'</p>');expected=replace(expected,'<h3 class="report-chapter-subtitle">'+esc(rs.title)+'</h3>','<h3 class="report-chapter-subtitle">'+esc(rv.subtitle)+'</h3>');expected=replace(expected,p(rs.keyJudgment),p(rv.keyJudgment));A.equal(after,expected);}
+ for(const [before,after] of [[pr.html,nr.html],[pr.live,nr.live]]){let expected=before;expected=replaceTopic(expected,rs,rv);expected=replace(expected,'<h3 class="report-chapter-subtitle">'+esc(rs.title)+'</h3>','<h3 class="report-chapter-subtitle">'+esc(rv.subtitle)+'</h3>');expected=replace(expected,p(rs.keyJudgment),p(rv.keyJudgment));A.equal(after,expected);}
  for(const [d,t] of [['1964-09-15','02:20'],['1964-09-15','14:20'],['1976-02-15','02:20']])unchanged((await rehearse(d,t,'reverse-generic')).result.report);
  for(const mutate of [r=>r.meta.mbti='ENTP',r=>r.meta.chart.month='甲寅',r=>r.meta.chart.day='丙午',r=>sec(r,'mbti_contradiction').body[0]+=' 실제 성격입니다.',r=>sec(r,'mbti_contradiction').keyJudgment='다른 주장',r=>sec(r,'mbti_contradiction').evidence[0]=sec(r,'mbti_contradiction').evidence[0].replace('person.mbti; natal.month.stem','natal.month.stem; person.mbti'),r=>r.meta.deliveryContract.valueDisclosure.frameworkComparisonTopicIds=[],r=>r.meta.deliveryContract.saleApproved=true]){const bad=structuredClone(rReverse);mutate(bad);A.equal(nr.probe(bad),null);}
  unchanged((await W.rehearseReversed()).result.report);reverse+=2;
