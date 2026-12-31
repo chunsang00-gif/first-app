@@ -30,6 +30,8 @@ const css=[...read('index.html').matchAll(/<style>([\s\S]*?)<\/style>/g)].map(m=
     const careerDate=page.getByText(localized,{exact:false});A.equal(await careerDate.count(),1);A(await careerDate.isVisible());
     A.equal(await page.getByText('2019-04-06 02:20부터 2029-04-06 02:20 직전까지',{exact:false}).count(),0);
     if(coreExample){const e=page.getByText(coreExample,{exact:false});A.equal(await e.count(),1);A(await e.isVisible());}
+    const annual=page.locator(live?'#topic-year_2027-0':'#part-6-topic-1'),annualCareer=page.locator(live?'#topic-year_2027_career-0':'#part-7-topic-1');
+    A.match(await annual.innerText(),/처음 접하는 자료의 뜻을 스스로 이해하는 일/);A.doesNotMatch(await annual.innerText(),/읽어 오던 안내문과 내용이 다른 새 공지/);A.match(await annualCareer.innerText(),/새로운 프로그램을 배운다고/);
     const nav=page.locator(live?'.report-contents':'nav[aria-label="실제 작성된 장 목록"]'),last=live?'#detail-year_2027_career':'#part-7',toc=live?'report-reader-contents':'report-saved-contents';
     for(const to of [last,live?'#report-final-summary':'#final']){
      const jump=nav.locator('a[href="'+to+'"]');A.equal(await jump.count(),1);await jump.tap();A.equal(await page.evaluate(()=>location.hash),to);

@@ -1652,7 +1652,142 @@ function annualLearningRepeatProjection(section,report,gate){
   return {index:0,...row.view};
  }catch{return null;}
 }
+// Allocation is a presentation-only rule: the general year keeps role,
+// season and uncertainty; a separately retained, source-correlated career
+// learning comparison owns the scene. Only reviewed canonical grammars.
+const annualLearningAllocationRows={
+ "편인": {
+  "natalRole": "정인",
+  "general": {
+   "title": "2027년 풀이의 의미와 한계",
+   "keyJudgment": "이 해의 계산으로 전통적인 해석 범위를 확인하되 실제로 일어날 일을 단정하지 않습니다.",
+   "mood": "reflective",
+   "bodyLabels": "낯선 정보를 이해하는 방법",
+   "body": "전통 사주로 보는 2027년 풀이는 낯선 정보를 어떻게 받아들이고 이해할지에 주목합니다.\n\n읽어 오던 안내문과 내용이 다른 새 공지를 보았다고 해 봅시다. 어느 부분이 달라졌는지 먼저 대조한 뒤 새로운 정보의 뜻을 알아볼 수 있습니다.\n\n사주에서 2027년은 2월 4일 입춘부터 2028년 2월 4일 입춘 직전까지를 뜻합니다. 이 풀이만으로 실제 새로운 역할이나 사건이 생긴다고 판단하지는 않습니다.",
+   "evidence": "change: facts.annualTenGods / 해석: 2027년의 전통 분류 편인: 낯선 정보나 다른 관점에서 이해하는 일. / 조건: 2027년 입춘부터 다음 해 입춘 직전까지의 기본 풀이입니다. / 한계: 새로운 역할이나 사건이 생긴다는 예측이 아닙니다."
+  },
+  "domain": {
+   "title": "2027년 직업에서 살펴볼 조건",
+   "keyJudgment": "설명을 충분히 들었다고 낯선 자료의 의미까지 스스로 이해한 것은 아닙니다.",
+   "mood": "reflective",
+   "bodyLabels": "설명을 받아 배우기 · 자료를 스스로 이해하기",
+   "body": "태어난 때의 직업 풀이에서는 도움이나 설명을 받아 익히는 쪽에 주목합니다. 2027년에는 처음 보는 자료를 자기 방식으로 이해하는 과정도 함께 살펴봅니다.\n\n가령 새로운 프로그램을 배운다고 해 볼까요. 강사가 알려 준 기능을 순서대로 따라 할 수 있어도, 처음 만나는 화면에서 어떤 기능부터 찾아야 하는지는 별도의 문제입니다. 설명을 받아 익히는 과정과 스스로 익숙하지 않은 부분의 뜻을 이해하는 과정을 구별해 볼 수 있습니다.\n\n이 계산으로 실제 업무 변화나 승진, 이직, 학습 성과를 예측하지 않습니다.",
+   "evidence": "{natalPosition}는 필요한 설명이나 도움을 받아 익히는 질문에 해당하고, 2027년의 겉글자는 낯선 자료의 내용을 스스로 연결해 이해하는 질문에 해당합니다. 같은 전통 분류 안에서 서로 다른 질문입니다. / 조건: 가령 출생 때의 뜻은 새 교육 안내가 주어졌을 때 어떤 설명이나 도움을 받아 익힐지 살펴보는 경우로, 2027년의 뜻은 처음 보는 작업 문서를 읽을 때 어떤 부분의 뜻을 직접 연결해 이해할지 살펴보는 경우로 설명합니다. 두 경우에 확인할 내용은 다릅니다. / 한계: 이 계산으로 실제 업무 변화나 승진, 이직, 학습 성과를 예측하지 않습니다."
+  },
+  "view": {
+   "keyJudgment": "2027년 풀이에서는 처음 접한 자료를 이해하는 뜻을 살펴봅니다.",
+   "label": "2027년에 살펴보는 새 자료의 뜻",
+   "text": "2027년의 전통 사주 풀이에서는 처음 접하는 자료의 뜻을 스스로 이해하는 일에 주목합니다.\n\n이 풀이는 2027년 2월 4일 입춘부터 2028년 2월 4일 입춘 직전까지를 대상으로 합니다. 실제로 새로운 교육이나 역할이 생긴다는 예측은 아닙니다."
+  }
+ },
+ "정인": {
+  "natalRole": "편인",
+  "general": {
+   "title": "2027년 풀이의 의미와 한계",
+   "keyJudgment": "이 해의 계산으로 전통적인 해석 범위를 확인하되 실제로 일어날 일을 단정하지 않습니다.",
+   "mood": "reflective",
+   "bodyLabels": "배운 내용을 내 상황에 적용하기",
+   "body": "전통 사주로 보는 2027년 풀이는 이미 받은 안내와 도움을 얼마나 이해했는지 살펴보는 데 주목합니다. 태어난 때의 풀이에도 같은 의미가 있어, 올해에만 나타나는 뜻은 아닙니다.\n\n예를 들어 새로운 앱을 쓰기 전에 안내 글을 읽었다고 해 보겠습니다. 읽자마자 이해한 부분과 여전히 다른 사람의 도움이 필요한 부분을 나눠 볼 수 있습니다.\n\n사주에서 2027년은 2월 4일 입춘부터 2028년 2월 4일 입춘 직전까지를 뜻합니다. 이 풀이만으로 실제 새로운 역할이나 사건이 생긴다고 판단하지는 않습니다.",
+   "evidence": "change: facts.annualTenGods / 해석: 2027년의 전통 분류 정인: 배움과 이미 주어진 안내나 도움을 이해하는 일 (출생 시 같은 글자와 분류가 반복됨). / 조건: 2027년 입춘부터 다음 해 입춘 직전까지의 기본 풀이입니다. / 한계: 새로운 역할이나 사건이 생긴다는 예측이 아닙니다."
+  },
+  "domain": {
+   "title": "2027년 직업에서 살펴볼 조건",
+   "keyJudgment": "낯선 자료를 혼자 읽는 일과 필요한 도움을 어디서 받을지 살피는 일은 별개입니다.",
+   "mood": "reflective",
+   "bodyLabels": "자료를 스스로 이해하기 · 설명을 받아 배우기",
+   "body": "처음 보는 작업 문서를 혼자 읽어 이해하는 것과 모르는 부분을 다른 사람에게 물어 배우는 것은 다릅니다. 출생 때의 사주에서는 낯선 자료에서 뜻을 알아내는 부분을, 2027년 풀이에서는 필요한 설명을 받아 익히는 부분을 읽습니다. 두 뜻은 출생 풀이에도 있어 2027년에 처음 생긴 뜻은 아닙니다.\n\n가령 새 기술의 작업 설명서를 읽고 작업 순서를 짐작했다고 해 봅시다. 문서가 허용하는 작업 범위까지 정확히 알게 된 것인지는 별개입니다. 혼자 알아낸 부분과 설명이 더 필요한 부분을 나눠 적고 이전 담당자에게 물어볼 수 있습니다. 받은 설명대로 적용해 보면 어디까지 배웠는지 살펴보기 쉬워집니다.\n\n이 계산으로 실제 업무 변화나 승진, 이직, 학습 성과를 예측하지 않습니다.",
+   "evidence": "{natalPosition}는 낯선 자료의 내용을 스스로 연결해 이해하는 질문에 해당하고, 2027년의 겉글자는 필요한 설명이나 도움을 받아 익히는 질문에 해당합니다. 같은 전통 분류 안에서 서로 다른 질문입니다. 두 질문은 태어난 때에도 함께 나타나며, 2027년에는 그중 하나가 다시 나타납니다. / 조건: 가령 출생 때의 뜻은 처음 보는 작업 문서를 읽을 때 어떤 부분의 뜻을 직접 연결해 이해할지 살펴보는 경우로, 2027년의 뜻은 새 교육 안내가 주어졌을 때 어떤 설명이나 도움을 받아 익힐지 살펴보는 경우로 설명합니다. 두 경우에 확인할 내용은 다릅니다. / 한계: 이 계산으로 실제 업무 변화나 승진, 이직, 학습 성과를 예측하지 않습니다."
+  },
+  "view": {
+   "keyJudgment": "2027년 풀이에서 다시 나오는 뜻은 도움을 받아 배우는 일입니다.",
+   "label": "출생 풀이에서 다시 이어지는 배움",
+   "text": "2027년의 전통 사주 풀이에서는 필요한 설명이나 도움을 받아 익히는 뜻이 다시 나옵니다. 태어난 때에도 같은 의미가 있어 2027년에 처음 생긴 주제는 아닙니다.\n\n이 풀이는 2027년 2월 4일 입춘부터 2028년 2월 4일 입춘 직전까지를 대상으로 합니다. 실제로 새로운 교육이나 역할이 생긴다는 예측은 아닙니다."
+  }
+ }
+};
+// These independent existing optional rows are never rewritten here.
+// Require their exact branch/root source grammar if they coexist with the
+// overview allocation; malformed adjacent evidence cannot inherit the view.
+function annualAllocationExistingRowsMatch(section,chart,natal){
+ const positions=['year','month','day','hour'],branches='子丑寅卯辰巳午未申酉戌亥',stems='甲乙丙丁戊己庚辛壬癸',
+  animals=['쥐','소','호랑이','토끼','용','뱀','말','양','원숭이','닭','개','돼지'],names={year:'태어난 해',month:'태어난 달',day:'태어난 날',hour:'태어난 시간'};
+ const animal=b=>animals[branches.indexOf(b)],particle=s=>(s.charCodeAt(s.length-1)-0xAC00)%28?'을':'를';
+ const match=(topic,ref,label,interpretation,condition,limit)=>{
+  const i=section.bodyTopics.indexOf(topic);return i>=0&&section.bodyLabels[i]===label&&section.body[i]===interpretation+' '+limit&&
+   section.evidence[i]===topic+': '+ref+' / 해석: '+interpretation+' / 조건: '+condition+' / 한계: '+limit;
+ };
+ for(const t of section.bodyTopics.slice(1)){
+  if(t==='new_triad'){
+   if(positions.some(p=>chart[p][1]==='未'))return false;
+   const groups=[['亥卯未','삼합'],['巳午未','방합']].flatMap(([group,type])=>{
+    const pos=[...group].filter(b=>b!=='未').map(b=>positions.find(p=>chart[p][1]===b));return pos.every(Boolean)?[{group,type,pos}]:[];
+   });
+   if(groups.length!==1)return false;
+   const {group,type,pos}=groups[0],a=animal(chart[pos[0]][1]),b=animal(chart[pos[1]][1]);
+   const interpretation=names[pos[0]]+'의 아래 글자는 '+a+', '+names[pos[1]]+'의 아래 글자는 '+b+particle(b)+' 나타냅니다. 태어났을 때 두 글자는 있었지만 양 글자는 없었습니다. 2027년의 아래 글자는 양이므로, 출생 때 없던 세 글자 배치가 2027년을 더한 전통 관계표에서 확인됩니다.';
+   const condition='2027년의 未 지지가 더해지면 '+pos.map(p=>names[p]+' '+chart[p][1]).join('과 ')+' 지지와 함께 '+group+'('+type+')의 세 글자가 처음으로 모입니다. 태어날 때의 원국만으로는 이 세 글자가 모두 갖춰지지 않았습니다. 이는 전통 관계표의 구성요소가 완성된다는 뜻이지 합화, 좋은 시기, 수입·직업·인간관계 사건이 실제로 일어난다는 판정은 아닙니다.';
+   if(!match(t,'facts.targetYearBranchRelations','출생 때 없던 세 자리 배치',interpretation,condition,'이 표에서 세 글자가 모였다는 사실만으로 어느 기운이 더 강해지거나 실제 좋은 일이 일어난다고 판단하지 않습니다.'))return false;
+  }else if(t==='root_contrast'){
+   const e=Math.floor(stems.indexOf(chart.day[0])/2),element=['나무','불','흙','쇠','물'][e];
+   const roots=natal.filter(x=>x.layer==='hidden'&&Math.floor(stems.indexOf(x.stem)/2)===e),hits=roots.filter(x=>chart[x.pos][1]==='丑'),others=roots.filter(x=>chart[x.pos][1]!=='丑');
+   if(hits.length!==1||others.length!==1||hits[0].pos===others[0].pos)return false;
+   const hit=hits[0],alt=others[0],compare=x=>x.stem===chart.day[0]?'중심 글자와 똑같은 글자':'중심 글자와 다르지만 같은 '+element+' 계열에 속하는 글자';
+   const interpretation='태어난 날의 중심 글자는 '+element+particle(element)+' 나타냅니다. '+names[hit.pos]+'의 안쪽에는 '+compare(hit)+'가 있고, '+names[alt.pos]+'의 안쪽에는 '+compare(alt)+'가 있습니다. 2027년의 양 글자와 '+names[hit.pos]+'의 '+animal(chart[hit.pos][1])+' 글자는 전통 관계표에서 서로 마주 보는 배치지만, '+names[alt.pos]+'의 '+animal(chart[alt.pos][1])+' 글자와는 그런 배치가 아닙니다.';
+   const condition='태어난 날의 중심 글자 '+chart.day[0]+'와 같은 오행의 숨은 글자가 '+names[hit.pos]+'의 '+chart[hit.pos][1]+'와 '+names[alt.pos]+'의 '+chart[alt.pos][1]+'에 각각 계산됩니다. 2027년 지지 未는 '+names[hit.pos]+'의 '+chart[hit.pos][1]+'와 충 관계이지만 '+names[alt.pos]+'의 '+chart[alt.pos][1]+'는 같은 세운 충에 직접 포함되지 않습니다. 이는 서로 다른 출처 두 곳의 관계표 비교일 뿐, 뿌리가 소멸하거나 힘이 줄고 운세가 나빠진다는 뜻은 아닙니다.';
+   if(!match(t,'facts.rootConditions','마주 보는 한 자리와 별도 자리',interpretation,condition,'한 자리에서 이런 관계가 확인됐다고 다른 자리의 글자까지 사라지거나 실제 힘이 약해진다고 판단하지 않습니다. 실제 생활의 변화도 이 계산만으로 알 수 없습니다.'))return false;
+  }else return false;
+ }
+ return true;
+}
+function annualLearningAllocationProjection(section,report,gate){
+ try{
+  const id='year_2027',domainId='year_2027_career',topic=id+'.change',domainTopic=domainId+'.change';
+  if(section?.id!==id||!verifiedReaderFlowGate(report,gate)||!root.REPORT_VALIDATOR?.validate||
+   !verifiedReaderFlowGate(report,root.REPORT_VALIDATOR.validate(report))||report.meta.targetYear!==2027||
+   report.sections.find(s=>s.id===id)!==section||report.sections.filter(s=>s.id===id).length!==1||
+   report.sections.filter(s=>s.id===domainId).length!==1||annualContinuationProjection(section,report,gate)||
+   annualDayReaderProjection(section,report)||genericLearningFollowthrough(section,report,gate)||
+   genericLearningFinalReader(report,gate)?.topics?.[id])return null;
+  const c=report.meta.deliveryContract,v=c.valueDisclosure,domain=report.sections.find(s=>s.id===domainId),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  if(c.mode!=='adaptive-v1'||c.catalogVersion!=='concise-v8'||c.saleApproved!==false||
+   v?.kind!=='report-value-disclosure-v2'||v.scope!=='delivered'||v.independentPaidValueApproved!==false||
+   c.actualChapterCount!==report.sections.length||c.actualTopicCount!==report.sections.reduce((n,s)=>n+s.bodyTopics.length,0)||
+   v.topicCount!==c.actualTopicCount||!Array.isArray(c.chapters)||c.chapters.length!==report.sections.length||
+   c.chapters.some((r,i)=>r.id!==report.sections[i].id||!same(r.deliveredTopicIds,report.sections[i].bodyTopics))||
+   !v.knownPublicSourceOverlapTopicIds.includes(topic)||
+   [topic,domainTopic].some(t=>v.annualPairAlreadyNatalTopicIds.includes(t)||v.sameNatalPairAlreadyDeliveredTopicIds.includes(t)))return null;
+  const receipt=c.chapters.find(x=>x.id===id),dr=c.chapters.find(x=>x.id===domainId);
+  if(receipt?.anchorTopic!=='change'||section.bodyTopics[0]!=='change'||!receipt.allowedTopicIds.includes('change')||
+   dr?.anchorTopic!=='change'||!same(dr.allowedTopicIds,['change'])||!same(domain.bodyTopics,['change'])||
+   ![section,domain].every(s=>['body','bodyLabels','evidence'].every(k=>Array.isArray(s[k])&&s[k].length===s.bodyTopics.length)))return null;
+  const chart=report.meta.chart,stems='甲乙丙丁戊己庚辛壬癸',branches='子丑寅卯辰巳午未申酉戌亥',
+   names={year:'연',month:'월',day:'일',hour:'시'},natural={year:'해',month:'달',day:'날',hour:'시간'},
+   hidden={子:['癸'],丑:['己','癸','辛'],寅:['甲','丙','戊'],卯:['乙'],辰:['戊','乙','癸'],巳:['丙','戊','庚'],午:['丁','己'],未:['己','丁','乙'],申:['庚','壬','戊'],酉:['辛'],戌:['戊','辛','丁'],亥:['壬','甲']};
+  if(!chart||Reflect.ownKeys(chart).length!==4||!['year','month','day','hour'].every(k=>Object.hasOwn(chart,k)&&chart[k])||
+   !legalDeliveredNatalPillars(chart)||chart.month==='丁未'||
+   stems.indexOf(chart.month[0])!==((stems.indexOf(chart.year[0])%5)*2+2+(branches.indexOf(chart.month[1])-2+12)%12)%10||
+   stems.indexOf(chart.hour[0])!==((stems.indexOf(chart.day[0])%5)*2+branches.indexOf(chart.hour[1]))%10)return null;
+  const role=stem=>root.REPORT_NATIVE_MBTI_HEADER_VIEW?.chartRole?.(chart.day[0],stem),annual=role('丁'),row=annualLearningAllocationRows[annual];
+  if(!row)return null;
+  const natal=['year','month','day','hour'].flatMap(pos=>[
+   ...(pos==='day'?[]:[{ref:'natal.'+pos+'.stem',pos,layer:'stem',stem:chart[pos][0]}]),
+   ...hidden[chart[pos][1]].map(stem=>({ref:'natal.'+pos+'.hidden.'+stem,pos,layer:'hidden',stem}))
+  ]).map(x=>({...x,role:role(x.stem)}));
+  const first=natal.find(x=>x.role===row.natalRole),repeat=natal.some(x=>x.stem==='丁'&&x.role===annual);
+  // Only these exact ordinary raw grammars have been reviewed: the
+  // repeat 정인 and non-repeat 편인 variants. Unknown variants stay raw.
+  if(!first||first.stem!=='丙'||repeat!==(annual==='정인')||
+   [topic,domainTopic].some(t=>v.annualRoleAlreadyNatalTopicIds.includes(t)!==repeat))return null;
+  const match=(s,g)=>['title','keyJudgment','mood'].every(k=>s[k]===g[k])&&s.bodyLabels[0]===g.bodyLabels&&s.body[0]===g.body;
+  const position=names[first.pos]+(first.layer==='stem'?'간':'지'),word='태어난 '+natural[first.pos]+'의 '+(first.layer==='stem'?'겉글자':'안쪽 글자');
+  const expected='change: annual.stem (2027년 천간 丁 '+annual+'); '+first.ref+' ('+position+' '+first.stem+' '+first.role+') / 해석: '+row.domain.evidence.replace('{natalPosition}',word);
+  if(!match(section,row.general)||section.evidence[0]!==row.general.evidence||!match(domain,row.domain)||domain.evidence[0]!==expected||!annualAllocationExistingRowsMatch(section,chart,natal))return null;
+  return {index:0,...row.view};
+ }catch{return null;}
+}
+
 function annualRepeatFamilyProjection(section,report,gate){
+ const allocation=annualLearningAllocationProjection(section,report,gate);if(allocation)return allocation;
  const learning=annualLearningRepeatProjection(section,report,gate);if(learning)return learning;
  try{
   const id=section?.id;
