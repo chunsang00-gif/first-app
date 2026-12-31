@@ -52,7 +52,7 @@ function section(s,hasMbti,report,choiceLinks,gate,genericFinal){
  const withArt=new Set(['saju_core','money','career','relationship','stress','integrated_judgment','year_2027']);
  const character=withArt.has(s.id)?window.CHARACTER_ASSETS.detail(s.id,report,window.LIVE_REPORT_UI?.input?.()||{},s):'';
  const chapterTitle=readableChapterTitle(s.id,hasMbti);
- const judgment=String(genericFinal?.topics?.[s.id]?.keyJudgment||mbtiMoneyContext?.keyJudgment||nativeMbtiRoleFamily?.keyJudgment||careerWorkstyle?.keyJudgment||annualRepeatFamily?.keyJudgment||s.keyJudgment||'').trim();
+ const judgment=String(genericFinal?.topics?.[s.id]?.keyJudgment||mbtiMoneyContext?.keyJudgment||nativeMbtiRoleFamily?.keyJudgment||nativeHourRoleFamily?.keyJudgment||mbtiProjections.find(p=>p.index===0)?.keyJudgment||careerWorkstyle?.keyJudgment||annualRepeatFamily?.keyJudgment||s.keyJudgment||'').trim();
  const questionOwner=s.id==='decision'||
   (choiceLinks?.decisionChapterId===null&&
    (choiceLinks?.related?.chapterId===s.id||

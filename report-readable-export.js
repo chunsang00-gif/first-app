@@ -934,10 +934,41 @@ function nativeHourDeferredFreeRecap(section,report,chart,hidden,role,inner,row)
  if(section.bodyLabels[1]!==f.oldLabel||section.body[1]!==f.oldBody||section.evidence[1]!==expected)return null;
  return {index:1,label:f.label,text:f.text};
 }
+// Reader-only canonical independent hour-pair projection: exact role, direction,
+ // source path, original label/body/evidence and verified scope; no dates.
+function nativeHourUnderstandingProjection(section,report,gate){
+ try{
+  const {chart,deliveryContract:c}=report.meta,v=c.valueDisclosure;
+  if(!verifiedReaderFlowGate(report,gate)||report.meta.targetYear!==2027||!legalDeliveredNatalPillars(chart)||!chart.hour||Reflect.ownKeys(chart).length!==4||
+    c.mode!=='adaptive-v1'||c.catalogVersion!=='concise-v8'||v.independentPaidValueApproved!==false||
+    v.knownPublicSourceOverlapTopicIds?.includes('saju_core.temperament')||
+    !v.knownPublicSourceOverlapTopicIds?.includes('saju_core.strength')||
+    v.sameNatalPairAlreadyDeliveredTopicIds?.includes('saju_core.temperament'))return null;
+  const linked=root.REPORT_BUYER_QUESTION_LINKS?.locateDelivered?.(report);
+  if(linked?.related?.chapterId!=='career'||linked?.related?.topicId!=='growth')return null;
+  const rec=c.chapters.find(x=>x.id==='saju_core'),stems='甲乙丙丁戊己庚辛壬癸',branches='子丑寅卯辰巳午未申酉戌亥';
+  const hidden={子:['癸'],丑:['己','癸','辛'],寅:['甲','丙','戊'],卯:['乙'],辰:['戊','乙','癸'],巳:['丙','戊','庚'],午:['丁','己'],未:['己','丁','乙'],申:['庚','壬','戊'],酉:['辛'],戌:['戊','辛','丁'],亥:['壬','甲']};
+  if(rec?.anchorTopic!=='strength'||JSON.stringify(rec.allowedTopicIds)!=='["temperament","strength"]'||JSON.stringify(rec.deliveredTopicIds)!=='["temperament","strength"]'||JSON.stringify(section.bodyTopics)!=='["temperament","strength"]'||!['body','bodyLabels','evidence'].every(k=>Array.isArray(section[k])&&section[k].length===2))return null;
+  const role=x=>root.REPORT_NATIVE_MBTI_HEADER_VIEW?.chartRole(chart.day[0],x),outer=chart.hour[0];
+  if(role(outer)!=='편인'||stems.indexOf(chart.month[0])!==((stems.indexOf(chart.year[0])%5)*2+2+(branches.indexOf(chart.month[1])-2+12)%12)%10||
+    stems.indexOf(outer)!==((stems.indexOf(chart.day[0])%5)*2+branches.indexOf(chart.hour[1]))%10)return null;
+  const candidates=hidden[chart.hour[1]].filter(x=>role(x)==='식신');
+  if(candidates.length!==1)return null;const inner=candidates[0];
+  if((Math.floor(stems.indexOf(inner)/2)-Math.floor(stems.indexOf(outer)/2)+5)%5!==2||outer===inner||
+    ['year','month','day'].some(k=>(k!=='day'&&chart[k][0]===inner)||hidden[chart[k][1]].includes(inner)))return null;
+  const interpretation='태어난 시간의 겉글자가 안쪽 글자를 제약합니다. 태어난 시간의 겉글자는 새 정보를 이해하는 방식, 안쪽 글자는 결과물을 준비하는 순서를 가리킵니다.';
+  const condition='이해가 덜 됐다면 결과물을 보여줄 순서부터 정해도 무엇을 보여줄지 기준이 비기 쉽다는 풀이입니다.';
+  const evidence='temperament: natal.hour.stem (시간 '+outer+' 편인); natal.hour.hidden.'+inner+' (시지 '+inner+' 식신) / 해석: '+interpretation+' / 조건: '+condition+' / 한계: 출생시간의 두 글자를 대조한 전통 풀이의 범위이며 실제 행동이나 결과는 확인되지 않습니다.';
+  if(section.bodyLabels[0]!=='결과를 보여주기 전의 조건'||section.body[0]!==interpretation+' '+condition||section.evidence[0]!==evidence)return null;
+  const keyJudgment=role(chart.month[0])==='비견'&&role(chart.year[0])==='편재'&&section.keyJudgment==='태어난 달에서는 자기 몫을, 태어난 해에서는 자원 활용을 살피는 뜻이 확인됩니다.'?'태어난 달의 풀이에서는 각자 맡을 몫을, 태어난 해의 풀이에서는 필요한 자원을 활용할 방법을 살펴봅니다.':undefined;
+  return {index:0,keyJudgment,label:'새로 배운 것을 결과로 보여 주기 전에',text:'새로 배운 내용을 충분히 이해하지 못한 채 보여 줄 순서부터 정하면, 정작 어떤 내용을 보여 줘야 할지 막막해질 수 있습니다.\n\n태어난 시간의 두 글자를 비교하는 전통 풀이에서는 새 정보를 제대로 이해하지 못하면 결과물을 준비하는 데 제약이 생길 수 있다고 봅니다. 실제 능력이나 성과를 판단한 내용은 아닙니다.'};
+ }catch{return null;}
+}
 function nativeHourRoleFamilyProjection(section,report,gate){
  try{
   if(!verifiedReaderFlowGate(report,gate)||section?.id!=='saju_core'||report.sections.filter(s=>s.id==='saju_core').length!==1||report.sections.find(s=>s.id==='saju_core')!==section||
     !root.REPORT_VALIDATOR?.validate||!verifiedReaderFlowGate(report,root.REPORT_VALIDATOR.validate(report))||coreReaderProjection(section,report)!==section||genericLearningCoreProjection(section,report,gate))return null;
+  const understanding=nativeHourUnderstandingProjection(section,report,gate);if(understanding)return understanding;
   const {chart,deliveryContract:c,readerDecision:q}=report.meta,v=c.valueDisclosure,links=root.REPORT_BUYER_QUESTION_LINKS,linked=links?.locateDelivered?.(report);
   if(!chart||typeof chart!=='object'||Array.isArray(chart)||Reflect.ownKeys(chart).length!==4||!['year','month','day','hour'].every(k=>Object.hasOwn(chart,k))||
     !legalDeliveredNatalPillars(chart)||!chart.hour||links?.chosenDomain?.(q)!=='money'||linked?.related?.chapterId!=='money'||linked?.related?.topicId!=='spending'||
@@ -1275,16 +1306,18 @@ const reviewedMbtiText={
 const coherentDimensions={"S":["확인한 사실부터 보기","새 정보를 받아들일 때 구체적인 사실과 직접 경험부터 살피는 방식을 선호한다는 뜻입니다. 자료에 적힌 내용과 아직 확인하지 못한 부분을 나눠 두면 무엇을 더 알아야 하는지 분명해집니다. 실제 기억력이나 정보 판단의 정확성을 평가한 것은 아닙니다."],"N":["정보 사이의 연결 살피기","새 정보를 받아들일 때 서로 어떻게 연결되고 어떤 가능성이 있는지를 먼저 떠올리는 방식을 선호한다는 뜻입니다. 여러 가능성을 생각하더라도 확인된 정보와 아직 가정인 부분을 나눠 볼 수 있습니다. 실제 창의력이나 판단의 정확성을 측정한 것은 아닙니다."],"T":["같은 기준으로 선택하기","선택할 때 앞뒤가 맞는지, 같은 기준으로 비교할 수 있는지를 먼저 살피는 방식을 선호한다는 뜻입니다. 상황이 다르면 어느 경우에 예외를 둘 수 있는지도 따져볼 수 있습니다. 실제 지능이나 공감 능력, 판단의 우열을 평가한 것은 아닙니다."],"F":["중요한 가치와 다른 사람의 입장","선택할 때 자신이 중요하게 여기는 가치와 다른 사람에게 미칠 영향을 먼저 살피는 방식을 선호한다는 뜻입니다. 선택의 영향을 받는 사람이 있다면 그 입장을 함께 고려하는 기준입니다. 실제 친절함이나 공감 능력, 논리적 판단 능력을 평가한 것은 아닙니다."],"I":["혼자 생각을 정리할 시간","다른 사람과 이야기하기 전에 혼자 생각을 정리하는 편이 편안하다는 뜻입니다. 의견을 말하기 전에 궁금한 점을 적어 두는 것도 한 방법이겠지요. 말수가 적거나 사람을 사귀기 어렵다는 뜻은 아닙니다."],"E":["이야기를 나누며 생각 정리하기","다른 사람과 대화하거나 같이 활동하면서 생각을 정리하는 편을 선호한다는 뜻입니다. 대화 중 새 질문이나 관점을 발견할 수도 있습니다. 실제 말수나 사회성을 평가한 것은 아닙니다."],"J":["일정을 미리 정해 두기","결정할 일을 먼저 정하고 계획에 맞춰 진행하는 쪽을 선호한다는 뜻입니다. 마감이 있는 일과 미리 정하기 어려운 일을 구별해 두면 상황이 달라져도 계획을 조정할 수 있습니다. 실제 성실함이나 마감 준수 여부를 평가한 것은 아닙니다."],"P":["새 상황에 맞춰 바꿀 여유","새로운 정보가 들어올 때 계획을 바꿀 여지를 남겨 두는 쪽을 선호한다는 뜻입니다. 바꿀 수 있는 일정과 기다리면 선택할 기회가 사라지는 일을 나눠 생각할 수 있습니다. 일을 미루거나 마감을 어기는 사람이라는 뜻은 아닙니다."]};
 function mbtiReaderProjections(section,report){
  const previous=legacyDimensionProjections(section,report),type=report?.meta?.mbti;
+ const natural=section?.id==='mbti_contradiction'?canonicalMbtiAgreementReader(section,report,root.REPORT_VALIDATOR?.validate?.(report)):null;
+ const add=rows=>natural?[natural,...rows]:rows;
  const table={information:1,judgment:2,energy:0,planning:3},notice="아래는 입력하신 MBTI 유형의 선호에 관한 설명입니다. 실제 성격이나 능력을 측정한 결과는 아닙니다.";
  const withNotice=rows=>rows.map((row,i)=>i===0?{...row,text:notice+'\n\n'+row.text}:row);
  if(root.REPORT_NATIVE_MBTI_HEADER_VIEW?.verified(section,report)===true){
-  return withNotice(previous.map(p=>{const key=section.bodyTopics[p.index],row=coherentDimensions[type[table[key]]];return row?{index:p.index,label:row[0],text:row[1]}:p;}));
+  return add(withNotice(previous.map(p=>{const key=section.bodyTopics[p.index],row=coherentDimensions[type[table[key]]];return row?{index:p.index,label:row[0],text:row[1]}:p;})));
  }
  if(root.REPORT_NATIVE_MBTI_GROUPED_STRESS_VIEW?.project(section,report)){
   // Exact independently verified grouped reader artifact only.
   return withNotice(['energy','planning'].map(key=>{const index=section.bodyTopics.indexOf(key),row=coherentDimensions[type[table[key]]];return {index,label:row[0],text:row[1]};}).filter(p=>p.index>=0));
  }
- return previous;
+ return add(previous);
 }
 function legacyDimensionProjections(section,report){
  const type=report?.meta?.mbti;
@@ -1495,6 +1528,35 @@ function nativeMbtiRoleFamilyProjection(section,report,gate){
   if(domain!==expected[0]||linked?.related?.chapterId!==expected[0]||linked?.related?.topicId!==expected[1])return null;
   const row=nativeMbtiRoleFamilyCopy[role];if(!row)return null;
   return {index:0,...row,text:row.text.replace('입력하신 ISFP에서 S와 F','입력하신 '+type+'에서 S와 F')};
+ }catch{return null;}
+}
+// Preserve all earlier review projections before the source-exact fallback.
+function canonicalMbtiAgreementReader(section,report,gate){
+ try{
+  if(!verifiedReaderFlowGate(report,gate)||!root.REPORT_VALIDATOR?.validate||!verifiedReaderFlowGate(report,root.REPORT_VALIDATOR.validate(report))||
+    section?.id!=='mbti_contradiction'||!legalDeliveredNatalPillars(report.meta.chart)||!report.meta.chart.hour||
+    report.meta.targetYear!==2027||report.meta.mbti!=='ISFP'||report.sections.filter(x=>x.id===section.id).length!==1||report.sections.find(x=>x.id===section.id)!==section||
+    mbtiMoneyContextProjection(section,report,gate)||genericLearningFinalReader(report,gate)?.topics?.mbti_contradiction)return null;
+  const {chart,deliveryContract:c}=report.meta,role=root.REPORT_NATIVE_MBTI_HEADER_VIEW?.chartRole(chart.day[0],chart.month[0]),copy=root.REPORT_NATIVE_MBTI_READER_COPY;
+  const rec=c.chapters.find(x=>x.id===section.id),v=c.valueDisclosure;
+  const stems='甲乙丙丁戊己庚辛壬癸',branches='子丑寅卯辰巳午未申酉戌亥';
+  if(stems.indexOf(chart.month[0])!==((stems.indexOf(chart.year[0])%5)*2+2+(branches.indexOf(chart.month[1])-2+12)%12)%10||
+    stems.indexOf(chart.hour[0])!==((stems.indexOf(chart.day[0])%5)*2+branches.indexOf(chart.hour[1]))%10||rec?.anchorTopic!=='agreement'||
+    JSON.stringify(rec.deliveredTopicIds)!==JSON.stringify(section.bodyTopics)||section.bodyTopics[0]!=='agreement'||!v?.frameworkComparisonTopicIds?.includes('mbti_contradiction.agreement'))return null;
+  const fixed=copy?.comparisonFor('ISFP',role),header=copy?.headerFor('ISFP',role);
+  const ordinary=root.REPORT_NATIVE_MBTI_HEADER_VIEW.verified(section,report)===true;
+  const marked=c.reflectionAdmission?.kind==='marked-reflection-dev-structural-v2'&&c.reflectionAdmission.authenticatedPaidReceipt===false&&section.bodyTopics.includes('difference');
+  const linked=root.REPORT_BUYER_QUESTION_LINKS?.locateDelivered?.(report);
+  if(marked?role!=='편인'||linked?.related?.topicId!=='spending':!ordinary||role!=='비견'||linked?.related?.chapterId!=='career'||linked?.related?.topicId!=='growth')return null;
+  if(!ordinary&&!marked||!fixed||!header||section.title!==header.title||section.keyJudgment!==header.keyJudgment||section.bodyLabels[0]!==fixed.label||section.body[0]!==fixed.text||
+    section.evidence[0]!=='agreement: person.mbti; natal.month.stem (월간 '+chart.month[0]+' '+role+') / 해석: '+fixed.interpretation+' / 조건: '+fixed.condition+' / 한계: '+fixed.limit)return null;
+  const variants={
+   편인:['새 정보의 이해와 행사 준비','사주에서는 낯선 설명을 이해하는 방법도 별도로 살핍니다.','처음 쓰는 행사 신청 도구라면 사용법을 어디에서 배울지 알아보세요. 화면이 익숙해 보여도 신청한 내용이 제대로 전달되는지는 직접 확인해야 합니다.'],
+   비견:['좋은 제안과 맡을 일','사주에서는 함께 일할 때 각자 맡을 몫을 정하는 문제도 살핍니다.','함께하기로 했다면 누가 접수하고 누가 물품을 챙길지 정해 두면 좋습니다. 취지가 마음에 들어도 맡을 일이 정해지지 않으면 생각보다 많은 시간을 써야 할 수 있으니까요.'],
+   편관:['참여 의사와 뜻밖의 부탁','사주에서는 예상 밖의 요청이나 부담이 생겼을 때 맡을 책임도 살핍니다.','행사 도중 사람이 갑자기 빠지면 어디까지 대신 맡기로 했는지 생각해 보세요. 꼭 돕고 싶더라도 감당하기 어려운 일까지 처음부터 약속할 필요는 없습니다.']
+  };
+  const row=variants[role];if(!row)return null;
+  return {index:0,label:row[0],keyJudgment:'입력한 MBTI는 제안을 검토할 때의 선호를 설명하고, 사주는 행사 준비에서 따로 살펴볼 문제를 보여 줍니다.',text:'주말 행사 준비를 함께하자는 제안을 받았다고 해 보겠습니다. 입력하신 ISFP의 S와 F는 실제로 맡을 일과 주변 사람에게 미칠 부담을 먼저 살피는 쪽을 선호한다는 뜻입니다.\n\n'+row[1]+' '+row[2]+'\n\n'+fixed.limit};
  }catch{return null;}
 }
 const annualRepeatFamilyCopy={
@@ -2550,7 +2612,7 @@ function build(report){
  // Navigation links are not report topics and are hidden for print.
  const returnContents='<div class="report-return-nav"><a href="#report-saved-contents">목차로 돌아가기</a></div>';
  const body=sections.map(s=>{
-  const judgment=String(s.genericFinalTopic?.keyJudgment||s.mbtiMoneyContext?.keyJudgment||s.nativeMbtiRoleFamily?.keyJudgment||s.careerWorkstyleProjection?.keyJudgment||s.annualRepeatFamilyProjection?.keyJudgment||s.keyJudgment||'').trim();
+  const judgment=String(s.genericFinalTopic?.keyJudgment||s.mbtiMoneyContext?.keyJudgment||s.nativeMbtiRoleFamily?.keyJudgment||s.nativeHourRoleFamily?.keyJudgment||s.mbtiProjections.find(p=>p.index===0)?.keyJudgment||s.careerWorkstyleProjection?.keyJudgment||s.annualRepeatFamilyProjection?.keyJudgment||s.keyJudgment||'').trim();
   const questionOwner=s.id==='decision'||
    (buyerChoice?.decisionChapterId===null&&
     (buyerChoice?.related?.chapterId===s.id||
