@@ -77,15 +77,21 @@ function create({dir,priceKRW,salesApproved=false,secretKey,transport}={}){
   status({orderId,ownerToken}){
    const {root,order}=authorized(orderId,ownerToken);
    const paid=read(root+'.paid.json'),started=read(root+'.confirming.json');
-   const bound=read(root+'.delivery.json');
+   // A present but malformed binding is still an occupied one-order
+   // entitlement. Do not expose its unverified job ID or treat it as unbound.
+   const bindingFile=root+'.delivery.json';
+   let bound=null,bindingPresent=false;
+   try{bound=require('./report-owner-status-record').readOwnerStatusRecord(bindingFile);bindingPresent=bound!==null}
+   catch{bindingPresent=true}
+   const verifiedBinding=bound?.orderId===orderId&&typeof bound.jobId==='string'&&UUID.test(bound.jobId);
    const refund=read(root+'.refunded.json');
+   const state=refund?.status==='refund-verified'?'refunded':
+    paid?(bindingPresent?'delivery-bound':'verified-paid'):
+    started?'confirmation-uncertain':'awaiting-provider-confirmation';
    return {orderId,amount:order.amount,currency:order.currency,
     ...(order.offer?{scope:require('./report-checkout-offer')
-     .customerSummary(order.offer)}:{}),
-    state:refund?.status==='refund-verified'?'refunded':
-     paid?(bound?'delivery-bound':'verified-paid'):
-     started?'confirmation-uncertain':'awaiting-provider-confirmation',
-    jobId:bound?.jobId||null};
+     .customerSummary(order.offer)}:{}),state,
+    jobId:state==='delivery-bound'&&verifiedBinding?bound.jobId:null};
   },
   verifyOffer({orderId,ownerToken,offer}={}){
    const {order}=authorized(orderId,ownerToken);

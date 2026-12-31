@@ -73,6 +73,21 @@ function verifiedPurchase(purchase){
   return info.state==='verified-paid'||info.state==='delivery-bound'?info:null;
  }catch{return null}
 }
+// Only the same paid order and access credential may expose an existing
+// job's state. A corrupted occupied binding remains an occupied order but
+// the owner must reconcile it rather than see another job or retry/charge.
+function ownerDeliveryOutcome(info,token){
+ if(info.state!=='delivery-bound')return {jobId:info.jobId,delivery:null};
+ const assess=require('./report-paid-delivery-state').assess;
+ const review=()=>({jobId:null,delivery:assess({status:'review-required'})});
+ if(!info.jobId)return review();
+ try{
+  const inActiveMemory=JOBS.has(info.jobId);
+  const job=inActiveMemory?JOBS.get(info.jobId):reportStore.loadForOwnerStatus(info.jobId);
+  if(job!==null&&(!job||job.paidOrderId!==info.orderId||!jobAccess.valid(token,job.accessHash)))return review();
+  return {jobId:info.jobId,delivery:assess(job,{inActiveMemory})};
+ }catch{return review()}
+}
 // Mock generation is strictly for non-production local testing, never a public deployment.
 function localMockEnabled(req){const remote=req?.socket?.remoteAddress;const loopback=remote==='127.0.0.1'||remote==='::1'||remote==='::ffff:127.0.0.1';return loopback&&process.env.RENDER!=='true'&&process.env.NODE_ENV!=='production'&&/^http:\/\/127\.0\.0\.1:\d+\//.test(process.env.REPORT_MODEL_URL||'')}
 const {createQueue,rateLimitKind}=require('./report-request-control');const enqueueModel=createQueue();
@@ -415,11 +430,8 @@ if(req.method==='POST'&&req.url==='/api/checkout/status'){
   // This is a financial status plus an OWNER-ONLY delivery outcome.
   // A paid but FAILED report must not masquerade as a completed delivery.
   // The underlying payment stays verified until an operator checks/refunds it.
-  const delivery=info.state==='delivery-bound'&&info.jobId?
-   require('./report-paid-delivery-state').assess(
-    JOBS.get(info.jobId)||reportStore.load(info.jobId),
-    {inActiveMemory:JOBS.has(info.jobId)}):null;
-  return json(res,200,{status:'ready',...info,...(delivery||{}),...supportContact()});
+  const {jobId,delivery}=ownerDeliveryOutcome(info,p.ownerToken);
+  return json(res,200,{status:'ready',...info,jobId,...(delivery||{}),...supportContact()});
  }catch{
   // Avoid distinguishing a missing order from an invalid owner token.
   return json(res,403,{status:'blocked',code:'PAYMENT_ORDER_OWNER_DENIED'});
@@ -434,7 +446,7 @@ if(req.method==='POST'&&req.url==='/api/calculate'){const input=await body(req),
  const paid=!localMock?verifiedPurchase(payload.purchase):null;
  if(!localMock&&!paid)return json(res,403,{status:'blocked',code:'PAYMENT_NOT_CONFIGURED',message:'본인 명의의 결제 완료 주문이 확인되지 않았습니다. 비용 발생 없이 중단했습니다.'});
  if(paid?.state==='delivery-bound')return json(res,409,{status:'blocked',
-  code:'PAYMENT_ALREADY_USED_FOR_ANOTHER_REPORT',jobId:paid.jobId,
+  code:'PAYMENT_ALREADY_USED_FOR_ANOTHER_REPORT',jobId:ownerDeliveryOutcome(paid,payload.purchase.ownerToken).jobId,
   message:'기존 주문이 보고서 한 건에 이미 연결되었습니다. 주문 상태에서 기존 결과를 조회하세요.'});
  const a=payload.analysisInput;if(a?.status!=='ready'||!a.calculationInput)return json(res,422,{status:'blocked',errors:['validated calculation input is missing']});const errors=validateInput(a.calculationInput);if(errors.length)return json(res,422,{status:'blocked',errors});if(a.calculationInput.unknownBirthTime)a.calculationInput.birthTime='12:00';if(paid){
   // A verified charge is not permission to generate a DIFFERENT report.

@@ -27,6 +27,12 @@ function create(dir){
    try{return JSON.parse(fs.readFileSync(file(id),'utf8'))}
    catch(e){if(e.code==='ENOENT')return null;throw e}
   },
+  // Owner checkout status distinguishes a truly absent file from malformed
+  // content (including JSON null). Legacy result readers stay unchanged.
+  loadForOwnerStatus(id){
+   if(!valid(id))throw Error('invalid report job id');
+   return require('./report-owner-status-record').readOwnerStatusRecord(file(id));
+  },
   saveRequest(id,record){if(!validRequest(id)||!valid(record?.id)||!/^[a-f0-9]{64}$/.test(record?.fingerprint||''))throw Error('invalid request record');atomicSave(requestFile(id),record)},
   loadRequest(id){if(!validRequest(id))return null;try{return JSON.parse(fs.readFileSync(requestFile(id),'utf8'))}catch(e){if(e.code==='ENOENT')return null;throw e}},
   // Persist ONLY batches the full report generator already validated.

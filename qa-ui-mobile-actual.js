@@ -386,6 +386,7 @@ async function probe(){
        const mbti=expectedReport.sections.find(s=>s.id==='mbti_contradiction');
        if(mbti){
         const expectedTitle=EXPECT.mbtiHeaders[profileKey]??undefined;
+        const family=EXPECT.visibleMbtiFamily[profileKey]||null;
         const expected=expectedTitle!==undefined;
         const moneyContext=require('./report-native-mbti-money-context-view').project(mbti,expectedReport),expectedContext=[report,eighthReport,sfReport].includes(expectedReport);
         const workContext=require('./report-native-mbti-work-context-view').project(mbti,expectedReport),stressContext=require('./report-native-mbti-grouped-stress-view').project(mbti,expectedReport);
@@ -399,11 +400,22 @@ async function probe(){
         assert.equal(await subtitle.count(),expected?1:0);
         if(expected){
          stage='mbti-verified-subtitle';
-         const displayTitle=expectedContext?'함께 쓰는 돈이라면 누구와 상의할까':expectedWork?'새 기술을 배우려는데 뜻밖의 일이 생긴다면':mbti.title;
+         const displayTitle=expectedContext?'함께 쓰는 돈이라면 누구와 상의할까':expectedWork?'새 기술을 배우려는데 뜻밖의 일이 생긴다면':family?.subtitle||mbti.title;
          assert.equal(await subtitle.textContent(),displayTitle);
          await revealDetail(subtitle);
          assert.equal(await subtitle.innerText(),displayTitle);
          await layout(width+' verified MBTI subtitle');
+        }
+        if(family){
+         assert(!expectedContext&&!expectedWork&&!expectedStress);
+         const selector='#topic-mbti_contradiction-0 p',p=detail.locator(selector),heading=family.label,lines=family.paragraphs;
+         assert.equal(await detail.locator(':scope > p').textContent(),family.keyJudgment);
+         assert.equal(await p.count(),1);assert.equal(await p.locator('strong').textContent(),heading);
+         assert.equal(await p.textContent(),heading+lines.join(''));assert.equal(await p.locator('br').count(),lines.length*2);
+         stage='mbti-role-family-visible-'+profileKey;await revealDetail(p);
+         await page.waitForFunction(({selector,heading,lines})=>{const e=document.querySelector(selector);if(!e)return false;const b=e.getBoundingClientRect();return b.width>0&&b.height>0&&b.top<innerHeight&&b.bottom>0&&[heading,...lines].every(t=>e.innerText.includes(t));},{selector,heading,lines});
+         assert.equal((await p.innerText()).replace(/\s+/g,' '),[heading,...lines].join(' '));
+         await layout(width+' role-family MBTI detail');
         }
         if(expectedContext){
          const expectedJudgment='내 돈을 비교하는 기준과 함께 내기로 한 비용은 별개의 문제입니다.',p=detail.locator('#topic-mbti_contradiction-0 p'),selector='#topic-mbti_contradiction-0 p';

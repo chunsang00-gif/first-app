@@ -14,7 +14,7 @@ for(const f of scripts)vm.runInNewContext(read(f),sandbox,{filename:f});
 const section=(html,id)=>{const start=html.indexOf('id="detail-'+id+'"');A(start>=0,id);const tail=html.slice(start),next=tail.indexOf('class="section detail-section',1);return next<0?tail:tail.slice(0,next);};
 const count=(s,needle)=>s.split(needle).length-1;
 (async()=>{
- let actual=0,excerpts=0,recaps=0,nativeHeaders=0,noticeCount=0,annualImpacts=0;
+ let actual=0,excerpts=0,recaps=0,nativeHeaders=0,noticeCount=0,annualImpacts=0,visibleFamilyActual=0;
  for(const [name,opts] of [['money',[]],['pressure',[]],['money64',[]],['money90',[]],['money00',[]],['stress86',[]],['work62',[]],['money94entp',[]],['money',['all-dimensions']]]){
   const x=await require('./qa-authored-'+name+'-full-rehearsal').rehearse(...opts),r=x.result.report,id=name+(opts.length?'sf':'');
   A.equal(x.result.status,'ready');A.equal(x.actualModelCalls,0);A.equal(x.merchantCalls,0);A.equal(x.saleApproved,false);
@@ -33,6 +33,15 @@ const count=(s,needle)=>s.split(needle).length-1;
   A.equal(count(m,EXPECT.notice),notices);A.equal(count(offline,EXPECT.notice),notices);noticeCount+=notices;
   const context=require('./report-native-mbti-money-context-view').project(mbti,r),work=require('./report-native-mbti-work-context-view').project(mbti,r),stress=require('./report-native-mbti-grouped-stress-view').project(mbti,r);
   A.equal(!!context,['money','money94entp','moneysf'].includes(id));A.equal(!!work,id==='work62');A.equal(!!stress,id==='stress86');
+  const family=EXPECT.visibleMbtiFamily[id]||null,view=reader.nativeMbtiRoleFamilyProjection(mbti,r,g);
+  A.equal(!!view,!!family,id+' exact current visible MBTI role-family boundary');
+  if(family){
+   A.equal(view.index,0);A.equal(view.subtitle,family.subtitle);A.equal(view.keyJudgment,family.keyJudgment);
+   A.equal(view.label,family.label);A.equal(view.text,family.paragraphs.join('\n\n'));
+   const paragraph=reader.readerParagraphHtml(family.paragraphs.join('\n\n'),family.label,true),subtitle='<h3 class="report-chapter-subtitle">'+esc(family.subtitle)+'</h3>';
+   for(const rendered of [m,offline]){A(rendered.includes(subtitle));A(rendered.includes('<p>'+esc(family.keyJudgment)+'</p>'));A(rendered.includes(paragraph));}
+   visibleFamilyActual++;
+  }
   if(context||work||stress){const v=context||work||stress;A(m.includes(reader.readerParagraphHtml(v.projection.text,v.projection.label,true)));A(offline.includes(reader.readerParagraphHtml(v.projection.text,v.projection.label,true)));}
   if(['money','pressure','moneysf'].includes(id)){
    const a=r.sections.find(s=>s.id==='year_2027'),p=reader.annualDayReaderProjection(a,r);
@@ -46,6 +55,14 @@ const count=(s,needle)=>s.split(needle).length-1;
   }else{A(!markup.includes('class="report-balanced-recap"'));A(markup.includes('class="final-strengths"')&&markup.includes('class="final-watchouts"'));}
   actual++;
  }
- A.deepEqual({actual,excerpts,recaps,nativeHeaders,noticeCount,annualImpacts},{actual:9,excerpts:14,recaps:3,nativeHeaders:7,noticeCount:8,annualImpacts:3});
- console.log(JSON.stringify({status:'pass',actual,excerpts,recaps,nativeHeaders,noticeCount,annualImpacts,rawImmutable:true,browserVerified:false,providerCalls:0,merchantCalls:0,saleApproved:false}));
+ // Separate exact ESFP role-family fixture; the nine original report/raw
+ // header counts above are intentionally unchanged.
+ const esfp=require('./qa-mbti-role-family-esfp.json'),snapshot=JSON.stringify(esfp),target={innerHTML:'',closest(){return null},querySelector(){return null},querySelectorAll(){return []}};
+ const gate=win.REPORT_RENDERER.render(esfp,target),reader=win.REPORT_READER_EXPORT,mbti=esfp.sections.find(s=>s.id==='mbti_contradiction'),family=EXPECT.visibleMbtiFamily.esfp,view=reader.nativeMbtiRoleFamilyProjection(mbti,esfp,gate);
+ A(gate.pass&&view);A.equal(view.index,0);A.equal(view.subtitle,family.subtitle);A.equal(view.keyJudgment,family.keyJudgment);A.equal(view.label,family.label);A.equal(view.text,family.paragraphs.join('\n\n'));
+ const paragraph=reader.readerParagraphHtml(family.paragraphs.join('\n\n'),family.label,true),subtitle='<h3 class="report-chapter-subtitle">'+esc(family.subtitle)+'</h3>';
+ for(const rendered of [section(target.innerHTML,'mbti_contradiction'),reader.build(esfp)]){A(rendered.includes(subtitle));A(rendered.includes('<p>'+esc(family.keyJudgment)+'</p>'));A(rendered.includes(paragraph));}
+ A.equal(JSON.stringify(esfp),snapshot);visibleFamilyActual++;
+ A.deepEqual({actual,excerpts,recaps,nativeHeaders,noticeCount,annualImpacts,visibleFamilyActual},{actual:9,excerpts:14,recaps:3,nativeHeaders:7,noticeCount:8,annualImpacts:3,visibleFamilyActual:4});
+ console.log(JSON.stringify({status:'pass',actual,excerpts,recaps,nativeHeaders,noticeCount,annualImpacts,visibleFamilyActual,rawImmutable:true,browserVerified:false,providerCalls:0,merchantCalls:0,saleApproved:false}));
 })().catch(e=>{console.error(e.stack);process.exitCode=1});

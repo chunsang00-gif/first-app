@@ -109,8 +109,20 @@ async function reopen(result){
  for(const file of ['report-validator.js','report-renderer.js','report-native-mbti-reader-copy.js','report-native-mbti-header-view.js','report-native-mbti-money-context-view.js','report-readable-export.js'])vm.runInNewContext(fs.readFileSync(path.join(__dirname,file),'utf8'),c);
  const gate=window.REPORT_RENDERER.render(report,target);assert(gate.pass,JSON.stringify(gate.errors));
  assert.equal(gate.scopeVerification,'verified-delivery-contract');
+ const reopenedRelationship=report.sections.find(s=>s.id==='relationship');
+ assert.equal(reopenedRelationship.body[j],expression.text);assert.equal(reopenedRelationship.bodyLabels[j],expression.label);assert.equal(reopenedRelationship.evidence[j],section.evidence[j]);
+ const expectedExpression=[
+  '내가 원하는 것을 말하는 일과 함께 결정하는 방식을 바꿔 달라고 부탁하는 일은 다릅니다. 전통 사주에서는 두 가지 모두 뜻을 표현하는 것으로 읽지만, 어느 쪽이 다른 쪽을 돕거나 막는다고 보지는 않습니다.',
+  '예를 들어 가족 단체 대화방에서 식사 약속을 잡는다고 해 볼까요. “이번에는 집 근처에서 식사하면 좋겠어요”는 내가 원하는 내용을 전한 말입니다. 반면 “날짜를 정하기 전에 각자 가능한 시간을 먼저 확인했으면 좋겠어요”는 약속을 정하는 방식을 바꿔 달라는 부탁입니다.',
+  '원하는 장소만 말하면 약속을 어떻게 정할지에 관한 부탁이 빠질 수 있습니다. 반대로 날짜를 정하는 방법만 바꾸자고 하면 어디에서 만나고 싶은지 알 수 없습니다.',
+  '실제 말투나 상대의 반응, 관계의 변화는 이 풀이만으로 알 수 없습니다.'
+ ].join('\n\n');
+ const expressionView=window.REPORT_READER_EXPORT.relationshipExpressionFamilyProjection(reopenedRelationship,report,gate);
+ assert(expressionView);assert.equal(expressionView.index,j);assert.equal(expressionView.label,'내 의견을 전할 때 빠지기 쉬운 것');assert.equal(expressionView.text,expectedExpression);
  for(const output of [target.innerHTML,window.REPORT_READER_EXPORT.build(report)]){
-  assert(output.includes('7개 장 · 세부 풀이 14개'));assert(output.includes(expression.text));
+  assert(output.includes('7개 장 · 세부 풀이 14개'));
+  const html=window.REPORT_READER_EXPORT.readerParagraphHtml(expectedExpression,expressionView.label,true);
+  assert.equal(output.split(html).length-1,1);assert(!output.includes(expression.text));
   const revised={"N": ["정보 사이의 연결 살피기", "새 정보를 받아들일 때 서로 어떻게 연결되고 어떤 가능성이 있는지를 먼저 떠올리는 방식을 선호한다는 뜻입니다. 여러 가능성을 생각하더라도 확인된 정보와 아직 가정인 부분을 나눠 볼 수 있습니다. 실제 창의력이나 판단의 정확성을 측정한 것은 아닙니다."], "T": ["같은 기준으로 선택하기", "선택할 때 앞뒤가 맞는지, 같은 기준으로 비교할 수 있는지를 먼저 살피는 방식을 선호한다는 뜻입니다. 상황이 다르면 어느 경우에 예외를 둘 수 있는지도 따져볼 수 있습니다. 실제 지능이나 공감 능력, 판단의 우열을 평가한 것은 아닙니다."], "E": ["이야기를 나누며 생각 정리하기", "다른 사람과 대화하거나 같이 활동하면서 생각을 정리하는 편을 선호한다는 뜻입니다. 대화 중 새 질문이나 관점을 발견할 수도 있습니다. 실제 말수나 사회성을 평가한 것은 아닙니다."], "P": ["새 상황에 맞춰 바꿀 여유", "새로운 정보가 들어올 때 계획을 바꿀 여지를 남겨 두는 쪽을 선호한다는 뜻입니다. 바꿀 수 있는 일정과 기다리면 선택할 기회가 사라지는 일을 나눠 생각할 수 있습니다. 일을 미루거나 마감을 어기는 사람이라는 뜻은 아닙니다."]};
   const notice='아래는 입력하신 MBTI 유형의 선호에 관한 설명입니다. 실제 성격이나 능력을 측정한 결과는 아닙니다.';
   assert.equal(require('./report-native-mbti-header-view').verified(report.sections.find(s=>s.id==='mbti_contradiction'),report),true);
