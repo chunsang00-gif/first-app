@@ -1,11 +1,23 @@
 'use strict';
 const A=require('node:assert/strict'),R=x=>require('./'+x),{generate}=R('report-server-contract'),{callOpenAI}=R('server');
-async function rehearse(birthDate,birthTime,variant=''){
+async function rehearse(birthDate,birthTime,variant='',truthfulSingleton=false){
 const INPUT=Object.freeze({calendar:'solar',birthDate,birthTime,birthCountry:'KR',birthplace:'서울',gender:'male',mbti:'ISFP',readerDecision:['reverse','reverse-generic'].includes(variant)?'새로운 기술을 배울지 기존 일을 유지할지 고민입니다.':'기존 일을 유지할지 새로운 기술을 배울지 고민입니다.',...(variant&&variant!=='reverse-generic'?{decisionContext:{currentWork:'출하 전 품질 검수',targetSkill:'지게차 실습'}}:{})});
 const rows={};const reverse=false;
 const caseKey=INPUT.birthDate+'-'+INPUT.birthTime.replace(':','');
 const outputKey=caseKey+(variant?'-'+variant:'');
 const configured=require('./qa-authored-generic-learning.json');Object.assign(rows,configured[caseKey]||{});
+// Preserve the exact historical mock for archival display regression tests.
+// The opt-in current fixture corrects the author's own diagnostic prose;
+// it does not rewrite the stored report or change a runtime source/task.
+if(truthfulSingleton){
+ const row=rows.relationship?.closeness;
+ const basis={
+  'natal.day.hidden.乙':{interpretation:'태어난 날의 한 가지 전통 분류에서 낯선 설명을 스스로 이해하는 뜻을 읽습니다.',condition:'가상의 가족 대화에서 처음 듣는 모임 장소의 뜻을 확인하는 경우입니다.'},
+  'natal.day.hidden.辛':{interpretation:'태어난 날의 한 가지 전통 분류에서 필요한 물건이나 도움을 밖에서 마련하는 뜻을 읽습니다.',condition:'가상의 공동 요리에서 재료나 도구를 마련하는 경우입니다.'}
+ }[row?.refs?.[0]];
+ A(basis&&row.refs.length===1,'unreviewed singleton fixture source');
+ rows.relationship={...rows.relationship,closeness:{...row,...basis}};
+}
 const finalBody='기존 일을 유지한다면 설명을 받아 해결할 부분과 스스로 이해할 부분을 나누어 확인하세요. 새로운 기술을 배우는 경우에는 시범을 보고 처음 보는 연습 과제를 직접 풀어 이해한 내용이 맞는지 확인받을 기회가 있는지 알아보세요. 실제 업무와 학습 환경을 모르므로 어느 쪽이 더 나은지는 정할 수 없습니다.';
 const titles={saju_core:'태어난 정보에서 살펴보는 뜻',mbti_contradiction:'입력한 선호와 출생 풀이',money:'돈을 마련하고 관리하는 조건',career:'일과 책임 범위',relationship:'함께할 일의 조건',year_2027:'2027년 풀이의 뜻',year_2027_career:'2027년 일의 풀이'};
 const judgments={saju_core:'출생 풀이의 서로 다른 뜻을 구별합니다.',mbti_contradiction:'입력한 선호와 출생 풀이의 뜻은 다른 자료입니다.',money:'돈을 마련하는 조건과 계속 관리하는 조건은 별개입니다.',career:'실제 업무의 기준과 책임 범위는 따로 확인해야 합니다.',relationship:'함께할 일을 준비하는 조건을 구별합니다.',year_2027:'해당 연도의 계산으로 실제 사건을 단정하지 않습니다.',year_2027_career:'출생 풀이와 해당 연도의 다른 뜻을 구별합니다.'};
@@ -40,4 +52,4 @@ async function run(){
 }
 return run();
 }
-module.exports={rehearse};
+module.exports={rehearse,rehearseWithTruthfulSingletonEvidence:(birthDate,birthTime,variant='')=>rehearse(birthDate,birthTime,variant,true)};
