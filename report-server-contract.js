@@ -271,6 +271,7 @@ function enforceAnnualEvidenceLimits(result,plans,packet){
 async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{},resumeBatches=[],options={}){
  if([input,options].some(o=>o!=null&&'qaAnnualCareerPeerExceptionLocalV1' in Object(o)))throw Error('QA_CAREER_PEER_LOCAL_NOT_GENERATION_OPTION');
  if([input,options].some(o=>o!=null&&'qaIntegratedSharedOutputLocalV1' in Object(o)))throw Error('QA_INTEGRATED_LOCAL_NOT_GENERATION_OPTION');
+ if([input,options].some(o=>o!=null&&'qaDecisionEvidenceStageLocalV1' in Object(o)))throw Error('QA_DECISION_STAGE_LOCAL_NOT_GENERATION_OPTION');
  return generateInternal(input,callModel,onProgress,onValidatedBatch,resumeBatches,options,null);
 }
 // Dedicated, non-HTTP QA entry: accepts only an injected raw response
@@ -436,7 +437,7 @@ async function generateInternal(input,callModel,onProgress,onValidatedBatch,resu
    readerQuestion:packet.person?.readerDecision,
    ...(options.paidWholeNatalContext===true?{mbti:packet.person?.mbti}:{})});
  if(ordinaryMbtiOmission)coverage.nativeMbtiDifferenceOmission=true;
- if(moneyRun?.chapter==='integrated_judgment')Object.assign(coverage,moneyLocal.extendCoverageForEngine(moneyRun.state,moneyRun.token,coverage,packet));
+ if(['integrated_judgment','decision'].includes(moneyRun?.chapter))Object.assign(coverage,moneyLocal.extendCoverageForEngine(moneyRun.state,moneyRun.token,coverage,packet));
  groups=coverage.groups;
  const plannedIds=coverage.plannedIds;
  if(!coverage.canGenerate)return {status:'blocked',packet,coverage,
@@ -449,7 +450,7 @@ async function generateInternal(input,callModel,onProgress,onValidatedBatch,resu
   if(!require('node:util').isDeepStrictEqual(packet,offlineState.plan.g1Packet)||!require('node:util').isDeepStrictEqual(plannedIds,offlineState.plan.coverage.plannedIds))throw Error('OFFLINE_LATE_PLAN_DRIFT');
   groups=offlineState.plan.groups;
  }
- if(moneyRun?.chapter==='integrated_judgment')groups=moneyRun.state.groups;
+ if(['integrated_judgment','decision'].includes(moneyRun?.chapter))groups=moneyRun.state.groups;
 
 
  const noMbti=packet.person?.mbti==='모름';
@@ -1224,6 +1225,7 @@ async function generateInternal(input,callModel,onProgress,onValidatedBatch,resu
  if(synthesisQualified)summaryPrompt.paidNativeBuyerSynthesis=true;
  require('./report-instruction-audit').assert(summaryPrompt);
  if(moneyRun)moneyLocal.authorizeRunPrompt(moneyRun.state,moneyRun.token,summaryPrompt);
+ if(moneyRun?.chapter==='decision')moneyLocal.authorizeSynthesis(moneyRun.state,moneyRun.token,summaryPrompt);
  let summary=await callModel(summaryPrompt);
  const finalJudgment=wholeNatal?require('./report-paid-final-choice-application')
   .composeWorkAndLearningSummary({meta,sections},packet,summary.finalJudgment):summary.finalJudgment;
@@ -1313,6 +1315,12 @@ async function generateAnnualCareerPeerOfflineQA(input,context,author,onBatch=()
  let calls=0;const cb=async q=>{if(++calls>7)throw Error('QA_CAREER_PEER_CALL_CAP');H.registerRun(state,token,q);let c=W.compile(q);require('./report-instruction-audit').assertTransport(q,c);let s=W.schema(q,T.schemaFor(q,S)),errs=P.inspect(q,c,s);if(errs.length)throw Error('QA_CAREER_PEER_PREFLIGHT:'+errs.join(','));let raw=await author(c,s,H.row(q));return H.decodeRun(state,token,q,raw)};
  try{const result=await generateInternal(input,cb,()=>{},onBatch,[],{paidWholeNatalContext:true,enforceBuyerRoute:true},null,{state,token,engine:H,chapter:'year_2027_career'});return {...result,developmentOnly:true,authenticatedPaidReceipt:false,independentPaidValueApproved:false,saleApproved:false,provider:0,merchant:0,mockCalls:calls};}finally{H.closeRun(state)}
 }
-module.exports={generateIntegratedInsightOfflineQA,generateAnnualCareerPeerOfflineQA,generateAnnualRelationshipOfflineQA,generateAnnualMoneyOfflineQA,earlyPaidCoreChoiceProblems,earlyPaidCoreHourMeaningProblems,earlyPaidCoreMinimumValueProblems,earlyFreePreviewCopyProblems,earlyMbtiReaderProblems,findReusedEvidenceConclusions,enforceAnnualEvidenceLimits,narrativeMotifLedger,IDS,validateShape,buildPrompt,generate,generateMarkedReflectionForOfflineQA,findRepeatedTopicContent,findRecycledThemes,findParaphrasedTopicContent,findRepeatedAdvice,findRepeatedSubstantiveSentences,earlySubstantiveDuplicateErrors,preSynthesisDuplicateErrors};
+async function generateDecisionApproachOfflineQA(input,context,author,onBatch=()=>{}){
+ const H=require('./qa-decision-evidence-stage-local'),token=Symbol('decision-stage-engine'),state=H.beginRun(input,context,token);
+ const W=require('./report-generation-request'),T=require('./report-wire'),P=require('./report-provider-preflight'),S=require('./report-schema.json');
+ let calls=0;const cb=async q=>{if(++calls>7)throw Error('QA_DECISION_STAGE_CALL_CAP');H.registerRun(state,token,q);let c=W.compile(q);require('./report-instruction-audit').assertTransport(q,c);let s=W.schema(q,T.schemaFor(q,S)),errs=P.inspect(q,c,s);if(errs.length)throw Error('QA_DECISION_STAGE_PREFLIGHT:'+errs.join(','));let raw=await author(c,s,H.row(q));return H.decodeRun(state,token,q,raw)};
+ try{const result=await generateInternal(input,cb,()=>{},onBatch,[],{paidWholeNatalContext:true,enforceBuyerRoute:true},null,{state,token,engine:H,chapter:'decision'});return {...result,developmentOnly:true,authenticatedPaidReceipt:false,independentPaidValueApproved:false,saleApproved:false,provider:0,merchant:0,mockCalls:calls};}finally{H.closeRun(state)}
+}
+module.exports={generateDecisionApproachOfflineQA,generateIntegratedInsightOfflineQA,generateAnnualCareerPeerOfflineQA,generateAnnualRelationshipOfflineQA,generateAnnualMoneyOfflineQA,earlyPaidCoreChoiceProblems,earlyPaidCoreHourMeaningProblems,earlyPaidCoreMinimumValueProblems,earlyFreePreviewCopyProblems,earlyMbtiReaderProblems,findReusedEvidenceConclusions,enforceAnnualEvidenceLimits,narrativeMotifLedger,IDS,validateShape,buildPrompt,generate,generateMarkedReflectionForOfflineQA,findRepeatedTopicContent,findRecycledThemes,findParaphrasedTopicContent,findRepeatedAdvice,findRepeatedSubstantiveSentences,earlySubstantiveDuplicateErrors,preSynthesisDuplicateErrors};
 
 

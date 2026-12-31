@@ -149,6 +149,12 @@ function addressesDeliveredQuestion(question,domain,text){
 }
 // Share the exact conservative domain rules between the server writer and
 // the browser reader. Neither is allowed to infer an un-delivered analysis.
+// A development-only, non-buyer hypothetical comparison is not the
+// buyer's entered dilemma. Recognize its exact source-owned signature.
+function isOfflineDecisionEvidenceStage(s){
+ if(s?.id!=='decision'||!Array.isArray(s.bodyTopics)||s.bodyTopics.length!==1||s.bodyTopics[0]!=='approach'||s.bodyLabels?.length!==1||s.bodyLabels[0]!=='결과 확인과 반복할 여건 확인'||!Array.isArray(s.body)||s.body.length!==1||typeof s.body[0]!=='string'||!s.body[0].startsWith('이 보고서의 직업과 금전 풀이에서는 태어난 해의 같은 안쪽 글자가 쓰였습니다.')||!s.body[0].endsWith('이는 직접 입력한 내용이며, 사주로 선택 결과를 확인한 것이 아닙니다.')||!Array.isArray(s.evidence)||s.evidence.length!==1||typeof s.evidence[0]!=='string')return false;
+ return s.evidence[0].startsWith('approach: natal.month.hidden.壬 (월지 壬 정인); natal.year.hidden.丁 (연지 丁 식신); natal.year.hidden.戊 (연지 戊 정재) / 해석: ');
+}
 function locateDelivered(report){
  const question=report?.meta?.readerDecision;
  if(typeof question!=='string'||!question.trim()||question.length>140||
@@ -159,7 +165,7 @@ function locateDelivered(report){
  // Decision is optional in adaptive-v1. A buyer's topical question may
  // still have a genuinely responsive domain paragraph without any decision
  // chapter. Never require an unsupported extra chapter for navigation.
- const decisionIndex=chapters.findIndex(s=>s.id==='decision'&&
+ const decisionIndex=chapters.findIndex(s=>s.id==='decision'&&!(report.meta?.deliveryContract?.kind==='offline-decision-evidence-stage-structural-v1'&&isOfflineDecisionEvidenceStage(s))&&
   Array.isArray(s.body)&&s.body.some(text=>typeof text==='string'&&text.trim()));
  const domain=chosenDomain(question),chapterIndex=domain?
   chapters.findIndex(s=>s?.id===domain):-1;
@@ -213,5 +219,5 @@ const readerLinks=Object.freeze({chosenDomain,preferences,locateDelivered,
  addressesDeliveredQuestion});
 if(typeof window==='object')window.REPORT_BUYER_QUESTION_LINKS=readerLinks;
 if(typeof module==='object'&&module.exports)
- module.exports={route,chosenDomain,preferences,locateDelivered,
+ module.exports={route,chosenDomain,preferences,locateDelivered,isOfflineDecisionEvidenceStage,
  addressesDeliveredQuestion,GROUPS};

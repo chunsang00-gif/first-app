@@ -73,6 +73,15 @@ function validate(r){
   if(r.sections.some(s=>s?.id==='year_2027_career'&&Array.isArray(s.bodyTopics)&&s.bodyTopics.includes('action'))||[row?.allowedTopicIds,row?.deliveredTopicIds].some(v=>Array.isArray(v)&&v.includes('action')))issue('offline annual career action not supported by ordinary verified delivery');
  }
  if((declared||version==='concise-v8')&&Array.isArray(r.sections)&&r.sections.some(s=>s?.id==='integrated_judgment'&&Array.isArray(s.evidence)&&s.evidence.some(e=>typeof e==='string'&&e.startsWith('insight: ')&&['natal.month.hidden.壬','natal.year.hidden.丁','natal.day.hidden.丙','person.mbti'].every(ref=>e.split(' / 해석: ')[0].includes(ref)))))issue('offline integrated source synthesis not supported by ordinary verified delivery');
+ // The new development-only comparison cannot become ordinary delivery
+ // simply by relabeling the receipt or dropping a citation. The exact
+ // distinctive reader manuscript and basis are independent signals, not
+ // authentication. Ordinary historical decision rows remain supported.
+ const offlineDecisionStage=s=>s?.id==='decision'&&(
+  (Array.isArray(s.body)&&s.body.some(t=>typeof t==='string'&&t.includes('이 보고서의 직업과 금전 풀이에서는 태어난 해의 같은 안쪽 글자가 쓰였습니다.')&&t.includes('두 방식에서 확인된 사실이 서로 다르므로 이 상태만으로 같은 정도로 검증됐다거나 어느 쪽이 앞선다고 볼 수는 없습니다.')))||
+  (Array.isArray(s.evidence)&&s.evidence.some(e=>typeof e==='string'&&e.includes('같은 연지 안쪽 丁 식신을 기존 직업과 금전 풀이가 함께 인용합니다.')&&e.includes('같은 정기 결과물과 같은 알려진 기준을 전제로 한 가상의 두 방식에서')))||
+  ((declared||version==='concise-v8')&&Array.isArray(s.evidence)&&s.evidence.some(e=>typeof e==='string'&&e.startsWith('approach: ')&&['natal.month.hidden.壬','natal.year.hidden.丁','natal.year.hidden.戊'].every(ref=>e.split(' / 해석: ')[0].includes(ref)))));
+ if(r.sections.some(offlineDecisionStage))issue('offline decision evidence stage not supported by ordinary verified delivery');
  if((declared||version==='concise-v8')&&Array.isArray(r.sections)&&r.sections.some(s=>s?.id==='year_2027_relationship'&&Array.isArray(s.bodyTopics)&&s.bodyTopics.includes('action')))issue('offline annual relationship action not supported by ordinary verified delivery');
  if((declared||version==='concise-v8')&&Array.isArray(r.sections)&&r.sections.some(s=>s?.id==='year_2027_money'&&Array.isArray(s.bodyTopics)&&s.bodyTopics.includes('action')))issue('offline annual money action not supported by ordinary verified delivery');
  const adaptiveLegacy=!declared&&ADAPTIVE_LEGACY.includes(version);
