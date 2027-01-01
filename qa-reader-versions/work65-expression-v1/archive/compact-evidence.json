@@ -1,0 +1,1588 @@
+{
+  "synthetic": true,
+  "providerGenerated": false,
+  "saleApproved": false,
+  "actualModelCalls": 0,
+  "merchantCalls": 0,
+  "originalSha256": "115e6453409eed97d538f28935fb47d95cbeceaee30648afadced911eeaebdc8",
+  "resumeSha256": "9f93632a8bc8e5fbb3dac6a831e7da94b23f2a0068937aa9d67e7e3cef923a6e",
+  "input": {
+    "birthDate": "1965-05-17",
+    "birthTime": "02:20",
+    "calendar": "solar",
+    "birthCountry": "KR",
+    "birthplace": "서울",
+    "gender": "female",
+    "mbti": "ISFP",
+    "readerDecision": "기존 일을 유지할지 새로운 기술을 배울지 고민입니다."
+  },
+  "original": {
+    "status": "rejected",
+    "mockCalls": 7,
+    "requests": [
+      {
+        "stage": "body",
+        "requestedSections": [
+          "saju_core"
+        ],
+        "promptSha256": "eaa78df7ee239db3c19073510796a7c42c390daec13635e713949156f98c5f51",
+        "wireSha256": "34522bb0842973c6d2bec37765cf7fb380321151d365f51b8d764da07332bbd3",
+        "schemaSha256": "4f527e109ce18b356c6327e3066626a6d603838267568889247632a7433f7b61",
+        "rawSha256": "a69f83f6fe8cdac6a5b1e7f2942e312d6ca4f0d5c9dae3e103504272c499c1a3",
+        "raw": {
+          "chapters": {
+            "saju_core": {
+              "title": "자기 몫과 자원 활용",
+              "keyJudgment": "태어난 달에서는 자기 몫을, 태어난 해에서는 자원 활용을 살피는 뜻이 확인됩니다.",
+              "mood": "reflective",
+              "paragraphs": {
+                "temperament": {
+                  "label": "내용을 이해하고 결과를 보여줄 때",
+                  "text": "태어난 시간의 겉글자가 안쪽 글자를 제약합니다. 태어난 시간의 겉글자는 처음 접하는 자료의 뜻을 스스로 이해하는 방식이고, 안쪽 글자는 결과물을 만들어 보여주는 뜻입니다. 예를 들어 처음 써 보는 사진 편집 도구로 안내문을 만들기로 했다고 해 봅시다. 안내문을 만들 순서를 정했어도 어떤 상태에서 글씨가 깨지는지 이해하지 못하면 완성한 뒤 확인할 기준이 빠집니다. 도구의 기능을 이해하는 일이 결과물을 준비하는 과정에서 고려할 조건이라는 풀이입니다. 실제로 어떤 도구를 쓰거나 결과물을 만들었다는 뜻은 아닙니다.",
+                  "basis": {
+                    "refs": [
+                      "natal.hour.stem",
+                      "natal.hour.hidden.癸"
+                    ],
+                    "interpretation": "시간 겉글자의 독자적인 이해가 안쪽 결과물 준비에 제한을 두는 전통 관계입니다.",
+                    "condition": "사진 편집 도구로 안내문을 만들 때 기능의 뜻과 완성된 화면의 확인 기준을 구별하는 가상 사례입니다.",
+                    "limit": "실제 도구 사용, 작업 경험이나 결과는 확인하지 않았습니다."
+                  }
+                },
+                "strength": {
+                  "label": "태어난 달의 두 글자 복습",
+                  "text": "태어난 달의 겉글자는 각자 맡을 자기 몫을 정하는 질문이고, 중심 안쪽 글자는 정해진 역할과 규칙을 따르는 질문입니다. 전통 계산에서는 안쪽 글자의 뜻이 겉글자의 뜻을 제약하는 방향입니다. 이 계산으로 실제 행동이나 성과를 확인하지는 않습니다.",
+                  "basis": {
+                    "refs": [
+                      "natal.month.stem",
+                      "natal.month.hidden.丙"
+                    ],
+                    "interpretation": "태어난 달의 겉글자는 각자 맡을 자기 몫을 정하는 질문이고, 중심 안쪽 글자는 정해진 역할과 규칙을 따르는 질문입니다. 전통 계산에서는 안쪽 글자의 뜻이 겉글자의 뜻을 제약하는 방향입니다.",
+                    "condition": "태어난 달에 계산된 두 글자의 뜻만 비교하는 복습입니다.",
+                    "limit": "이 계산으로 실제 행동이나 성과를 확인하지는 않습니다."
+                  }
+                }
+              }
+            }
+          },
+          "cover": null,
+          "finalJudgment": null
+        }
+      },
+      {
+        "stage": "body",
+        "requestedSections": [
+          "mbti_contradiction"
+        ],
+        "promptSha256": "85c3b80918da1594b0baf677655fb0ce4fd386e18e217ea1ec4ad34ffcdfaece",
+        "wireSha256": "3719f2677b9e1bf97c90fda69d5536e30052397601c8480d8d3232939adf0431",
+        "schemaSha256": "4af5dd4d5e8999c0108f6f314151196f221a0cf2afae347269384676017e27a5",
+        "rawSha256": "7124e4623ebc43b004c0b5cc2a41f302e08e62a4f7e79f7853b719972af9dea4",
+        "raw": {
+          "chapters": {
+            "mbti_contradiction": {
+              "title": "참여하기 전에 맡을 일을 나눌 때",
+              "keyJudgment": "입력하신 MBTI 유형은 구체적인 사실과 참가자에게 미칠 영향을 먼저 살피는 방식을 뜻합니다. 사주에서는 그와 별도로 누가 접수를 맡고 누가 물품을 준비할지도 살핍니다.",
+              "mood": "reflective",
+              "paragraphs": {
+                "agreement": {
+                  "label": "좋은 제안인지, 맡을 일이 분명한지",
+                  "text": "지인이 주말 행사 준비를 같이하자고 했다고 해 볼까요. 입력하신 ISFP의 S와 F는 구체적인 사실과 사람에게 미칠 영향을 먼저 살피는 선호를 뜻합니다. 행사에서 실제로 맡을 일이 무엇인지 살펴본 뒤 가족이나 함께 준비하는 사람이 받을 부담도 생각해 볼 수 있겠지요.\n\n태어난 달의 전통 사주 풀이에서는 동료와 함께 일할 때 각자 맡을 몫을 정하는 문제에 주목합니다. 행사를 같이 준비하기로 했다면 누가 접수하고 누가 물품을 챙길지 정해 두면 좋습니다. 취지가 마음에 들더라도 맡을 일이 정해지지 않으면 생각보다 많은 시간을 써야 할 수 있으니까요.\n\n사주와 MBTI가 실제 성격에서 일치하는지, 어떤 선택을 했는지는 이 풀이로 알 수 없습니다.",
+                  "basis": {
+                    "refs": [
+                      "person.mbti",
+                      "natal.month.stem"
+                    ],
+                    "interpretation": "직접 입력한 정보·판단 선호와 태어난 달의 전통 분류 비견 (동료와 함께 일할 때 각자 맡을 몫을 정하는 문제)는 서로 별개의 해석입니다.",
+                    "condition": "가정한 행사 준비에서 참여 조건과 별도로 확인할 준비 사항을 살피는 경우입니다.",
+                    "limit": "사주와 MBTI가 실제 성격에서 일치하는지, 어떤 선택을 했는지는 이 풀이로 알 수 없습니다."
+                  }
+                },
+                "difference": null,
+                "information": null,
+                "judgment": null,
+                "energy": {
+                  "label": "의견을 말하기 전 생각 정리",
+                  "text": "입력하신 ISFP에서 I는 다른 사람과 의견을 나누기 전에 혼자 생각을 정리하는 과정이 더 편안하다는 선호를 뜻합니다. 친구들과 함께 읽은 책에 대해 이야기한다고 해봅시다. 모임 전에 인상 깊었던 부분과 궁금한 점을 짧게 적어 두면 대화를 시작하기가 한결 수월할 수 있습니다. 그렇다고 모든 답을 혼자 정해 갈 필요는 없습니다. 대화에서 생각이 달라지거나 새로운 질문이 생길 수도 있으니까요. 어떤 방식이 더 편안한지에 관한 입력이며, 친구가 많거나 적다는 뜻은 아닙니다.",
+                  "basis": {
+                    "refs": [
+                      "person.mbti"
+                    ],
+                    "interpretation": "입력하신 ISFP에서 I는 다른 사람과 의견을 나누기 전에 혼자 생각을 정리하는 과정이 더 편안하다는 선호를 뜻합니다.",
+                    "condition": "사용자가 입력한 MBTI ISFP의 I 선호를 생각을 정리할 때 혼자 숙고할지 외부 상호작용을 거칠지라는 질문으로만 풀이한다. 혼자 생각을 정리하는 과정을 더 편안하게 여기는 선호를 선호한다는 입력의 뜻은 의견을 나누기 전 혼자 정리할 시간과 대화할 기회 중 무엇을 먼저 둘 것인가의 한쪽 출발점일 뿐이다. 말수·사회성·대인 능력과 실제 행동 빈도는 확인하지 않았다. 사주 계산이 이 선호를 증명하거나 반박한 것은 아니다.",
+                    "limit": "어떤 방식이 더 편안한지에 관한 입력이며, 친구가 많거나 적다는 뜻은 아닙니다."
+                  }
+                },
+                "planning": {
+                  "label": "새로운 정보에 맞춰 바꿀 여유",
+                  "text": "입력하신 ISFP에서 P는 새 정보가 들어올 때 계획을 바꿀 수 있도록 결정의 여지를 남겨 두는 쪽을 선호한다는 뜻입니다. 친구와 주말에 전시를 보기로 했지만 아직 장소가 확정되지 않았다고 해봅시다. 이동 순서를 미리 확정하지 않으면 장소 공지에 맞춰 일정을 조정하기 쉽습니다. 다만 예매 마감처럼 기다리면 선택 자체가 사라지는 일은 먼저 정해야 합니다. 바꿀 수 있는 일정과 결정해야 할 시점을 나누는 것이 도움이 됩니다. 일정을 정하는 방식에 관한 선호이며, 일을 미루거나 마감을 어긴다는 뜻은 아닙니다.",
+                  "basis": {
+                    "refs": [
+                      "person.mbti"
+                    ],
+                    "interpretation": "입력하신 ISFP에서 P는 새 정보가 들어올 때 계획을 바꿀 수 있도록 결정의 여지를 남겨 두는 쪽을 선호한다는 뜻입니다.",
+                    "condition": "사용자가 입력한 MBTI ISFP의 P 선호를 일정과 결정을 일찍 닫을지 상황을 보며 선택의 여지를 유지할지라는 질문으로만 풀이한다. 정보와 선택의 여지를 열어 두며 상황에 맞춰 조정하는 쪽을 선호를 선호한다는 입력의 뜻은 남아 있는 정보를 기다릴 때 마감 시점을 미리 정할지 수정 여지를 남길 것인가의 한쪽 출발점일 뿐이다. 성실함·미루는 습관·실행 성과나 마감 준수 여부는 측정하지 않았다. 사주 계산이 이 선호를 증명하거나 반박한 것은 아니다.",
+                    "limit": "일정을 정하는 방식에 관한 선호이며, 일을 미루거나 마감을 어긴다는 뜻은 아닙니다."
+                  }
+                }
+              }
+            }
+          },
+          "cover": null,
+          "finalJudgment": null
+        }
+      },
+      {
+        "stage": "body",
+        "requestedSections": [
+          "money",
+          "career"
+        ],
+        "promptSha256": "4a7c877a6ae1eb9a3b11f3b1b317de075703699ef12d3de1247ca573f72b34d0",
+        "wireSha256": "ad087fddf7c7c9d54025088e77c299e77270ff04b7a91fa0a27affe73700dcd0",
+        "schemaSha256": "b42a60851f0efb7ccfe47402fd335e9f31d5a882180d98a0d6033154c917710b",
+        "rawSha256": "8f86aae909b6b31f865bccda337461eaf809f67a36ba9a73d39dd3cd63f53eea",
+        "raw": {
+          "chapters": {
+            "money": {
+              "title": "결과물을 완성하고 필요한 자원 마련하기",
+              "keyJudgment": "정한 결과물과 외부에서 마련할 자원의 조건을 각각 살펴봅니다.",
+              "mood": "reflective",
+              "paragraphs": {
+                "earning": {
+                  "label": "완성한 결과와 처음 필요한 돈",
+                  "text": "전통 사주에서 이 조합은 물건이나 서비스를 완성해 내놓는 일이 거래에 필요한 돈과 물품을 마련하는 데 도움이 되는 관계로 읽습니다. 판매할 물건을 정했다고 해도 첫 주문에 들어갈 비용을 어떻게 마련할지는 별개의 문제입니다.\n\n예를 들어 동네 행사에서 직접 만든 수제 쿠키를 판매한다고 해 볼까요. 행사 날짜에 맞춰 어떤 쿠키를 얼마나 만들지 정하고, 재료를 어디에서 구할지와 처음 드는 비용도 따져야 합니다. 반대로 돈과 재료를 확보했더라도 판매할 쿠키의 수량과 완성 기준이 없다면 준비가 끝난 건 아닙니다.\n\n사주표에 있는 일부 글자의 관계만 살펴본 풀이입니다. 태어난 달의 전체 구성과 글자마다 미치는 영향은 여기서 판단하지 않았습니다.\n\n실제로 수입이나 재산이 늘지, 거래가 성공할지, 어느 쪽의 영향이 더 큰지는 이 풀이만으로 알 수 없습니다.",
+                  "basis": {
+                    "refs": [
+                      "natal.hour.hidden.癸",
+                      "natal.year.stem"
+                    ],
+                    "interpretation": "판매할 결과물을 정해도 실제로 필요한 재료와 준비 비용을 마련할 방법이 없으면 일을 시작하기 어렵습니다. 전통 사주 풀이에서 태어난 시간의 아랫글자에 담긴 한 글자는 완성한 결과물을 내놓는 일과, 태어난 해의 윗글자는 외부에서 필요한 자원인 돈과 물건을 마련하는 일과 연결됩니다. 첫 번째 관점이 두 번째를 뒷받침하는 관계로 풀이합니다.",
+                    "condition": "가상으로 결과물을 제공하고 그 대가를 정하는 상황에서 시지 지장간의 식신은 완성해서 전달할 결과물의 범위을 묻고, 연간 천간의 편재은 외부에서 필요한 자원을 확보할 경로을 묻는다. 첫 번째만 검토하면 필요한 자원을 어디서 확보할지가 빠집니다. 반대로 두 번째만 검토하면 끝내야 할 결과물과 마감 기준이 빠집니다. 이 비교는 실제 수입·성격·재물운을 확인하거나 보장하지 않는다.",
+                    "limit": "두 글자 중 하나는 사주표의 아랫글자 속에 숨어 있습니다. 사주표에서 두 글자 사이에는 태어난 달과 태어난 날의 글자도 있습니다. 옛 사주 풀이에서도 두 글자의 관계만 보고 수입이 생긴다고 판단하지는 않습니다. 태어난 달의 전체 풀이와 각 글자의 강약, 주변 글자가 미치는 영향까지 살피지 않았기 때문입니다. 이 풀이는 사주표 속 두 글자의 관계를 설명한 것입니다. 실제 수입이나 재산이 얼마나 늘지, 거래가 성공할지, 어느 글자의 영향이 더 강하거나 중요한지는 확인할 수 없습니다."
+                  }
+                },
+                "spending": null,
+                "risk": null
+              }
+            },
+            "career": {
+              "title": "배운 방법과 완성한 결과",
+              "keyJudgment": "설명을 듣고 배웠다면 끝낸 일도 그 설명과 맞는지 살펴보세요.",
+              "mood": "reflective",
+              "paragraphs": {
+                "workstyle": {
+                  "label": "배운 대로 하고 결과까지 확인하기",
+                  "text": "전통 사주에서 이 조합은 배운 지침에 따라 결과물을 만드는 방식이 제한되는 관계로 봅니다. 일의 순서를 익혔다면 무엇을 제대로 마쳐야 하는지도 알아야 합니다.\n\n처음 모임의 회계 정리를 맡는다고 가정해 보겠습니다. 기존 담당자가 지출 영수증을 날짜별로 저장하고 합계를 맞추는 방법을 알려 주었다면 그대로 적용할 수 있습니다. 다만 설명을 잘 들었다고 해서 정산 결과가 정확하다는 뜻은 아닙니다. 제출하기 전에 실제 영수증과 합계를 확인해야 하는 이유입니다. 반대로 합계만 맞아 보여도 어떤 날짜나 항목의 영수증을 포함했는지는 별도로 살펴야 합니다.\n\n실제 업무 능력이나 직장 성과, 입사·승진 여부를 판단하는 풀이는 아닙니다. 두 뜻 중 어느 쪽이 더 강한지도 정하지 않습니다.",
+                  "basis": {
+                    "refs": [
+                      "natal.year.hidden.戊",
+                      "natal.hour.hidden.癸"
+                    ],
+                    "interpretation": "처음 맡는 일을 자세히 설명받았다면 그 내용을 결과에서 확인할 수 있어야 합니다. 전통 사주에서는 태어난 해의 아랫글자에 담긴 한 글자의 지침과 조언을 받아 배우는 뜻이 태어난 시간의 아랫글자에 담긴 한 글자의 완성한 결과물을 내놓는 방식에 기준을 두는 관계로 풀이합니다.",
+                    "condition": "가상으로 새 작업 방식을 검토하는 상황에서 연지 지장간의 정인은 기존 지침이나 조언을 어떤 근거로 배워 적용하는지 묻고, 시지 지장간의 식신은 완성된 결과물을 어떤 기준으로 확인할지 묻는다. 방법을 이해하는 첫 조건만 검토하면 완료된 결과물과 검수 기준이 빠진다. 결과나 개선안을 검토하는 둘째 조건만 남기면 확인된 지침을 참고할 근거가 빠진다. 두 글자 사이의 오행 계산은 첫 번째 글자의 오행이 두 번째 글자의 오행을 극합니다. 이것이 실제 업무 능력, 입사·승진 결과 또는 사주상의 우선순위라는 뜻은 아니다.",
+                    "limit": "이 풀이는 실제 업무 능력이나 직장 성과, 입사나 승진 여부를 확인한 것이 아니며 두 뜻 중 어느 쪽이 더 강한지도 정하지 않습니다."
+                  }
+                },
+                "teamwork": null,
+                "growth": {
+                  "label": "설명을 받아 배우기와 스스로 이해하기",
+                  "text": "전통 사주에서는 설명이나 도움을 받아 배우는 일과 낯선 자료를 스스로 이해하는 일을 구별합니다. 어느 쪽이 더 강하다고 보지는 않습니다.\n\n기존 일을 유지한다면 지금 하는 일 가운데 설명을 들으면 해결할 수 있는 부분과, 혼자 판단하기 어려운 부분을 나눠 보세요. 모르는 것을 누구에게 물어볼 수 있는지, 받은 설명을 다음 작업에 적용할 수 있는지도 살펴볼 수 있습니다.\n\n새로운 기술을 배운다면 시범을 따라 해 보는 것뿐 아니라 처음 보는 연습 과제를 혼자 해 볼 기회가 있는지 알아보세요. 이해한 내용이 맞는지 경험이 있는 사람에게 확인받을 수 있는지도 살펴볼 필요가 있습니다.\n\n이런 배움의 조건은 비교할 수 있지만, 실제로 얼마나 잘 배울지나 어느 직업이 더 나을지는 사주만으로 알 수 없습니다.",
+                  "basis": {
+                    "refs": [
+                      "natal.year.hidden.戊",
+                      "natal.day.hidden.己"
+                    ],
+                    "interpretation": "도움이나 설명을 받아 익히는 뜻과 낯선 내용을 스스로 이해하는 뜻을 같은 계열의 서로 다른 학습 질문으로 구별합니다. 어느 쪽도 다른 쪽을 돕거나 제약한다고 판단하지 않습니다.",
+                    "condition": "기존 일을 유지할 경우 필요한 설명을 구할 수 있는지와 받은 설명을 다음 작업에 적용할 수 있는지 살핍니다. 새로운 기술을 배울 경우 시범 학습과 처음 보는 연습을 스스로 해 본 뒤 이해 여부를 확인받을 수 있는지 살핍니다.",
+                    "limit": "실제 업무와 배우려는 기술, 학습 성과나 직업의 유불리를 확인하지 않았습니다."
+                  }
+                },
+                "change": null
+              }
+            }
+          },
+          "cover": null,
+          "finalJudgment": null
+        }
+      },
+      {
+        "stage": "body",
+        "requestedSections": [
+          "relationship"
+        ],
+        "promptSha256": "191c058cb6714ab591cde317ebd12d99abb12da68ed6524b7bae31fac88cfa27",
+        "wireSha256": "82a1eddcc0c10c6fe07f13495de999b37dc3277bb492f6d77247a0f9f92bdc8e",
+        "schemaSha256": "fe51bd6cfd05db8c4226d3b268d800da49ce617a0563f858beb96f7f8f1439e5",
+        "rawSha256": "46938ffc4e36b65f672f962b2f76daff668e0f2b95d5136d8c49ed2e3ae6b297",
+        "raw": {
+          "chapters": {
+            "relationship": {
+              "title": "가까운 관계에서 살펴볼 조건",
+              "keyJudgment": "출생 때 계산된 관계와 가상의 대화 조건을 구별합니다.",
+              "mood": "reflective",
+              "paragraphs": {
+                "closeness": {
+                  "label": "뜻밖의 부탁과 마련할 도움",
+                  "text": "가까운 사람이 예정에 없던 부탁을 해 왔을 때 필요한 도움이나 물건을 마련할 방법이 있다면 어디까지 맡을지 정하는 데 도움이 될 수 있습니다. 태어난 날의 두 안쪽 글자는 밖에서 필요한 자원을 마련하는 뜻이 뜻밖의 부탁에 대응하는 책임을 뒷받침하는 관계로 풀이합니다. 가령 친구가 모임을 옮겨야 하니 새 장소를 예약해 달라고 부탁했다고 해 보겠습니다. 빈 장소가 있는지 알아보는 것과 예약 변경을 내가 끝까지 맡겠다고 약속하는 일은 별개입니다. 장소가 마련되더라도 변경을 확인해 줄 사람과 어디까지 처리할지 의논할 수 있습니다. 실제 부탁이나 대화, 관계의 결과를 확인한 것은 아닙니다.",
+                  "basis": {
+                    "refs": [
+                      "natal.day.hidden.乙",
+                      "natal.day.hidden.丁"
+                    ],
+                    "interpretation": "태어난 날의 두 안쪽 글자는 외부 자원 마련이 예상 밖의 요청에 대응하는 책임 범위를 뒷받침하는 방향입니다.",
+                    "condition": "일지 지장간 乙(편재) / 일지 지장간 丁(편관)가 출생일의 서로 다른 숨은 글자에 확인된다. 첫 번째 글자의 오행이 두 번째 글자의 오행을 생합니다. 함께 쓰는 물품과 지킬 약속을 정하는 가상 상황에서 한쪽은 필요한 도움이나 물품을 외부에서 마련하는 경로를, 다른 쪽은 뜻밖의 부탁을 받아들일 책임의 범위를 묻는다. 실제 성격·상대방 반응·관계의 성패는 확인되지 않았다.",
+                    "limit": "실제 부탁이나 상대의 감정, 관계 결과를 확인하지 않았습니다."
+                  }
+                },
+                "expression": null,
+                "conflict": null,
+                "coordination": null
+              }
+            }
+          },
+          "cover": null,
+          "finalJudgment": null
+        }
+      },
+      {
+        "stage": "body",
+        "requestedSections": [
+          "year_2027"
+        ],
+        "promptSha256": "d0208292a1d9ce14a1f3575727cffe849881ccd39723932bf28bb0b48efc4725",
+        "wireSha256": "ad77dc535098f6f2891475b41c97c7e4b6d66faaa336d893eeb8eedf22116a87",
+        "schemaSha256": "afa8b14c77335fe0b9dd5a948062d7ab5e0a758333dbcf03369c214b1c54b897",
+        "rawSha256": "c5934edd812b0ab88bcccc2098a916339c0422c46aff08e36e53b09c814a3011",
+        "raw": {
+          "chapters": {
+            "year_2027": {
+              "title": "2027년 풀이의 범위",
+              "keyJudgment": "뜻밖의 요청에 관한 전통적 뜻이 다시 나타납니다.",
+              "mood": "reflective",
+              "paragraphs": {
+                "change": {
+                  "label": "예상 밖의 요청을 맡는 범위",
+                  "text": "2027년 전통 사주 풀이에서는 예상 밖의 요구에 대응하는 뜻을 살핍니다. 태어난 때에도 같은 의미가 있어 2027년에 처음 나타난 뜻은 아닙니다. 이 풀이는 입춘부터 다음 입춘 직전까지이며 실제로 새로운 요청이나 책임이 생긴다는 예측은 아닙니다.",
+                  "basis": {
+                    "refs": [
+                      "facts.annualTenGods"
+                    ],
+                    "interpretation": "2027년의 예상 밖 요구에 대응하는 전통적인 분류를 살핍니다.",
+                    "condition": "2027년은 입춘부터 이듬해 입춘 직전까지의 범위로 읽습니다.",
+                    "limit": "실제로 요청이 늘거나 직장이 바뀐다는 예측은 할 수 없습니다."
+                  }
+                },
+                "impact": null,
+                "new_triad": null,
+                "root_contrast": null
+              }
+            }
+          },
+          "cover": null,
+          "finalJudgment": null
+        }
+      },
+      {
+        "stage": "body",
+        "requestedSections": [
+          "year_2027_career"
+        ],
+        "promptSha256": "c9e2e004199e7fc6b8da1f410ad65e43e49a0a5c81da19a1d65b3761f3780671",
+        "wireSha256": "73eab5cba2737ef1e4869a6c0c159261a2605d94402af34c3faa079585c04995",
+        "schemaSha256": "af66ecbf7b09a67177cce6019bd57a9e5b7a2dfa3a02c70381795b2f3b68628d",
+        "rawSha256": "e42e449bed34579395ac7b75d1ae95eb0c53a9a2798ac5d48cb11b6318545b75",
+        "raw": {
+          "chapters": {
+            "year_2027_career": {
+              "title": "2027년 직업에서 살펴볼 조건",
+              "keyJudgment": "평소 맡은 일과 갑자기 들어온 부탁은 처리할 때 살필 내용이 다릅니다.",
+              "mood": "reflective",
+              "paragraphs": {
+                "change": {
+                  "label": "정해진 역할과 규칙 · 예상 밖의 업무 요청",
+                  "text": "2027년의 전통 풀이에서 읽는 뜻은 예상하지 못한 요청을 받아들일 때의 책임입니다. 출생 풀이에 나온 정해진 역할과 절차에 관한 뜻과 비교한 내용이며, 올해 실제 부탁이 늘어난다는 뜻은 아닙니다. 두 뜻은 출생 풀이에도 있어 2027년에 처음 생긴 뜻은 아닙니다.\n\n예를 들어 오늘 마감할 업무가 남아 있는데 당일 처리해 달라는 일이 더 들어왔다고 해 봅시다. 원래 일의 남은 분량과 새로 부탁받은 일의 마감이 언제인지 함께 적어 볼 수 있습니다. 두 일을 한꺼번에 마치기 어렵다면 일정을 조정할 수 있는 사람이 누구인지 살펴야 합니다.\n\n이 계산으로 실제 업무 변화나 승진, 이직, 학습 성과를 예측하지 않습니다.",
+                  "basis": {
+                    "refs": [
+                      "annual.stem",
+                      "natal.year.hidden.丙"
+                    ],
+                    "interpretation": "태어난 해의 안쪽 글자는 정해진 역할과 규칙을 따르는 질문에 해당하고, 2027년의 겉글자는 예고되지 않은 요구에 대응하는 질문에 해당합니다. 같은 전통 분류 안에서 서로 다른 질문입니다. 두 질문은 태어난 때에도 함께 나타나며, 2027년에는 그중 하나가 다시 나타납니다.",
+                    "condition": "가령 출생 때의 뜻은 이미 승인된 업무에서 맡은 범위와 따를 절차가 무엇인지 살펴보는 경우로, 2027년의 뜻은 기존 범위를 벗어난 요청이 갑자기 오면 어떤 예외 승인과 담당 범위를 확인할지 살펴보는 경우로 설명합니다. 두 경우에 확인할 내용은 다릅니다.",
+                    "limit": "이 계산으로 실제 업무 변화나 승진, 이직, 학습 성과를 예측하지 않습니다."
+                  }
+                },
+                "action": null
+              }
+            }
+          },
+          "cover": null,
+          "finalJudgment": null
+        }
+      },
+      {
+        "stage": "synthesis",
+        "requestedSections": [],
+        "promptSha256": "415fe7db1bc6644635a319dd7a13f37e3be01851cc91dda155c4a5b44dd84c3c",
+        "wireSha256": "776ebf714b293a8e738ce9688fa2e92327abe0fdec63bd50bb9510c24654833c",
+        "schemaSha256": "6afd3fbce43589a76d7c76db0726af57c704052457392ca2f45e4487524e4987",
+        "rawSha256": "44b9dbed84b578487bf9984673b61422f29d00ddac9d8ad35a4ec1e7d1069767",
+        "raw": {
+          "chapters": {},
+          "cover": {
+            "headline": "사주와 MBTI를 함께 살펴본 풀이",
+            "description": "직접 적으신 고민과 출생 때의 전통 풀이를 함께 살펴봅니다. 실제 일과 배울 환경에 따라 선택은 달라질 수 있습니다.",
+            "keywords": [
+              "기존 업무",
+              "새로운 기술",
+              "학습 조건"
+            ],
+            "highlights": [
+              {
+                "sectionId": "career",
+                "title": "두 배움의 조건",
+                "description": "기존 업무와 새 기술에 필요한 설명과 연습 여건을 구별합니다."
+              },
+              {
+                "sectionId": "relationship",
+                "title": "부탁을 맡을 범위",
+                "description": "도움을 마련할 조건과 맡은 범위를 살펴봅니다."
+              },
+              {
+                "sectionId": "year_2027",
+                "title": "2027년 풀이",
+                "description": "한 해의 전통적인 의미와 실제 사건을 구별합니다."
+              }
+            ]
+          },
+          "finalJudgment": {
+            "headline": "완성된 풀이에서 살펴볼 기준",
+            "body": [
+              "기존 일을 유지한다면 현재 업무의 절차를 다시 배울 수 있는지, 스스로 판단하기 어려운 부분을 누가 설명해 줄 수 있는지 확인해 보세요. 새로운 기술을 배운다면 지도받을 수 있는 안전한 환경에서 연습할 시간과 배운 방법을 확인받을 기회가 있는지 알아보세요. 실제 업무와 배우려는 기술의 내용, 비용과 시간을 알아야 두 선택을 비교할 수 있습니다."
+            ],
+            "strengths": [
+              "받은 설명과 실제 결과를 함께 확인하기."
+            ],
+            "watchouts": [
+              "새로 배울 기술에서 지도받고 연습할 조건까지 확인하기."
+            ],
+            "routines": [],
+            "closingQuestion": "실제로 맡고 있는 업무와 배우려는 기술, 지도받을 여건과 필요한 시간을 확인하셨나요?",
+            "afterClosingText": ""
+          }
+        }
+      }
+    ],
+    "report": {
+      "meta": {
+        "calculationNote": "입력한 출생 시각을 그대로 사용하며 출생지에 따른 시간 차이는 보정하지 않습니다. 밤 11시대도 입력한 날짜로 계산합니다. 2027년 풀이는 전통적인 사주 계산에 따른 참고 해석이며, 실제 사건을 예측한 결과는 아닙니다. 여러 해에 걸친 변화는 연도별로 비교하며 바뀌는 정확한 날짜까지 구분하지 않습니다.",
+        "characterGender": "female",
+        "name": "",
+        "mbti": "ISFP",
+        "readerDecision": "기존 일을 유지할지 새로운 기술을 배울지 고민입니다.",
+        "chart": {
+          "year": "乙巳",
+          "month": "辛巳",
+          "day": "辛未",
+          "hour": "己丑"
+        },
+        "profileBalance": {
+          "mode": "saju-mbti",
+          "note": "사주와 MBTI를 정해진 규칙으로 표시한 참고 지표",
+          "scaleLabel": "성격·능력·행동 빈도를 측정한 점수가 아닙니다",
+          "axes": {
+            "relationship": 72,
+            "achievement": 70,
+            "emotion": 57,
+            "planning": 84,
+            "independence": 63
+          }
+        },
+        "targetYear": 2027,
+        "versions": {
+          "ruleset": "premium-v2",
+          "prompt": "reader-depth-v2",
+          "schema": "concise-v8"
+        }
+      },
+      "sections": [
+        {
+          "id": "saju_core",
+          "title": "자기 몫과 자원 활용",
+          "keyJudgment": "태어난 달에서는 자기 몫을, 태어난 해에서는 자원 활용을 살피는 뜻이 확인됩니다.",
+          "evidence": [
+            "temperament: natal.hour.stem (시간 己 편인); natal.hour.hidden.癸 (시지 癸 식신) / 해석: 태어난 시간의 겉글자가 안쪽 글자를 제약합니다. 태어난 시간의 겉글자는 새 정보를 이해하는 방식, 안쪽 글자는 결과물을 준비하는 순서를 가리킵니다. / 조건: 이해가 덜 됐다면 결과물을 보여줄 순서부터 정해도 무엇을 보여줄지 기준이 비기 쉽다는 풀이입니다. / 한계: 출생시간의 두 글자를 대조한 전통 풀이의 범위이며 실제 행동이나 결과는 확인되지 않습니다.",
+            "strength: natal.month.stem (월간 辛 비견); natal.month.hidden.丙 (월지 丙 정관) / 해석: 태어난 달의 겉글자는 각자 맡을 자기 몫을 정하는 질문이고, 중심 안쪽 글자는 정해진 역할과 규칙을 따르는 질문입니다. 전통 계산에서는 안쪽 글자의 뜻이 겉글자의 뜻을 제약하는 방향입니다. / 조건: 태어난 달에 계산된 두 글자의 뜻만 비교하는 복습입니다. / 한계: 이 계산으로 실제 행동이나 성과를 확인하지는 않습니다."
+          ],
+          "mood": "reflective",
+          "bodyTopics": [
+            "temperament",
+            "strength"
+          ],
+          "bodyLabels": [
+            "결과를 보여주기 전의 조건",
+            "태어난 달의 두 글자 복습"
+          ],
+          "body": [
+            "태어난 시간의 겉글자가 안쪽 글자를 제약합니다. 태어난 시간의 겉글자는 새 정보를 이해하는 방식, 안쪽 글자는 결과물을 준비하는 순서를 가리킵니다. 이해가 덜 됐다면 결과물을 보여줄 순서부터 정해도 무엇을 보여줄지 기준이 비기 쉽다는 풀이입니다.",
+            "태어난 달의 겉글자는 각자 맡을 자기 몫을 정하는 질문이고, 중심 안쪽 글자는 정해진 역할과 규칙을 따르는 질문입니다. 전통 계산에서는 안쪽 글자의 뜻이 겉글자의 뜻을 제약하는 방향입니다. 이 계산으로 실제 행동이나 성과를 확인하지는 않습니다."
+          ]
+        },
+        {
+          "id": "mbti_contradiction",
+          "title": "참여하기 전에 맡을 일을 나눌 때",
+          "keyJudgment": "입력하신 MBTI 유형은 구체적인 사실과 참가자에게 미칠 영향을 먼저 살피는 방식을 뜻합니다. 사주에서는 그와 별도로 누가 접수를 맡고 누가 물품을 준비할지도 살핍니다.",
+          "evidence": [
+            "agreement: person.mbti; natal.month.stem (월간 辛 비견) / 해석: 직접 입력한 정보·판단 선호와 태어난 달의 전통 분류 비견 (동료와 함께 일할 때 각자 맡을 몫을 정하는 문제)는 서로 별개의 해석입니다. / 조건: 가정한 행사 준비에서 참여 조건과 별도로 확인할 준비 사항을 살피는 경우입니다. / 한계: 사주와 MBTI가 실제 성격에서 일치하는지, 어떤 선택을 했는지는 이 풀이로 알 수 없습니다.",
+            "energy: person.mbti / 해석: 입력하신 ISFP에서 I는 다른 사람과 의견을 나누기 전에 혼자 생각을 정리하는 과정이 더 편안하다는 선호를 뜻합니다. / 조건: 사용자가 입력한 MBTI ISFP의 I 선호를 생각을 정리할 때 혼자 숙고할지 외부 상호작용을 거칠지라는 질문으로만 풀이한다. 혼자 생각을 정리하는 과정을 더 편안하게 여기는 선호를 선호한다는 입력의 뜻은 의견을 나누기 전 혼자 정리할 시간과 대화할 기회 중 무엇을 먼저 둘 것인가의 한쪽 출발점일 뿐이다. 말수·사회성·대인 능력과 실제 행동 빈도는 확인하지 않았다. 사주 계산이 이 선호를 증명하거나 반박한 것은 아니다. / 한계: 어떤 방식이 더 편안한지에 관한 입력이며, 친구가 많거나 적다는 뜻은 아닙니다.",
+            "planning: person.mbti / 해석: 입력하신 ISFP에서 P는 새 정보가 들어올 때 계획을 바꿀 수 있도록 결정의 여지를 남겨 두는 쪽을 선호한다는 뜻입니다. / 조건: 사용자가 입력한 MBTI ISFP의 P 선호를 일정과 결정을 일찍 닫을지 상황을 보며 선택의 여지를 유지할지라는 질문으로만 풀이한다. 정보와 선택의 여지를 열어 두며 상황에 맞춰 조정하는 쪽을 선호를 선호한다는 입력의 뜻은 남아 있는 정보를 기다릴 때 마감 시점을 미리 정할지 수정 여지를 남길 것인가의 한쪽 출발점일 뿐이다. 성실함·미루는 습관·실행 성과나 마감 준수 여부는 측정하지 않았다. 사주 계산이 이 선호를 증명하거나 반박한 것은 아니다. / 한계: 일정을 정하는 방식에 관한 선호이며, 일을 미루거나 마감을 어긴다는 뜻은 아닙니다."
+          ],
+          "mood": "reflective",
+          "bodyTopics": [
+            "agreement",
+            "energy",
+            "planning"
+          ],
+          "bodyLabels": [
+            "좋은 제안인지, 맡을 일이 분명한지",
+            "의견을 말하기 전 생각 정리",
+            "새로운 정보에 맞춰 바꿀 여유"
+          ],
+          "body": [
+            "지인이 주말 행사 준비를 같이하자고 했다고 해 볼까요. 입력하신 ISFP의 S와 F는 구체적인 사실과 사람에게 미칠 영향을 먼저 살피는 선호를 뜻합니다. 행사에서 실제로 맡을 일이 무엇인지 살펴본 뒤 가족이나 함께 준비하는 사람이 받을 부담도 생각해 볼 수 있겠지요.\n\n태어난 달의 전통 사주 풀이에서는 동료와 함께 일할 때 각자 맡을 몫을 정하는 문제에 주목합니다. 행사를 같이 준비하기로 했다면 누가 접수하고 누가 물품을 챙길지 정해 두면 좋습니다. 취지가 마음에 들더라도 맡을 일이 정해지지 않으면 생각보다 많은 시간을 써야 할 수 있으니까요.\n\n사주와 MBTI가 실제 성격에서 일치하는지, 어떤 선택을 했는지는 이 풀이로 알 수 없습니다.",
+            "입력하신 ISFP에서 I는 다른 사람과 의견을 나누기 전에 혼자 생각을 정리하는 과정이 더 편안하다는 선호를 뜻합니다. 친구들과 함께 읽은 책에 대해 이야기한다고 해봅시다. 모임 전에 인상 깊었던 부분과 궁금한 점을 짧게 적어 두면 대화를 시작하기가 한결 수월할 수 있습니다. 그렇다고 모든 답을 혼자 정해 갈 필요는 없습니다. 대화에서 생각이 달라지거나 새로운 질문이 생길 수도 있으니까요. 어떤 방식이 더 편안한지에 관한 입력이며, 친구가 많거나 적다는 뜻은 아닙니다.",
+            "입력하신 ISFP에서 P는 새 정보가 들어올 때 계획을 바꿀 수 있도록 결정의 여지를 남겨 두는 쪽을 선호한다는 뜻입니다. 친구와 주말에 전시를 보기로 했지만 아직 장소가 확정되지 않았다고 해봅시다. 이동 순서를 미리 확정하지 않으면 장소 공지에 맞춰 일정을 조정하기 쉽습니다. 다만 예매 마감처럼 기다리면 선택 자체가 사라지는 일은 먼저 정해야 합니다. 바꿀 수 있는 일정과 결정해야 할 시점을 나누는 것이 도움이 됩니다. 일정을 정하는 방식에 관한 선호이며, 일을 미루거나 마감을 어긴다는 뜻은 아닙니다."
+          ]
+        },
+        {
+          "id": "money",
+          "title": "결과물을 완성하고 필요한 자원 마련하기",
+          "keyJudgment": "정한 결과물과 외부에서 마련할 자원의 조건을 각각 살펴봅니다.",
+          "evidence": [
+            "earning: natal.hour.hidden.癸 (시지 癸 식신); natal.year.stem (연간 乙 편재) / 해석: 판매할 결과물을 정해도 실제로 필요한 재료와 준비 비용을 마련할 방법이 없으면 일을 시작하기 어렵습니다. 전통 사주 풀이에서 태어난 시간의 아랫글자에 담긴 한 글자는 완성한 결과물을 내놓는 일과, 태어난 해의 윗글자는 외부에서 필요한 자원인 돈과 물건을 마련하는 일과 연결됩니다. 첫 번째 관점이 두 번째를 뒷받침하는 관계로 풀이합니다. / 조건: 가상으로 결과물을 제공하고 그 대가를 정하는 상황에서 시지 지장간의 식신은 완성해서 전달할 결과물의 범위을 묻고, 연간 천간의 편재은 외부에서 필요한 자원을 확보할 경로을 묻는다. 첫 번째만 검토하면 필요한 자원을 어디서 확보할지가 빠집니다. 반대로 두 번째만 검토하면 끝내야 할 결과물과 마감 기준이 빠집니다. 이 비교는 실제 수입·성격·재물운을 확인하거나 보장하지 않는다. / 한계: 두 글자 중 하나는 사주표의 아랫글자 속에 숨어 있습니다. 사주표에서 두 글자 사이에는 태어난 달과 태어난 날의 글자도 있습니다. 옛 사주 풀이에서도 두 글자의 관계만 보고 수입이 생긴다고 판단하지는 않습니다. 태어난 달의 전체 풀이와 각 글자의 강약, 주변 글자가 미치는 영향까지 살피지 않았기 때문입니다. 이 풀이는 사주표 속 두 글자의 관계를 설명한 것입니다. 실제 수입이나 재산이 얼마나 늘지, 거래가 성공할지, 어느 글자의 영향이 더 강하거나 중요한지는 확인할 수 없습니다."
+          ],
+          "mood": "reflective",
+          "bodyTopics": [
+            "earning"
+          ],
+          "bodyLabels": [
+            "완성한 결과와 처음 필요한 돈"
+          ],
+          "body": [
+            "전통 사주에서 이 조합은 물건이나 서비스를 완성해 내놓는 일이 거래에 필요한 돈과 물품을 마련하는 데 도움이 되는 관계로 읽습니다. 판매할 물건을 정했다고 해도 첫 주문에 들어갈 비용을 어떻게 마련할지는 별개의 문제입니다.\n\n예를 들어 동네 행사에서 직접 만든 수제 쿠키를 판매한다고 해 볼까요. 행사 날짜에 맞춰 어떤 쿠키를 얼마나 만들지 정하고, 재료를 어디에서 구할지와 처음 드는 비용도 따져야 합니다. 반대로 돈과 재료를 확보했더라도 판매할 쿠키의 수량과 완성 기준이 없다면 준비가 끝난 건 아닙니다.\n\n사주표에 있는 일부 글자의 관계만 살펴본 풀이입니다. 태어난 달의 전체 구성과 글자마다 미치는 영향은 여기서 판단하지 않았습니다.\n\n실제로 수입이나 재산이 늘지, 거래가 성공할지, 어느 쪽의 영향이 더 큰지는 이 풀이만으로 알 수 없습니다."
+          ]
+        },
+        {
+          "id": "career",
+          "title": "배운 방법과 완성한 결과",
+          "keyJudgment": "설명을 듣고 배웠다면 끝낸 일도 그 설명과 맞는지 살펴보세요.",
+          "evidence": [
+            "workstyle: natal.year.hidden.戊 (연지 戊 정인); natal.hour.hidden.癸 (시지 癸 식신) / 해석: 처음 맡는 일을 자세히 설명받았다면 그 내용을 결과에서 확인할 수 있어야 합니다. 전통 사주에서는 태어난 해의 아랫글자에 담긴 한 글자의 지침과 조언을 받아 배우는 뜻이 태어난 시간의 아랫글자에 담긴 한 글자의 완성한 결과물을 내놓는 방식에 기준을 두는 관계로 풀이합니다. / 조건: 가상으로 새 작업 방식을 검토하는 상황에서 연지 지장간의 정인은 기존 지침이나 조언을 어떤 근거로 배워 적용하는지 묻고, 시지 지장간의 식신은 완성된 결과물을 어떤 기준으로 확인할지 묻는다. 방법을 이해하는 첫 조건만 검토하면 완료된 결과물과 검수 기준이 빠진다. 결과나 개선안을 검토하는 둘째 조건만 남기면 확인된 지침을 참고할 근거가 빠진다. 두 글자 사이의 오행 계산은 첫 번째 글자의 오행이 두 번째 글자의 오행을 극합니다. 이것이 실제 업무 능력, 입사·승진 결과 또는 사주상의 우선순위라는 뜻은 아니다. / 한계: 이 풀이는 실제 업무 능력이나 직장 성과, 입사나 승진 여부를 확인한 것이 아니며 두 뜻 중 어느 쪽이 더 강한지도 정하지 않습니다.",
+            "growth: natal.year.hidden.戊 (연지 戊 정인); natal.day.hidden.己 (일지 己 편인) / 해석: 도움이나 설명을 받아 익히는 뜻과 낯선 내용을 스스로 이해하는 뜻을 같은 계열의 서로 다른 학습 질문으로 구별합니다. 어느 쪽도 다른 쪽을 돕거나 제약한다고 판단하지 않습니다. / 조건: 기존 일을 유지할 경우 필요한 설명을 구할 수 있는지와 받은 설명을 다음 작업에 적용할 수 있는지 살핍니다. 새로운 기술을 배울 경우 시범 학습과 처음 보는 연습을 스스로 해 본 뒤 이해 여부를 확인받을 수 있는지 살핍니다. / 한계: 실제 업무와 배우려는 기술, 학습 성과나 직업의 유불리를 확인하지 않았습니다."
+          ],
+          "mood": "reflective",
+          "bodyTopics": [
+            "workstyle",
+            "growth"
+          ],
+          "bodyLabels": [
+            "배운 대로 하고 결과까지 확인하기",
+            "설명을 받아 배우기와 스스로 이해하기"
+          ],
+          "body": [
+            "전통 사주에서 이 조합은 배운 지침에 따라 결과물을 만드는 방식이 제한되는 관계로 봅니다. 일의 순서를 익혔다면 무엇을 제대로 마쳐야 하는지도 알아야 합니다.\n\n처음 모임의 회계 정리를 맡는다고 가정해 보겠습니다. 기존 담당자가 지출 영수증을 날짜별로 저장하고 합계를 맞추는 방법을 알려 주었다면 그대로 적용할 수 있습니다. 다만 설명을 잘 들었다고 해서 정산 결과가 정확하다는 뜻은 아닙니다. 제출하기 전에 실제 영수증과 합계를 확인해야 하는 이유입니다. 반대로 합계만 맞아 보여도 어떤 날짜나 항목의 영수증을 포함했는지는 별도로 살펴야 합니다.\n\n실제 업무 능력이나 직장 성과, 입사·승진 여부를 판단하는 풀이는 아닙니다. 두 뜻 중 어느 쪽이 더 강한지도 정하지 않습니다.",
+            "전통 사주에서는 설명이나 도움을 받아 배우는 일과 낯선 자료를 스스로 이해하는 일을 구별합니다. 어느 쪽이 더 강하다고 보지는 않습니다.\n\n기존 일을 유지한다면 지금 하는 일 가운데 설명을 들으면 해결할 수 있는 부분과, 혼자 판단하기 어려운 부분을 나눠 보세요. 모르는 것을 누구에게 물어볼 수 있는지, 받은 설명을 다음 작업에 적용할 수 있는지도 살펴볼 수 있습니다.\n\n새로운 기술을 배운다면 시범을 따라 해 보는 것뿐 아니라 처음 보는 연습 과제를 혼자 해 볼 기회가 있는지 알아보세요. 이해한 내용이 맞는지 경험이 있는 사람에게 확인받을 수 있는지도 살펴볼 필요가 있습니다.\n\n이런 배움의 조건은 비교할 수 있지만, 실제로 얼마나 잘 배울지나 어느 직업이 더 나을지는 사주만으로 알 수 없습니다."
+          ]
+        },
+        {
+          "id": "relationship",
+          "title": "가까운 관계에서 살펴볼 조건",
+          "keyJudgment": "출생 때 계산된 관계와 가상의 대화 조건을 구별합니다.",
+          "evidence": [
+            "closeness: natal.day.hidden.乙 (일지 乙 편재); natal.day.hidden.丁 (일지 丁 편관) / 해석: 태어난 날의 두 안쪽 글자는 외부 자원 마련이 예상 밖의 요청에 대응하는 책임 범위를 뒷받침하는 방향입니다. / 조건: 일지 지장간 乙(편재) / 일지 지장간 丁(편관)가 출생일의 서로 다른 숨은 글자에 확인된다. 첫 번째 글자의 오행이 두 번째 글자의 오행을 생합니다. 함께 쓰는 물품과 지킬 약속을 정하는 가상 상황에서 한쪽은 필요한 도움이나 물품을 외부에서 마련하는 경로를, 다른 쪽은 뜻밖의 부탁을 받아들일 책임의 범위를 묻는다. 실제 성격·상대방 반응·관계의 성패는 확인되지 않았다. / 한계: 실제 부탁이나 상대의 감정, 관계 결과를 확인하지 않았습니다."
+          ],
+          "mood": "reflective",
+          "bodyTopics": [
+            "closeness"
+          ],
+          "bodyLabels": [
+            "뜻밖의 부탁과 마련할 도움"
+          ],
+          "body": [
+            "가까운 사람이 예정에 없던 부탁을 해 왔을 때 필요한 도움이나 물건을 마련할 방법이 있다면 어디까지 맡을지 정하는 데 도움이 될 수 있습니다. 태어난 날의 두 안쪽 글자는 밖에서 필요한 자원을 마련하는 뜻이 뜻밖의 부탁에 대응하는 책임을 뒷받침하는 관계로 풀이합니다. 가령 친구가 모임을 옮겨야 하니 새 장소를 예약해 달라고 부탁했다고 해 보겠습니다. 빈 장소가 있는지 알아보는 것과 예약 변경을 내가 끝까지 맡겠다고 약속하는 일은 별개입니다. 장소가 마련되더라도 변경을 확인해 줄 사람과 어디까지 처리할지 의논할 수 있습니다. 실제 부탁이나 대화, 관계의 결과를 확인한 것은 아닙니다."
+          ]
+        },
+        {
+          "id": "year_2027",
+          "title": "2027년 풀이의 범위",
+          "keyJudgment": "뜻밖의 요청에 관한 전통적 뜻이 다시 나타납니다.",
+          "evidence": [
+            "change: facts.annualTenGods; natal.day.hidden.丁 (일지 丁 편관) / 해석: 같은 글자와 전통적 분류가 출생일 안쪽과 2027년 겉에서 확인됩니다. / 조건: 새 역할을 맡을 때는 예상 밖의 요청까지 어디까지 맡기로 했는지가 판단 기준입니다. / 한계: 실제로 요청이 늘거나 직장이 바뀐다는 예측은 할 수 없습니다."
+          ],
+          "mood": "reflective",
+          "bodyTopics": [
+            "change"
+          ],
+          "bodyLabels": [
+            "예상 밖의 요청을 맡는 범위"
+          ],
+          "body": [
+            "태어난 날의 안쪽에서 읽던 갑작스러운 요구에 대한 대응이 2027년의 겉글자에서도 반복됩니다. 새 역할을 맡을 때는 예상 밖의 요청까지 어디까지 맡기로 했는지가 판단 기준입니다. 이 해석은 입춘부터 적용됩니다."
+          ]
+        },
+        {
+          "id": "year_2027_career",
+          "title": "2027년 직업에서 살펴볼 조건",
+          "keyJudgment": "평소 맡은 일과 갑자기 들어온 부탁은 처리할 때 살필 내용이 다릅니다.",
+          "evidence": [
+            "change: annual.stem (2027년 천간 丁 편관); natal.year.hidden.丙 (연지 丙 정관) / 해석: 태어난 해의 안쪽 글자는 정해진 역할과 규칙을 따르는 질문에 해당하고, 2027년의 겉글자는 예고되지 않은 요구에 대응하는 질문에 해당합니다. 같은 전통 분류 안에서 서로 다른 질문입니다. 두 질문은 태어난 때에도 함께 나타나며, 2027년에는 그중 하나가 다시 나타납니다. / 조건: 가령 출생 때의 뜻은 이미 승인된 업무에서 맡은 범위와 따를 절차가 무엇인지 살펴보는 경우로, 2027년의 뜻은 기존 범위를 벗어난 요청이 갑자기 오면 어떤 예외 승인과 담당 범위를 확인할지 살펴보는 경우로 설명합니다. 두 경우에 확인할 내용은 다릅니다. / 한계: 이 계산으로 실제 업무 변화나 승진, 이직, 학습 성과를 예측하지 않습니다."
+          ],
+          "mood": "reflective",
+          "bodyTopics": [
+            "change"
+          ],
+          "bodyLabels": [
+            "정해진 역할과 규칙 · 예상 밖의 업무 요청"
+          ],
+          "body": [
+            "2027년의 전통 풀이에서 읽는 뜻은 예상하지 못한 요청을 받아들일 때의 책임입니다. 출생 풀이에 나온 정해진 역할과 절차에 관한 뜻과 비교한 내용이며, 올해 실제 부탁이 늘어난다는 뜻은 아닙니다. 두 뜻은 출생 풀이에도 있어 2027년에 처음 생긴 뜻은 아닙니다.\n\n예를 들어 오늘 마감할 업무가 남아 있는데 당일 처리해 달라는 일이 더 들어왔다고 해 봅시다. 원래 일의 남은 분량과 새로 부탁받은 일의 마감이 언제인지 함께 적어 볼 수 있습니다. 두 일을 한꺼번에 마치기 어렵다면 일정을 조정할 수 있는 사람이 누구인지 살펴야 합니다.\n\n이 계산으로 실제 업무 변화나 승진, 이직, 학습 성과를 예측하지 않습니다."
+          ]
+        }
+      ],
+      "cover": {
+        "headline": "사주와 MBTI를 함께 살펴본 풀이",
+        "description": "직접 적으신 고민과 출생 때의 전통 풀이를 함께 살펴봅니다. 실제 일과 배울 환경에 따라 선택은 달라질 수 있습니다.",
+        "keywords": [
+          "기존 업무",
+          "새로운 기술",
+          "학습 조건"
+        ],
+        "highlights": [
+          {
+            "sectionId": "career",
+            "title": "두 배움의 조건",
+            "description": "기존 업무와 새 기술에 필요한 설명과 연습 여건을 구별합니다."
+          },
+          {
+            "sectionId": "relationship",
+            "title": "부탁을 맡을 범위",
+            "description": "도움을 마련할 조건과 맡은 범위를 살펴봅니다."
+          },
+          {
+            "sectionId": "year_2027",
+            "title": "2027년 풀이",
+            "description": "한 해의 전통적인 의미와 실제 사건을 구별합니다."
+          }
+        ]
+      },
+      "finalJudgment": {
+        "headline": "완성된 풀이에서 살펴볼 기준",
+        "body": [
+          "기존 일을 유지한다면 현재 업무의 절차를 다시 배울 수 있는지, 스스로 판단하기 어려운 부분을 누가 설명해 줄 수 있는지 확인해 보세요. 새로운 기술을 배운다면 지도받을 수 있는 안전한 환경에서 연습할 시간과 배운 방법을 확인받을 기회가 있는지 알아보세요. 실제 업무와 배우려는 기술의 내용, 비용과 시간을 알아야 두 선택을 비교할 수 있습니다."
+        ],
+        "strengths": [
+          "받은 설명과 실제 결과를 함께 확인하기."
+        ],
+        "watchouts": [
+          "새로 배울 기술에서 지도받고 연습할 조건까지 확인하기."
+        ],
+        "routines": [],
+        "closingQuestion": "실제로 맡고 있는 업무와 배우려는 기술, 지도받을 여건과 필요한 시간을 확인하셨나요?",
+        "afterClosingText": ""
+      }
+    },
+    "qa": {
+      "pass": false,
+      "errors": [
+        "closing conclusion must not be a question"
+      ],
+      "warnings": [],
+      "buyerChoiceFinalReview": {
+        "applicable": true,
+        "humanReviewRequired": true,
+        "semanticApproval": "not-assessed",
+        "blockingCodes": [],
+        "reviewCodes": []
+      },
+      "semanticReview": {
+        "requiresHumanReview": true,
+        "releaseVerdict": "not-assessed",
+        "findings": []
+      },
+      "releaseGate": {
+        "releaseVerdict": "not-approved",
+        "technicalChecks": "incomplete",
+        "humanReviewRequired": true,
+        "manualChecks": [
+          "calculation-to-interpretation-meaning",
+          "distinct-interpretations-across-chapters",
+          "natural-Korean-and-jargon",
+          "depth-worth-paying-for",
+          "2027-limits-and-non-deterministic-events"
+        ],
+        "failedTechnicalChecks": [
+          "automated-quality-not-passed"
+        ],
+        "sourceCoverage": {
+          "paragraphsTotal": 11,
+          "withCitations": 11,
+          "reviewable": true,
+          "status": "canonical-source-data"
+        },
+        "deliveryScope": {
+          "kind": "final-report-delivery-scope-v1",
+          "status": "verified-structural-counts",
+          "errors": [],
+          "plannedChapters": 7,
+          "actualDeliveredChapters": 7,
+          "evidenceEligibleTopicUpperBound": 19,
+          "freeBaselineTopicCount": 1,
+          "additionalTopicCandidateUpperBound": 18,
+          "actualDeliveredTopics": 11,
+          "actualAlreadyFreeTopics": 1,
+          "actualAdditionalDeliveredTopics": 10,
+          "omittedEligibleTopicCount": 8,
+          "byChapter": [
+            {
+              "id": "saju_core",
+              "planned": true,
+              "eligibleTopicUpperBound": 2,
+              "freeBaselineTopicCount": 1,
+              "additionalTopicCandidateUpperBound": 1,
+              "actualDeliveredTopics": 2,
+              "actualAlreadyFreeTopics": 1,
+              "actualAdditionalDeliveredTopics": 1,
+              "omittedOptionalTopicIds": []
+            },
+            {
+              "id": "mbti_contradiction",
+              "planned": true,
+              "eligibleTopicUpperBound": 5,
+              "freeBaselineTopicCount": 0,
+              "additionalTopicCandidateUpperBound": 5,
+              "actualDeliveredTopics": 3,
+              "actualAlreadyFreeTopics": 0,
+              "actualAdditionalDeliveredTopics": 3,
+              "omittedOptionalTopicIds": [
+                "information",
+                "judgment"
+              ]
+            },
+            {
+              "id": "money",
+              "planned": true,
+              "eligibleTopicUpperBound": 2,
+              "freeBaselineTopicCount": 0,
+              "additionalTopicCandidateUpperBound": 2,
+              "actualDeliveredTopics": 1,
+              "actualAlreadyFreeTopics": 0,
+              "actualAdditionalDeliveredTopics": 1,
+              "omittedOptionalTopicIds": [
+                "spending"
+              ]
+            },
+            {
+              "id": "career",
+              "planned": true,
+              "eligibleTopicUpperBound": 4,
+              "freeBaselineTopicCount": 0,
+              "additionalTopicCandidateUpperBound": 4,
+              "actualDeliveredTopics": 2,
+              "actualAlreadyFreeTopics": 0,
+              "actualAdditionalDeliveredTopics": 2,
+              "omittedOptionalTopicIds": [
+                "teamwork",
+                "change"
+              ]
+            },
+            {
+              "id": "relationship",
+              "planned": true,
+              "eligibleTopicUpperBound": 3,
+              "freeBaselineTopicCount": 0,
+              "additionalTopicCandidateUpperBound": 3,
+              "actualDeliveredTopics": 1,
+              "actualAlreadyFreeTopics": 0,
+              "actualAdditionalDeliveredTopics": 1,
+              "omittedOptionalTopicIds": [
+                "expression",
+                "conflict"
+              ]
+            },
+            {
+              "id": "year_2027",
+              "planned": true,
+              "eligibleTopicUpperBound": 2,
+              "freeBaselineTopicCount": 0,
+              "additionalTopicCandidateUpperBound": 2,
+              "actualDeliveredTopics": 1,
+              "actualAlreadyFreeTopics": 0,
+              "actualAdditionalDeliveredTopics": 1,
+              "omittedOptionalTopicIds": [
+                "impact"
+              ]
+            },
+            {
+              "id": "year_2027_career",
+              "planned": true,
+              "eligibleTopicUpperBound": 1,
+              "freeBaselineTopicCount": 0,
+              "additionalTopicCandidateUpperBound": 1,
+              "actualDeliveredTopics": 1,
+              "actualAlreadyFreeTopics": 0,
+              "actualAdditionalDeliveredTopics": 1,
+              "omittedOptionalTopicIds": []
+            }
+          ],
+          "valueDisclosure": {
+            "kind": "report-value-disclosure-v2",
+            "scope": "delivered",
+            "topicCount": 11,
+            "independentPaidValueApproved": false,
+            "knownPublicSourceOverlapTopicIds": [
+              "saju_core.strength",
+              "money.earning",
+              "career.workstyle",
+              "year_2027.change"
+            ],
+            "selfReportedOnlyTopicIds": [
+              "mbti_contradiction.energy",
+              "mbti_contradiction.planning"
+            ],
+            "frameworkComparisonTopicIds": [
+              "mbti_contradiction.agreement"
+            ],
+            "annualRoleAlreadyNatalTopicIds": [
+              "year_2027.change",
+              "year_2027_career.change"
+            ],
+            "annualPairAlreadyNatalTopicIds": [],
+            "knownPublicSourceOverlapTopicCount": 4,
+            "selfReportedOnlyTopicCount": 2,
+            "frameworkComparisonTopicCount": 1,
+            "annualRoleAlreadyNatalTopicCount": 2,
+            "annualPairAlreadyNatalTopicCount": 0,
+            "sameNatalPairAlreadyDeliveredTopicIds": [],
+            "sameNatalPairAlreadyDeliveredTopicCount": 0,
+            "sameNatalPairPriorTopics": {}
+          },
+          "countsAreNotTraditionalExpertReview": true,
+          "actualReaderValueIndependentlyApproved": false,
+          "saleApproved": false,
+          "independentHumanReviewCompleted": false
+        },
+        "message": "자동 품질 검사는 유료 출시 승인이 아닙니다. 원문과 계산 근거를 대조한 사람의 독립적 심사가 필요합니다."
+      }
+    },
+    "checkpoints": [
+      {
+        "ids": [
+          "saju_core"
+        ],
+        "sections": [
+          {
+            "id": "saju_core",
+            "title": "자기 몫과 자원 활용",
+            "keyJudgment": "태어난 달에서는 자기 몫을, 태어난 해에서는 자원 활용을 살피는 뜻이 확인됩니다.",
+            "evidence": [
+              "temperament: natal.hour.stem (시간 己 편인); natal.hour.hidden.癸 (시지 癸 식신) / 해석: 태어난 시간의 겉글자가 안쪽 글자를 제약합니다. 태어난 시간의 겉글자는 새 정보를 이해하는 방식, 안쪽 글자는 결과물을 준비하는 순서를 가리킵니다. / 조건: 이해가 덜 됐다면 결과물을 보여줄 순서부터 정해도 무엇을 보여줄지 기준이 비기 쉽다는 풀이입니다. / 한계: 출생시간의 두 글자를 대조한 전통 풀이의 범위이며 실제 행동이나 결과는 확인되지 않습니다.",
+              "strength: natal.month.stem (월간 辛 비견); natal.month.hidden.丙 (월지 丙 정관) / 해석: 태어난 달의 겉글자는 각자 맡을 자기 몫을 정하는 질문이고, 중심 안쪽 글자는 정해진 역할과 규칙을 따르는 질문입니다. 전통 계산에서는 안쪽 글자의 뜻이 겉글자의 뜻을 제약하는 방향입니다. / 조건: 태어난 달에 계산된 두 글자의 뜻만 비교하는 복습입니다. / 한계: 이 계산으로 실제 행동이나 성과를 확인하지는 않습니다."
+            ],
+            "mood": "reflective",
+            "bodyTopics": [
+              "temperament",
+              "strength"
+            ],
+            "bodyLabels": [
+              "결과를 보여주기 전의 조건",
+              "태어난 달의 두 글자 복습"
+            ],
+            "body": [
+              "태어난 시간의 겉글자가 안쪽 글자를 제약합니다. 태어난 시간의 겉글자는 새 정보를 이해하는 방식, 안쪽 글자는 결과물을 준비하는 순서를 가리킵니다. 이해가 덜 됐다면 결과물을 보여줄 순서부터 정해도 무엇을 보여줄지 기준이 비기 쉽다는 풀이입니다.",
+              "태어난 달의 겉글자는 각자 맡을 자기 몫을 정하는 질문이고, 중심 안쪽 글자는 정해진 역할과 규칙을 따르는 질문입니다. 전통 계산에서는 안쪽 글자의 뜻이 겉글자의 뜻을 제약하는 방향입니다. 이 계산으로 실제 행동이나 성과를 확인하지는 않습니다."
+            ]
+          }
+        ],
+        "completedSections": 1
+      },
+      {
+        "ids": [
+          "mbti_contradiction"
+        ],
+        "sections": [
+          {
+            "id": "mbti_contradiction",
+            "title": "참여하기 전에 맡을 일을 나눌 때",
+            "keyJudgment": "입력하신 MBTI 유형은 구체적인 사실과 참가자에게 미칠 영향을 먼저 살피는 방식을 뜻합니다. 사주에서는 그와 별도로 누가 접수를 맡고 누가 물품을 준비할지도 살핍니다.",
+            "evidence": [
+              "agreement: person.mbti; natal.month.stem (월간 辛 비견) / 해석: 직접 입력한 정보·판단 선호와 태어난 달의 전통 분류 비견 (동료와 함께 일할 때 각자 맡을 몫을 정하는 문제)는 서로 별개의 해석입니다. / 조건: 가정한 행사 준비에서 참여 조건과 별도로 확인할 준비 사항을 살피는 경우입니다. / 한계: 사주와 MBTI가 실제 성격에서 일치하는지, 어떤 선택을 했는지는 이 풀이로 알 수 없습니다.",
+              "energy: person.mbti / 해석: 입력하신 ISFP에서 I는 다른 사람과 의견을 나누기 전에 혼자 생각을 정리하는 과정이 더 편안하다는 선호를 뜻합니다. / 조건: 사용자가 입력한 MBTI ISFP의 I 선호를 생각을 정리할 때 혼자 숙고할지 외부 상호작용을 거칠지라는 질문으로만 풀이한다. 혼자 생각을 정리하는 과정을 더 편안하게 여기는 선호를 선호한다는 입력의 뜻은 의견을 나누기 전 혼자 정리할 시간과 대화할 기회 중 무엇을 먼저 둘 것인가의 한쪽 출발점일 뿐이다. 말수·사회성·대인 능력과 실제 행동 빈도는 확인하지 않았다. 사주 계산이 이 선호를 증명하거나 반박한 것은 아니다. / 한계: 어떤 방식이 더 편안한지에 관한 입력이며, 친구가 많거나 적다는 뜻은 아닙니다.",
+              "planning: person.mbti / 해석: 입력하신 ISFP에서 P는 새 정보가 들어올 때 계획을 바꿀 수 있도록 결정의 여지를 남겨 두는 쪽을 선호한다는 뜻입니다. / 조건: 사용자가 입력한 MBTI ISFP의 P 선호를 일정과 결정을 일찍 닫을지 상황을 보며 선택의 여지를 유지할지라는 질문으로만 풀이한다. 정보와 선택의 여지를 열어 두며 상황에 맞춰 조정하는 쪽을 선호를 선호한다는 입력의 뜻은 남아 있는 정보를 기다릴 때 마감 시점을 미리 정할지 수정 여지를 남길 것인가의 한쪽 출발점일 뿐이다. 성실함·미루는 습관·실행 성과나 마감 준수 여부는 측정하지 않았다. 사주 계산이 이 선호를 증명하거나 반박한 것은 아니다. / 한계: 일정을 정하는 방식에 관한 선호이며, 일을 미루거나 마감을 어긴다는 뜻은 아닙니다."
+            ],
+            "mood": "reflective",
+            "bodyTopics": [
+              "agreement",
+              "energy",
+              "planning"
+            ],
+            "bodyLabels": [
+              "좋은 제안인지, 맡을 일이 분명한지",
+              "의견을 말하기 전 생각 정리",
+              "새로운 정보에 맞춰 바꿀 여유"
+            ],
+            "body": [
+              "지인이 주말 행사 준비를 같이하자고 했다고 해 볼까요. 입력하신 ISFP의 S와 F는 구체적인 사실과 사람에게 미칠 영향을 먼저 살피는 선호를 뜻합니다. 행사에서 실제로 맡을 일이 무엇인지 살펴본 뒤 가족이나 함께 준비하는 사람이 받을 부담도 생각해 볼 수 있겠지요.\n\n태어난 달의 전통 사주 풀이에서는 동료와 함께 일할 때 각자 맡을 몫을 정하는 문제에 주목합니다. 행사를 같이 준비하기로 했다면 누가 접수하고 누가 물품을 챙길지 정해 두면 좋습니다. 취지가 마음에 들더라도 맡을 일이 정해지지 않으면 생각보다 많은 시간을 써야 할 수 있으니까요.\n\n사주와 MBTI가 실제 성격에서 일치하는지, 어떤 선택을 했는지는 이 풀이로 알 수 없습니다.",
+              "입력하신 ISFP에서 I는 다른 사람과 의견을 나누기 전에 혼자 생각을 정리하는 과정이 더 편안하다는 선호를 뜻합니다. 친구들과 함께 읽은 책에 대해 이야기한다고 해봅시다. 모임 전에 인상 깊었던 부분과 궁금한 점을 짧게 적어 두면 대화를 시작하기가 한결 수월할 수 있습니다. 그렇다고 모든 답을 혼자 정해 갈 필요는 없습니다. 대화에서 생각이 달라지거나 새로운 질문이 생길 수도 있으니까요. 어떤 방식이 더 편안한지에 관한 입력이며, 친구가 많거나 적다는 뜻은 아닙니다.",
+              "입력하신 ISFP에서 P는 새 정보가 들어올 때 계획을 바꿀 수 있도록 결정의 여지를 남겨 두는 쪽을 선호한다는 뜻입니다. 친구와 주말에 전시를 보기로 했지만 아직 장소가 확정되지 않았다고 해봅시다. 이동 순서를 미리 확정하지 않으면 장소 공지에 맞춰 일정을 조정하기 쉽습니다. 다만 예매 마감처럼 기다리면 선택 자체가 사라지는 일은 먼저 정해야 합니다. 바꿀 수 있는 일정과 결정해야 할 시점을 나누는 것이 도움이 됩니다. 일정을 정하는 방식에 관한 선호이며, 일을 미루거나 마감을 어긴다는 뜻은 아닙니다."
+            ]
+          }
+        ],
+        "completedSections": 2
+      },
+      {
+        "ids": [
+          "money",
+          "career"
+        ],
+        "sections": [
+          {
+            "id": "money",
+            "title": "결과물을 완성하고 필요한 자원 마련하기",
+            "keyJudgment": "정한 결과물과 외부에서 마련할 자원의 조건을 각각 살펴봅니다.",
+            "evidence": [
+              "earning: natal.hour.hidden.癸 (시지 癸 식신); natal.year.stem (연간 乙 편재) / 해석: 판매할 결과물을 정해도 실제로 필요한 재료와 준비 비용을 마련할 방법이 없으면 일을 시작하기 어렵습니다. 전통 사주 풀이에서 태어난 시간의 아랫글자에 담긴 한 글자는 완성한 결과물을 내놓는 일과, 태어난 해의 윗글자는 외부에서 필요한 자원인 돈과 물건을 마련하는 일과 연결됩니다. 첫 번째 관점이 두 번째를 뒷받침하는 관계로 풀이합니다. / 조건: 가상으로 결과물을 제공하고 그 대가를 정하는 상황에서 시지 지장간의 식신은 완성해서 전달할 결과물의 범위을 묻고, 연간 천간의 편재은 외부에서 필요한 자원을 확보할 경로을 묻는다. 첫 번째만 검토하면 필요한 자원을 어디서 확보할지가 빠집니다. 반대로 두 번째만 검토하면 끝내야 할 결과물과 마감 기준이 빠집니다. 이 비교는 실제 수입·성격·재물운을 확인하거나 보장하지 않는다. / 한계: 두 글자 중 하나는 사주표의 아랫글자 속에 숨어 있습니다. 사주표에서 두 글자 사이에는 태어난 달과 태어난 날의 글자도 있습니다. 옛 사주 풀이에서도 두 글자의 관계만 보고 수입이 생긴다고 판단하지는 않습니다. 태어난 달의 전체 풀이와 각 글자의 강약, 주변 글자가 미치는 영향까지 살피지 않았기 때문입니다. 이 풀이는 사주표 속 두 글자의 관계를 설명한 것입니다. 실제 수입이나 재산이 얼마나 늘지, 거래가 성공할지, 어느 글자의 영향이 더 강하거나 중요한지는 확인할 수 없습니다."
+            ],
+            "mood": "reflective",
+            "bodyTopics": [
+              "earning"
+            ],
+            "bodyLabels": [
+              "완성한 결과와 처음 필요한 돈"
+            ],
+            "body": [
+              "전통 사주에서 이 조합은 물건이나 서비스를 완성해 내놓는 일이 거래에 필요한 돈과 물품을 마련하는 데 도움이 되는 관계로 읽습니다. 판매할 물건을 정했다고 해도 첫 주문에 들어갈 비용을 어떻게 마련할지는 별개의 문제입니다.\n\n예를 들어 동네 행사에서 직접 만든 수제 쿠키를 판매한다고 해 볼까요. 행사 날짜에 맞춰 어떤 쿠키를 얼마나 만들지 정하고, 재료를 어디에서 구할지와 처음 드는 비용도 따져야 합니다. 반대로 돈과 재료를 확보했더라도 판매할 쿠키의 수량과 완성 기준이 없다면 준비가 끝난 건 아닙니다.\n\n사주표에 있는 일부 글자의 관계만 살펴본 풀이입니다. 태어난 달의 전체 구성과 글자마다 미치는 영향은 여기서 판단하지 않았습니다.\n\n실제로 수입이나 재산이 늘지, 거래가 성공할지, 어느 쪽의 영향이 더 큰지는 이 풀이만으로 알 수 없습니다."
+            ]
+          },
+          {
+            "id": "career",
+            "title": "배운 방법과 완성한 결과",
+            "keyJudgment": "설명을 듣고 배웠다면 끝낸 일도 그 설명과 맞는지 살펴보세요.",
+            "evidence": [
+              "workstyle: natal.year.hidden.戊 (연지 戊 정인); natal.hour.hidden.癸 (시지 癸 식신) / 해석: 처음 맡는 일을 자세히 설명받았다면 그 내용을 결과에서 확인할 수 있어야 합니다. 전통 사주에서는 태어난 해의 아랫글자에 담긴 한 글자의 지침과 조언을 받아 배우는 뜻이 태어난 시간의 아랫글자에 담긴 한 글자의 완성한 결과물을 내놓는 방식에 기준을 두는 관계로 풀이합니다. / 조건: 가상으로 새 작업 방식을 검토하는 상황에서 연지 지장간의 정인은 기존 지침이나 조언을 어떤 근거로 배워 적용하는지 묻고, 시지 지장간의 식신은 완성된 결과물을 어떤 기준으로 확인할지 묻는다. 방법을 이해하는 첫 조건만 검토하면 완료된 결과물과 검수 기준이 빠진다. 결과나 개선안을 검토하는 둘째 조건만 남기면 확인된 지침을 참고할 근거가 빠진다. 두 글자 사이의 오행 계산은 첫 번째 글자의 오행이 두 번째 글자의 오행을 극합니다. 이것이 실제 업무 능력, 입사·승진 결과 또는 사주상의 우선순위라는 뜻은 아니다. / 한계: 이 풀이는 실제 업무 능력이나 직장 성과, 입사나 승진 여부를 확인한 것이 아니며 두 뜻 중 어느 쪽이 더 강한지도 정하지 않습니다.",
+              "growth: natal.year.hidden.戊 (연지 戊 정인); natal.day.hidden.己 (일지 己 편인) / 해석: 도움이나 설명을 받아 익히는 뜻과 낯선 내용을 스스로 이해하는 뜻을 같은 계열의 서로 다른 학습 질문으로 구별합니다. 어느 쪽도 다른 쪽을 돕거나 제약한다고 판단하지 않습니다. / 조건: 기존 일을 유지할 경우 필요한 설명을 구할 수 있는지와 받은 설명을 다음 작업에 적용할 수 있는지 살핍니다. 새로운 기술을 배울 경우 시범 학습과 처음 보는 연습을 스스로 해 본 뒤 이해 여부를 확인받을 수 있는지 살핍니다. / 한계: 실제 업무와 배우려는 기술, 학습 성과나 직업의 유불리를 확인하지 않았습니다."
+            ],
+            "mood": "reflective",
+            "bodyTopics": [
+              "workstyle",
+              "growth"
+            ],
+            "bodyLabels": [
+              "배운 대로 하고 결과까지 확인하기",
+              "설명을 받아 배우기와 스스로 이해하기"
+            ],
+            "body": [
+              "전통 사주에서 이 조합은 배운 지침에 따라 결과물을 만드는 방식이 제한되는 관계로 봅니다. 일의 순서를 익혔다면 무엇을 제대로 마쳐야 하는지도 알아야 합니다.\n\n처음 모임의 회계 정리를 맡는다고 가정해 보겠습니다. 기존 담당자가 지출 영수증을 날짜별로 저장하고 합계를 맞추는 방법을 알려 주었다면 그대로 적용할 수 있습니다. 다만 설명을 잘 들었다고 해서 정산 결과가 정확하다는 뜻은 아닙니다. 제출하기 전에 실제 영수증과 합계를 확인해야 하는 이유입니다. 반대로 합계만 맞아 보여도 어떤 날짜나 항목의 영수증을 포함했는지는 별도로 살펴야 합니다.\n\n실제 업무 능력이나 직장 성과, 입사·승진 여부를 판단하는 풀이는 아닙니다. 두 뜻 중 어느 쪽이 더 강한지도 정하지 않습니다.",
+              "전통 사주에서는 설명이나 도움을 받아 배우는 일과 낯선 자료를 스스로 이해하는 일을 구별합니다. 어느 쪽이 더 강하다고 보지는 않습니다.\n\n기존 일을 유지한다면 지금 하는 일 가운데 설명을 들으면 해결할 수 있는 부분과, 혼자 판단하기 어려운 부분을 나눠 보세요. 모르는 것을 누구에게 물어볼 수 있는지, 받은 설명을 다음 작업에 적용할 수 있는지도 살펴볼 수 있습니다.\n\n새로운 기술을 배운다면 시범을 따라 해 보는 것뿐 아니라 처음 보는 연습 과제를 혼자 해 볼 기회가 있는지 알아보세요. 이해한 내용이 맞는지 경험이 있는 사람에게 확인받을 수 있는지도 살펴볼 필요가 있습니다.\n\n이런 배움의 조건은 비교할 수 있지만, 실제로 얼마나 잘 배울지나 어느 직업이 더 나을지는 사주만으로 알 수 없습니다."
+            ]
+          }
+        ],
+        "completedSections": 4
+      },
+      {
+        "ids": [
+          "relationship"
+        ],
+        "sections": [
+          {
+            "id": "relationship",
+            "title": "가까운 관계에서 살펴볼 조건",
+            "keyJudgment": "출생 때 계산된 관계와 가상의 대화 조건을 구별합니다.",
+            "evidence": [
+              "closeness: natal.day.hidden.乙 (일지 乙 편재); natal.day.hidden.丁 (일지 丁 편관) / 해석: 태어난 날의 두 안쪽 글자는 외부 자원 마련이 예상 밖의 요청에 대응하는 책임 범위를 뒷받침하는 방향입니다. / 조건: 일지 지장간 乙(편재) / 일지 지장간 丁(편관)가 출생일의 서로 다른 숨은 글자에 확인된다. 첫 번째 글자의 오행이 두 번째 글자의 오행을 생합니다. 함께 쓰는 물품과 지킬 약속을 정하는 가상 상황에서 한쪽은 필요한 도움이나 물품을 외부에서 마련하는 경로를, 다른 쪽은 뜻밖의 부탁을 받아들일 책임의 범위를 묻는다. 실제 성격·상대방 반응·관계의 성패는 확인되지 않았다. / 한계: 실제 부탁이나 상대의 감정, 관계 결과를 확인하지 않았습니다."
+            ],
+            "mood": "reflective",
+            "bodyTopics": [
+              "closeness"
+            ],
+            "bodyLabels": [
+              "뜻밖의 부탁과 마련할 도움"
+            ],
+            "body": [
+              "가까운 사람이 예정에 없던 부탁을 해 왔을 때 필요한 도움이나 물건을 마련할 방법이 있다면 어디까지 맡을지 정하는 데 도움이 될 수 있습니다. 태어난 날의 두 안쪽 글자는 밖에서 필요한 자원을 마련하는 뜻이 뜻밖의 부탁에 대응하는 책임을 뒷받침하는 관계로 풀이합니다. 가령 친구가 모임을 옮겨야 하니 새 장소를 예약해 달라고 부탁했다고 해 보겠습니다. 빈 장소가 있는지 알아보는 것과 예약 변경을 내가 끝까지 맡겠다고 약속하는 일은 별개입니다. 장소가 마련되더라도 변경을 확인해 줄 사람과 어디까지 처리할지 의논할 수 있습니다. 실제 부탁이나 대화, 관계의 결과를 확인한 것은 아닙니다."
+            ]
+          }
+        ],
+        "completedSections": 5
+      },
+      {
+        "ids": [
+          "year_2027"
+        ],
+        "sections": [
+          {
+            "id": "year_2027",
+            "title": "2027년 풀이의 범위",
+            "keyJudgment": "뜻밖의 요청에 관한 전통적 뜻이 다시 나타납니다.",
+            "evidence": [
+              "change: facts.annualTenGods; natal.day.hidden.丁 (일지 丁 편관) / 해석: 같은 글자와 전통적 분류가 출생일 안쪽과 2027년 겉에서 확인됩니다. / 조건: 새 역할을 맡을 때는 예상 밖의 요청까지 어디까지 맡기로 했는지가 판단 기준입니다. / 한계: 실제로 요청이 늘거나 직장이 바뀐다는 예측은 할 수 없습니다."
+            ],
+            "mood": "reflective",
+            "bodyTopics": [
+              "change"
+            ],
+            "bodyLabels": [
+              "예상 밖의 요청을 맡는 범위"
+            ],
+            "body": [
+              "태어난 날의 안쪽에서 읽던 갑작스러운 요구에 대한 대응이 2027년의 겉글자에서도 반복됩니다. 새 역할을 맡을 때는 예상 밖의 요청까지 어디까지 맡기로 했는지가 판단 기준입니다. 이 해석은 입춘부터 적용됩니다."
+            ]
+          }
+        ],
+        "completedSections": 6
+      },
+      {
+        "ids": [
+          "year_2027_career"
+        ],
+        "sections": [
+          {
+            "id": "year_2027_career",
+            "title": "2027년 직업에서 살펴볼 조건",
+            "keyJudgment": "평소 맡은 일과 갑자기 들어온 부탁은 처리할 때 살필 내용이 다릅니다.",
+            "evidence": [
+              "change: annual.stem (2027년 천간 丁 편관); natal.year.hidden.丙 (연지 丙 정관) / 해석: 태어난 해의 안쪽 글자는 정해진 역할과 규칙을 따르는 질문에 해당하고, 2027년의 겉글자는 예고되지 않은 요구에 대응하는 질문에 해당합니다. 같은 전통 분류 안에서 서로 다른 질문입니다. 두 질문은 태어난 때에도 함께 나타나며, 2027년에는 그중 하나가 다시 나타납니다. / 조건: 가령 출생 때의 뜻은 이미 승인된 업무에서 맡은 범위와 따를 절차가 무엇인지 살펴보는 경우로, 2027년의 뜻은 기존 범위를 벗어난 요청이 갑자기 오면 어떤 예외 승인과 담당 범위를 확인할지 살펴보는 경우로 설명합니다. 두 경우에 확인할 내용은 다릅니다. / 한계: 이 계산으로 실제 업무 변화나 승진, 이직, 학습 성과를 예측하지 않습니다."
+            ],
+            "mood": "reflective",
+            "bodyTopics": [
+              "change"
+            ],
+            "bodyLabels": [
+              "정해진 역할과 규칙 · 예상 밖의 업무 요청"
+            ],
+            "body": [
+              "2027년의 전통 풀이에서 읽는 뜻은 예상하지 못한 요청을 받아들일 때의 책임입니다. 출생 풀이에 나온 정해진 역할과 절차에 관한 뜻과 비교한 내용이며, 올해 실제 부탁이 늘어난다는 뜻은 아닙니다. 두 뜻은 출생 풀이에도 있어 2027년에 처음 생긴 뜻은 아닙니다.\n\n예를 들어 오늘 마감할 업무가 남아 있는데 당일 처리해 달라는 일이 더 들어왔다고 해 봅시다. 원래 일의 남은 분량과 새로 부탁받은 일의 마감이 언제인지 함께 적어 볼 수 있습니다. 두 일을 한꺼번에 마치기 어렵다면 일정을 조정할 수 있는 사람이 누구인지 살펴야 합니다.\n\n이 계산으로 실제 업무 변화나 승진, 이직, 학습 성과를 예측하지 않습니다."
+            ]
+          }
+        ],
+        "completedSections": 7
+      }
+    ]
+  },
+  "resume": {
+    "status": "ready",
+    "mockCalls": 1,
+    "requests": [
+      {
+        "stage": "synthesis",
+        "requestedSections": [],
+        "promptSha256": "415fe7db1bc6644635a319dd7a13f37e3be01851cc91dda155c4a5b44dd84c3c",
+        "wireSha256": "776ebf714b293a8e738ce9688fa2e92327abe0fdec63bd50bb9510c24654833c",
+        "schemaSha256": "6afd3fbce43589a76d7c76db0726af57c704052457392ca2f45e4487524e4987",
+        "rawSha256": "a94cccb5579db9b2f2db2c61627c0af395ee4405c29b74eb2539e5e2733d56e3",
+        "raw": {
+          "chapters": {},
+          "cover": {
+            "headline": "사주와 MBTI를 함께 살펴본 풀이",
+            "description": "직접 적으신 고민과 출생 때의 전통 풀이를 함께 살펴봅니다. 실제 일과 배울 환경에 따라 선택은 달라질 수 있습니다.",
+            "keywords": [
+              "기존 업무",
+              "새로운 기술",
+              "학습 조건"
+            ],
+            "highlights": [
+              {
+                "sectionId": "career",
+                "title": "두 배움의 조건",
+                "description": "기존 업무와 새 기술에 필요한 설명과 연습 여건을 구별합니다."
+              },
+              {
+                "sectionId": "relationship",
+                "title": "부탁을 맡을 범위",
+                "description": "도움을 마련할 조건과 맡은 범위를 살펴봅니다."
+              },
+              {
+                "sectionId": "year_2027",
+                "title": "2027년 풀이",
+                "description": "한 해의 전통적인 의미와 실제 사건을 구별합니다."
+              }
+            ]
+          },
+          "finalJudgment": {
+            "headline": "완성된 풀이에서 살펴볼 기준",
+            "body": [
+              "기존 일을 유지한다면 현재 업무의 절차를 다시 배울 수 있는지, 스스로 판단하기 어려운 부분을 누가 설명해 줄 수 있는지 확인해 보세요. 새로운 기술을 배운다면 지도받을 수 있는 안전한 환경에서 연습할 시간과 배운 방법을 확인받을 기회가 있는지 알아보세요. 실제 업무와 배우려는 기술의 내용, 비용과 시간을 알아야 두 선택을 비교할 수 있습니다."
+            ],
+            "strengths": [
+              "받은 설명과 실제 결과를 함께 확인하기."
+            ],
+            "watchouts": [
+              "새로 배울 기술에서 지도받고 연습할 조건까지 확인하기."
+            ],
+            "routines": [],
+            "closingQuestion": "실제로 맡고 있는 업무와 배우려는 기술, 지도받을 여건과 필요한 시간을 알아야 두 선택을 비교할 수 있습니다.",
+            "afterClosingText": ""
+          }
+        }
+      }
+    ],
+    "report": {
+      "meta": {
+        "calculationNote": "입력한 출생 시각을 그대로 사용하며 출생지에 따른 시간 차이는 보정하지 않습니다. 밤 11시대도 입력한 날짜로 계산합니다. 2027년 풀이는 전통적인 사주 계산에 따른 참고 해석이며, 실제 사건을 예측한 결과는 아닙니다. 여러 해에 걸친 변화는 연도별로 비교하며 바뀌는 정확한 날짜까지 구분하지 않습니다.",
+        "characterGender": "female",
+        "name": "",
+        "mbti": "ISFP",
+        "readerDecision": "기존 일을 유지할지 새로운 기술을 배울지 고민입니다.",
+        "chart": {
+          "year": "乙巳",
+          "month": "辛巳",
+          "day": "辛未",
+          "hour": "己丑"
+        },
+        "profileBalance": {
+          "mode": "saju-mbti",
+          "note": "사주와 MBTI를 정해진 규칙으로 표시한 참고 지표",
+          "scaleLabel": "성격·능력·행동 빈도를 측정한 점수가 아닙니다",
+          "axes": {
+            "relationship": 72,
+            "achievement": 70,
+            "emotion": 57,
+            "planning": 84,
+            "independence": 63
+          }
+        },
+        "targetYear": 2027,
+        "versions": {
+          "ruleset": "premium-v2",
+          "prompt": "reader-depth-v2",
+          "schema": "concise-v8",
+          "deliveryContract": "verified-adaptive-delivery-v1"
+        },
+        "deliveryContract": {
+          "kind": "verified-adaptive-delivery-v1",
+          "mode": "adaptive-v1",
+          "catalogVersion": "concise-v8",
+          "plannedIds": [
+            "saju_core",
+            "mbti_contradiction",
+            "money",
+            "career",
+            "relationship",
+            "year_2027",
+            "year_2027_career"
+          ],
+          "chapters": [
+            {
+              "id": "saju_core",
+              "anchorTopic": "strength",
+              "allowedTopicIds": [
+                "temperament",
+                "strength"
+              ],
+              "deliveredTopicIds": [
+                "temperament",
+                "strength"
+              ]
+            },
+            {
+              "id": "mbti_contradiction",
+              "anchorTopic": "agreement",
+              "allowedTopicIds": [
+                "agreement",
+                "information",
+                "judgment",
+                "energy",
+                "planning"
+              ],
+              "deliveredTopicIds": [
+                "agreement",
+                "energy",
+                "planning"
+              ]
+            },
+            {
+              "id": "money",
+              "anchorTopic": "earning",
+              "allowedTopicIds": [
+                "earning",
+                "spending"
+              ],
+              "deliveredTopicIds": [
+                "earning"
+              ]
+            },
+            {
+              "id": "career",
+              "anchorTopic": "workstyle",
+              "allowedTopicIds": [
+                "workstyle",
+                "teamwork",
+                "growth",
+                "change"
+              ],
+              "deliveredTopicIds": [
+                "workstyle",
+                "growth"
+              ]
+            },
+            {
+              "id": "relationship",
+              "anchorTopic": "closeness",
+              "allowedTopicIds": [
+                "closeness",
+                "expression",
+                "conflict"
+              ],
+              "deliveredTopicIds": [
+                "closeness"
+              ]
+            },
+            {
+              "id": "year_2027",
+              "anchorTopic": "change",
+              "allowedTopicIds": [
+                "change",
+                "impact"
+              ],
+              "deliveredTopicIds": [
+                "change"
+              ]
+            },
+            {
+              "id": "year_2027_career",
+              "anchorTopic": "change",
+              "allowedTopicIds": [
+                "change"
+              ],
+              "deliveredTopicIds": [
+                "change"
+              ]
+            }
+          ],
+          "evidenceEligibleTopicUpperBound": 19,
+          "actualChapterCount": 7,
+          "actualTopicCount": 11,
+          "valueDisclosure": {
+            "kind": "report-value-disclosure-v2",
+            "scope": "delivered",
+            "topicCount": 11,
+            "independentPaidValueApproved": false,
+            "knownPublicSourceOverlapTopicIds": [
+              "saju_core.strength",
+              "money.earning",
+              "career.workstyle",
+              "year_2027.change"
+            ],
+            "selfReportedOnlyTopicIds": [
+              "mbti_contradiction.energy",
+              "mbti_contradiction.planning"
+            ],
+            "frameworkComparisonTopicIds": [
+              "mbti_contradiction.agreement"
+            ],
+            "annualRoleAlreadyNatalTopicIds": [
+              "year_2027.change",
+              "year_2027_career.change"
+            ],
+            "annualPairAlreadyNatalTopicIds": [],
+            "knownPublicSourceOverlapTopicCount": 4,
+            "selfReportedOnlyTopicCount": 2,
+            "frameworkComparisonTopicCount": 1,
+            "annualRoleAlreadyNatalTopicCount": 2,
+            "annualPairAlreadyNatalTopicCount": 0,
+            "sameNatalPairAlreadyDeliveredTopicIds": [],
+            "sameNatalPairAlreadyDeliveredTopicCount": 0,
+            "sameNatalPairPriorTopics": {}
+          },
+          "saleApproved": false
+        }
+      },
+      "sections": [
+        {
+          "id": "saju_core",
+          "title": "자기 몫과 자원 활용",
+          "keyJudgment": "태어난 달에서는 자기 몫을, 태어난 해에서는 자원 활용을 살피는 뜻이 확인됩니다.",
+          "evidence": [
+            "temperament: natal.hour.stem (시간 己 편인); natal.hour.hidden.癸 (시지 癸 식신) / 해석: 태어난 시간의 겉글자가 안쪽 글자를 제약합니다. 태어난 시간의 겉글자는 새 정보를 이해하는 방식, 안쪽 글자는 결과물을 준비하는 순서를 가리킵니다. / 조건: 이해가 덜 됐다면 결과물을 보여줄 순서부터 정해도 무엇을 보여줄지 기준이 비기 쉽다는 풀이입니다. / 한계: 출생시간의 두 글자를 대조한 전통 풀이의 범위이며 실제 행동이나 결과는 확인되지 않습니다.",
+            "strength: natal.month.stem (월간 辛 비견); natal.month.hidden.丙 (월지 丙 정관) / 해석: 태어난 달의 겉글자는 각자 맡을 자기 몫을 정하는 질문이고, 중심 안쪽 글자는 정해진 역할과 규칙을 따르는 질문입니다. 전통 계산에서는 안쪽 글자의 뜻이 겉글자의 뜻을 제약하는 방향입니다. / 조건: 태어난 달에 계산된 두 글자의 뜻만 비교하는 복습입니다. / 한계: 이 계산으로 실제 행동이나 성과를 확인하지는 않습니다."
+          ],
+          "mood": "reflective",
+          "bodyTopics": [
+            "temperament",
+            "strength"
+          ],
+          "bodyLabels": [
+            "결과를 보여주기 전의 조건",
+            "태어난 달의 두 글자 복습"
+          ],
+          "body": [
+            "태어난 시간의 겉글자가 안쪽 글자를 제약합니다. 태어난 시간의 겉글자는 새 정보를 이해하는 방식, 안쪽 글자는 결과물을 준비하는 순서를 가리킵니다. 이해가 덜 됐다면 결과물을 보여줄 순서부터 정해도 무엇을 보여줄지 기준이 비기 쉽다는 풀이입니다.",
+            "태어난 달의 겉글자는 각자 맡을 자기 몫을 정하는 질문이고, 중심 안쪽 글자는 정해진 역할과 규칙을 따르는 질문입니다. 전통 계산에서는 안쪽 글자의 뜻이 겉글자의 뜻을 제약하는 방향입니다. 이 계산으로 실제 행동이나 성과를 확인하지는 않습니다."
+          ]
+        },
+        {
+          "id": "mbti_contradiction",
+          "title": "참여하기 전에 맡을 일을 나눌 때",
+          "keyJudgment": "입력하신 MBTI 유형은 구체적인 사실과 참가자에게 미칠 영향을 먼저 살피는 방식을 뜻합니다. 사주에서는 그와 별도로 누가 접수를 맡고 누가 물품을 준비할지도 살핍니다.",
+          "evidence": [
+            "agreement: person.mbti; natal.month.stem (월간 辛 비견) / 해석: 직접 입력한 정보·판단 선호와 태어난 달의 전통 분류 비견 (동료와 함께 일할 때 각자 맡을 몫을 정하는 문제)는 서로 별개의 해석입니다. / 조건: 가정한 행사 준비에서 참여 조건과 별도로 확인할 준비 사항을 살피는 경우입니다. / 한계: 사주와 MBTI가 실제 성격에서 일치하는지, 어떤 선택을 했는지는 이 풀이로 알 수 없습니다.",
+            "energy: person.mbti / 해석: 입력하신 ISFP에서 I는 다른 사람과 의견을 나누기 전에 혼자 생각을 정리하는 과정이 더 편안하다는 선호를 뜻합니다. / 조건: 사용자가 입력한 MBTI ISFP의 I 선호를 생각을 정리할 때 혼자 숙고할지 외부 상호작용을 거칠지라는 질문으로만 풀이한다. 혼자 생각을 정리하는 과정을 더 편안하게 여기는 선호를 선호한다는 입력의 뜻은 의견을 나누기 전 혼자 정리할 시간과 대화할 기회 중 무엇을 먼저 둘 것인가의 한쪽 출발점일 뿐이다. 말수·사회성·대인 능력과 실제 행동 빈도는 확인하지 않았다. 사주 계산이 이 선호를 증명하거나 반박한 것은 아니다. / 한계: 어떤 방식이 더 편안한지에 관한 입력이며, 친구가 많거나 적다는 뜻은 아닙니다.",
+            "planning: person.mbti / 해석: 입력하신 ISFP에서 P는 새 정보가 들어올 때 계획을 바꿀 수 있도록 결정의 여지를 남겨 두는 쪽을 선호한다는 뜻입니다. / 조건: 사용자가 입력한 MBTI ISFP의 P 선호를 일정과 결정을 일찍 닫을지 상황을 보며 선택의 여지를 유지할지라는 질문으로만 풀이한다. 정보와 선택의 여지를 열어 두며 상황에 맞춰 조정하는 쪽을 선호를 선호한다는 입력의 뜻은 남아 있는 정보를 기다릴 때 마감 시점을 미리 정할지 수정 여지를 남길 것인가의 한쪽 출발점일 뿐이다. 성실함·미루는 습관·실행 성과나 마감 준수 여부는 측정하지 않았다. 사주 계산이 이 선호를 증명하거나 반박한 것은 아니다. / 한계: 일정을 정하는 방식에 관한 선호이며, 일을 미루거나 마감을 어긴다는 뜻은 아닙니다."
+          ],
+          "mood": "reflective",
+          "bodyTopics": [
+            "agreement",
+            "energy",
+            "planning"
+          ],
+          "bodyLabels": [
+            "좋은 제안인지, 맡을 일이 분명한지",
+            "의견을 말하기 전 생각 정리",
+            "새로운 정보에 맞춰 바꿀 여유"
+          ],
+          "body": [
+            "지인이 주말 행사 준비를 같이하자고 했다고 해 볼까요. 입력하신 ISFP의 S와 F는 구체적인 사실과 사람에게 미칠 영향을 먼저 살피는 선호를 뜻합니다. 행사에서 실제로 맡을 일이 무엇인지 살펴본 뒤 가족이나 함께 준비하는 사람이 받을 부담도 생각해 볼 수 있겠지요.\n\n태어난 달의 전통 사주 풀이에서는 동료와 함께 일할 때 각자 맡을 몫을 정하는 문제에 주목합니다. 행사를 같이 준비하기로 했다면 누가 접수하고 누가 물품을 챙길지 정해 두면 좋습니다. 취지가 마음에 들더라도 맡을 일이 정해지지 않으면 생각보다 많은 시간을 써야 할 수 있으니까요.\n\n사주와 MBTI가 실제 성격에서 일치하는지, 어떤 선택을 했는지는 이 풀이로 알 수 없습니다.",
+            "입력하신 ISFP에서 I는 다른 사람과 의견을 나누기 전에 혼자 생각을 정리하는 과정이 더 편안하다는 선호를 뜻합니다. 친구들과 함께 읽은 책에 대해 이야기한다고 해봅시다. 모임 전에 인상 깊었던 부분과 궁금한 점을 짧게 적어 두면 대화를 시작하기가 한결 수월할 수 있습니다. 그렇다고 모든 답을 혼자 정해 갈 필요는 없습니다. 대화에서 생각이 달라지거나 새로운 질문이 생길 수도 있으니까요. 어떤 방식이 더 편안한지에 관한 입력이며, 친구가 많거나 적다는 뜻은 아닙니다.",
+            "입력하신 ISFP에서 P는 새 정보가 들어올 때 계획을 바꿀 수 있도록 결정의 여지를 남겨 두는 쪽을 선호한다는 뜻입니다. 친구와 주말에 전시를 보기로 했지만 아직 장소가 확정되지 않았다고 해봅시다. 이동 순서를 미리 확정하지 않으면 장소 공지에 맞춰 일정을 조정하기 쉽습니다. 다만 예매 마감처럼 기다리면 선택 자체가 사라지는 일은 먼저 정해야 합니다. 바꿀 수 있는 일정과 결정해야 할 시점을 나누는 것이 도움이 됩니다. 일정을 정하는 방식에 관한 선호이며, 일을 미루거나 마감을 어긴다는 뜻은 아닙니다."
+          ]
+        },
+        {
+          "id": "money",
+          "title": "결과물을 완성하고 필요한 자원 마련하기",
+          "keyJudgment": "정한 결과물과 외부에서 마련할 자원의 조건을 각각 살펴봅니다.",
+          "evidence": [
+            "earning: natal.hour.hidden.癸 (시지 癸 식신); natal.year.stem (연간 乙 편재) / 해석: 판매할 결과물을 정해도 실제로 필요한 재료와 준비 비용을 마련할 방법이 없으면 일을 시작하기 어렵습니다. 전통 사주 풀이에서 태어난 시간의 아랫글자에 담긴 한 글자는 완성한 결과물을 내놓는 일과, 태어난 해의 윗글자는 외부에서 필요한 자원인 돈과 물건을 마련하는 일과 연결됩니다. 첫 번째 관점이 두 번째를 뒷받침하는 관계로 풀이합니다. / 조건: 가상으로 결과물을 제공하고 그 대가를 정하는 상황에서 시지 지장간의 식신은 완성해서 전달할 결과물의 범위을 묻고, 연간 천간의 편재은 외부에서 필요한 자원을 확보할 경로을 묻는다. 첫 번째만 검토하면 필요한 자원을 어디서 확보할지가 빠집니다. 반대로 두 번째만 검토하면 끝내야 할 결과물과 마감 기준이 빠집니다. 이 비교는 실제 수입·성격·재물운을 확인하거나 보장하지 않는다. / 한계: 두 글자 중 하나는 사주표의 아랫글자 속에 숨어 있습니다. 사주표에서 두 글자 사이에는 태어난 달과 태어난 날의 글자도 있습니다. 옛 사주 풀이에서도 두 글자의 관계만 보고 수입이 생긴다고 판단하지는 않습니다. 태어난 달의 전체 풀이와 각 글자의 강약, 주변 글자가 미치는 영향까지 살피지 않았기 때문입니다. 이 풀이는 사주표 속 두 글자의 관계를 설명한 것입니다. 실제 수입이나 재산이 얼마나 늘지, 거래가 성공할지, 어느 글자의 영향이 더 강하거나 중요한지는 확인할 수 없습니다."
+          ],
+          "mood": "reflective",
+          "bodyTopics": [
+            "earning"
+          ],
+          "bodyLabels": [
+            "완성한 결과와 처음 필요한 돈"
+          ],
+          "body": [
+            "전통 사주에서 이 조합은 물건이나 서비스를 완성해 내놓는 일이 거래에 필요한 돈과 물품을 마련하는 데 도움이 되는 관계로 읽습니다. 판매할 물건을 정했다고 해도 첫 주문에 들어갈 비용을 어떻게 마련할지는 별개의 문제입니다.\n\n예를 들어 동네 행사에서 직접 만든 수제 쿠키를 판매한다고 해 볼까요. 행사 날짜에 맞춰 어떤 쿠키를 얼마나 만들지 정하고, 재료를 어디에서 구할지와 처음 드는 비용도 따져야 합니다. 반대로 돈과 재료를 확보했더라도 판매할 쿠키의 수량과 완성 기준이 없다면 준비가 끝난 건 아닙니다.\n\n사주표에 있는 일부 글자의 관계만 살펴본 풀이입니다. 태어난 달의 전체 구성과 글자마다 미치는 영향은 여기서 판단하지 않았습니다.\n\n실제로 수입이나 재산이 늘지, 거래가 성공할지, 어느 쪽의 영향이 더 큰지는 이 풀이만으로 알 수 없습니다."
+          ]
+        },
+        {
+          "id": "career",
+          "title": "배운 방법과 완성한 결과",
+          "keyJudgment": "설명을 듣고 배웠다면 끝낸 일도 그 설명과 맞는지 살펴보세요.",
+          "evidence": [
+            "workstyle: natal.year.hidden.戊 (연지 戊 정인); natal.hour.hidden.癸 (시지 癸 식신) / 해석: 처음 맡는 일을 자세히 설명받았다면 그 내용을 결과에서 확인할 수 있어야 합니다. 전통 사주에서는 태어난 해의 아랫글자에 담긴 한 글자의 지침과 조언을 받아 배우는 뜻이 태어난 시간의 아랫글자에 담긴 한 글자의 완성한 결과물을 내놓는 방식에 기준을 두는 관계로 풀이합니다. / 조건: 가상으로 새 작업 방식을 검토하는 상황에서 연지 지장간의 정인은 기존 지침이나 조언을 어떤 근거로 배워 적용하는지 묻고, 시지 지장간의 식신은 완성된 결과물을 어떤 기준으로 확인할지 묻는다. 방법을 이해하는 첫 조건만 검토하면 완료된 결과물과 검수 기준이 빠진다. 결과나 개선안을 검토하는 둘째 조건만 남기면 확인된 지침을 참고할 근거가 빠진다. 두 글자 사이의 오행 계산은 첫 번째 글자의 오행이 두 번째 글자의 오행을 극합니다. 이것이 실제 업무 능력, 입사·승진 결과 또는 사주상의 우선순위라는 뜻은 아니다. / 한계: 이 풀이는 실제 업무 능력이나 직장 성과, 입사나 승진 여부를 확인한 것이 아니며 두 뜻 중 어느 쪽이 더 강한지도 정하지 않습니다.",
+            "growth: natal.year.hidden.戊 (연지 戊 정인); natal.day.hidden.己 (일지 己 편인) / 해석: 도움이나 설명을 받아 익히는 뜻과 낯선 내용을 스스로 이해하는 뜻을 같은 계열의 서로 다른 학습 질문으로 구별합니다. 어느 쪽도 다른 쪽을 돕거나 제약한다고 판단하지 않습니다. / 조건: 기존 일을 유지할 경우 필요한 설명을 구할 수 있는지와 받은 설명을 다음 작업에 적용할 수 있는지 살핍니다. 새로운 기술을 배울 경우 시범 학습과 처음 보는 연습을 스스로 해 본 뒤 이해 여부를 확인받을 수 있는지 살핍니다. / 한계: 실제 업무와 배우려는 기술, 학습 성과나 직업의 유불리를 확인하지 않았습니다."
+          ],
+          "mood": "reflective",
+          "bodyTopics": [
+            "workstyle",
+            "growth"
+          ],
+          "bodyLabels": [
+            "배운 대로 하고 결과까지 확인하기",
+            "설명을 받아 배우기와 스스로 이해하기"
+          ],
+          "body": [
+            "전통 사주에서 이 조합은 배운 지침에 따라 결과물을 만드는 방식이 제한되는 관계로 봅니다. 일의 순서를 익혔다면 무엇을 제대로 마쳐야 하는지도 알아야 합니다.\n\n처음 모임의 회계 정리를 맡는다고 가정해 보겠습니다. 기존 담당자가 지출 영수증을 날짜별로 저장하고 합계를 맞추는 방법을 알려 주었다면 그대로 적용할 수 있습니다. 다만 설명을 잘 들었다고 해서 정산 결과가 정확하다는 뜻은 아닙니다. 제출하기 전에 실제 영수증과 합계를 확인해야 하는 이유입니다. 반대로 합계만 맞아 보여도 어떤 날짜나 항목의 영수증을 포함했는지는 별도로 살펴야 합니다.\n\n실제 업무 능력이나 직장 성과, 입사·승진 여부를 판단하는 풀이는 아닙니다. 두 뜻 중 어느 쪽이 더 강한지도 정하지 않습니다.",
+            "전통 사주에서는 설명이나 도움을 받아 배우는 일과 낯선 자료를 스스로 이해하는 일을 구별합니다. 어느 쪽이 더 강하다고 보지는 않습니다.\n\n기존 일을 유지한다면 지금 하는 일 가운데 설명을 들으면 해결할 수 있는 부분과, 혼자 판단하기 어려운 부분을 나눠 보세요. 모르는 것을 누구에게 물어볼 수 있는지, 받은 설명을 다음 작업에 적용할 수 있는지도 살펴볼 수 있습니다.\n\n새로운 기술을 배운다면 시범을 따라 해 보는 것뿐 아니라 처음 보는 연습 과제를 혼자 해 볼 기회가 있는지 알아보세요. 이해한 내용이 맞는지 경험이 있는 사람에게 확인받을 수 있는지도 살펴볼 필요가 있습니다.\n\n이런 배움의 조건은 비교할 수 있지만, 실제로 얼마나 잘 배울지나 어느 직업이 더 나을지는 사주만으로 알 수 없습니다."
+          ]
+        },
+        {
+          "id": "relationship",
+          "title": "가까운 관계에서 살펴볼 조건",
+          "keyJudgment": "출생 때 계산된 관계와 가상의 대화 조건을 구별합니다.",
+          "evidence": [
+            "closeness: natal.day.hidden.乙 (일지 乙 편재); natal.day.hidden.丁 (일지 丁 편관) / 해석: 태어난 날의 두 안쪽 글자는 외부 자원 마련이 예상 밖의 요청에 대응하는 책임 범위를 뒷받침하는 방향입니다. / 조건: 일지 지장간 乙(편재) / 일지 지장간 丁(편관)가 출생일의 서로 다른 숨은 글자에 확인된다. 첫 번째 글자의 오행이 두 번째 글자의 오행을 생합니다. 함께 쓰는 물품과 지킬 약속을 정하는 가상 상황에서 한쪽은 필요한 도움이나 물품을 외부에서 마련하는 경로를, 다른 쪽은 뜻밖의 부탁을 받아들일 책임의 범위를 묻는다. 실제 성격·상대방 반응·관계의 성패는 확인되지 않았다. / 한계: 실제 부탁이나 상대의 감정, 관계 결과를 확인하지 않았습니다."
+          ],
+          "mood": "reflective",
+          "bodyTopics": [
+            "closeness"
+          ],
+          "bodyLabels": [
+            "뜻밖의 부탁과 마련할 도움"
+          ],
+          "body": [
+            "가까운 사람이 예정에 없던 부탁을 해 왔을 때 필요한 도움이나 물건을 마련할 방법이 있다면 어디까지 맡을지 정하는 데 도움이 될 수 있습니다. 태어난 날의 두 안쪽 글자는 밖에서 필요한 자원을 마련하는 뜻이 뜻밖의 부탁에 대응하는 책임을 뒷받침하는 관계로 풀이합니다. 가령 친구가 모임을 옮겨야 하니 새 장소를 예약해 달라고 부탁했다고 해 보겠습니다. 빈 장소가 있는지 알아보는 것과 예약 변경을 내가 끝까지 맡겠다고 약속하는 일은 별개입니다. 장소가 마련되더라도 변경을 확인해 줄 사람과 어디까지 처리할지 의논할 수 있습니다. 실제 부탁이나 대화, 관계의 결과를 확인한 것은 아닙니다."
+          ]
+        },
+        {
+          "id": "year_2027",
+          "title": "2027년 풀이의 범위",
+          "keyJudgment": "뜻밖의 요청에 관한 전통적 뜻이 다시 나타납니다.",
+          "evidence": [
+            "change: facts.annualTenGods; natal.day.hidden.丁 (일지 丁 편관) / 해석: 같은 글자와 전통적 분류가 출생일 안쪽과 2027년 겉에서 확인됩니다. / 조건: 새 역할을 맡을 때는 예상 밖의 요청까지 어디까지 맡기로 했는지가 판단 기준입니다. / 한계: 실제로 요청이 늘거나 직장이 바뀐다는 예측은 할 수 없습니다."
+          ],
+          "mood": "reflective",
+          "bodyTopics": [
+            "change"
+          ],
+          "bodyLabels": [
+            "예상 밖의 요청을 맡는 범위"
+          ],
+          "body": [
+            "태어난 날의 안쪽에서 읽던 갑작스러운 요구에 대한 대응이 2027년의 겉글자에서도 반복됩니다. 새 역할을 맡을 때는 예상 밖의 요청까지 어디까지 맡기로 했는지가 판단 기준입니다. 이 해석은 입춘부터 적용됩니다."
+          ]
+        },
+        {
+          "id": "year_2027_career",
+          "title": "2027년 직업에서 살펴볼 조건",
+          "keyJudgment": "평소 맡은 일과 갑자기 들어온 부탁은 처리할 때 살필 내용이 다릅니다.",
+          "evidence": [
+            "change: annual.stem (2027년 천간 丁 편관); natal.year.hidden.丙 (연지 丙 정관) / 해석: 태어난 해의 안쪽 글자는 정해진 역할과 규칙을 따르는 질문에 해당하고, 2027년의 겉글자는 예고되지 않은 요구에 대응하는 질문에 해당합니다. 같은 전통 분류 안에서 서로 다른 질문입니다. 두 질문은 태어난 때에도 함께 나타나며, 2027년에는 그중 하나가 다시 나타납니다. / 조건: 가령 출생 때의 뜻은 이미 승인된 업무에서 맡은 범위와 따를 절차가 무엇인지 살펴보는 경우로, 2027년의 뜻은 기존 범위를 벗어난 요청이 갑자기 오면 어떤 예외 승인과 담당 범위를 확인할지 살펴보는 경우로 설명합니다. 두 경우에 확인할 내용은 다릅니다. / 한계: 이 계산으로 실제 업무 변화나 승진, 이직, 학습 성과를 예측하지 않습니다."
+          ],
+          "mood": "reflective",
+          "bodyTopics": [
+            "change"
+          ],
+          "bodyLabels": [
+            "정해진 역할과 규칙 · 예상 밖의 업무 요청"
+          ],
+          "body": [
+            "2027년의 전통 풀이에서 읽는 뜻은 예상하지 못한 요청을 받아들일 때의 책임입니다. 출생 풀이에 나온 정해진 역할과 절차에 관한 뜻과 비교한 내용이며, 올해 실제 부탁이 늘어난다는 뜻은 아닙니다. 두 뜻은 출생 풀이에도 있어 2027년에 처음 생긴 뜻은 아닙니다.\n\n예를 들어 오늘 마감할 업무가 남아 있는데 당일 처리해 달라는 일이 더 들어왔다고 해 봅시다. 원래 일의 남은 분량과 새로 부탁받은 일의 마감이 언제인지 함께 적어 볼 수 있습니다. 두 일을 한꺼번에 마치기 어렵다면 일정을 조정할 수 있는 사람이 누구인지 살펴야 합니다.\n\n이 계산으로 실제 업무 변화나 승진, 이직, 학습 성과를 예측하지 않습니다."
+          ]
+        }
+      ],
+      "cover": {
+        "headline": "사주와 MBTI를 함께 살펴본 풀이",
+        "description": "직접 적으신 고민과 출생 때의 전통 풀이를 함께 살펴봅니다. 실제 일과 배울 환경에 따라 선택은 달라질 수 있습니다.",
+        "keywords": [
+          "기존 업무",
+          "새로운 기술",
+          "학습 조건"
+        ],
+        "highlights": [
+          {
+            "sectionId": "career",
+            "title": "두 배움의 조건",
+            "description": "기존 업무와 새 기술에 필요한 설명과 연습 여건을 구별합니다."
+          },
+          {
+            "sectionId": "relationship",
+            "title": "부탁을 맡을 범위",
+            "description": "도움을 마련할 조건과 맡은 범위를 살펴봅니다."
+          },
+          {
+            "sectionId": "year_2027",
+            "title": "2027년 풀이",
+            "description": "한 해의 전통적인 의미와 실제 사건을 구별합니다."
+          }
+        ]
+      },
+      "finalJudgment": {
+        "headline": "완성된 풀이에서 살펴볼 기준",
+        "body": [
+          "기존 일을 유지한다면 현재 업무의 절차를 다시 배울 수 있는지, 스스로 판단하기 어려운 부분을 누가 설명해 줄 수 있는지 확인해 보세요. 새로운 기술을 배운다면 지도받을 수 있는 안전한 환경에서 연습할 시간과 배운 방법을 확인받을 기회가 있는지 알아보세요. 실제 업무와 배우려는 기술의 내용, 비용과 시간을 알아야 두 선택을 비교할 수 있습니다."
+        ],
+        "strengths": [
+          "받은 설명과 실제 결과를 함께 확인하기."
+        ],
+        "watchouts": [
+          "새로 배울 기술에서 지도받고 연습할 조건까지 확인하기."
+        ],
+        "routines": [],
+        "closingQuestion": "실제로 맡고 있는 업무와 배우려는 기술, 지도받을 여건과 필요한 시간을 알아야 두 선택을 비교할 수 있습니다.",
+        "afterClosingText": ""
+      }
+    },
+    "qa": {
+      "pass": true,
+      "errors": [],
+      "warnings": [
+        "abstract wording review: 판단 기준"
+      ],
+      "issues": [],
+      "buyerChoiceFinalReview": {
+        "applicable": true,
+        "humanReviewRequired": true,
+        "semanticApproval": "not-assessed",
+        "blockingCodes": [],
+        "reviewCodes": []
+      },
+      "semanticReview": {
+        "requiresHumanReview": true,
+        "releaseVerdict": "not-assessed",
+        "findings": []
+      },
+      "releaseGate": {
+        "releaseVerdict": "not-approved",
+        "technicalChecks": "passed",
+        "humanReviewRequired": true,
+        "manualChecks": [
+          "calculation-to-interpretation-meaning",
+          "distinct-interpretations-across-chapters",
+          "natural-Korean-and-jargon",
+          "depth-worth-paying-for",
+          "2027-limits-and-non-deterministic-events"
+        ],
+        "failedTechnicalChecks": [],
+        "sourceCoverage": {
+          "paragraphsTotal": 11,
+          "withCitations": 11,
+          "reviewable": true,
+          "status": "canonical-source-data"
+        },
+        "deliveryScope": {
+          "kind": "final-report-delivery-scope-v1",
+          "status": "verified-structural-counts",
+          "errors": [],
+          "plannedChapters": 7,
+          "actualDeliveredChapters": 7,
+          "evidenceEligibleTopicUpperBound": 19,
+          "freeBaselineTopicCount": 1,
+          "additionalTopicCandidateUpperBound": 18,
+          "actualDeliveredTopics": 11,
+          "actualAlreadyFreeTopics": 1,
+          "actualAdditionalDeliveredTopics": 10,
+          "omittedEligibleTopicCount": 8,
+          "byChapter": [
+            {
+              "id": "saju_core",
+              "planned": true,
+              "eligibleTopicUpperBound": 2,
+              "freeBaselineTopicCount": 1,
+              "additionalTopicCandidateUpperBound": 1,
+              "actualDeliveredTopics": 2,
+              "actualAlreadyFreeTopics": 1,
+              "actualAdditionalDeliveredTopics": 1,
+              "omittedOptionalTopicIds": []
+            },
+            {
+              "id": "mbti_contradiction",
+              "planned": true,
+              "eligibleTopicUpperBound": 5,
+              "freeBaselineTopicCount": 0,
+              "additionalTopicCandidateUpperBound": 5,
+              "actualDeliveredTopics": 3,
+              "actualAlreadyFreeTopics": 0,
+              "actualAdditionalDeliveredTopics": 3,
+              "omittedOptionalTopicIds": [
+                "information",
+                "judgment"
+              ]
+            },
+            {
+              "id": "money",
+              "planned": true,
+              "eligibleTopicUpperBound": 2,
+              "freeBaselineTopicCount": 0,
+              "additionalTopicCandidateUpperBound": 2,
+              "actualDeliveredTopics": 1,
+              "actualAlreadyFreeTopics": 0,
+              "actualAdditionalDeliveredTopics": 1,
+              "omittedOptionalTopicIds": [
+                "spending"
+              ]
+            },
+            {
+              "id": "career",
+              "planned": true,
+              "eligibleTopicUpperBound": 4,
+              "freeBaselineTopicCount": 0,
+              "additionalTopicCandidateUpperBound": 4,
+              "actualDeliveredTopics": 2,
+              "actualAlreadyFreeTopics": 0,
+              "actualAdditionalDeliveredTopics": 2,
+              "omittedOptionalTopicIds": [
+                "teamwork",
+                "change"
+              ]
+            },
+            {
+              "id": "relationship",
+              "planned": true,
+              "eligibleTopicUpperBound": 3,
+              "freeBaselineTopicCount": 0,
+              "additionalTopicCandidateUpperBound": 3,
+              "actualDeliveredTopics": 1,
+              "actualAlreadyFreeTopics": 0,
+              "actualAdditionalDeliveredTopics": 1,
+              "omittedOptionalTopicIds": [
+                "expression",
+                "conflict"
+              ]
+            },
+            {
+              "id": "year_2027",
+              "planned": true,
+              "eligibleTopicUpperBound": 2,
+              "freeBaselineTopicCount": 0,
+              "additionalTopicCandidateUpperBound": 2,
+              "actualDeliveredTopics": 1,
+              "actualAlreadyFreeTopics": 0,
+              "actualAdditionalDeliveredTopics": 1,
+              "omittedOptionalTopicIds": [
+                "impact"
+              ]
+            },
+            {
+              "id": "year_2027_career",
+              "planned": true,
+              "eligibleTopicUpperBound": 1,
+              "freeBaselineTopicCount": 0,
+              "additionalTopicCandidateUpperBound": 1,
+              "actualDeliveredTopics": 1,
+              "actualAlreadyFreeTopics": 0,
+              "actualAdditionalDeliveredTopics": 1,
+              "omittedOptionalTopicIds": []
+            }
+          ],
+          "valueDisclosure": {
+            "kind": "report-value-disclosure-v2",
+            "scope": "delivered",
+            "topicCount": 11,
+            "independentPaidValueApproved": false,
+            "knownPublicSourceOverlapTopicIds": [
+              "saju_core.strength",
+              "money.earning",
+              "career.workstyle",
+              "year_2027.change"
+            ],
+            "selfReportedOnlyTopicIds": [
+              "mbti_contradiction.energy",
+              "mbti_contradiction.planning"
+            ],
+            "frameworkComparisonTopicIds": [
+              "mbti_contradiction.agreement"
+            ],
+            "annualRoleAlreadyNatalTopicIds": [
+              "year_2027.change",
+              "year_2027_career.change"
+            ],
+            "annualPairAlreadyNatalTopicIds": [],
+            "knownPublicSourceOverlapTopicCount": 4,
+            "selfReportedOnlyTopicCount": 2,
+            "frameworkComparisonTopicCount": 1,
+            "annualRoleAlreadyNatalTopicCount": 2,
+            "annualPairAlreadyNatalTopicCount": 0,
+            "sameNatalPairAlreadyDeliveredTopicIds": [],
+            "sameNatalPairAlreadyDeliveredTopicCount": 0,
+            "sameNatalPairPriorTopics": {}
+          },
+          "countsAreNotTraditionalExpertReview": true,
+          "actualReaderValueIndependentlyApproved": false,
+          "saleApproved": false,
+          "independentHumanReviewCompleted": false
+        },
+        "message": "자동 품질 검사는 유료 출시 승인이 아닙니다. 원문과 계산 근거를 대조한 사람의 독립적 심사가 필요합니다."
+      }
+    },
+    "newCheckpoints": []
+  },
+  "identityProof": {
+    "equalInput": true,
+    "equalSynthesisPrompt": true,
+    "equalSynthesisWire": true,
+    "equalSynthesisSchema": true,
+    "equalBody": true,
+    "equalCover": true,
+    "equalFinalExceptClosure": true
+  },
+  "source": {
+    "contractSha256": "4e6eb0594a885e12bfa809e5954567e19f53f49c671ebb6cd7a0069d5f676b2c",
+    "authorSha256": "449f77a65abae3a69c962cdc1833689a024ba8c868f3d61a04e9c250c3d0ad94",
+    "revisedAuthorSha256": "bbf029c75708dec57dcfcd5c30420b4b43c86f73712981903983732264aa25d3",
+    "rehearsalSha256": "96ffcb2eb6c5884e19743d5d4945e5c4e91f933507bc79e1d172f483d7cc82ed",
+    "resumeUtilitySha256": "491cd839add390a83ee74601c89a8f92ea08010a53547cd023028bb457f610b9",
+    "serverContractSha256": "baba3889fcadc6a6bfad734a75c296746594b2a9dd3742f9f5dcb5fae832deb4",
+    "generationRequestSha256": "3816342a5ab9eb4c6447c1970cd0a8cf09e868b3acdb855b5fbbf4062d74cc64",
+    "decoderSha256": "f9ad0e9ca802ad0a6d16d51697fb745ce57eb1fdf47e466f69ca44887330133c"
+  }
+}
