@@ -146,6 +146,7 @@ function schemaFor(prompt,reportSchema){
  prompt=require('./qa-annual-career-peer-action-local').prepare(prompt);
  prompt=require('./qa-annual-career-handover-local').prepare(prompt);
  prompt=require('./qa-career-growth-assessment-local').prepare(prompt);
+ prompt=require('./qa-career-teamwork-dependency-local').prepare(prompt);
  prompt=require('./qa-secondary-stress-criterion-local').prepare(prompt);
  prompt=require('./qa-annual-opposite-career-local').prepare(prompt);
  prompt=require('./qa-annual-money-transaction-local').prepare(prompt);
@@ -241,6 +242,7 @@ function decode(value,prompt){
  prompt=require('./qa-annual-career-peer-action-local').prepare(prompt);
  prompt=require('./qa-annual-career-handover-local').prepare(prompt);
  prompt=require('./qa-career-growth-assessment-local').prepare(prompt);
+ prompt=require('./qa-career-teamwork-dependency-local').prepare(prompt);
  prompt=require('./qa-secondary-stress-criterion-local').prepare(prompt);
  prompt=require('./qa-annual-opposite-career-local').prepare(prompt);
  prompt=require('./qa-annual-money-transaction-local').prepare(prompt);

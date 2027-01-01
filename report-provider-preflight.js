@@ -61,6 +61,12 @@ function inspect(prompt,payload,schema){
   }catch{return ['qa-growth-assessment-local-scope-unverified'];}
  }
  if(!('qaCareerGrowthAssessmentLocalV1' in Object(prompt))&&Object.values(payload?.task?.chapters||{}).some(ch=>Object.values(ch?.topics||{}).some(t=>t&&'sourceOwnedQaCareerGrowthAssessment' in t)))return ['qa-growth-assessment-unmarked-forgery'];
+ if('qaCareerTeamworkDependencyLocalV1' in Object(prompt)||require('./qa-career-growth-assessment-local').getCompositeMarker(prompt)?.teamwork){
+  try{const H=require('./qa-career-teamwork-dependency-local'),row=H.row(prompt),c=writer.compile(prompt),slot=schema.properties.chapters.properties.career.properties.paragraphs.properties.teamwork,p=slot.properties,b=p.basis.properties,exact=(x,v)=>eq(x?.enum,[v]);
+  if(!Object.keys(row.header).every(k=>exact(schema.properties.chapters.properties.career.properties[k],row.header[k]))||!eq(payload,c)||!eq(c.task.chapters.career.topics.teamwork[H.KEY],row)||slot.type!=='object'||slot.anyOf||!exact(p.label,row.label)||!exact(p.text,row.text)||!eq(b.refs.items.enum,row.sourceRefs)||b.refs.minItems!==3||b.refs.maxItems!==3||!['interpretation','condition','limit'].every(k=>exact(b[k],row[k])))return ['qa-teamwork-dependency-local-schema-drift'];
+  }catch{return ['qa-teamwork-dependency-local-scope-unverified'];}
+ }
+ if(!('qaCareerTeamworkDependencyLocalV1' in Object(prompt))&&!require('./qa-career-growth-assessment-local').getCompositeMarker(prompt)?.teamwork&&Object.values(payload?.task?.chapters||{}).some(ch=>Object.values(ch?.topics||{}).some(t=>t&&'sourceOwnedQaCareerTeamworkDependency' in t)))return ['qa-teamwork-dependency-unmarked-forgery'];
  if('qaIntegratedSharedOutputLocalV1' in prompt){
   try{const H=require('./qa-integrated-shared-output-local'),row=H.row(prompt),c=writer.compile(prompt),p0=schema.properties.chapters.properties.integrated_judgment.properties.paragraphs.properties,slot=p0.insight,p=slot.properties,b=p.basis.properties,exact=(x,v)=>eq(x?.enum,[v]);
   if(!eq(payload,c)||!eq(c.task.chapters.integrated_judgment.topics.insight[H.KEY],row)||slot.type!=='object'||slot.anyOf||p0.tradeoff.type!=='null'||!exact(p.label,row.label)||!exact(p.text,row.text)||!eq(b.refs.items.enum,row.sourceRefs)||b.refs.minItems!==4||b.refs.maxItems!==4||!['interpretation','condition','limit'].every(k=>exact(b[k],row[k])))return ['qa-integrated-local-schema-drift'];

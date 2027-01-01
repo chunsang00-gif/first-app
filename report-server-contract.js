@@ -280,6 +280,7 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
  if([input,options].some(o=>o!=null&&'qaAnnualCareerPeerExceptionLocalV1' in Object(o)))throw Error('QA_CAREER_PEER_LOCAL_NOT_GENERATION_OPTION');
  if([input,options].some(o=>o!=null&&'qaAnnualCareerHandoverRecordLocalV1' in Object(o)))throw Error('QA_CAREER_HANDOVER_NOT_GENERATION_OPTION');
  if([input,options].some(o=>o!=null&&'qaCareerGrowthAssessmentLocalV1' in Object(o)))throw Error('QA_GROWTH_ASSESSMENT_NOT_GENERATION_OPTION');
+ if([input,options].some(o=>o!=null&&'qaCareerTeamworkDependencyLocalV1' in Object(o)))throw Error('QA_TEAMWORK_DEPENDENCY_NOT_GENERATION_OPTION');
  if([input,options].some(o=>o!=null&&'qaSecondaryStressCriterionLocalV1' in Object(o)))throw Error('QA_SECONDARY_STRESS_LOCAL_NOT_GENERATION_OPTION');
  if([input,options].some(o=>o!=null&&'qaAnnualOppositeCareerLocalV1' in Object(o)))throw Error('QA_OPPOSITE_LOCAL_NOT_GENERATION_OPTION');
  if([input,options].some(o=>o!=null&&'qaIntegratedSharedOutputLocalV1' in Object(o)))throw Error('QA_INTEGRATED_LOCAL_NOT_GENERATION_OPTION');
