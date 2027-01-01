@@ -48,6 +48,11 @@ function inspect(prompt,payload,schema){
   if(!eq(payload,c)||!eq(c.task.chapters.decision.topics.approach[H.KEY],row)||slot.type!=='object'||slot.anyOf||(!mixed&&p0.followthrough.type!=='null')||!exact(p.label,row.label)||!exact(p.text,row.text)||!eq(b.refs.items.enum,row.sourceRefs)||b.refs.minItems!==3||b.refs.maxItems!==3||!['title','keyJudgment','mood'].every(k=>exact(schema.properties.chapters.properties.decision.properties[k],H.HEADER[k]))||!['interpretation','condition','limit'].every(k=>exact(b[k],row[k])))return ['qa-decision-stage-local-schema-drift'];
   }catch{return ['qa-decision-stage-local-scope-unverified'];}
  }
+ if('qaRelationshipRoleConflictAlternateV1' in Object(prompt)){
+  try{const H=require('./qa-relationship-group-place-local'),row=H.canonicalRow(prompt),c=writer.compile(prompt),props=schema.properties.chapters.properties.relationship.properties,slot=props.paragraphs.properties.conflict,p=slot.properties,b=p.basis.properties,exact=(x,v)=>eq(x?.enum,[v]);
+  if(!eq(payload,c)||!eq(c.task.chapters.relationship.topics.conflict[H.KEY],row)||slot.type!=='object'||slot.anyOf||!exact(p.label,row.label)||!exact(p.text,row.text)||!eq(b.refs.items.enum,row.sourceRefs)||b.refs.minItems!==2||b.refs.maxItems!==2||!['interpretation','condition','limit'].every(k=>exact(b[k],row[k]))||!['title','keyJudgment','mood'].every(k=>exact(props[k],row.header[k])))return ['qa-relationship-role-local-schema-drift'];
+  }catch{return ['qa-relationship-role-local-scope-unverified'];}
+ }
  if('qaMoneySharedAllocationRiskLocalV1' in prompt){
   try{const H=require('./qa-money-overlap-risk-local'),row=H.row(prompt),c=writer.compile(prompt),p0=schema.properties.chapters.properties.money.properties.paragraphs.properties,slot=p0.risk,p=slot.properties,b=p.basis.properties,exact=(x,v)=>eq(x?.enum,[v]);
   if(!eq(payload,c)||!eq(c.task.chapters.money.topics.risk[H.KEY],row)||slot.type!=='object'||slot.anyOf||!exact(p.label,row.label)||!exact(p.text,row.text)||!eq(b.refs.items.enum,row.sourceRefs)||b.refs.minItems!==2||b.refs.maxItems!==2||!['interpretation','condition','limit'].every(k=>exact(b[k],row[k])))return ['qa-overlap-risk-local-schema-drift'];
@@ -74,6 +79,7 @@ function inspect(prompt,payload,schema){
    if(slot.type!=='object'||Object.hasOwn(slot,'anyOf')||!eq(b.refs.items.enum,x.sourceRefs)||b.refs.minItems!==3||b.refs.maxItems!==3||!exact(leaf.properties.label,x.row.label)||!exact(leaf.properties.text,x.row.text)||!['interpretation','condition','limit'].every(k=>exact(b[k],x.row.basis[k])))return ['offline-reflection-schema-drift'];
   }catch{return ['offline-reflection-scope-unverified'];}
  }
+ if(!('qaRelationshipRoleConflictAlternateV1' in Object(prompt))&&Object.values(payload?.task?.chapters||{}).some(ch=>Object.values(ch?.topics||{}).some(t=>t&&'sourceOwnedQaRelationshipRoleConflictAlternate' in t)))return ['qa-relationship-role-local-unmarked-forgery'];
  const errors=[];
  const note=(v)=>errors.push(v);
  if(!payload||!schema||!['body','synthesis'].includes(prompt?.stage))
@@ -644,7 +650,7 @@ function inspect(prompt,payload,schema){
        (header&&(!exact(fields?.title,header.title)||!exact(fields?.keyJudgment,header.keyJudgment))))
      note('natal-day-harmony-reader-source-or-enums-drift');
    }
-   if(id==='relationship'&&topic==='conflict'){
+   if(id==='relationship'&&topic==='conflict'&&!require('./qa-relationship-group-place-local').marker(prompt)){
     const clash=require('./report-paid-natal-day-clash');
     const proof=directive.sourceOwnedNatalDayClash;
     const fixed=clash.canonicalReader(prompt.facts,proof);
