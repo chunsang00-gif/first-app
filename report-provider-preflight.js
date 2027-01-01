@@ -88,6 +88,11 @@ function inspect(prompt,payload,schema){
   if(!eq(schema,writer.schema(prompt,require('./report-wire').schemaFor(prompt,require('./report-schema.json'))))||!eq(payload,c)||!eq(c.task.chapters.relationship.topics.expression[H.KEY],row)||slot.type!=='object'||slot.anyOf||!exact(p.label,row.label)||!exact(p.text,row.text)||!eq(b.refs.items.enum,row.sourceRefs)||b.refs.minItems!==2||b.refs.maxItems!==2||!['interpretation','condition','limit'].every(k=>exact(b[k],row[k]))||!['title','keyJudgment','mood'].every(k=>exact(props[k],row.header[k])))return ['qa-relationship-expression-local-schema-drift'];
   }catch{return ['qa-relationship-expression-local-scope-unverified'];}
  }
+ if('qaRelationshipCoordinationAlternateV1' in Object(prompt)||('qaRelationshipRoleConflictAlternateV1' in Object(prompt)&&require('./qa-relationship-coordination-local').marker(prompt))){
+  try{const H=require('./qa-relationship-coordination-local'),row=H.canonicalRow(prompt),c=writer.compile(prompt),props=schema.properties.chapters.properties.relationship.properties,slot=props.paragraphs.properties.coordination,p=slot.properties,b=p.basis.properties,exact=(x,v)=>eq(x?.enum,[v]);
+  if(!eq(schema,writer.schema(prompt,require('./report-wire').schemaFor(prompt,require('./report-schema.json'))))||!eq(payload,c)||!eq(c.task.chapters.relationship.topics.coordination[H.KEY],row)||slot.type!=='object'||slot.anyOf||!exact(p.label,row.label)||!exact(p.text,row.text)||!eq(b.refs.items.enum,row.sourceRefs)||b.refs.minItems!==1||b.refs.maxItems!==1||!['interpretation','condition','limit'].every(k=>exact(b[k],row[k]))||!['title','keyJudgment','mood'].every(k=>exact(props[k],row.header[k])))return ['qa-relationship-coordination-local-schema-drift'];
+  }catch{return ['qa-relationship-coordination-local-scope-unverified'];}
+ }
  if('qaMoneySharedAllocationRiskLocalV1' in prompt||require('./qa-career-growth-assessment-local').getCompositeMarker(prompt)?.risk){
   try{const H=require('./qa-money-overlap-risk-local'),row=H.row(prompt),c=writer.compile(prompt),p0=schema.properties.chapters.properties.money.properties.paragraphs.properties,slot=p0.risk,p=slot.properties,b=p.basis.properties,exact=(x,v)=>eq(x?.enum,[v]);
   if(!eq(payload,c)||!eq(c.task.chapters.money.topics.risk[H.KEY],row)||slot.type!=='object'||slot.anyOf||!exact(p.label,row.label)||!exact(p.text,row.text)||!eq(b.refs.items.enum,row.sourceRefs)||b.refs.minItems!==2||b.refs.maxItems!==2||!['interpretation','condition','limit'].every(k=>exact(b[k],row[k])))return ['qa-overlap-risk-local-schema-drift'];
@@ -116,6 +121,7 @@ function inspect(prompt,payload,schema){
  }
  if(!('qaRelationshipRoleConflictAlternateV1' in Object(prompt))&&Object.values(payload?.task?.chapters||{}).some(ch=>Object.values(ch?.topics||{}).some(t=>t&&'sourceOwnedQaRelationshipRoleConflictAlternate' in t)))return ['qa-relationship-role-local-unmarked-forgery'];
  if(!('qaRelationshipExpressionAlternateV1' in Object(prompt))&&!('qaRelationshipRoleConflictAlternateV1' in Object(prompt)&&require('./qa-relationship-expression-local').marker(prompt))&&Object.values(payload?.task?.chapters||{}).some(ch=>Object.values(ch?.topics||{}).some(t=>t&&'sourceOwnedQaRelationshipExpressionAlternate' in t)))return ['qa-relationship-expression-local-unmarked-forgery'];
+ if(!('qaRelationshipCoordinationAlternateV1' in Object(prompt))&&!('qaRelationshipRoleConflictAlternateV1' in Object(prompt)&&require('./qa-relationship-coordination-local').marker(prompt))&&Object.values(payload?.task?.chapters||{}).some(ch=>Object.values(ch?.topics||{}).some(t=>t&&'sourceOwnedQaRelationshipCoordinationAlternate' in t)))return ['qa-relationship-coordination-local-unmarked-forgery'];
  const errors=[];
  const note=(v)=>errors.push(v);
  if(!payload||!schema||!['body','synthesis'].includes(prompt?.stage))
@@ -674,7 +680,7 @@ function inspect(prompt,payload,schema){
       note('teamwork-handover-writer-enums-drift');
     }
    }
-   if(id==='relationship'&&topic==='coordination'){
+   if(id==='relationship'&&topic==='coordination'&&!require('./qa-relationship-coordination-local').marker(prompt)){
     const harmony=require('./report-paid-natal-day-harmony'),proof=directive.sourceOwnedDayHarmony;
     const prior=harmony.canonicalReader(prompt.facts,proof),fixed=nativeExtra||prior;
     let header=null;try{header='paidNativeRelationshipSingletonReader' in prompt?require('./report-native-relationship-singleton-reader').effective(prompt,task,payload.source):require('./report-native-relationship-pair').effectiveHeader(prompt,task,payload.source);}catch{note('native-relationship-header-unverified');}

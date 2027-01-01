@@ -126,6 +126,7 @@ async function callOpenAI(prompt,onProviderResponse=null){
  if([prompt,prompt?.facts,prompt?.facts?.calculationInput,prompt?.facts?.person].some(o=>o!=null&&('qaDecisionFollowthroughHistoryLocalV1' in Object(o)||'readerFollowthroughHistory' in Object(o))))throw Error('FOLLOWTHROUGH_HISTORY_NEVER_BILLABLE');
  if(prompt!=null&&'qaRelationshipRoleConflictAlternateV1' in Object(prompt))throw Error('QA_RELATION_ROLE_LOCAL_NEVER_BILLABLE');
  if(prompt!=null&&'qaRelationshipExpressionAlternateV1' in Object(prompt))throw Error('QA_RELATION_EXPRESSION_LOCAL_NEVER_BILLABLE');
+ if(prompt!=null&&'qaRelationshipCoordinationAlternateV1' in Object(prompt))throw Error('QA_COORD_LOCAL_NEVER_BILLABLE');
  if(prompt!=null&&'qaMoney95CompositeOfflineV1' in Object(prompt))throw Error('QA_MONEY95_COMPOSITE_NEVER_BILLABLE');
  if(prompt!=null&&'qaAnnualChangeReaderPreview' in Object(prompt))
   throw Error('QA_ANNUAL_CHANGE_READER_PREVIEW_NEVER_BILLABLE');
@@ -209,6 +210,7 @@ async function callModel(prompt,onProviderResponse=null){
  if([prompt,prompt?.facts,prompt?.facts?.calculationInput,prompt?.facts?.person].some(o=>o!=null&&('qaDecisionFollowthroughHistoryLocalV1' in Object(o)||'readerFollowthroughHistory' in Object(o))))throw Error('FOLLOWTHROUGH_HISTORY_NEVER_BILLABLE');
  if(prompt!=null&&'qaRelationshipRoleConflictAlternateV1' in Object(prompt))throw Error('QA_RELATION_ROLE_LOCAL_NEVER_BILLABLE');
  if(prompt!=null&&'qaRelationshipExpressionAlternateV1' in Object(prompt))throw Error('QA_RELATION_EXPRESSION_LOCAL_NEVER_BILLABLE');
+ if(prompt!=null&&'qaRelationshipCoordinationAlternateV1' in Object(prompt))throw Error('QA_COORD_LOCAL_NEVER_BILLABLE');
  if(prompt!=null&&'qaMoney95CompositeOfflineV1' in Object(prompt))throw Error('QA_MONEY95_COMPOSITE_NEVER_BILLABLE');
  if(prompt!=null&&'qaAnnualChangeReaderPreview' in Object(prompt))
   throw Error('QA_ANNUAL_CHANGE_READER_PREVIEW_NEVER_BILLABLE');

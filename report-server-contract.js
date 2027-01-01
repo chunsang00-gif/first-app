@@ -287,6 +287,7 @@ async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{
  if([input,options].some(o=>o!=null&&'qaDecisionEvidenceStageLocalV1' in Object(o)))throw Error('QA_DECISION_STAGE_LOCAL_NOT_GENERATION_OPTION');
  if([input,options].some(o=>o!=null&&'qaRelationshipRoleConflictAlternateV1' in Object(o)))throw Error('QA_RELATION_ROLE_LOCAL_NOT_GENERATION_OPTION');
  if([input,options].some(o=>o!=null&&'qaRelationshipExpressionAlternateV1' in Object(o)))throw Error('QA_RELATION_EXPRESSION_LOCAL_NOT_GENERATION_OPTION');
+ if([input,options].some(o=>o!=null&&'qaRelationshipCoordinationAlternateV1' in Object(o)))throw Error('QA_COORD_LOCAL_NOT_GENERATION_OPTION');
  if([input,options].some(o=>o!=null&&'qaMoneySharedAllocationRiskLocalV1' in Object(o)))throw Error('QA_OVERLAP_RISK_LOCAL_NOT_GENERATION_OPTION');
  if([input,options].some(o=>o!=null&&'qaMoney95CompositeOfflineV1' in Object(o)))throw Error('QA_MONEY95_COMPOSITE_NOT_GENERATION_OPTION');
  return generateInternal(input,callModel,onProgress,onValidatedBatch,resumeBatches,options,null);
