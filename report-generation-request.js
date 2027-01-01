@@ -562,6 +562,7 @@ function ordinaryMbtiDifferenceOmitted(prompt){
  return require('node:util').isDeepStrictEqual(plan,expected);
 }
 function compile(prompt){
+ if('qaCoreSeasonalAdditiveLocalV1' in Object(prompt))throw Error('QA_CORE_SEASONAL_LOCAL_NOT_PROVIDER_PROMPT');
  prompt=require('./qa-mbti-late-added-local').prepare(prompt);
  prompt=require('./qa-mbti-dated-comparison-local').prepare(prompt);
  prompt=require('./qa-integrated-duration-local').prepare(prompt);
@@ -1506,6 +1507,7 @@ function nativeAdditionalRow(prompt,payload,id,topic,permitted){
  return row;
 }
 function schema(prompt,transport){
+ if('qaCoreSeasonalAdditiveLocalV1' in Object(prompt))throw Error('QA_CORE_SEASONAL_LOCAL_NOT_PROVIDER_SCHEMA');
  prompt=require('./qa-mbti-late-added-local').prepare(prompt);
  prompt=require('./qa-mbti-dated-comparison-local').prepare(prompt);
  prompt=require('./qa-integrated-duration-local').prepare(prompt);

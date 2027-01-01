@@ -140,6 +140,7 @@ function coreReaderRoles(prompt){
 }
 const object=properties=>({type:'object',additionalProperties:false,required:Object.keys(properties),properties});
 function schemaFor(prompt,reportSchema){
+ if('qaCoreSeasonalAdditiveLocalV1' in Object(prompt))throw Error('QA_CORE_SEASONAL_LOCAL_NOT_PROVIDER_SCHEMA');
  prompt=require('./qa-mbti-late-added-local').prepare(prompt);
  prompt=require('./qa-mbti-dated-comparison-local').prepare(prompt);
  prompt=require('./qa-integrated-duration-local').prepare(prompt);
@@ -239,6 +240,7 @@ function schemaFor(prompt,reportSchema){
  return object({chapters:object(chapters),finalJudgment:prompt.includeFinal?visible(reportSchema.properties.finalJudgment):{type:'null'},cover:prompt.includeCover?visible(reportSchema.properties.cover):{type:'null'}});
 }
 function decode(value,prompt){
+ if('qaCoreSeasonalAdditiveLocalV1' in Object(prompt))throw Error('QA_CORE_SEASONAL_LOCAL_REQUIRES_PRIVATE_DECODER');
  prompt=require('./qa-mbti-late-added-local').prepare(prompt);
  prompt=require('./qa-mbti-dated-comparison-local').prepare(prompt);
  prompt=require('./qa-integrated-duration-local').prepare(prompt);
