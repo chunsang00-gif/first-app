@@ -1,0 +1,56 @@
+{
+  "sourceV23Raw": "02ba31209223f6bdd09312f7e9fab573ba5cd1ef27512663e9a9dee41165fa17",
+  "v23Rows": {
+    "saju_core.temperament": "23d9b73319415307f1182cf06e3bea11044cb88e1737201c3f0351d1f12913f1",
+    "saju_core.strength": "296c7eb5b93869ae11d332313da017140aa0425059e85ded18b2c4ed6b2b32fa",
+    "mbti_contradiction.agreement": "0c82eeeaeabe874aa3bcda9b7be03eb2ba6e0562f0b8b5c14e89f9816abfe736",
+    "mbti_contradiction.difference": "f9a0a6cb29fb64844259f8462d08c08bfb7b1e25a72bbd9268464aea2ae290ea",
+    "mbti_contradiction.information": "3686ebb94e1d8de2f38cbc53554d3bbc0481b9ff01d3f5508cde640d89a8202f",
+    "mbti_contradiction.judgment": "daef1ab7aee34e32c2b36bfdae1f9b693bc6ea7c5b07ce051134174d3642eb2e",
+    "mbti_contradiction.energy": "9b0289bbdbe4af4da54dea79b2de02f4f85e72e2d32a16efb525ab06375d2215",
+    "mbti_contradiction.planning": "80aa5f3fedd2c989b81cf87a0d2dd9ea0361aee5aa62d83665cfb3100fdccef7",
+    "decision.approach": "feda758f46d31291dca7d80fe26566aa81972f421fe35af91c4a2dc382e0b64a",
+    "decision.followthrough": "54e125844dc63eb6d3a532fdcb1f3392251375d1b4d759ac9159f3f3acd81563",
+    "money.earning": "e91d3fb5ab7807132f6cc7df349fce59ec8d34fec5d758d8c93de1e5ac6bf66c",
+    "money.spending": "932196bc5f26e4de19b2b25cbf3a8dc284b5633973bfffb7031797a80962f807",
+    "money.risk": "2f95d822e8220aca3327fcddc2b7f0a02f2e849e3318a5d950d6c2fcb1050f68",
+    "career.workstyle": "4022f80bdb39fc02f98dda57545011fb8304559f5de3441350b9b3e03ed7692d",
+    "career.teamwork": "759a673228a7ed12e04de625444a4fc8e8727325cd08010f65cf1480df6ca7f5",
+    "career.growth": "7001f897fdeefa93b384a9b69e31614f878e75d759d36d2bea48bfd45a9c4e11",
+    "career.change": "0b849ba84a8cef1036796a90c1c9ae7aa11f341c45ae7d375a0ceeb941cdb69e",
+    "relationship.closeness": "8775507df0159c6051a1febd204067d8042c39f3295e1c4a93874b5244d814fc",
+    "relationship.expression": "15d7e558235ff47795d0c61060102fd39d4493ce3b0f6ed5641d0fb0f8454664",
+    "relationship.conflict": "4b94ebd95817738c39da1753221157a48580957ceda6137a5670ffd24d32246a",
+    "relationship.coordination": "d052d34bc2b34fd5544b80b73b047ea91f46c414b0473854a45463823c620494",
+    "stress.trigger": "7a56ed798ea2738ab1ab3c5e1ba5aa7e9dd9a9f76e563a75a6dbb4d6344995ec",
+    "stress.response": "560db41efbea7202da3f82bc1a178e99fb9d3b1f6079af0831ed11464f64ddab",
+    "integrated_judgment.insight": "b9da34f463233c1177a808b5fd948fcc103ce621843c90bfa6fe148bfe675feb",
+    "integrated_judgment.tradeoff": "23c68df180f394f10a19ba885be7ba7b494abf30a82c4cac71134a1d1a7ee033",
+    "year_2027.change": "efd7218f4e577f5d453ae1ed64b226510efe7dab1d1b2526643f02d5943bac5c",
+    "year_2027.impact": "01be98fd9bc058d41982fa64cc38c33b3668d447d03db0439a6c038ea8f6b3a1",
+    "year_2027.new_triad": "9ccb450b302476207df393f52c050df4b3dc0348b8ce8c0bf31147b9d9a536a4",
+    "year_2027.root_contrast": "52de4006d0bb287fc25a6ec1f83814ad17d88cb41a51919d675300c7db011e68",
+    "year_2027_money.change": "4c9547c7cd75a1f619d314019e64af8de3e19efa23576112428229e6a2815226",
+    "year_2027_money.action": "0c146d875419bb6b2b1a07e5789cc9e2664f7ff51fc33ca29a8b1197a5997ff3",
+    "year_2027_career.change": "2d2c98a11840c70fed87d5dd50f2c8ebde519dd213deb907268b2fff31ec0efe",
+    "year_2027_career.action": "ae468f798f2627cc001e1828c1535a09a4708238411ce2ff6f65d370ae4120dd",
+    "year_2027_relationship.change": "8cd18bb54efd6f8b8c97cd6c7d59c8012d4c9fdecffbeb06961d60f85a3108ee",
+    "year_2027_relationship.action": "b7c9011596c2768798b8a839b23a65ee01bab7a7c4e32d61c0c939c04ba1f69b"
+  },
+  "v23CoverFinal": {
+    "cover": "ffb11c215e3102ef48d19ce0bc3a5f953d2d111882681bf16a3ac41380a2f0ec",
+    "finalJudgment": "a0bd53187cb0c60dd0b81d10b0aed7b62a90e83c004417cbdb55db6a9994da09"
+  },
+  "v23Admissions": {
+    "integratedDurationAdmission": "38325eb62cad819806a781a6bb909edefeb3dba77dacdfd9b6524bdeb991a259",
+    "moneyEarningAdditiveAdmission": "4dc1c0497055f78ce632b0c170ce598e8888c5f8dbe13172bcce9197b191b14f",
+    "sourceOnlyRiskAdmission": "c2623e54e469fce8a8acd096bccc8ba0240f12a9888385cc8fb4a905cfd6ba5f",
+    "mbtiCurrentReferenceAdmission": "b9e7514a4c18e6c73413360706fa2704cb6f901f81d50aa4aded90b2292b1d04"
+  },
+  "detectorPins": {
+    "report-quality-node.js": "3eb5191a1773b34d63bdcf017a945a8dda754436f747e81ada41b90dea4b06c8",
+    "report-semantic-review.js": "4ee84b4cd8559cd04bfb523b520905cf43d9b3c4b3badef43c0ed69c187a66c5",
+    "report-interpretation-overlap.js": "6338da4522930f256ddbd6891e523e187c4429c04645df4c8894f344969cf30b",
+    "report-reader-policy.js": "93694587a7b568caed52436c1ca0438c231bbf20d92a6a490d06a5c7da1de5f0"
+  }
+}

@@ -1,0 +1,14 @@
+df32d04ca15c5f6d6a13c3c0d69beed8d47da52c3766642ce170465d069c8cbc  qa-registry19-bridge/v6/BRIDGE_SHA256.txt
+662f6db42c67c3133321ed3e0afe735f45071813bb9040ac8953ee8e0505daf5  qa-registry19-bridge/v6/HISTORICAL_INPUT_SHA256.txt
+f901a3e125830d79525f09420247e4f1e9b390170bff6df6d71554e7458034c9  qa-registry19-bridge/v6/README.md
+ea3a97c06edda436f0f03f0fa69a7102cf70a16996de5e393987c987ba56e53a  qa-registry19-bridge/v6/qa-prospective-intake-api-v4.js
+15742839205bc924c9885df2f1ec27044dabc79e4729fc96b1e7dc1e334b6362  qa-registry19-bridge/v6/qa-prospective-intake-source-only-risk-current-mbti-stress-handover-explicit-synthetic.json
+5b0ed3a08162e318c97f5a60ae14eb259dd88d3286a851aad60786df6f4d1674  qa-registry19-bridge/v6/qa-prospective-intake-source-only-risk-current-mbti-stress-handover-preview.html
+59b82e7d0aba5ba791f7166aa453601cb82664d3a72d38362607338eb21051e1  qa-registry19-bridge/v6/qa-prospective-occurrence-intake-v5.js
+32437c6cbbbc307c574b3778f64e174d64af4b857f91fad4801f9afd14f7d07b  qa-registry19-bridge/v6/qa-prospective-source-citation-plan-v4.js
+89d26999a29f4d08ddd82dda4854a9add5669b218155fae202a95165bc62acea  qa-registry19-bridge/v6/qa-prospective-source-plan-registry-v7.js
+e36d80d38cadde36ae77a55c157460b65bd2736abaa7cf291a73436180df6e50  qa-registry19-bridge/v6/qa-registry19-actual-generation-v6.js
+7157cb04808a3d2e4e9051ee43290057be6c410f827046d4e45ee3f2edd9e389  qa-registry19-bridge/v6/qa-registry19-source-stress-handover-intake-v5-tests.js
+ebe685391ccd0fe15ad44b0d62a7fca0870ac6214245fb970b28e3b88a3b74e0  qa-registry19-bridge/v6/qa-registry19-source-stress-handover-scope-owner-tests.js
+22721ce1cda3e4943a7aa82ff45b6bce74ef914f66ea85db162e487dff766b41  qa-registry19-bridge/v6/rehearse.sh
+9ae77fddc74b18a714ac6569a16912e11f7ccdaaa5e4ca5fab5a9fa371004240  qa-registry19-bridge/v6/run-registry19-v6-source-only-stress-handover.js

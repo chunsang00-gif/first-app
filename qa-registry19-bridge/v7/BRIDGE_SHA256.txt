@@ -1,0 +1,4 @@
+8d6a6a5e202d771a9d5b6a3b8a8a6c3c9fc20880a00a8a93e2f2d9f2d1084c6a  qa-registry19-actual-generation-v7-source-natural.js
+a2d874571388ccfa5590ad5fee5d891152745b16beb6bd13fd59992499035d30  qa-registry19-source-natural-scope-owner-tests.js
+ca90f8b16ad778a1dcc02bdc6ad1e0326be8ae1ac406d0c454f53eefa9bf7f2b  run-captured-v24-portable.js
+e0b0c04773b65765fdcafa118f7f362af25ff1fc26d748348c6e2cf72e1b0312  qa-v24-captured-browser-fixture.json
