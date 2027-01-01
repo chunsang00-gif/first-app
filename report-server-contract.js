@@ -269,6 +269,7 @@ function enforceAnnualEvidenceLimits(result,plans,packet){
  })};
 }
 async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{},resumeBatches=[],options={}){
+ if([input,options].some(o=>o!=null&&'qaAnnualRelationshipGroupPlanLocalV1' in Object(o)))throw Error('ANNUAL_RELATIONSHIP_GROUP_NOT_GENERATION_OPTION');
  if([input,options].some(o=>o!=null&&'qaAnnualMoneyTransactionLocalV1' in Object(o)))throw Error('ANNUAL_MONEY_TRANSACTION_NOT_GENERATION_OPTION');
  if([input,options].some(o=>o!=null&&('paidNativeMbtiReflectionOffline' in Object(o)||'qa1983MbtiAnnualCompositeLocalV1' in Object(o))))throw Error('REFLECTION_MARKER_NOT_GENERATION_OPTION');
  if([input,options].some(o=>o!=null&&('qaDecisionFollowthroughHistoryLocalV1' in Object(o)||'readerFollowthroughHistory' in Object(o))))throw Error('FOLLOWTHROUGH_HISTORY_NOT_GENERATION_OPTION');
@@ -1101,7 +1102,8 @@ async function generateInternal(input,callModel,onProgress,onValidatedBatch,resu
   const localCompositeDecision=moneyRun?.composite===true&&ids.length===1&&ids[0]==='decision';
   const localCompositeAnnualMoney=moneyRun?.composite===true&&require('./qa-money95-composite-run').annualContext(moneyRun.state.context)&&ids.length===1&&ids[0]==='year_2027_money';
   const localCompositeIntegrated=moneyRun?.composite===true&&require('./qa-money95-composite-run').integratedContext(moneyRun.state.context)&&ids.length===1&&ids[0]==='integrated_judgment';
-  let bodyRequest=(localOpposite||localSecondaryStress||localCompositeDecision||localCompositeAnnualMoney||localCompositeIntegrated)?{stage:'body',facts:packet,requestedSections:ids,analysisGuidance:{...analysisGuidance.forRequest(ids,packet.person?.mbti),editorialBlueprint:{[ids[0]]:editorialBlueprint[ids[0]]}}}:request(ids,{
+  const localCompositeAnnualRelationship=moneyRun?.composite===true&&require('./qa-money95-composite-run').arContext(moneyRun.state.context)&&ids.length===1&&ids[0]==='year_2027_relationship';
+  let bodyRequest=(localCompositeAnnualRelationship||localOpposite||localSecondaryStress||localCompositeDecision||localCompositeAnnualMoney||localCompositeIntegrated)?{stage:'body',facts:packet,requestedSections:ids,analysisGuidance:{...analysisGuidance.forRequest(ids,packet.person?.mbti),editorialBlueprint:{[ids[0]]:editorialBlueprint[ids[0]]}}}:request(ids,{
    stage:'body',priorSections:priorSections.slice(),
    priorChapterConclusions:priorSections.map(s=>({chapterId:s.id,judgment:s.keyJudgment,topicConclusions:s.topicConclusions})),
    crossChapterNoveltyRule:'rules.reusedEvidenceWithPriorConclusions에는 이 장에서 다시 사용하려는 계산 근거와 이전 장의 실제 설명이 있다. 같은 계산값을 재사용할 때 이전 결론을 분야 이름만 바꿔 반복하지 말고 해당 질문에서 새롭게 설명할 수 있는 한계 또는 별도 근거를 구분한다. rules.alreadyRepeatedNarrativeMotifs에 표시된 논지가 이전 두 장 이상에서 반복되었다면 이번 장에서는 같은 원인-행동 결론을 쓰지 않는다. 별도 계산 근거가 없으면 예측을 만들어내지 말고 해당 장의 판단 한계를 짧게 밝힌다. 아래 priorChapterConclusions는 이미 고객에게 제공될 해석이다. 이번 장의 핵심 판단과 각 문단의 행동 결론을 이전 장과 하나씩 대조하라. 논리·근거를 확인한다, 기준·책임을 정리한다 같은 결론을 금전·직업·관계에 반복해서 쓰지 마라. 동일한 결론만 도출되면 근거가 허용하는 범위를 설명하고, 새로운 성격이나 사건을 꾸며내지 마라.',
@@ -1113,7 +1115,7 @@ async function generateInternal(input,callModel,onProgress,onValidatedBatch,resu
   // unmarked request and canonical source proof, never on a caller option.
   if(wholeNatal&&ids.some(id=>id==='money'||id==='career'))
    bodyRequest=require('./report-instruction-audit').assert(qualifyNativeDomain(bodyRequest));
-  if(wholeNatal&&!localOpposite&&!localCompositeAnnualMoney&&isNativeAnnualGroup(ids))
+  if(wholeNatal&&!localOpposite&&!localCompositeAnnualMoney&&!localCompositeAnnualRelationship&&isNativeAnnualGroup(ids))
    bodyRequest=require('./report-instruction-audit').assert(qualifyNativeAnnual(bodyRequest));
   if(wholeNatal&&options.enforceBuyerRoute===true&&JSON.stringify(ids)==='["relationship"]')
    bodyRequest=require('./report-instruction-audit').assert(qualifyNativeRelationship(bodyRequest));
@@ -1361,7 +1363,7 @@ async function generateMoney95CompositeOfflineQA(input,context,author,onBatch=()
  const W=require('./report-generation-request'),T=require('./report-wire'),P=require('./report-provider-preflight'),S=require('./report-schema.json');let calls=0,localDecoderOperations=0;
  const cb=async q=>{H.registerRun(state,token,q);
   if(q.qaRelationshipRoleConflictAlternateV1===true){const R=require('./qa-relationship-group-place-local'),ordinary=R.ordinaryPrompt(q),check=p=>{const c=W.compile(p);require('./report-instruction-audit').assertTransport(p,c);const s=W.schema(p,T.schemaFor(p,S)),errors=P.inspect(p,c,s);if(errors.length)throw Error('QA_RELATION_ROLE_PREFLIGHT:'+errors.join(','));return{c,s}};const {c,s}=check(ordinary);if(++calls>7)throw Error('QA_MONEY95_COMPOSITE_AUTHOR_CAP');const old=await author(c,s);R.bindOrdinary(q,old);check(R.prepare(q));const raw=R.rawWithConflict(q,old);if(++localDecoderOperations>5)throw Error('QA_RELATION_ROLE_LOCAL_CAP');const result=H.decodeRun(state,token,q,raw);R.assertReDecode(q,result.sections[0]);return result;}
-  const prepared=q.qaAnnualMoneyTransactionLocalV1===true?require('./qa-annual-money-transaction-local').prepare(q):q;let c=W.compile(prepared);require('./report-instruction-audit').assertTransport(prepared,c);let s=W.schema(prepared,T.schemaFor(prepared,S)),errs=P.inspect(prepared,c,s);if(errs.length)throw Error('QA_MONEY95_COMPOSITE_PREFLIGHT:'+errs.join(','));let raw=H.localRaw(q);if(raw){if(++localDecoderOperations>(2+(H.annualContext(context)?1:0)+(H.integratedContext(context)?1:0)+(H.relationContext(context)?1:0)))throw Error('QA_MONEY95_COMPOSITE_LOCAL_CAP')}else{if(++calls>7)throw Error('QA_MONEY95_COMPOSITE_AUTHOR_CAP');raw=await author(c,s)}return H.decodeRun(state,token,q,raw)};
+  const prepared=q.qaAnnualRelationshipGroupPlanLocalV1===true?require('./qa-annual-relationship-group-plan-local').prepare(q):q.qaAnnualMoneyTransactionLocalV1===true?require('./qa-annual-money-transaction-local').prepare(q):q;let c=W.compile(prepared);require('./report-instruction-audit').assertTransport(prepared,c);let s=W.schema(prepared,T.schemaFor(prepared,S)),errs=P.inspect(prepared,c,s);if(errs.length)throw Error('QA_MONEY95_COMPOSITE_PREFLIGHT:'+errs.join(','));let raw=H.localRaw(q);if(raw){if(++localDecoderOperations>(2+(H.annualContext(context)?1:0)+(H.integratedContext(context)?1:0)+(H.relationContext(context)?1:0)+(H.arContext(context)?1:0)))throw Error('QA_MONEY95_COMPOSITE_LOCAL_CAP')}else{if(++calls>7)throw Error('QA_MONEY95_COMPOSITE_AUTHOR_CAP');raw=await author(c,s)}return H.decodeRun(state,token,q,raw)};
  try{const result=await generateInternal(input,cb,()=>{},onBatch,[],{paidWholeNatalContext:true,enforceBuyerRoute:true},null,{state,token,engine:H,composite:true});return {...result,developmentOnly:true,authenticatedPaidReceipt:false,independentPaidValueApproved:false,saleApproved:false,provider:0,merchant:0,mockCalls:calls,localDecoderOperations};}finally{H.closeRun(state)}
 }
 async function generateAnchor1983MbtiAnnualOfflineQA(input,context,author,onBatch=()=>{}){

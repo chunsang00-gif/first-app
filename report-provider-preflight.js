@@ -19,6 +19,12 @@ const ordinaryExtensions=[
 ];
 const eq=require('node:util').isDeepStrictEqual;
 function inspect(prompt,payload,schema){
+ if('qaAnnualRelationshipGroupPlanLocalV1' in Object(prompt)){
+  try{const H=require('./qa-annual-relationship-group-plan-local'),fixed=H.markedRow(prompt,payload.source),canonical=writer.compile(prompt),header=schema.properties.chapters.properties.year_2027_relationship.properties,slots=header.paragraphs.properties,slot=slots.change,p=slot.properties,b=p.basis.properties,exact=(x,v)=>eq(x?.enum,[v]);
+   if(!fixed||!eq(canonical,payload)||!eq(canonical.task.chapters.year_2027_relationship.topics.change[H.KEY],fixed)||slot.type!=='object'||slot.anyOf||slots.action.type!=='null'||!['title','keyJudgment','mood'].every(k=>exact(header[k],fixed[k]))||!exact(p.label,fixed.label)||!exact(p.text,fixed.text)||!eq(b.refs.items.enum,fixed.sourceRefs)||b.refs.minItems!==2||b.refs.maxItems!==2||!['interpretation','condition','limit'].every(k=>exact(b[k],fixed[k])))return ['annual-relationship-group-local-schema-drift'];
+  }catch{return ['annual-relationship-group-local-scope-unverified'];}
+ }else if(Object.values(payload?.task?.chapters||{}).some(ch=>Object.values(ch.topics||{}).some(t=>'sourceOwnedQaAnnualRelationshipGroupPlan' in t)))return ['annual-relationship-group-local-unmarked-forgery'];
+
  if('qaAnnualMoneyTransactionLocalV1' in Object(prompt)){
   try{const H=require('./qa-annual-money-transaction-local'),fixed=H.markedRow(prompt,payload.source),canonical=writer.compile(prompt),header=schema.properties.chapters.properties.year_2027_money.properties,slots=header.paragraphs.properties,slot=slots.change,p=slot.properties,b=p.basis.properties,exact=(x,v)=>eq(x?.enum,[v]);
    if(!fixed||!eq(canonical,payload)||!eq(canonical.task.chapters.year_2027_money.topics.change[H.KEY],fixed)||slot.type!=='object'||slot.anyOf||slots.action.type!=='null'||!['title','keyJudgment','mood'].every(k=>exact(header[k],fixed[k]))||!exact(p.label,fixed.label)||!exact(p.text,fixed.text)||!eq(b.refs.items.enum,fixed.sourceRefs)||b.refs.minItems!==3||b.refs.maxItems!==3||!['interpretation','condition','limit'].every(k=>exact(b[k],fixed[k])))return ['annual-money-transaction-local-schema-drift'];
@@ -681,7 +687,7 @@ function inspect(prompt,payload,schema){
       note('month-recap-ownership-writer-enums-drift');
     }
    }
-   if(id==='year_2027_relationship'&&topic==='change'){
+   if(id==='year_2027_relationship'&&topic==='change'&&!directive.sourceOwnedQaAnnualRelationshipGroupPlan){
     const annual=require('./report-paid-annual-reading'),sourceRef='facts.targetYearBranchContext.annualContext.day';
     const original=prompt.facts?.facts?.targetYearBranchContext?.annualContext?.day;
     const rebuilt=annual.buildRelationship({chapterId:id,topicId:topic,topic:{...directive,annualScope:task.annualScope},

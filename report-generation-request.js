@@ -166,6 +166,10 @@ function policyFor(prompt){
     sourceOwnedHourFirstChapter(prompt))).join('\n'):policy)+(prompt?.stage==='body'&&prompt?.requestedSections?.includes('saju_core')&&
   prompt.qaNatalDepthPreview!==true?'\n'+normalPaidMonthMethodBoundary:'')+
   (isNormalCore?'\n'+coreMeaningPriorityFor(prompt):'');
+ if(prompt?.stage==='body'&&prompt.requestedSections?.includes('year_2027_relationship')&&require('./qa-annual-relationship-group-plan-local').markedRow(prompt)){
+  const original='2027년 관계 장은 실제 계산한 targetYearBranchContext.annualContext.day만 사용한다. directPairs의 충·육합이 있을 때에만 같은 위치의 다른 형·해·파와 경쟁 관계를 설명하며 관계표의 존재, 합화 성립, 실제 연애·결혼·이별은 각각 구분한다.';
+  if(!result.includes(original))throw Error('QA_ANNUAL_GROUP_POLICY_DRIFT');return result.replace(original,'개발 전용 2027년 관계 대체 질문은 같은 세 자리 관계의 기존 근거 재사용과 일지 직접 관계가 비어 있다는 계산 범위를 구별한다. 직접 입력한 같은 계획의 참여 확인 두 상태만 별도 표시하며 실제 참여나 관계 사건을 추정하지 않는다.');
+ }
  if(prompt?.stage==='body'&&prompt.requestedSections?.includes('year_2027_relationship')&&
     require('./report-paid-annual-decade-day-context').candidate(prompt.facts)){
   const from='2027년 관계 장은 실제 계산한 targetYearBranchContext.annualContext.day만 사용한다.';
@@ -257,6 +261,9 @@ function sources(prompt){
     };
    }else result[path]=value;
   }
+ }
+ if(prompt.stage==='body'&&prompt.requestedSections?.includes('year_2027_relationship')&&require('./qa-annual-relationship-group-plan-local').markedRow(prompt)){
+  if(!p?.facts?.targetYearBranchRelations)throw Error('ANNUAL_RELATIONSHIP_GROUP_SOURCE_NOT_FOUND');result['facts.targetYearBranchRelations']=p.facts.targetYearBranchRelations;
  }
  if(prompt.stage==='body'&&prompt.requestedSections?.includes('year_2027')&&
     prompt.analysisGuidance?.editorialBlueprint?.year_2027?.topicTasks?.new_triad?.mode==='use-primary'){
@@ -561,6 +568,7 @@ function compile(prompt){
  prompt=require('./qa-secondary-stress-criterion-local').prepare(prompt);
  prompt=require('./qa-annual-opposite-career-local').prepare(prompt);
  prompt=require('./qa-annual-money-transaction-local').prepare(prompt);
+ prompt=require('./qa-annual-relationship-group-plan-local').prepare(prompt);
  prompt=require("./qa-integrated-shared-output-local").prepare(prompt);
  prompt=require("./qa-decision-evidence-stage-local").prepare(prompt);
  prompt=require("./qa-money-overlap-risk-local").prepare(prompt);
@@ -1192,7 +1200,9 @@ function compile(prompt){
     }
     // Use the calculated day/annual-branch relation as its own distinct
     // annual relationship reading, not a generic yearly warning.
-    if(chapterId==='year_2027_relationship'&&topicId==='change'){
+    if(chapterId==='year_2027_relationship'&&topicId==='change'&&require('./qa-annual-relationship-group-plan-local').markedRow(prompt,source)){
+     const fixed=require('./qa-annual-relationship-group-plan-local').markedRow(prompt,source);if(topic.mode!=='use-primary'||!fixed.sourceRefs.every(id=>Object.hasOwn(source,id)))throw Error('ANNUAL_RELATIONSHIP_GROUP_TASK');topic.allowedSourceRefs=fixed.sourceRefs.slice();topic.citableFacts=fixed.sourceRefs.map(id=>topic.citableFacts.find(x=>x.id===id));if(topic.citableFacts.some(x=>!x))throw Error('ANNUAL_RELATIONSHIP_GROUP_CITABLE');topic.sourceOwnedQaAnnualRelationshipGroupPlan=fixed;
+    }else if(chapterId==='year_2027_relationship'&&topicId==='change'){
      const annualRelationship=require('./report-paid-annual-reading')
       .buildRelationship({chapterId,topicId,source,
        topic:{...topic,annualScope:chapter.annualScope}});
@@ -1477,6 +1487,7 @@ function schema(prompt,transport){
  prompt=require('./qa-secondary-stress-criterion-local').prepare(prompt);
  prompt=require('./qa-annual-opposite-career-local').prepare(prompt);
  prompt=require('./qa-annual-money-transaction-local').prepare(prompt);
+ prompt=require('./qa-annual-relationship-group-plan-local').prepare(prompt);
  prompt=require("./qa-integrated-shared-output-local").prepare(prompt);
  prompt=require("./qa-decision-evidence-stage-local").prepare(prompt);
  prompt=require("./qa-money-overlap-risk-local").prepare(prompt);
@@ -1621,7 +1632,7 @@ function schema(prompt,transport){
   }
   if(chapterId==='year_2027_relationship'){
    const reading=payload.task.chapters[chapterId]?.topics?.change?.sourceOwnedAnnualRelationship;
-   const header=require('./report-paid-annual-reading').canonicalRelationshipReader(reading,
+   const header=require('./qa-annual-relationship-group-plan-local').markedRow(prompt,payload.source)||require('./report-paid-annual-reading').canonicalRelationshipReader(reading,
     payload.task.chapters[chapterId]?.topics?.change?.sourceOwnedAnnualDecadeComparison);
    if(header){
     chapter.properties.title.enum=[header.title];
@@ -2058,6 +2069,9 @@ function schema(prompt,transport){
     const fixed=require("./qa-annual-relation-action-local").row(prompt,payload.source);
     if(!require("util").isDeepStrictEqual(fixed,task.sourceOwnedQaAnnualRelationshipConditions))throw Error("QA_RELATION_LOCAL_SCHEMA_DRIFT");
     p.properties.label.enum=[fixed.label];p.properties.text.enum=[fixed.text];basis.properties.refs.items.enum=fixed.sourceRefs;basis.properties.refs.minItems=2;basis.properties.refs.maxItems=2;for(const k of ["interpretation","condition","limit"])basis.properties[k].enum=[fixed[k]];chapter.properties.paragraphs.properties[topic]=p;
+   }
+   if(task.sourceOwnedQaAnnualRelationshipGroupPlan){
+    const fixed=require('./qa-annual-relationship-group-plan-local').markedRow(prompt,payload.source);if(!require('node:util').isDeepStrictEqual(fixed,task.sourceOwnedQaAnnualRelationshipGroupPlan))throw Error('ANNUAL_RELATIONSHIP_GROUP_SCHEMA');p.properties.label.enum=[fixed.label];p.properties.text.enum=[fixed.text];basis.properties.refs.items.enum=fixed.sourceRefs;basis.properties.refs.minItems=2;basis.properties.refs.maxItems=2;for(const k of ['interpretation','condition','limit'])basis.properties[k].enum=[fixed[k]];chapter.properties.paragraphs.properties[topic]=p;chapter.properties.mood.enum=[fixed.mood];
    }
    if(task.sourceOwnedQaAnnualMoneyTransaction){
     const fixed=require('./qa-annual-money-transaction-local').markedRow(prompt,payload.source);
@@ -3352,6 +3366,8 @@ function restoreEvidence(value,prompt){
  prompt=require('./qa-annual-money-transaction-local').prepare(prompt);
  prompt=require("./qa-relationship-group-place-local").prepare(prompt);
  const roleConflictLocal=require('./qa-relationship-group-place-local').canonicalRow(prompt);if(roleConflictLocal&&(!['title','keyJudgment','mood'].every(k=>value.chapters?.relationship?.[k]===roleConflictLocal.header[k])||!require('util').isDeepStrictEqual(value.chapters?.relationship?.paragraphs?.conflict,{label:roleConflictLocal.label,text:roleConflictLocal.text,basis:{refs:roleConflictLocal.sourceRefs,interpretation:roleConflictLocal.interpretation,condition:roleConflictLocal.condition,limit:roleConflictLocal.limit}})))throw Error('QA_RELATION_ROLE_LOCAL_RESPONSE_DRIFT');
+ prompt=require('./qa-annual-relationship-group-plan-local').prepare(prompt);
+ const relationGroup=require('./qa-annual-relationship-group-plan-local').markedRow(prompt);if(relationGroup&&!require('node:util').isDeepStrictEqual(value,{chapters:{year_2027_relationship:{title:relationGroup.title,keyJudgment:relationGroup.keyJudgment,mood:relationGroup.mood,paragraphs:{change:{label:relationGroup.label,text:relationGroup.text,basis:{refs:relationGroup.sourceRefs,interpretation:relationGroup.interpretation,condition:relationGroup.condition,limit:relationGroup.limit}},action:null}}},cover:null,finalJudgment:null}))throw Error('ANNUAL_RELATIONSHIP_GROUP_RESPONSE_DRIFT');
  const transaction=require('./qa-annual-money-transaction-local').markedRow(prompt);if(transaction&&!require('node:util').isDeepStrictEqual(value,{chapters:{year_2027_money:{title:transaction.title,keyJudgment:transaction.keyJudgment,mood:transaction.mood,paragraphs:{change:{label:transaction.label,text:transaction.text,basis:{refs:transaction.sourceRefs,interpretation:transaction.interpretation,condition:transaction.condition,limit:transaction.limit}},action:null}}},cover:null,finalJudgment:null}))throw Error('ANNUAL_MONEY_TRANSACTION_RESPONSE_DRIFT');
  const opposite=require('./qa-annual-opposite-career-local').row(prompt);if(opposite&&!require('node:util').isDeepStrictEqual(value.chapters?.year_2027_career?.paragraphs?.change,{label:opposite.label,text:opposite.text,basis:{refs:opposite.sourceRefs,interpretation:opposite.interpretation,condition:opposite.condition,limit:opposite.limit}}))throw Error('QA_OPPOSITE_RESPONSE_DRIFT');
  const secondaryStress=require('./qa-secondary-stress-criterion-local').rows(prompt);if(secondaryStress&&['trigger','response'].some(t=>!require('util').isDeepStrictEqual(value.chapters?.stress?.paragraphs?.[t],{label:secondaryStress[t].label,text:secondaryStress[t].text,basis:{refs:secondaryStress[t].sourceRefs,interpretation:secondaryStress[t].interpretation,condition:secondaryStress[t].condition,limit:secondaryStress[t].limit}})))throw Error('QA_SECONDARY_STRESS_RESPONSE_DRIFT');
@@ -3441,7 +3457,7 @@ function restoreEvidence(value,prompt){
   }
   if(id==='year_2027_relationship'){
    const reading=payload.task.chapters[id]?.topics?.change?.sourceOwnedAnnualRelationship;
-   const header=require('./report-paid-annual-reading').canonicalRelationshipReader(reading,
+   const header=require('./qa-annual-relationship-group-plan-local').markedRow(prompt,payload.source)||require('./report-paid-annual-reading').canonicalRelationshipReader(reading,
     payload.task.chapters[id]?.topics?.change?.sourceOwnedAnnualDecadeComparison);
    if(header&&(chapter.title!==header.title||chapter.keyJudgment!==header.keyJudgment))
     throw Error('AI report service annual relationship chapter header source mismatch');
