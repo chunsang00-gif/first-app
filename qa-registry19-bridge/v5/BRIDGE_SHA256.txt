@@ -1,0 +1,9 @@
+a4ba77909bdf3e07fbc82fcbc3f9ea9cc7b097c5e7f105105d62ce121f2cffe9  qa-prospective-intake-api-v3.js
+8a7b60c834e860208ad37ef72557330d749d52e1c121e846cf5f7b5e999e4991  qa-prospective-occurrence-intake-v4.js
+ae61305428acc8766d8b0497aa345845ba677696194049e028db0f2550a70425  qa-prospective-source-citation-plan-v3.js
+045c20efe80cab1fc0c593f644c478b5746eb1c89e08ea5e6c190b737506e793  qa-prospective-source-plan-registry-v6.js
+e5124b366d9de6bafb18eb9a1cf7d8944ca0de9f3b19a1ef7413be3004759ce2  qa-registry19-actual-generation-v5.js
+8550441a1c79f2a1f76f8df84be9a623b741bcc07fd80ef4b1ee34c9d99cd27d  qa-registry19-current-mbti-intake-v4-tests.js
+1f050c29f2d373355958e261d89f8324321af5e44399149dbf9d60856069e43d  run-registry19-v5-source-only-risk-current-mbti.js
+52d19f2858ae6b4314022690f81e1166498b26b67d515f1a3b13d0a9c6bed88e  qa-prospective-intake-source-only-risk-current-mbti-preview.html
+63c3a27fa17881458897ea08eb0f586a46a813463dfa43098c474bcf01cb35c1  qa-prospective-intake-source-only-risk-current-mbti-explicit-synthetic.json
