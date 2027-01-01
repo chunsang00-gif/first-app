@@ -180,9 +180,13 @@ assert.throws(()=>writer.restoreEvidence(result(seasonRefs,observedOnly),prompt)
  'the actual paid missing-root failure is blocked by the month-only source scope');
 // The independent root-summary helper stays correct for INTERNAL audits,
 // although first-chapter text is not allowed to cite these root sources.
-const complete=writer.completeRootSummaryCitation(integrationPayload,observedOnly);
-assert(complete.includes('facts.structuralEvidence.dayMasterRoots'),
- 'complete verified root provenance may still be inspected internally');
+const observedBefore=observedOnly.slice();
+const complete=writer.completeRootSummaryCitation(integrationPayload,Object.freeze(observedOnly));
+assert.deepEqual(complete,[...observedBefore,'facts.structuralEvidence.dayMasterRoots'],
+ 'ordinary verified root summary must append only one provenance link without a generation prompt');
+assert.deepEqual(observedOnly,observedBefore,'root citation helper must not mutate supplied refs');
+assert.deepEqual(writer.completeRootSummaryCitation(integrationPayload,complete),complete,
+ 'root summary completion is idempotent even when already cited');
 const mutated=structuredClone(integrationPayload);
 mutated.source['facts.structuralEvidence.dayMasterRoots'][0].sameElementStems=[];
 for(const root of mutated.source['facts.structuralEvidence.dayMasterRoots']){

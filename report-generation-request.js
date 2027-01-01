@@ -3426,7 +3426,6 @@ function completeRootSummaryCitation(payload,refs){
    Array.isArray(t.sameElementStems)&&t.sameElementStems.includes(root.hiddenStem));
   return caseMatch&&summaryMatch&&row?.stem===root.hiddenStem;
  }))return refs;
- prompt=require('./qa-annual-contact-purpose-local').prepare(prompt);
  return [...refs,summary];
 }
 function restoreEvidence(value,prompt){
@@ -3451,6 +3450,7 @@ function restoreEvidence(value,prompt){
  const neg18=require('./qa-anchor18-negative-canonical').marked(prompt);if(neg18&&!require('node:util').isDeepStrictEqual(value,require('./qa-anchor18-negative-canonical').raw(neg18)))throw Error('ANCHOR18_NEGATIVE_RESPONSE_DRIFT');
  prompt=require('./qa-annual-impact-inventory-local').prepare(prompt);
  const impactInventory=require('./qa-annual-impact-inventory-local').rawExpected(prompt);if(impactInventory&&!require('node:util').isDeepStrictEqual(value,impactInventory))throw Error('ANNUAL_IMPACT_CANONICAL_RESPONSE_DRIFT');
+ prompt=require('./qa-annual-contact-purpose-local').prepare(prompt);
  const contact=require('./qa-annual-contact-purpose-local').marked(prompt);if(contact&&!require('node:util').isDeepStrictEqual(value,require('./qa-annual-contact-purpose-local').raw(contact)))throw Error('ANNUAL_CONTACT_RESPONSE_DRIFT');
  const relationGroup=require('./qa-annual-relationship-group-plan-local').markedRow(prompt);if(relationGroup&&!require('node:util').isDeepStrictEqual(value,{chapters:{year_2027_relationship:{title:relationGroup.title,keyJudgment:relationGroup.keyJudgment,mood:relationGroup.mood,paragraphs:{change:{label:relationGroup.label,text:relationGroup.text,basis:{refs:relationGroup.sourceRefs,interpretation:relationGroup.interpretation,condition:relationGroup.condition,limit:relationGroup.limit}},action:null}}},cover:null,finalJudgment:null}))throw Error('ANNUAL_RELATIONSHIP_GROUP_RESPONSE_DRIFT');
  const support=require('./qa-annual-money-support-local').rawExpected(prompt);if(support&&!require('node:util').isDeepStrictEqual(value,support))throw Error('ANNUAL_MONEY_SUPPORT_CANONICAL_RESPONSE_DRIFT');
