@@ -1,0 +1,2 @@
+315fcac4d334436bcd049e61856b82277222bf06d5ac88f3a941f9abd3f92a0f  qa-registry19-actual-generation-v3.js
+128ffa6db4f8f03eff7ad955f2e78e7ebba3379921e286335bb0b40a7ca8e152  qa-registry19-actual-generation-v3-tests.js
