@@ -62,3 +62,6 @@ Object.assign(module.exports,{installCompositeSynthesis,rawCompositeLocal,histor
 Object.assign(module.exports,{installCompositeMarker,getCompositeMarker:p=>{const m=records.get(p);return m&&Object.freeze({owner:m.owner,owned:m.owned})}});
 
 module.exports.compositePlan=(packet,plan,context)=>buildAdmitted({packet,plan,context});
+
+function earningSynthesisProjection(p){const m=synthesisRecords.get(p);if(!m||!require('./qa-money95-composite-run').earningContext(m.owner.context))return null;A(synthesisDecisionExcluded(p),'QA_EARNING_ADDITIVE_SYNTHESIS_OWNER');const H=require('./qa-money-earning-additive-local'),ss=p.completedReport?.sections;A(H.verifyDelivered(p.facts,ss),'QA_EARNING_ADDITIVE_SYNTHESIS_SOURCE');const projected=H.project(p.facts,ss);A(projected);return projected;}
+module.exports.earningSynthesisProjection=earningSynthesisProjection;

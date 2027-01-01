@@ -16,7 +16,7 @@ function build(q,base){
  const packet=q.facts,plan=G.preflight(packet),p=W.compile({stage:'body',facts:packet,requestedSections:['money'],analysisGuidance:{editorialBlueprint:{money:plan.money}}}),task=p.task.chapters.money.topics.earning;
  const proof=D.build(packet,task,p.source,'money');if(!proof||proof.kind!=='verified-native-earning-reader-v1')return null;
  const roles=task.sourceOwnedInterpretiveThesis.sourceRoles.map(r=>r.tenGod).join('/'),intro=copy[roles];if(!intro)return null;
- const sections=q.completedReport?.sections;if(!Array.isArray(sections)||new Set(sections.map(s=>s?.id)).size!==sections.length)return null;
+ const sections=require('./qa-decision-evidence-stage-local').earningSynthesisProjection(q)||q.completedReport?.sections;if(!Array.isArray(sections)||new Set(sections.map(s=>s?.id)).size!==sections.length)return null;
  const section=sections.find(s=>s.id==='money'),i=section?.bodyTopics?.indexOf('earning');if(i===undefined||i<0||section.bodyTopics.filter(t=>t==='earning').length!==1)return null;
  const e='earning: '+proof.sourceRefs.map(ref=>{const row=p.source[ref];if(!row)throw Error('NATIVE_EARNING_RECAP_SOURCE');return ref+' ('+row.position+' '+row.stem+' '+row.tenGod+')';}).join('; ')+' / 해석: '+proof.interpretation+' / 조건: '+proof.condition+' / 한계: '+proof.limit;
  if(!eq(section.evidence?.filter(v=>typeof v==='string'&&v.startsWith('earning: ')),[e])||section.body?.[i]!==proof.text||section.bodyLabels?.[i]!==proof.label||!eq(L.usedPaths(section,'earning'),proof.sourceRefs))return null;

@@ -125,6 +125,7 @@ function validate(r){
   return basis||body;
  };
  if(r.sections.some(privateDuration))issue('offline integrated duration observation not supported by ordinary verified delivery');
+ if(r.sections.some(s=>s?.id==='money'&&((Array.isArray(s.bodyLabels)&&s.bodyLabels.includes('기존 약속의 결과물과 별도 새 요청의 대가'))||(Array.isArray(s.evidence)&&['natal.hour.hidden.辛','natal.year.hidden.壬','natal.hour.hidden.癸'].every(ref=>s.evidence.some(e=>typeof e==='string'&&e.startsWith('earning: ')&&e.split(' / 해석: ')[0].includes(ref))))||(Array.isArray(s.body)&&s.body.some(t=>typeof t==='string'&&t.startsWith('결과물을 만들어 건네고 대가를 받는 일에도,'))))))issue('offline money earning additive not supported by ordinary verified delivery');
  if(r.sections.some(s=>s?.id==='saju_core'&&((Array.isArray(s.bodyLabels)&&s.bodyLabels.includes('계절과 태어난 달의 기본 풀이'))||(Array.isArray(s.evidence)&&s.evidence.some(e=>typeof e==='string'&&e.startsWith('strength: ')&&(e.includes('facts.seasonalEvidence')||e.includes('facts.qiEvidence'))))||(Array.isArray(s.body)&&s.body.some(t=>typeof t==='string'&&t.startsWith('태어난 계절만 보고 이 사주가 약하다고 말할 수는 없습니다.'))))))issue('offline core seasonal additive not supported by ordinary verified delivery');
  const adaptiveLegacy=!declared&&ADAPTIVE_LEGACY.includes(version);
  let scope=declared?'invalid-delivery-contract':adaptiveLegacy?'legacy-scope-unverified':'legacy-fixed-layout';
