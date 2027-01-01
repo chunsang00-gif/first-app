@@ -1,0 +1,265 @@
+'use strict';
+// Compare a completed paid draft with the exact calculated preflight scope.
+// Count ONLY actual retained prose paragraphs: neither schema fields nor
+// pre-purchase eligible candidates count as delivered content.
+const outline=require('./report-outline');
+const guidance=require('./report-analysis-guidance');
+const quality=require('./report-quality-node');
+const freeScope=require('./report-paid-free-recap-scope');
+// Current ordinary coverage carries an internal plan marker. Never use a
+// browser or historical report field to infer this reduced scope. Rebuild
+// the exact permitted plan from the calculated packet; unmarked old receipts
+// retain their original structural count contract.
+function deliveryBlueprint(packet,coverage,report){
+ const mo=require('./qa-annual-overview-month-additive-local'),ss=report?.sections;if(ss!==undefined&&(!Array.isArray(ss)||ss.some(s=>s?.id==='year_2027'&&['body','bodyLabels','evidence'].some(k=>Object.hasOwn(s,k)&&!Array.isArray(s[k])))))throw Error('ANNUAL_MONTH_INVALID_SHAPE');
+ const w65both=require('./qa-work65-combined-current-run').coverageProof(coverage,packet,report);if(w65both)return w65both;
+ const work65Teamwork=require('./qa-work65-teamwork-current-run').coverageProof(coverage,packet,report);if(work65Teamwork)return work65Teamwork;
+ const work65=require('./qa-work65-expression-current-run').coverageProof(coverage,packet,report);if(work65)return work65;
+ const neg18=require('./qa-anchor18-current-run').coverageProof(coverage,packet,report);if(neg18)return neg18;
+ const negSec=report?.sections?.find(s=>s.id==='year_2027');if(negSec?.bodyTopics?.some(t=>['new_triad','root_contrast'].includes(t))&&require('./qa-anchor18-negative-source').graph(packet))throw Error('ANCHOR18_NEGATIVE_REQUIRES_PRIVATE_ADMISSION');
+ const anchor=require('./qa-1983-mbti-annual-composite').coverageProof(coverage,packet,report);if(anchor)return anchor;
+ const combined=require('./qa-money95-composite-run').coverageProof(coverage,packet,report);if(combined)return combined;if(Array.isArray(ss)&&ss.some(mo.hasMarker))throw Error('ANNUAL_MONTH_REQUIRES_PRIVATE_ADMISSION');
+ const earn=Array.isArray(report?.sections)?report.sections.find(s=>s?.id==='money'):null;if(earn&&(!Array.isArray(earn.bodyLabels)||!Array.isArray(earn.evidence)||!Array.isArray(earn.body)))throw Error('EARNING_ADDITIVE_INVALID_SHAPE');if((Array.isArray(earn?.bodyLabels)&&earn.bodyLabels.includes('기존 약속의 결과물과 별도 새 요청의 대가'))||(Array.isArray(earn?.evidence)&&require('./qa-money-earning-additive-local').ALL.every(ref=>require('./report-source-ledger').usedPaths(earn,'earning').includes(ref)))||(Array.isArray(earn?.body)&&earn.body.some(t=>typeof t==='string'&&t.startsWith('결과물을 만들어 건네고 대가를 받는 일에도,'))))throw Error('EARNING_ADDITIVE_REQUIRES_PRIVATE_ADMISSION');
+ const seasonal=report?.sections?.find(s=>s.id==='saju_core');if((Array.isArray(seasonal?.bodyLabels)&&seasonal.bodyLabels.includes('계절과 태어난 달의 기본 풀이'))||(Array.isArray(seasonal?.evidence)&&require('./report-source-ledger').usedPaths(seasonal,'strength').some(ref=>['facts.seasonalEvidence','facts.qiEvidence'].includes(ref)))||(Array.isArray(seasonal?.body)&&seasonal.body.some(t=>typeof t==='string'&&t.startsWith('태어난 계절만 보고 이 사주가 약하다고 말할 수는 없습니다.'))))throw Error('CORE_SEASONAL_REQUIRES_PRIVATE_ADMISSION');
+ if(report?.sections?.some(s=>s?.id==='year_2027_money'&&(s.title==='2027년 금액과 수정 범위'||(Array.isArray(s.bodyLabels)&&s.bodyLabels.includes('수정에 대응하는 금액과 정산 조건'))||(Array.isArray(s.evidence)&&s.evidence.some(e=>typeof e==='string'&&e.includes('세 방향으로부터 실제 거래 조건을 추정하지 않습니다.'))))))throw Error('ANNUAL_MONEY_TRANSACTION_REQUIRES_PRIVATE_ADMISSION');
+ if(report?.sections?.some(s=>(Array.isArray(s?.evidence)&&s.evidence.some(e=>typeof e==='string'&&e.includes('reader_context.followthrough.')))||(Array.isArray(s?.bodyLabels)&&s.bodyLabels.includes('지난 결정의 목적과 방법'))))throw Error('FOLLOWTHROUGH_REQUIRES_PRIVATE_ADMISSION');
+ const datedSec=report?.sections?.find(s=>s.id==='mbti_contradiction');if(datedSec?.bodyTopics?.includes('difference')&&(require('./report-source-ledger').usedPaths(datedSec,'difference').includes('facts.solarTermTiming')||datedSec.bodyLabels?.includes('지난 검사와 이번 입력에서 달라진 점')||datedSec.body?.some(t=>typeof t==='string'&&(t.includes('과거 실제 보고서의 표시값을 확인한 것이 아니라')||t.includes('두 숫자는 과거 보고서에서 본 값이 아니라')))))throw Error('MBTI_DATED_REQUIRES_PRIVATE_ADMISSION');
+ const secondaryStress=require('./qa-secondary-stress-criterion-local').coverageProof(coverage,packet,report);if(secondaryStress)return secondaryStress;
+ const opposite=require('./qa-annual-opposite-career-local').coverageProof(coverage,packet,report);if(opposite)return opposite;
+ const overlapRisk=require('./qa-money-overlap-risk-local').coverageProof(coverage,packet,report);if(overlapRisk)return overlapRisk;
+ const career=require('./qa-annual-career-peer-action-local').coverageProof(coverage,packet,report);if(career)return career;
+ const integrated=require("./qa-integrated-shared-output-local").coverageProof(coverage,packet,report);if(integrated)return integrated;
+ const decisionStage=require("./qa-decision-evidence-stage-local").coverageProof(coverage,packet,report);if(decisionStage)return decisionStage;
+ const relation=require("./qa-annual-relation-action-local").coverageProof(coverage,packet,report);if(relation)return relation;
+ const money=require("./qa-annual-money-action-local").coverageProof(coverage,packet,report);if(money)return money;
+ const marked=require('./report-native-mbti-reflection-offline').coverageProof(coverage,packet,report);if(marked)return marked;
+ // Backup83 source-only relationship expression remains private even if
+ // copied alone and relabeled as an ordinary adaptive relationship chapter.
+ // Legacy sparse fixtures may omit arrays; present malformed fields fail closed.
+ const backupRisk=Array.isArray(ss)?ss.find(x=>x?.id==='money'):null;
+ if(backupRisk&&['body','bodyLabels','evidence'].some(k=>Object.hasOwn(backupRisk,k)&&!Array.isArray(backupRisk[k])))throw Error('BACKUP83_RISK_INVALID_SHAPE');
+ if((Array.isArray(backupRisk?.bodyLabels)&&backupRisk.bodyLabels.includes('돈의 드나듦을 판단할 수 없는 배치'))||
+ (Array.isArray(backupRisk?.body)&&backupRisk.body.some(t=>typeof t==='string'&&t.includes('돈을 쌓아 두는 자리로 보는 특정 전통 배치와 출생월의 돈 관련 글자가 함께 있는 조건은 이 사주에서 확인되지 않습니다.')))||
+ (Array.isArray(backupRisk?.evidence)&&backupRisk.evidence.some(e=>typeof e==='string'&&e.startsWith('risk: ')&&e.includes('facts.natalClashes')&&e.includes('natal.month.hidden.壬 (월지 壬 비견)')&&e.includes('natal.hour.hidden.丙 (시지 丙 편재)'))))
+ throw Error('BACKUP83_RISK_REQUIRES_PRIVATE_ADMISSION');
+ const backupExpr=Array.isArray(ss)?ss.find(x=>x?.id==='relationship'):null;
+ if(backupExpr&&['body','bodyLabels','evidence'].some(k=>Object.hasOwn(backupExpr,k)&&!Array.isArray(backupExpr[k])))throw Error('BACKUP83_EXPRESSION_INVALID_SHAPE');
+ if((Array.isArray(backupExpr?.bodyLabels)&&backupExpr.bodyLabels.includes('고마움과 불편함을 전하는 일'))||
+  (Array.isArray(backupExpr?.body)&&backupExpr.body.some(t=>typeof t==='string'&&t.includes('고맙다는 뜻을 전하는 것과 부탁이 갑작스러워 불편하다는 뜻을 전하는 일은 별개입니다.')))||
+  (Array.isArray(backupExpr?.evidence)&&backupExpr.evidence.some(e=>typeof e==='string'&&e.startsWith('expression: ')&&e.includes('natal.hour.hidden.甲 (시지 甲 식신)')&&e.includes('natal.hour.hidden.戊 (시지 戊 편관)'))))
+  throw Error('BACKUP83_EXPRESSION_REQUIRES_PRIVATE_ADMISSION');
+ if((Array.isArray(backupExpr?.bodyLabels)&&backupExpr.bodyLabels.includes('부탁을 받는 것과 내 생각을 전하는 일'))||(Array.isArray(backupExpr?.body)&&backupExpr.body.some(t=>typeof t==='string'&&t.includes('한쪽 뜻을 전했다는 사실만으로 다른 쪽도 전해졌다고 볼 수는 없습니다.')))||(Array.isArray(backupExpr?.evidence)&&backupExpr.evidence.some(e=>typeof e==='string'&&e.startsWith('expression: ')&&e.includes('natal.hour.hidden.癸 (시지 癸 식신)')&&e.includes('natal.day.hidden.丁 (일지 丁 편관)'))))throw Error('WORK65_EXPRESSION_REQUIRES_PRIVATE_ADMISSION');
+ // Ordinary adaptive stress is a buyer-question-owned chapter. Its natal
+ // blueprint can be grounded even when the customer did not select that
+ // question. A copied or relabeled development coverage is not authority.
+ const backupStress=Array.isArray(ss)?ss.find(x=>x?.id==='stress'):null;
+ if(backupStress&&['body','bodyLabels','evidence'].some(k=>Object.hasOwn(backupStress,k)&&!Array.isArray(backupStress[k])))throw Error('BACKUP83_STRESS_INVALID_SHAPE');
+ if((Array.isArray(backupStress?.bodyLabels)&&backupStress.bodyLabels.includes('기존 기준을 바꾸는 안내인지 별도 예외인지'))||
+ (Array.isArray(backupStress?.body)&&backupStress.body.some(t=>typeof t==='string'&&t.includes('새 날짜가 명확하게 적혀 있더라도 기존 기준을 바꾸는 범위까지 명확한 것은 아닙니다.')))||
+ (Array.isArray(backupStress?.evidence)&&backupStress.evidence.some(e=>typeof e==='string'&&e.startsWith('trigger: ')&&e.includes('natal.day.hidden.己 (일지 己 정관)')&&e.includes('natal.month.hidden.戊 (월지 戊 편관)')&&e.includes('우선순위와 실제 작용을 계산하지 않습니다.'))))throw Error('BACKUP83_STRESS_REQUIRES_PRIVATE_ADMISSION');
+ const actualStress=report?.sections?.find(x=>x?.id==='stress');
+ const markedOnly=Array.isArray(actualStress?.body)&&actualStress.body.some(t=>typeof t==='string'&&(t.includes('두 문장이 접수할 수 있다고 밝힌 대상은 서로 다릅니다.')||t.includes('새 요청만 되풀이한 것인지를 구별할 수 있습니다.')))||
+  Array.isArray(actualStress?.evidence)&&actualStress.evidence.some(t=>typeof t==='string'&&(t.includes('태어난 해 안쪽 甲 정관과 겉글자 乙 편관은 같은 목 성질')||t.includes('태어난 해 겉글자 乙 편관이 태어난 달 안쪽 丙 정인을 생하는 방향입니다.')));
+ const currentAdaptive=coverage.nativeMbtiDifferenceOmission===true||report?.meta?.versions?.schema==='concise-v8'||markedOnly;
+ if(currentAdaptive&&(actualStress||coverage.plannedIds?.includes('stress'))&&
+    require('./report-chapter-selection').editorialOmission('stress',{mode:'adaptive-v1',readerQuestion:packet.person?.readerDecision})==='no-specific-buyer-stress-question')
+  throw Error('SECONDARY_STRESS_REQUIRES_PRIVATE_ADMISSION');
+ const actualAlt=report?.sections?.find(s=>s.id==='mbti_contradiction'),altBody=Array.isArray(actualAlt?.bodyTopics)&&actualAlt.bodyTopics.includes('difference')&&require('./qa-mbti-late-added-local').source(packet);if(altBody&&currentAdaptive)throw Error('ANCHOR_MBTI_REQUIRES_PRIVATE_ADMISSION');
+ const privateDuration=report?.sections?.find(x=>x?.id==='integrated_judgment');
+ const typedDurationBasis=Array.isArray(privateDuration?.evidence)&&privateDuration.evidence.some(e=>typeof e==='string'&&(e.includes('reader_context.private.integrated-duration.')||e.includes('입력한 P의 계획 선호는 실제 공동 활동의 전환 시간이 고정되었는지')));
+ const typedDurationBody=Array.isArray(privateDuration?.body)&&privateDuration.body.some(t=>typeof t==='string'&&((t.includes('개인의 계획 선호가 그 공통 시간을 정해 준다는 뜻은 아니며')&&t.includes('현재 계획된 공동 일정은'))||(t.includes('입력하신 네 조건은 동시에 충족되지 않습니다.')&&t.includes('행사 시간을 모두 그대로 유지하기로'))));
+ if(typedDurationBasis||typedDurationBody)throw Error('INTEGRATED_DURATION_REQUIRES_PRIVATE_ADMISSION');
+ const r=report?.sections?.find(x=>x?.id==='relationship'),roleMarker=Array.isArray(r?.evidence)&&r.evidence.some(e=>typeof e==='string'&&e.startsWith('conflict: ')&&e.includes('natal.day.hidden.乙 (일지 乙 편관)')&&e.includes('natal.month.stem (월간 戊 겁재)'));if(roleMarker)throw Error('RELATION_ROLE_REQUIRES_PRIVATE_ADMISSION');
+ const ar=report?.sections?.find(s=>s.id==='year_2027_relationship');if(ar&&(ar.title==='2027년 관계에서 확인할 참여 계획'||ar.bodyLabels?.includes('기존 두 사람과 추가 참여 계획')||ar.evidence?.some(e=>e.includes('기존 year_2027.new_triad에서 설명한'))))throw Error('ANNUAL_RELATIONSHIP_GROUP_REQUIRES_PRIVATE_ADMISSION');
+ const ca=report?.sections?.find(s=>s.id==='year_2027_career');if(ca&&(ca.bodyLabels?.includes('인수인계 기록과 원본 자료의 위치')||ca.evidence?.some(e=>e.startsWith('action: ')&&e.includes('fortune.activeDecade')&&e.includes('natal.hour.hidden.己'))))throw Error('ANNUAL_CAREER_HANDOVER_REQUIRES_PRIVATE_ADMISSION');
+ const gr=report?.sections?.find(s=>s.id==='career');if(gr&&(gr.bodyLabels?.includes('함께 만든 결과물과 내가 맡은 과정')||gr.evidence?.some(e=>e.startsWith('growth: ')&&e.includes('natal.month.hidden.甲')&&e.includes('natal.month.hidden.丙'))))throw Error('CAREER_GROWTH_ASSESSMENT_REQUIRES_PRIVATE_ADMISSION');
+ const alternateTw=Array.isArray(report?.sections)?report.sections.find(s=>s?.id==='career'):null;if(alternateTw&&((Array.isArray(alternateTw.bodyLabels)&&alternateTw.bodyLabels.includes('먼저 끝낼 작업과 마지막에 합칠 부분'))||(Array.isArray(alternateTw.body)&&alternateTw.body.some(t=>typeof t==='string'&&t.includes('둘이 조립식 선반을 만든다고 가정해 봅시다.')&&t.includes('작업 순서나 마지막 연결을 정하는 일은 별개의 조건입니다.')))||(Array.isArray(alternateTw.evidence)&&alternateTw.evidence.some(e=>typeof e==='string'&&e.startsWith('teamwork: ')&&['natal.month.stem','natal.month.hidden.庚','natal.hour.hidden.辛'].every(ref=>e.split(' / 해석: ')[0].includes(ref))))))throw Error('WORK65_TEAMWORK_REQUIRES_PRIVATE_ADMISSION');
+ const tw=report?.sections?.find(s=>s.id==='career');if(tw&&(tw.bodyLabels?.includes('앞뒤 작업 순서와 마지막 연결')||tw.evidence?.some(e=>e.startsWith('teamwork: ')&&['natal.month.stem','natal.month.hidden.戊','natal.hour.hidden.己'].every(ref=>e.includes(ref)))))throw Error('CAREER_TEAMWORK_DEPENDENCY_REQUIRES_PRIVATE_ADMISSION');
+ const original=guidance.preflight(packet);
+ if(!('nativeMbtiDifferenceOmission' in Object(coverage)))return original;
+ if(!Object.hasOwn(coverage,'nativeMbtiDifferenceOmission')||coverage.nativeMbtiDifferenceOmission!==true||
+    !coverage.plannedIds.includes('mbti_contradiction'))throw Error('MBTI_DIFFERENCE_DELIVERY_SCOPE_MARKER_INVALID');
+ const updated=require('./report-native-mbti-difference-omission').ordinaryPlan(packet,original);
+ if(updated.mbti_contradiction?.topicTasks?.difference?.mode!=='state-limits'||updated.mbti_contradiction?.activeTopicKeys?.includes('difference'))
+  throw Error('MBTI_DIFFERENCE_DELIVERY_SCOPE_PLAN_INVALID');
+ return updated;
+}
+function inspect({report,packet,coverage}={}){
+ const errors=[];
+ if(!packet?.chart||!packet?.facts?.tenGods||
+    !coverage||!Array.isArray(coverage.plannedIds)){
+  return {status:'unavailable',errors:['verified-preflight-scope-required'],
+   saleApproved:false,independentHumanReviewCompleted:false};
+ }
+ let blueprint;
+ try{blueprint=deliveryBlueprint(packet,coverage,report)}catch(error){return {status:'inconsistent',errors:[['BACKUP83_STRESS_REQUIRES_PRIVATE_ADMISSION','BACKUP83_STRESS_INVALID_SHAPE'].includes(error?.message)?'backup83-stress-delivery-scope-invalid':error?.message==='SECONDARY_STRESS_REQUIRES_PRIVATE_ADMISSION'?'secondary-stress-delivery-scope-invalid':'mbti-difference-delivery-scope-invalid'],saleApproved:false,independentHumanReviewCompleted:false};}
+ const expected=coverage.plannedIds.slice();
+ const actual=Array.isArray(report?.sections)?report.sections:[];
+ const actualIds=actual.map(s=>s?.id);
+ if(JSON.stringify(expected)!==JSON.stringify(actualIds))
+  errors.push('delivered-chapters-do-not-match-preflight-plan');
+ if(actualIds.some(id=>!quality.IDS.includes(id))||
+    JSON.stringify(actualIds)!==
+    JSON.stringify(quality.IDS.filter(id=>actualIds.includes(id))))
+  errors.push('delivered-chapter-id-or-order-invalid');
+ const planSet=new Set(expected);
+ let upperBound=0,deliveredTopics=0,freeBaselineUpperBound=0;
+ let actualAlreadyFreeTopics=0;
+ const byChapter=[];
+ for(const id of quality.IDS){
+  const topicIds=Object.keys(outline.topics[id]||{});
+  const chapter=actual.find(s=>s?.id===id);
+  const plan=blueprint[id];
+  const included=planSet.has(id);
+  const permitted=included?topicIds.filter(k=>plan?.topicTasks?.[k]?.mode!=='state-limits'):[];
+  upperBound+=permitted.length;
+  const upperValues=freeScope.classifyChapter(id,permitted);
+  freeBaselineUpperBound+=upperValues.freeBaselineTopicCount;
+  if(!included&&!chapter)continue;
+  const observed=chapter?.bodyTopics;
+  const retained=Array.isArray(observed)?observed:[];
+  if(chapter){
+   if(!Array.isArray(observed)||!observed.length||
+      new Set(observed).size!==observed.length||
+      JSON.stringify(topicIds.filter(t=>retained.includes(t)))!==JSON.stringify(retained))
+    errors.push(id+':delivered-topic-id-or-order-invalid');
+   for(const key of retained)if(!permitted.includes(key))
+    errors.push(id+':unsupported-topic-delivered:'+key);
+   if(!retained.includes(plan?.anchorTopic))
+    errors.push(id+':calculated-anchor-omitted');
+   if(!Array.isArray(chapter.body)||!Array.isArray(chapter.bodyLabels)||
+      chapter.body.length!==retained.length||
+      chapter.bodyLabels.length!==retained.length||
+      chapter.body.some(t=>typeof t!=='string'||!t.trim())||
+      chapter.bodyLabels.some(t=>typeof t!=='string'||!t.trim()))
+    errors.push(id+':retained-paragraph-content-invalid');
+   deliveredTopics+=retained.length;
+   // Malformed duplicate topic IDs must be reported as 'inconsistent' by
+   // the existing report gate, not throw from the accounting helper first.
+   actualAlreadyFreeTopics+=retained.filter(key=>
+    freeScope.isFreeBaseline(id,key)).length;
+  }
+  byChapter.push({
+   id,planned:included,
+   eligibleTopicUpperBound:permitted.length,
+   freeBaselineTopicCount:upperValues.freeBaselineTopicCount,
+   additionalTopicCandidateUpperBound:upperValues.additionalTopicCandidateUpperBound,
+   actualDeliveredTopics:retained.length,
+   actualAlreadyFreeTopics:retained.filter(key=>freeScope.isFreeBaseline(id,key)).length,
+   actualAdditionalDeliveredTopics:retained.filter(key=>!freeScope.isFreeBaseline(id,key)).length,
+   omittedOptionalTopicIds:permitted.filter(k=>!retained.includes(k))
+  });
+ }
+ if(deliveredTopics>upperBound)errors.push('delivered-more-topics-than-evidence-allows');
+ // Disclosure is display-only. Retain the historical accounting fields for
+ // compatibility but never infer an independently valuable paid remainder.
+ // Only actual retained, structurally valid topic IDs can be disclosed.
+ let valueDisclosure=!errors.length?require('./report-value-disclosure').delivered({
+  packet,blueprint,report,
+  readingSample:require('./report-reading-sample').build(packet),
+  publicDomains:require('./report-product-coverage').alreadyPublicDomainReadings(packet,{includeSourceRefs:true})
+ }):null;
+ const w65both=!errors.length?require('./qa-work65-combined-current-run').admission(coverage,packet,report):null;if(w65both&&valueDisclosure)valueDisclosure={...valueDisclosure,kind:'report-value-disclosure-private-work65-source-combined-v1',sourceOnlyTeamworkTopicIds:['career.teamwork'],sourceOnlyTeamworkActualContextInferred:false,sourceOnlyTeamworkIndependentPaidValueApproved:false,sourceOnlyExpressionTopicIds:['relationship.expression'],sourceOnlyExpressionActualContextInferred:false,sourceOnlyExpressionIndependentPaidValueApproved:false};
+ const w65tw=!errors.length?require('./qa-work65-teamwork-current-run').admission(coverage,packet,report):null;if(w65tw&&valueDisclosure)valueDisclosure={...valueDisclosure,kind:'report-value-disclosure-private-work65-source-teamwork-v1',sourceOnlyTeamworkTopicIds:['career.teamwork'],sourceOnlyTeamworkActualContextInferred:false,sourceOnlyTeamworkIndependentPaidValueApproved:false};
+ const w65=!errors.length?require('./qa-work65-expression-current-run').admission(coverage,packet,report):null;if(w65&&valueDisclosure)valueDisclosure={...valueDisclosure,kind:'report-value-disclosure-private-work65-source-expression-v1',sourceOnlyExpressionTopicIds:['relationship.expression'],sourceOnlyExpressionActualContextInferred:false,sourceOnlyExpressionIndependentPaidValueApproved:false};
+ const typed=!errors.length?require('./qa-money95-composite-run').typedCoverageProof(coverage,packet,report):null;
+ const integratedTyped=!errors.length?require('./qa-money95-composite-run').integratedTypedCoverageProof(coverage,packet,report):null;
+ const annualTyped=!errors.length?require('./qa-money95-composite-run').annualTypedCoverageProof(coverage,packet,report):null;
+ const relationTyped=!errors.length?require('./qa-money95-composite-run').relationTypedCoverageProof(coverage,packet,report):null;
+ if(typed&&valueDisclosure){valueDisclosure={...valueDisclosure,kind:'report-value-disclosure-v3-private-history',selfReportedOnlyTopicIds:[...valueDisclosure.selfReportedOnlyTopicIds,'decision.followthrough'],selfReportedOnlyTopicCount:valueDisclosure.selfReportedOnlyTopicCount+1,typedSelfReportOnlyTopicIds:['decision.followthrough'],typedSelfReportOnlyTopicCount:1};}
+ if(annualTyped&&valueDisclosure){valueDisclosure={...valueDisclosure,kind:'report-value-disclosure-v4-private-history-annual-transaction',mixedTraditionalTypedTopicIds:['year_2027_money.change'],mixedTraditionalTypedTopicCount:1,mixedTraditionalTypedIndependentPaidValueApproved:false};}
+ if(integratedTyped&&valueDisclosure)valueDisclosure={...valueDisclosure,kind:annualTyped?'report-value-disclosure-v5-private-history-annual-integrated':'report-value-disclosure-v4-private-history-integrated',selfReportedOnlyTopicIds:[...valueDisclosure.selfReportedOnlyTopicIds,'integrated_judgment.tradeoff'],selfReportedOnlyTopicCount:valueDisclosure.selfReportedOnlyTopicCount+1,typedSelfReportOnlyTopicIds:[...valueDisclosure.typedSelfReportOnlyTopicIds,'integrated_judgment.tradeoff'],typedSelfReportOnlyTopicCount:valueDisclosure.typedSelfReportOnlyTopicCount+1,typedJointContextTopicIds:['integrated_judgment.insight'],typedJointContextIndependentPaidValueApproved:false};
+ const arTyped=!errors.length?require('./qa-money95-composite-run').arTypedCoverageProof(coverage,packet,report):null;
+ if(relationTyped&&valueDisclosure)valueDisclosure={...valueDisclosure,kind:'report-value-disclosure-v6-private-role-conflict-alternate',mixedTraditionalTypedTopicIds:[...(valueDisclosure.mixedTraditionalTypedTopicIds||[]),'relationship.conflict'],mixedTraditionalTypedTopicCount:(valueDisclosure.mixedTraditionalTypedTopicCount||0)+1,alternateRelationshipRoleTopicIds:['relationship.conflict'],oldBranchClashQuestionSatisfied:false,mixedTraditionalTypedIndependentPaidValueApproved:false};
+ if(arTyped&&valueDisclosure)valueDisclosure={...valueDisclosure,kind:'report-value-disclosure-v7-private-annual-relationship-alternate',mixedTraditionalTypedTopicIds:[...valueDisclosure.mixedTraditionalTypedTopicIds,'year_2027_relationship.change'],mixedTraditionalTypedTopicCount:valueDisclosure.mixedTraditionalTypedTopicCount+1,annualRelationshipGroupReusedFrom:'year_2027.new_triad',independentNewTraditionalProof:false,oldAnnualRelationshipDirectDayPairSatisfied:false,mixedTraditionalTypedIndependentPaidValueApproved:false};
+ const caTyped=!errors.length?require('./qa-money95-composite-run').caTypedCoverageProof(coverage,packet,report):null;
+ if(caTyped&&valueDisclosure)valueDisclosure={...valueDisclosure,kind:'report-value-disclosure-v8-private-annual-career-handover',mixedTraditionalTypedTopicIds:[...valueDisclosure.mixedTraditionalTypedTopicIds,'year_2027_career.action'],mixedTraditionalTypedTopicCount:valueDisclosure.mixedTraditionalTypedTopicCount+1,mixedTraditionalTypedIndependentPaidValueApproved:false};
+ const exTyped=!errors.length?require('./qa-money95-composite-run').exTypedCoverageProof(coverage,packet,report):null;
+ if(exTyped&&valueDisclosure)valueDisclosure={...valueDisclosure,kind:'report-value-disclosure-v9-private-relationship-expression',mixedTraditionalTypedTopicIds:[...valueDisclosure.mixedTraditionalTypedTopicIds,'relationship.expression'],mixedTraditionalTypedTopicCount:valueDisclosure.mixedTraditionalTypedTopicCount+1,mixedTraditionalTypedIndependentPaidValueApproved:false};
+ const imTyped=!errors.length?require('./qa-money95-composite-run').imTypedCoverageProof(coverage,packet,report):null;
+ if(imTyped&&valueDisclosure)valueDisclosure={...valueDisclosure,kind:'report-value-disclosure-v10-private-annual-impact-inventory',alternateAnnualImpactTopicIds:['year_2027.impact'],oldDirectImpactQuestionSourceSatisfied:false,annualImpactPriorLearningRoleContrastOwner:'year_2027_career.change',independentNewTraditionalProof:false,annualImpactIndependentPaidValueApproved:false};
+ const grTyped=!errors.length?require('./qa-money95-composite-run').grTypedCoverageProof(coverage,packet,report):null;
+ if(grTyped&&valueDisclosure)valueDisclosure={...valueDisclosure,kind:'report-value-disclosure-v11-private-career-growth-assessment',mixedTraditionalTypedTopicIds:[...valueDisclosure.mixedTraditionalTypedTopicIds,'career.growth'],mixedTraditionalTypedTopicCount:valueDisclosure.mixedTraditionalTypedTopicCount+1,mixedTraditionalTypedIndependentPaidValueApproved:false};
+ const twTyped=!errors.length?require('./qa-money95-composite-run').twTypedCoverageProof(coverage,packet,report):null;
+ if(twTyped&&valueDisclosure)valueDisclosure={...valueDisclosure,kind:'report-value-disclosure-v12-private-career-teamwork-dependency',mixedTraditionalTypedTopicIds:[...valueDisclosure.mixedTraditionalTypedTopicIds,'career.teamwork'],mixedTraditionalTypedTopicCount:valueDisclosure.mixedTraditionalTypedTopicCount+1,alternateCareerTeamworkTopicIds:['career.teamwork'],oldLiteralStrengthAndConflictQuestionSatisfied:false,mixedTraditionalTypedIndependentPaidValueApproved:false};
+ const coTyped=!errors.length?require('./qa-money95-composite-run').coTypedCoverageProof(coverage,packet,report):null;
+ if(coTyped&&valueDisclosure)valueDisclosure={...valueDisclosure,kind:'report-value-disclosure-v13-private-relationship-coordination',mixedTraditionalTypedTopicIds:[...valueDisclosure.mixedTraditionalTypedTopicIds,'relationship.coordination'],mixedTraditionalTypedTopicCount:valueDisclosure.mixedTraditionalTypedTopicCount+1,mixedTraditionalTypedIndependentPaidValueApproved:false,alternateCoordinationTopicIds:['relationship.coordination'],oldIsolatedDayHarmonySatisfied:false};
+ const datedTyped=!errors.length?require('./qa-money95-composite-run').datedTypedCoverageProof(coverage,packet,report):null;
+ const contactTyped=!errors.length?require('./qa-money95-composite-run').contactTypedCoverageProof(coverage,packet,report):null;
+ const supportTyped=!errors.length?require('./qa-money95-composite-run').supportTypedCoverageProof(coverage,packet,report):null;
+ if(supportTyped&&valueDisclosure)valueDisclosure={...valueDisclosure,kind:'report-value-disclosure-v14-private-annual-money-support',mixedTraditionalTypedTopicIds:[...valueDisclosure.mixedTraditionalTypedTopicIds,'year_2027_money.action'],mixedTraditionalTypedTopicCount:valueDisclosure.mixedTraditionalTypedTopicCount+1,mixedTraditionalTypedIndependentPaidValueApproved:false,oldAnnualMoneyActionLiteralSatisfied:false,annualMoneySupportIndependentNewTraditionalProof:false,annualMoneySupportProgramEligibilityVerified:false};
+ if(contactTyped&&valueDisclosure)valueDisclosure={...valueDisclosure,kind:'report-value-disclosure-v15-private-annual-contact-purpose',mixedTraditionalTypedTopicIds:[...valueDisclosure.mixedTraditionalTypedTopicIds,'year_2027_relationship.action'],mixedTraditionalTypedTopicCount:valueDisclosure.mixedTraditionalTypedTopicCount+1,mixedTraditionalTypedIndependentPaidValueApproved:false,oldAnnualRelationshipActionLiteralSatisfied:false,annualContactIndependentNewTraditionalProof:false,annualContactActualContactObserved:false};
+ if(datedTyped&&valueDisclosure)valueDisclosure={...valueDisclosure,kind:'report-value-disclosure-v16-private-mbti-dated-comparison',mixedTraditionalTypedTopicIds:[...valueDisclosure.mixedTraditionalTypedTopicIds,'mbti_contradiction.difference'],mixedTraditionalTypedTopicCount:valueDisclosure.mixedTraditionalTypedTopicCount+1,mixedTraditionalTypedIndependentPaidValueApproved:false,oldLiteralMbtiMismatchSatisfied:false,mbtiDatedIndependentTraditionalProof:false,mbtiDatedPastActualDisplayVerified:false};
+ const coreSeason=!errors.length?require('./qa-money95-composite-run').coreSeasonCoverageProof(coverage,packet,report):null;if(coreSeason&&valueDisclosure)valueDisclosure={...valueDisclosure,kind:'report-value-disclosure-v17-private-core-seasonal-additive',coreSeasonalAdditiveTopicIds:['saju_core.strength'],coreSeasonalExistingFreeRecapRetained:true,coreSeasonalIndependentPaidValueApproved:false};
+ const earning=!errors.length?require('./qa-money95-composite-run').earningCoverageProof(coverage,packet,report):null;if(earning&&valueDisclosure)valueDisclosure={...valueDisclosure,kind:'report-value-disclosure-v18-private-money-earning-additive',moneyEarningAdditiveTopicIds:['money.earning'],moneyEarningExistingFreeRecapRetained:true,moneyEarningIndependentPaidValueApproved:false};
+ const monthly=!errors.length?require('./qa-money95-composite-run').monthCoverageProof(coverage,packet,report):null;if(monthly&&valueDisclosure)valueDisclosure={...valueDisclosure,kind:'report-value-disclosure-v19-private-annual-month-additive',annualMonthAdditiveTopicIds:['year_2027.change'],annualMonthExistingFreeRecapRetained:true,annualMonthIndependentPaidValueApproved:false};
+ return {
+  kind:'final-report-delivery-scope-v1',
+  status:errors.length?'inconsistent':'verified-structural-counts',
+  errors:[...new Set(errors)],
+  plannedChapters:expected.length,
+  actualDeliveredChapters:actual.length,
+  evidenceEligibleTopicUpperBound:upperBound,
+  freeBaselineTopicCount:freeBaselineUpperBound,
+  additionalTopicCandidateUpperBound:upperBound-freeBaselineUpperBound,
+  actualDeliveredTopics:deliveredTopics,
+  actualAlreadyFreeTopics,
+  actualAdditionalDeliveredTopics:deliveredTopics-actualAlreadyFreeTopics,
+  omittedEligibleTopicCount:Math.max(0,upperBound-deliveredTopics),
+  byChapter,...(valueDisclosure?{valueDisclosure}:{}),
+  countsAreNotTraditionalExpertReview:true,
+  actualReaderValueIndependentlyApproved:false,
+  saleApproved:false,independentHumanReviewCompleted:false
+ };
+}
+// Scope receipt for the browser, assembled from the verified server plan
+// only after generation and technical QA. Not a model field, not a sale grant.
+function clientContract({report,packet,coverage,qa}={}){
+ if(qa?.pass!==true||qa.releaseGate?.technicalChecks!=='passed'||
+    qa.releaseGate?.releaseVerdict!=='not-approved'||!coverage?.canGenerate)
+  throw Error('DELIVERY_CONTRACT_REQUIRES_TECHNICAL_READY');
+ const checked=inspect({report,packet,coverage});
+ if(checked.status!=='verified-structural-counts'||
+    !require('node:util').isDeepStrictEqual(checked,qa.releaseGate.deliveryScope))
+  throw Error('DELIVERY_CONTRACT_SCOPE_MISMATCH');
+ const blueprint=deliveryBlueprint(packet,coverage,report),plannedIds=coverage.plannedIds.slice();
+ const chapters=plannedIds.map(id=>{
+  const plan=blueprint[id],actual=report.sections.find(s=>s.id===id);
+  const allowedTopicIds=Object.keys(outline.topics[id]).filter(key=>
+   plan?.topicTasks?.[key]&&plan.topicTasks[key].mode!=='state-limits');
+  if(!allowedTopicIds.includes(plan?.anchorTopic)||
+     !actual.bodyTopics.every(key=>allowedTopicIds.includes(key))||
+     !actual.bodyTopics.includes(plan.anchorTopic))
+   throw Error('DELIVERY_CONTRACT_CHAPTER_SCOPE_MISMATCH');
+  return {id,anchorTopic:plan.anchorTopic,allowedTopicIds,deliveredTopicIds:actual.bodyTopics.slice()};
+ });
+ if(chapters.reduce((n,ch)=>n+ch.allowedTopicIds.length,0)!==checked.evidenceEligibleTopicUpperBound)
+  throw Error('DELIVERY_CONTRACT_ELIGIBLE_SCOPE_MISMATCH');
+ const admission=require('./report-native-mbti-reflection-offline').admissionReceipt(coverage,packet,report);
+ const career=!!require('./qa-annual-career-peer-action-local').coverageProof(coverage,packet,report);
+ const opposite=!!require('./qa-annual-opposite-career-local').coverageProof(coverage,packet,report);
+ const secondaryStress=!!require('./qa-secondary-stress-criterion-local').coverageProof(coverage,packet,report);
+ const combined=!!require('./qa-money95-composite-run').coverageProof(coverage,packet,report),typed=require('./qa-money95-composite-run').typedCoverageProof(coverage,packet,report);
+ const neg23=require('./qa-anchor18-current-run').stressCoverageProof(coverage,packet,report),neg22=require('./qa-anchor18-current-run').riskCoverageProof(coverage,packet,report),neg21=require('./qa-anchor18-current-run').expressionCoverageProof(coverage,packet,report),neg20=require('./qa-anchor18-current-run').impactCoverageProof(coverage,packet,report),neg19=require('./qa-anchor18-current-run').relationCoverageProof(coverage,packet,report),neg18=!!require('./qa-anchor18-current-run').coverageProof(coverage,packet,report),anchor=!!require('./qa-1983-mbti-annual-composite').coverageProof(coverage,packet,report),annualTyped=require('./qa-money95-composite-run').annualTypedCoverageProof(coverage,packet,report);
+ const integratedTyped=require('./qa-money95-composite-run').integratedTypedCoverageProof(coverage,packet,report);
+ const relationTyped=require('./qa-money95-composite-run').relationTypedCoverageProof(coverage,packet,report);
+ const arTyped=require('./qa-money95-composite-run').arTypedCoverageProof(coverage,packet,report);
+ const caTyped=require('./qa-money95-composite-run').caTypedCoverageProof(coverage,packet,report);
+ const exTyped=require('./qa-money95-composite-run').exTypedCoverageProof(coverage,packet,report);
+ const imTyped=require('./qa-money95-composite-run').imTypedCoverageProof(coverage,packet,report);
+ const grTyped=require('./qa-money95-composite-run').grTypedCoverageProof(coverage,packet,report);
+ const twTyped=require('./qa-money95-composite-run').twTypedCoverageProof(coverage,packet,report);
+ const coTyped=require('./qa-money95-composite-run').coTypedCoverageProof(coverage,packet,report);
+ const supportTyped=require('./qa-money95-composite-run').supportTypedCoverageProof(coverage,packet,report),contactTyped=require('./qa-money95-composite-run').contactTypedCoverageProof(coverage,packet,report),datedTyped=require('./qa-money95-composite-run').datedTypedCoverageProof(coverage,packet,report);
+ const coreSeason=require('./qa-money95-composite-run').coreSeasonCoverageProof(coverage,packet,report);
+ const earning=require('./qa-money95-composite-run').earningCoverageProof(coverage,packet,report);
+ const monthly=require('./qa-money95-composite-run').monthCoverageProof(coverage,packet,report);
+ const work65Teamwork=require('./qa-work65-teamwork-current-run').admission(coverage,packet,report);
+ const work65=require('./qa-work65-expression-current-run').admission(coverage,packet,report);
+ const w65both=require('./qa-work65-combined-current-run').admission(coverage,packet,report);
+ return {kind:w65both?require('./qa-work65-combined-current-run').KIND:work65Teamwork?require('./qa-work65-teamwork-current-run').KIND:work65?require('./qa-work65-expression-current-run').KIND:neg23?require('./qa-anchor18-current-run').KIND23:neg22?require('./qa-anchor18-current-run').KIND22:neg21?require('./qa-anchor18-current-run').KIND21:neg20?require('./qa-anchor18-current-run').KIND20:neg19?require('./qa-anchor18-current-run').KIND19:monthly?require('./qa-money95-composite-run').MONTH_RECEIPT:earning?require('./qa-money95-composite-run').EARN_RECEIPT:coreSeason?require('./qa-money95-composite-run').CORE_SEASON_RECEIPT:datedTyped?require('./qa-money95-composite-run').MB_DATE_RECEIPT:contactTyped?require('./qa-money95-composite-run').CONTACT_RECEIPT:supportTyped?require('./qa-money95-composite-run').SUP_RECEIPT:coTyped?require('./qa-money95-composite-run').CO_RECEIPT:twTyped?require('./qa-money95-composite-run').TW_RECEIPT:grTyped?require('./qa-money95-composite-run').GR_RECEIPT:neg18?require('./qa-anchor18-current-run').KIND:imTyped?require('./qa-money95-composite-run').IM_RECEIPT:exTyped?require('./qa-money95-composite-run').EX_RECEIPT:caTyped?require('./qa-money95-composite-run').CA_RECEIPT:arTyped?require('./qa-money95-composite-run').AR_RECEIPT:relationTyped?require('./qa-money95-composite-run').RELATION_RECEIPT:integratedTyped?(annualTyped?require('./qa-money95-composite-run').BOTH_RECEIPT:require('./qa-money95-composite-run').INTEGRATED_RECEIPT):annualTyped?require('./qa-money95-composite-run').ANNUAL_RECEIPT:typed?require('./qa-money95-composite-run').HISTORY_RECEIPT:anchor?'offline-anchor1983-mbti-annual-structural-v1':combined?'offline-combined-money95-structural-v1':secondaryStress?'offline-secondary-stress-criterion-structural-v1':require('./qa-money-overlap-risk-local').coverageProof(coverage,packet,report)?'offline-money-shared-allocation-risk-structural-v1':opposite?'offline-annual-opposite-career-structural-v1':require('./qa-decision-evidence-stage-local').coverageProof(coverage,packet,report)?'offline-decision-evidence-stage-structural-v1':require('./qa-integrated-shared-output-local').coverageProof(coverage,packet,report)?'offline-integrated-shared-output-structural-v1':career?'offline-annual-career-peer-exception-structural-v1':require('./qa-annual-relation-action-local').coverageProof(coverage,packet,report)?'offline-annual-relationship-conditions-structural-v1':require('./qa-annual-money-action-local').coverageProof(coverage,packet,report)?'offline-annual-money-shared-structural-v1':'verified-adaptive-delivery-v1',mode:'adaptive-v1',catalogVersion:outline.version,
+  plannedIds,chapters,evidenceEligibleTopicUpperBound:checked.evidenceEligibleTopicUpperBound,
+  actualChapterCount:checked.actualDeliveredChapters,actualTopicCount:checked.actualDeliveredTopics,
+  valueDisclosure:checked.valueDisclosure,saleApproved:false,...((career||opposite||secondaryStress||combined||anchor||neg18||work65||work65Teamwork||w65both)?{developmentOnly:true,authenticatedPaidReceipt:false,independentPaidValueApproved:false}:{}),...(w65both?{work65CombinedAdmission:w65both}:{}),...(work65Teamwork?{work65SourceTeamworkAdmission:work65Teamwork}:{}),...(work65?{work65SourceExpressionAdmission:work65}:{}),...(admission?{reflectionAdmission:admission}:{}),...(typed?{typedSelfReportAdmission:typed}:{}),...(annualTyped?{annualMoneyTypedAdmission:annualTyped}:{}),...(integratedTyped?{integratedDurationAdmission:integratedTyped}:{}),...(relationTyped?{relationshipRoleAlternateAdmission:relationTyped}:{}),...(arTyped?{annualRelationshipGroupPlanAlternateAdmission:arTyped}:{}),...(caTyped?{annualCareerHandoverAdmission:caTyped}:{}),...(exTyped?{relationshipExpressionAlternateAdmission:exTyped}:{}),...(imTyped?{annualImpactInventoryAdmission:imTyped}:{}),...(neg18?{verifiedNegativeAnnualAdmission:{sourceVersion:'verified-negative-annual-structure-v1',ordinaryLiteralPositiveSatisfied:false,topics:['year_2027.new_triad','year_2027.root_contrast'],typedContext:'none',existingDirectPairOwner:'year_2027_relationship.change',existingNatalClashOwner:'saju_core.strength',actualOutcomePredicted:false,independentPaidValueApproved:false,authenticatedPaidReceipt:false,saleApproved:false}}:{}) ,...(grTyped?{careerGrowthAssessmentAdmission:grTyped}:{}) ,...(twTyped?{careerTeamworkDependencyAdmission:twTyped}:{}),...(coTyped?{relationshipCoordinationAlternateAdmission:coTyped}:{}),...(supportTyped?{annualMoneySupportAdmission:supportTyped}:{}),...(contactTyped?{annualRelationshipContactPurposeAdmission:contactTyped}:{}),...(datedTyped?{mbtiDatedComparisonAdmission:datedTyped}:{}),...(neg19?{anchorAnnualRelationshipThirdEdgeAdmission:neg19}:{}),...(neg20?{anchorAnnualImpactInventoryAdmission:neg20}:{}),...(neg21?{anchorRelationshipExpressionAdmission:neg21}:{}),...(neg22?{anchorMoneyRiskNegativeAdmission:neg22}:{}) ,...(neg23?{anchorStressTriggerAdmission:neg23}:{}),...(coreSeason?{coreSeasonalAdditiveAdmission:coreSeason}:{}),...(earning?{moneyEarningAdditiveAdmission:earning}:{}),...(monthly?{annualMonthAdditiveAdmission:monthly}:{})};
+}
+module.exports={inspect,clientContract};
