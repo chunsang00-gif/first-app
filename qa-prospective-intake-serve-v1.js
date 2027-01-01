@@ -1,0 +1,1 @@
+'use strict';require('./qa-prospective-intake-api-v1').startLoopback().then(s=>{console.log('http://127.0.0.1:'+s.address().port+'/qa/intake');}).catch(e=>{console.error(e.message);process.exitCode=1});

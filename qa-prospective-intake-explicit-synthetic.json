@@ -1,0 +1,40 @@
+{
+  "input": {
+    "birthDate": "1995-02-17",
+    "birthTime": "02:20",
+    "calendar": "solar",
+    "birthCountry": "KR",
+    "birthplace": "서울",
+    "gender": "male",
+    "mbti": "ISFP",
+    "unknownBirthTime": false,
+    "readerDecision": "적금을 유지할지 대출을 상환할지 고민입니다."
+  },
+  "response": {
+    "kind": "qa-occurrence-intake-v1",
+    "groups": {
+      "contact": {"occurrenceId":"synthetic-message","scopeChoice":"confirm:contact:v1","answers":{"closePersonSelfIdentified":true,"greetingOrUpdatePurpose":"yes","explicitReplyRequestContentPlan":"no"}},
+      "coordination": {"occurrenceId":"synthetic-discussion","scopeChoice":"confirm:coordination:v1","answers":{"attendeeSharingAgreed":"yes","nonattendeeSharingSeparatelyAgreed":"no"}},
+      "support": {"occurrenceId":"synthetic-program","scopeChoice":"confirm:support:v1","answers":{"expenseBeforeApplicationIsEligible":"yes","separateOwnContributionAmountSpecified":"no"}},
+      "expression": {"occurrenceId":"synthetic-request","scopeChoice":"confirm:expression:v1","answers":{"gratitudeExpressed":"yes","disappointmentExpressed":"no"}},
+      "dated": {"occurrenceId":"synthetic-mbti-records","scopeChoice":"confirm:dated:v1","answers":{"prior":{"date":"2025-08-12","type":"ENFP"},"current":{"date":"2026-11-20","type":"ISFP"}}},
+      "risk": {"occurrenceId":"synthetic-resource","scopeChoice":"confirm:risk:v1","answers":{"sharedAllocationConfirmed":"yes","separateAvailabilityClassified":"yes","overlapConfirmed":"unknown"}},
+      "approach": {"occurrenceId":"synthetic-recurring-task","scopeChoice":"confirm:approach:v1","answers":{"optionA":{"resultMeetsKnownCriterion":"yes","repeatResourcesReady":"unknown"},"optionB":{"resultMeetsKnownCriterion":"unknown","repeatResourcesReady":"yes"}}},
+      "history": {"occurrenceId":"synthetic-garden-records","scopeChoice":"confirm:history:v1","answers":{"criterionSetBeforeFirstObservation":true,"activity":"garden-care","first":{"date":"2026-09-10","purpose":"regular-care","criterion":"planned-care-record","criterionStatus":"met"},"later":{"date":"2026-11-20","condition":"schedule-changed","originalCriterionStatus":"unmet","purposeStatus":"kept","methodStatus":"changed"}}},
+      "stress": {"occurrenceId":"synthetic-written-request","scopeChoice":"confirm:stress:v1","answers":{"existingWrittenCriterion":"yes","newRequestContradictsCriterion":"unknown","clarificationOfSpecificClauseReceived":"no"}},
+      "conflict": {"occurrenceId":"synthetic-group-meal","scopeChoice":"confirm:conflict:v1","answers":{"preferredPlaceDiffers":"yes","explicitSamePlaceRequest":"no"}},
+      "annualMoney": {"occurrenceId":"synthetic-deliverable","scopeChoice":"confirm:annualMoney:v1","answers":{"includedInOriginalAmount":"yes","separateAmountAndSettlementSpecified":"no"}},
+      "annualRelationship": {"occurrenceId":"synthetic-activity-plan","scopeChoice":"confirm:annualRelationship:v1","answers":{"originalPairIncludedInPlan":"yes","additionalParticipantInSamePlan":"no"}},
+      "duration": {"occurrenceId":"synthetic-presentation-plan","scopeChoice":"confirm:duration:v1","answers":{"activity":"club-presentation","firstChoice":"yes","secondChoice":"yes","firstMinutes":12,"secondMinutes":15,"transitionMinutes":3,"transitionSeparate":"yes","transitionLengthFixed":"yes","eventSlotMinutes":20,"firstLengthFixed":"yes","secondLengthFixed":"yes","eventSlotFixed":"yes"}}
+    },
+    "sharedCareer": {
+      "occurrenceId":"synthetic-planned-work",
+      "scopeChoice":"confirm:shared-career:v1",
+      "answers":{
+        "growth":{"jointArtifactSubmittedTogether":"yes","individualProcessRecordedSeparately":"no"},
+        "teamwork":{"otherPartMustFinishBeforeMineStarts":"yes","separatePartsMustMergeAtEnd":"no"},
+        "handover":{"nextWorkerCanAccessPlannedRecord":"yes","originalMaterialLocationSeparateFromOwnNote":"no"}
+      }
+    }
+  }
+}
