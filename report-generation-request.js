@@ -571,6 +571,7 @@ function compile(prompt){
  prompt=require('./qa-annual-money-transaction-local').prepare(prompt);
  prompt=require('./qa-anchor18-negative-canonical').prepare(prompt);
  prompt=require('./qa-annual-relationship-group-plan-local').prepare(prompt);
+ prompt=require('./qa-annual-impact-inventory-local').prepare(prompt);
  prompt=require("./qa-integrated-shared-output-local").prepare(prompt);
  prompt=require("./qa-decision-evidence-stage-local").prepare(prompt);
  prompt=require("./qa-money-overlap-risk-local").prepare(prompt);
@@ -829,7 +830,7 @@ function compile(prompt){
     }
     // The annual impact topic owns ONLY secondary exact day-pair tables,
     // never a second version of the separately written clash/harmony chapter.
-    if(chapterId==='year_2027'&&topicId==='impact'&&topic.mode!=='state-limits'){
+    if(chapterId==='year_2027'&&topicId==='impact'&&topic.mode!=='state-limits'&&!require('./qa-annual-impact-inventory-local').markedRow(prompt)){
      const day=require('./report-paid-annual-day-context').build(prompt.facts);
      if(day){
       if(day.sourceRef&&(!Object.hasOwn(source,day.sourceRef)||
@@ -1204,6 +1205,7 @@ function compile(prompt){
     }
     // Use the calculated day/annual-branch relation as its own distinct
     // annual relationship reading, not a generic yearly warning.
+    if(chapterId==='year_2027'&&topicId==='impact'&&require('./qa-annual-impact-inventory-local').markedRow(prompt,source)){const fixed=require('./qa-annual-impact-inventory-local').markedRow(prompt,source);if(topic.mode!=='use-primary'||!fixed.sourceRefs.every(id=>Object.hasOwn(source,id)))throw Error('ANNUAL_IMPACT_CANONICAL_TASK');topic.allowedSourceRefs=fixed.sourceRefs.slice();topic.citableFacts=fixed.sourceRefs.map(id=>topic.citableFacts.find(x=>x.id===id));if(topic.citableFacts.some(x=>!x))throw Error('ANNUAL_IMPACT_CANONICAL_CITABLE');topic.sourceOwnedQaAnnualImpactInventory=fixed;}
     if(chapterId==='year_2027_relationship'&&topicId==='change'&&require('./qa-annual-relationship-group-plan-local').markedRow(prompt,source)){
      const fixed=require('./qa-annual-relationship-group-plan-local').markedRow(prompt,source);if(topic.mode!=='use-primary'||!fixed.sourceRefs.every(id=>Object.hasOwn(source,id)))throw Error('ANNUAL_RELATIONSHIP_GROUP_TASK');topic.allowedSourceRefs=fixed.sourceRefs.slice();topic.citableFacts=fixed.sourceRefs.map(id=>topic.citableFacts.find(x=>x.id===id));if(topic.citableFacts.some(x=>!x))throw Error('ANNUAL_RELATIONSHIP_GROUP_CITABLE');topic.sourceOwnedQaAnnualRelationshipGroupPlan=fixed;
     }else if(chapterId==='year_2027_relationship'&&topicId==='change'){
@@ -1498,6 +1500,7 @@ function schema(prompt,transport){
  prompt=require('./qa-annual-money-transaction-local').prepare(prompt);
  prompt=require('./qa-anchor18-negative-canonical').prepare(prompt);
  prompt=require('./qa-annual-relationship-group-plan-local').prepare(prompt);
+ prompt=require('./qa-annual-impact-inventory-local').prepare(prompt);
  prompt=require("./qa-integrated-shared-output-local").prepare(prompt);
  prompt=require("./qa-decision-evidence-stage-local").prepare(prompt);
  prompt=require("./qa-money-overlap-risk-local").prepare(prompt);
@@ -2082,6 +2085,7 @@ function schema(prompt,transport){
     if(!require("util").isDeepStrictEqual(fixed,task.sourceOwnedQaAnnualRelationshipConditions))throw Error("QA_RELATION_LOCAL_SCHEMA_DRIFT");
     p.properties.label.enum=[fixed.label];p.properties.text.enum=[fixed.text];basis.properties.refs.items.enum=fixed.sourceRefs;basis.properties.refs.minItems=2;basis.properties.refs.maxItems=2;for(const k of ["interpretation","condition","limit"])basis.properties[k].enum=[fixed[k]];chapter.properties.paragraphs.properties[topic]=p;
    }
+   if(task.sourceOwnedQaAnnualImpactInventory){const fixed=require('./qa-annual-impact-inventory-local').markedRow(prompt,payload.source);if(!require('node:util').isDeepStrictEqual(fixed,task.sourceOwnedQaAnnualImpactInventory))throw Error('ANNUAL_IMPACT_CANONICAL_SCHEMA');p.properties.label.enum=[fixed.label];p.properties.text.enum=[fixed.text];basis.properties.refs.items.enum=fixed.sourceRefs;basis.properties.refs.minItems=fixed.sourceRefs.length;basis.properties.refs.maxItems=fixed.sourceRefs.length;for(const k of ['interpretation','condition','limit'])basis.properties[k].enum=[fixed[k]];chapter.properties.paragraphs.properties[topic]=p;}
    if(task.sourceOwnedQaAnnualRelationshipGroupPlan){
     const fixed=require('./qa-annual-relationship-group-plan-local').markedRow(prompt,payload.source);if(!require('node:util').isDeepStrictEqual(fixed,task.sourceOwnedQaAnnualRelationshipGroupPlan))throw Error('ANNUAL_RELATIONSHIP_GROUP_SCHEMA');p.properties.label.enum=[fixed.label];p.properties.text.enum=[fixed.text];basis.properties.refs.items.enum=fixed.sourceRefs;basis.properties.refs.minItems=2;basis.properties.refs.maxItems=2;for(const k of ['interpretation','condition','limit'])basis.properties[k].enum=[fixed[k]];chapter.properties.paragraphs.properties[topic]=p;chapter.properties.mood.enum=[fixed.mood];
    }
@@ -3167,10 +3171,11 @@ function schema(prompt,transport){
     require('./report-qa6-required-research-slot').harden(prompt,payload,slot);
   }
  }
- return require('./qa-integrated-duration-local').lockSchema(prompt,require('./qa-decision-followthrough-history-local').lockSchema(prompt,result));
+ return require('./qa-annual-impact-inventory-local').lockSchema(prompt,require('./qa-integrated-duration-local').lockSchema(prompt,require('./qa-decision-followthrough-history-local').lockSchema(prompt,result)));
 }
 // Source relevance is checked against the canonical per-topic plan, not merely source existence.
 function allowedRefs(payload,task,chapterId,topic){
+ if(task?.sourceOwnedQaAnnualImpactInventory){const x=task.sourceOwnedQaAnnualImpactInventory;if(chapterId!=='year_2027'||topic!=='impact'||x.saleApproved!==false||!x.sourceRefs.every(id=>Object.hasOwn(payload.source,id)))throw Error('ANNUAL_IMPACT_CANONICAL_REFS');return new Set(x.sourceRefs);}
  if(task?.sourceOwnedQaIntegratedDuration){const x=task.sourceOwnedQaIntegratedDuration;if(chapterId!=='integrated_judgment'||!['insight','tradeoff'].includes(topic)||!x.sourceRefs.every(id=>Object.hasOwn(payload.source,id)))throw Error('INTEGRATED_DURATION_REFS');return new Set(x.sourceRefs);}
  if(task?.sourceOwnedQaSecondaryStressCriterion){const x=task.sourceOwnedQaSecondaryStressCriterion;if(chapterId!=='stress'||x.topic!==topic||x.saleApproved!==false||!x.sourceRefs.every(id=>Object.hasOwn(payload.source,id)))throw Error('QA_SECONDARY_STRESS_REFS');return new Set(x.sourceRefs);}
  if(task?.sourceOwnedQaIntegratedSharedOutput){const x=task.sourceOwnedQaIntegratedSharedOutput;if(chapterId!=='integrated_judgment'||topic!=='insight'||x.saleApproved!==false||!x.sourceRefs.every(id=>Object.hasOwn(payload.source,id)))throw Error("QA_INTEGRATED_LOCAL_REFS");return new Set(x.sourceRefs);}
@@ -3399,6 +3404,8 @@ function restoreEvidence(value,prompt){
  prompt=require('./qa-annual-relationship-group-plan-local').prepare(prompt);
  prompt=require('./qa-anchor18-negative-canonical').prepare(prompt);
  const neg18=require('./qa-anchor18-negative-canonical').marked(prompt);if(neg18&&!require('node:util').isDeepStrictEqual(value,require('./qa-anchor18-negative-canonical').raw(neg18)))throw Error('ANCHOR18_NEGATIVE_RESPONSE_DRIFT');
+ prompt=require('./qa-annual-impact-inventory-local').prepare(prompt);
+ const impactInventory=require('./qa-annual-impact-inventory-local').rawExpected(prompt);if(impactInventory&&!require('node:util').isDeepStrictEqual(value,impactInventory))throw Error('ANNUAL_IMPACT_CANONICAL_RESPONSE_DRIFT');
  const relationGroup=require('./qa-annual-relationship-group-plan-local').markedRow(prompt);if(relationGroup&&!require('node:util').isDeepStrictEqual(value,{chapters:{year_2027_relationship:{title:relationGroup.title,keyJudgment:relationGroup.keyJudgment,mood:relationGroup.mood,paragraphs:{change:{label:relationGroup.label,text:relationGroup.text,basis:{refs:relationGroup.sourceRefs,interpretation:relationGroup.interpretation,condition:relationGroup.condition,limit:relationGroup.limit}},action:null}}},cover:null,finalJudgment:null}))throw Error('ANNUAL_RELATIONSHIP_GROUP_RESPONSE_DRIFT');
  const transaction=require('./qa-annual-money-transaction-local').markedRow(prompt);if(transaction&&!require('node:util').isDeepStrictEqual(value,{chapters:{year_2027_money:{title:transaction.title,keyJudgment:transaction.keyJudgment,mood:transaction.mood,paragraphs:{change:{label:transaction.label,text:transaction.text,basis:{refs:transaction.sourceRefs,interpretation:transaction.interpretation,condition:transaction.condition,limit:transaction.limit}},action:null}}},cover:null,finalJudgment:null}))throw Error('ANNUAL_MONEY_TRANSACTION_RESPONSE_DRIFT');
  const opposite=require('./qa-annual-opposite-career-local').row(prompt);if(opposite&&!require('node:util').isDeepStrictEqual(value.chapters?.year_2027_career?.paragraphs?.change,{label:opposite.label,text:opposite.text,basis:{refs:opposite.sourceRefs,interpretation:opposite.interpretation,condition:opposite.condition,limit:opposite.limit}}))throw Error('QA_OPPOSITE_RESPONSE_DRIFT');
