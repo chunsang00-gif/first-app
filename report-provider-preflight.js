@@ -19,6 +19,7 @@ const ordinaryExtensions=[
 ];
 const eq=require('node:util').isDeepStrictEqual;
 function inspect(prompt,payload,schema){
+ const contact=require('./qa-annual-contact-purpose-local');if(contact.FLAG in Object(prompt))return contact.preflight(prompt,payload,schema);if(Object.values(payload?.task?.chapters||{}).some(ch=>Object.values(ch.topics||{}).some(t=>contact.KEY in t)))return ['annual-contact-local-unmarked-forgery'];
  const anchor18=require('./qa-anchor18-negative-canonical');if(anchor18.FLAG in Object(prompt)||anchor18.RUN in Object(prompt))return anchor18.preflight(prompt,payload,schema);
  if(Object.values(payload?.task?.chapters||{}).some(ch=>Object.values(ch.topics||{}).some(t=>anchor18.KEY in t)))return ['anchor18-negative-local-unmarked-forgery'];
  if('qaAnnualImpactInventoryLocalV2' in Object(prompt)){
