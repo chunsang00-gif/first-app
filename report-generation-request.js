@@ -233,6 +233,7 @@ function topicMbtiLens(chapterId,topicId,mbti){
 function sources(prompt){
  const result=Object.fromEntries((prompt.factBindings||require('./report-fact-bindings').build(prompt.facts)).map(row=>[row.id,row]));
  const p=prompt.facts;
+ if(require('./qa-mbti-dated-comparison-local').marker(prompt))result['facts.solarTermTiming']=p.facts.solarTermTiming;
  // Export individual structural observations instead of one wide object
  // that could be cited for an unrelated personality claim.
  for(const path of ['facts.seasonalEvidence','facts.qiEvidence','facts.stemConnections','facts.rootConditions','facts.structuralEvidence.monthCommand','facts.structuralEvidence.dayMasterRoots','facts.structuralEvidence.visibleStems','facts.natalClashes','facts.annualTenGods','facts.targetYearRelations','facts.targetYearBranchContext.annualContext.day','fortune.activeDecade']){
@@ -377,7 +378,7 @@ function paidCoreHourGoal(prompt){
  if(hour.readerDomain&&hour.readerDomain!=='skill')
   return '선택 문단은 출생월 무료 풀이가 아닌 출생시간의 새 분류에 한정한다. '+
    '출생시간 겉·속 두 출처를 정확히 인용한다. 새 분류는 '+hour.hourHiddenRole+'이다. '+
-   '이미 기록된 '+where+'와 '+choiceWhere+'에서 해석 방향과 고객 질문을 한 번씩만 읽고, '+ 
+   '이미 기록된 '+where+'와 '+choiceWhere+'에서 해석 방향과 고객 질문을 한 번씩만 읽고, '+
    '실제 재산·책임·성과 또는 선택의 우열을 지어내지 않는다. '+
    '출생월 필수 strength는 무료에서 이미 보인 설명으로만 남긴다.';
  return '선택 문단은 출생월의 계절 풀이 대신 출생시간에서 독립적으로 확인된 전통 분류의 질문을 다룬다. '+
@@ -550,7 +551,7 @@ function relationshipClosenessReaderPreview(prompt){
 // never match this boundary or change their source behavior.
 function ordinaryMbtiDifferenceOmitted(prompt){
  if(!prompt)return false;
- if(require('./qa-mbti-late-added-local').buildMarked(prompt))return false;
+ if(require('./qa-mbti-late-added-local').buildMarked(prompt)||require('./qa-mbti-dated-comparison-local').marker(prompt))return false;
  if('paidNativeMbtiDifferenceOmission' in prompt)
   return require('./report-native-mbti-difference-omission').enabled(prompt);
  if(prompt.stage!=='body'||!prompt.requestedSections?.includes('mbti_contradiction'))return false;
@@ -562,6 +563,7 @@ function ordinaryMbtiDifferenceOmitted(prompt){
 }
 function compile(prompt){
  prompt=require('./qa-mbti-late-added-local').prepare(prompt);
+ prompt=require('./qa-mbti-dated-comparison-local').prepare(prompt);
  prompt=require('./qa-integrated-duration-local').prepare(prompt);
  prompt=require('./qa-decision-followthrough-history-local').prepare(prompt);
  prompt=require('./qa-annual-career-peer-action-local').prepare(prompt);
@@ -1051,7 +1053,7 @@ function compile(prompt){
     // A source-aligned editorial question is an instruction, never a
     // newly inferred fact. No calls added and first-chapter QA unchanged.
     const readerBriefs=require('./report-domain-topic-reader-brief');
-    const scopedReaderBrief=secondaryStressLocal||(chapterId==='relationship'&&topicId==='coordination'&&require('./qa-relationship-coordination-local').marker(prompt))||(chapterId==='relationship'&&topicId==='expression'&&require('./qa-relationship-expression-local').marker(prompt))||(chapterId==='career'&&topicId==='growth'&&require('./qa-career-growth-assessment-local').marker(prompt))||(chapterId==='career'&&topicId==='teamwork'&&require('./qa-career-teamwork-dependency-local').marker(prompt))?null:readerBriefs.build({
+    const scopedReaderBrief=secondaryStressLocal||(chapterId==='mbti_contradiction'&&topicId==='difference'&&require('./qa-mbti-dated-comparison-local').marker(prompt))||(chapterId==='relationship'&&topicId==='coordination'&&require('./qa-relationship-coordination-local').marker(prompt))||(chapterId==='relationship'&&topicId==='expression'&&require('./qa-relationship-expression-local').marker(prompt))||(chapterId==='career'&&topicId==='growth'&&require('./qa-career-growth-assessment-local').marker(prompt))||(chapterId==='career'&&topicId==='teamwork'&&require('./qa-career-teamwork-dependency-local').marker(prompt))?null:readerBriefs.build({
      chapterId,topicId,topic,priorSections:prompt.priorSections||[],
      readerAgeBand:readerBriefs.readerAgeBand(prompt.facts),
      selectedPaidThesis:thesis
@@ -1329,9 +1331,11 @@ function compile(prompt){
   if(decisionStageLocal){const t=task.chapters.decision?.topics?.approach; if(t?.mode!=="use-primary"||!decisionStageLocal.sourceRefs.every(id=>Object.hasOwn(source,id)))throw Error("QA_DECISION_STAGE_LOCAL_TASK_DRIFT"); t.allowedSourceRefs=decisionStageLocal.sourceRefs.slice();t.citableFacts=decisionStageLocal.sourceRefs.map(id=>t.citableFacts.find(x=>x.id===id));if(t.citableFacts.some(x=>!x))throw Error("QA_DECISION_STAGE_LOCAL_CITABLE");t.sourceOwnedQaDecisionEvidenceStage=decisionStageLocal;}
   const roleConflictLocal=require('./qa-relationship-group-place-local').canonicalRow(prompt,source);
   const expressionLocal=require('./qa-relationship-expression-local').canonicalRow(prompt,source);
+  const datedMbtiLocal=require('./qa-mbti-dated-comparison-local').canonicalRow(prompt,source);
   const coordinationLocal=require('./qa-relationship-coordination-local').canonicalRow(prompt,source);
   if(roleConflictLocal){const t=task.chapters.relationship?.topics?.conflict;if(t?.mode!=='use-primary'||t.question!==roleConflictLocal.question||!roleConflictLocal.sourceRefs.every(id=>Object.hasOwn(source,id)))throw Error('QA_RELATION_ROLE_LOCAL_TASK_DRIFT');t.allowedSourceRefs=roleConflictLocal.sourceRefs.slice();t.citableFacts=roleConflictLocal.sourceRefs.map(id=>t.citableFacts.find(x=>x.id===id));if(t.citableFacts.some(x=>!x))throw Error('QA_RELATION_ROLE_LOCAL_CITABLE');t.sourceOwnedQaRelationshipRoleConflictAlternate=roleConflictLocal;}
   if(expressionLocal){const t=task.chapters.relationship?.topics?.expression;if(t?.mode!=='use-primary'||t.question!==expressionLocal.question||!expressionLocal.sourceRefs.every(id=>Object.hasOwn(source,id)))throw Error('QA_RELATION_EXPRESSION_LOCAL_TASK_DRIFT');t.allowedSourceRefs=expressionLocal.sourceRefs.slice();t.citableFacts=expressionLocal.sourceRefs.map(id=>t.citableFacts.find(x=>x.id===id));if(t.citableFacts.some(x=>!x))throw Error('QA_RELATION_EXPRESSION_LOCAL_CITABLE');delete t.sourceOwnedSingleReading;t.mbtiFocus=null;t.sourceOwnedQaRelationshipExpressionAlternate=expressionLocal;}
+  if(datedMbtiLocal){const t=task.chapters.mbti_contradiction?.topics?.difference;if(t?.mode!=='use-primary'||t.question!==datedMbtiLocal.question||!datedMbtiLocal.sourceRefs.every(id=>Object.hasOwn(source,id)))throw Error('QA_MBTI_DATED_LOCAL_TASK_DRIFT');t.allowedSourceRefs=datedMbtiLocal.sourceRefs.slice();t.citableFacts=datedMbtiLocal.sourceRefs.map(id=>t.citableFacts.find(x=>x.id===id));if(t.citableFacts.some(x=>!x))throw Error('QA_MBTI_DATED_LOCAL_CITABLE');delete t.sourceOwnedSingleReading;t.mbtiFocus=null;t.sourceOwnedQaMbtiDatedComparison=datedMbtiLocal;}
   if(coordinationLocal){const t=task.chapters.relationship?.topics?.coordination;if(t?.mode!=='use-primary'||t.question!==coordinationLocal.question||!coordinationLocal.sourceRefs.every(id=>Object.hasOwn(source,id)))throw Error('QA_COORD_LOCAL_TASK_DRIFT');t.allowedSourceRefs=coordinationLocal.sourceRefs.slice();t.citableFacts=coordinationLocal.sourceRefs.map(id=>t.citableFacts.find(x=>x.id===id));if(t.citableFacts.some(x=>!x))throw Error('QA_COORD_LOCAL_CITABLE');delete t.sourceOwnedSingleReading;t.mbtiFocus=null;t.sourceOwnedQaRelationshipCoordinationAlternate=coordinationLocal;}
   const overlapRiskLocal=require("./qa-money-overlap-risk-local").row(prompt,source);
   if(overlapRiskLocal){const t=task.chapters.money?.topics?.risk; if(t?.mode!=="use-primary"||!overlapRiskLocal.sourceRefs.every(id=>Object.hasOwn(source,id)))throw Error("QA_OVERLAP_RISK_LOCAL_TASK_DRIFT"); t.allowedSourceRefs=overlapRiskLocal.sourceRefs.slice();t.citableFacts=overlapRiskLocal.sourceRefs.map(id=>t.citableFacts.find(x=>x.id===id));if(t.citableFacts.some(x=>!x))throw Error("QA_OVERLAP_RISK_LOCAL_CITABLE");t.sourceOwnedQaMoneySharedAllocationRisk=overlapRiskLocal;}
@@ -1503,6 +1507,7 @@ function nativeAdditionalRow(prompt,payload,id,topic,permitted){
 }
 function schema(prompt,transport){
  prompt=require('./qa-mbti-late-added-local').prepare(prompt);
+ prompt=require('./qa-mbti-dated-comparison-local').prepare(prompt);
  prompt=require('./qa-integrated-duration-local').prepare(prompt);
  prompt=require('./qa-decision-followthrough-history-local').prepare(prompt);
  prompt=require('./qa-annual-career-peer-action-local').prepare(prompt);
@@ -2163,6 +2168,12 @@ function schema(prompt,transport){
     p.properties.label.enum=[fixed.label];p.properties.text.enum=[fixed.text];basis.properties.refs.items.enum=fixed.sourceRefs;basis.properties.refs.minItems=2;basis.properties.refs.maxItems=2;for(const k of ['interpretation','condition','limit'])basis.properties[k].enum=[fixed[k]];chapter.properties.paragraphs.properties[topic]=p;
     for(const k of ['title','keyJudgment','mood'])chapter.properties[k].enum=[fixed.header[k]];
    }
+   if(task.sourceOwnedQaMbtiDatedComparison){
+    const fixed=require('./qa-mbti-dated-comparison-local').canonicalRow(prompt,payload.source);
+    if(!require('util').isDeepStrictEqual(fixed,task.sourceOwnedQaMbtiDatedComparison))throw Error('QA_MBTI_DATED_LOCAL_SCHEMA_DRIFT');
+    p.properties.label.enum=[fixed.label];p.properties.text.enum=[fixed.text];basis.properties.refs.items.enum=fixed.sourceRefs;basis.properties.refs.minItems=2;basis.properties.refs.maxItems=2;for(const k of ['interpretation','condition','limit'])basis.properties[k].enum=[fixed[k]];chapter.properties.paragraphs.properties[topic]=p;
+    for(const k of ['title','keyJudgment','mood'])chapter.properties[k].enum=[fixed.header[k]];
+   }
    if(task.sourceOwnedQaRelationshipCoordinationAlternate){
     const fixed=require('./qa-relationship-coordination-local').canonicalRow(prompt,payload.source);
     if(!require('util').isDeepStrictEqual(fixed,task.sourceOwnedQaRelationshipCoordinationAlternate))throw Error('QA_COORD_LOCAL_SCHEMA_DRIFT');
@@ -2647,9 +2658,9 @@ function schema(prompt,transport){
       '앞의 두 분류가 연결되는 방향과 이 실제 노출 위치를 종합해 '+
       '왜 이 분야에서 별도 질문을 다룰 계산 근거가 생겼는지 한 문장으로 풀고, '+
       '나머지 문단은 그 질문에 답한다. 관계의 우선순위나 실제 작용은 유보한다. ':'')+
-     ' 원래 질문과 실제 위치가 왜 연결되는지 알기 쉬운 하나의 조건부 풀이로 쓴다. '+ 
-     '근거가 지지하지 않는 두 번째 인생 특징이나 정해진 가상 생활 장면을 만들지 않는다. '+ 
-     '출처 번호·한자·전문 분류어는 독자 본문에 옮기지 않는다. '+ 
+     ' 원래 질문과 실제 위치가 왜 연결되는지 알기 쉬운 하나의 조건부 풀이로 쓴다. '+
+     '근거가 지지하지 않는 두 번째 인생 특징이나 정해진 가상 생활 장면을 만들지 않는다. '+
+     '출처 번호·한자·전문 분류어는 독자 본문에 옮기지 않는다. '+
      '같은 결론을 다른 항목에 재판매하지 않고 설명할 새 뜻이 없다면 선택 문단은 null로 둔다.';
    }
    if(task.sourceOwnedNatalDayClash){
@@ -3222,6 +3233,7 @@ function allowedRefs(payload,task,chapterId,topic){
  if(task?.sourceOwnedQaCareerTeamworkDependency){const x=task.sourceOwnedQaCareerTeamworkDependency;if(chapterId!=='career'||topic!=='teamwork'||x.saleApproved!==false||!x.sourceRefs.every(id=>Object.hasOwn(payload.source,id)))throw Error('QA_TEAMWORK_DEPENDENCY_REFS');return new Set(x.sourceRefs);}
  if(task?.sourceOwnedQaRelationshipRoleConflictAlternate){const x=task.sourceOwnedQaRelationshipRoleConflictAlternate;if(chapterId!=='relationship'||topic!=='conflict'||x.saleApproved!==false||x.oldBranchClashQuestionSatisfied!==false||!x.sourceRefs.every(id=>Object.hasOwn(payload.source,id)))throw Error('QA_RELATION_ROLE_LOCAL_REFS');return new Set(x.sourceRefs);}
  if(task?.sourceOwnedQaRelationshipExpressionAlternate){const x=task.sourceOwnedQaRelationshipExpressionAlternate;if(chapterId!=='relationship'||topic!=='expression'||x.saleApproved!==false||x.patternEstablished!==false||!x.sourceRefs.every(id=>Object.hasOwn(payload.source,id)))throw Error('QA_RELATION_EXPRESSION_LOCAL_REFS');return new Set(x.sourceRefs);}
+ if(task?.sourceOwnedQaMbtiDatedComparison){const x=task.sourceOwnedQaMbtiDatedComparison;if(chapterId!=='mbti_contradiction'||topic!=='difference'||x.saleApproved!==false||x.oldLiteralIndependentRoleTypeMismatchSatisfied!==false||!x.sourceRefs.every(id=>Object.hasOwn(payload.source,id)))throw Error('QA_MBTI_DATED_LOCAL_REFS');return new Set(x.sourceRefs);}
  if(task?.sourceOwnedQaRelationshipCoordinationAlternate){const x=task.sourceOwnedQaRelationshipCoordinationAlternate;if(chapterId!=='relationship'||topic!=='coordination'||x.saleApproved!==false||x.oldIsolatedDayHarmonySatisfied!==false||!x.sourceRefs.every(id=>Object.hasOwn(payload.source,id)))throw Error('QA_COORD_LOCAL_REFS');return new Set(x.sourceRefs);}
  if(task?.sourceOwnedQaMoneySharedAllocationRisk){const x=task.sourceOwnedQaMoneySharedAllocationRisk;if(chapterId!=='money'||topic!=='risk'||x.saleApproved!==false||!x.sourceRefs.every(id=>Object.hasOwn(payload.source,id)))throw Error("QA_OVERLAP_RISK_LOCAL_REFS");return new Set(x.sourceRefs);}
 
@@ -3430,6 +3442,7 @@ function completeRootSummaryCitation(payload,refs){
 }
 function restoreEvidence(value,prompt){
  prompt=require('./qa-mbti-late-added-local').prepare(prompt);
+ prompt=require('./qa-mbti-dated-comparison-local').prepare(prompt);
  prompt=require('./qa-integrated-duration-local').prepare(prompt);
  prompt=require('./qa-decision-followthrough-history-local').prepare(prompt);
  prompt=require('./qa-annual-career-peer-action-local').prepare(prompt);
@@ -3444,6 +3457,7 @@ function restoreEvidence(value,prompt){
  prompt=require("./qa-relationship-expression-local").prepare(prompt);
  const roleConflictLocal=require('./qa-relationship-group-place-local').canonicalRow(prompt);if(roleConflictLocal&&(!['title','keyJudgment','mood'].every(k=>value.chapters?.relationship?.[k]===roleConflictLocal.header[k])||!require('util').isDeepStrictEqual(value.chapters?.relationship?.paragraphs?.conflict,{label:roleConflictLocal.label,text:roleConflictLocal.text,basis:{refs:roleConflictLocal.sourceRefs,interpretation:roleConflictLocal.interpretation,condition:roleConflictLocal.condition,limit:roleConflictLocal.limit}})))throw Error('QA_RELATION_ROLE_LOCAL_RESPONSE_DRIFT');
  const expressionLocal=require('./qa-relationship-expression-local').canonicalRow(prompt);if(expressionLocal&&(!['title','keyJudgment','mood'].every(k=>value.chapters?.relationship?.[k]===expressionLocal.header[k])||!require('util').isDeepStrictEqual(value.chapters?.relationship?.paragraphs?.expression,{label:expressionLocal.label,text:expressionLocal.text,basis:{refs:expressionLocal.sourceRefs,interpretation:expressionLocal.interpretation,condition:expressionLocal.condition,limit:expressionLocal.limit}})))throw Error('QA_RELATION_EXPRESSION_LOCAL_RESPONSE_DRIFT');
+ const datedMbtiLocal=require('./qa-mbti-dated-comparison-local').canonicalRow(prompt);if(datedMbtiLocal&&(!['title','keyJudgment','mood'].every(k=>value.chapters?.mbti_contradiction?.[k]===datedMbtiLocal.header[k])||!require('util').isDeepStrictEqual(value.chapters?.mbti_contradiction?.paragraphs?.difference,{label:datedMbtiLocal.label,text:datedMbtiLocal.text,basis:{refs:datedMbtiLocal.sourceRefs,interpretation:datedMbtiLocal.interpretation,condition:datedMbtiLocal.condition,limit:datedMbtiLocal.limit}})))throw Error('QA_MBTI_DATED_LOCAL_RESPONSE_DRIFT');
  const coordinationLocal=require('./qa-relationship-coordination-local').canonicalRow(prompt);if(coordinationLocal&&(!['title','keyJudgment','mood'].every(k=>value.chapters?.relationship?.[k]===coordinationLocal.header[k])||!require('util').isDeepStrictEqual(value.chapters?.relationship?.paragraphs?.coordination,{label:coordinationLocal.label,text:coordinationLocal.text,basis:{refs:coordinationLocal.sourceRefs,interpretation:coordinationLocal.interpretation,condition:coordinationLocal.condition,limit:coordinationLocal.limit}})))throw Error('QA_COORD_LOCAL_RESPONSE_DRIFT');
  prompt=require('./qa-annual-relationship-group-plan-local').prepare(prompt);
  prompt=require('./qa-anchor18-negative-canonical').prepare(prompt);
@@ -3635,7 +3649,7 @@ function restoreEvidence(value,prompt){
     // source while implying that the MBTI comparison was substantiated.
     if(payload.source['person.mbti']&&['mbti_contradiction','integrated_judgment'].includes(id)&&
       !(id==='integrated_judgment'&&topic==='tradeoff'&&require('./qa-integrated-duration-local').row(prompt)&&task.sourceOwnedQaIntegratedDuration)&&
-      !(id==='mbti_contradiction'&&['information','judgment','energy','planning'].includes(topic))&&!( 
+      !(id==='mbti_contradiction'&&['information','judgment','energy','planning'].includes(topic))&&!(id==='mbti_contradiction'&&topic==='difference'&&task.sourceOwnedQaMbtiDatedComparison&&require('./qa-mbti-dated-comparison-local').marker(prompt)&&require('util').isDeepStrictEqual(b.refs,task.sourceOwnedQaMbtiDatedComparison.sourceRefs))&&!(
      b.refs.includes('person.mbti')&&b.refs.some(ref=>ref.startsWith('natal.'))
     ))throw Error('AI report service missing dual MBTI/Saju evidence: '+id+':'+topic);
     const nativePairDomain=nativePairOrDomain(prompt,task,payload.source,id,topic,[...allowed]);

@@ -141,6 +141,7 @@ function coreReaderRoles(prompt){
 const object=properties=>({type:'object',additionalProperties:false,required:Object.keys(properties),properties});
 function schemaFor(prompt,reportSchema){
  prompt=require('./qa-mbti-late-added-local').prepare(prompt);
+ prompt=require('./qa-mbti-dated-comparison-local').prepare(prompt);
  prompt=require('./qa-integrated-duration-local').prepare(prompt);
  prompt=require('./qa-decision-followthrough-history-local').prepare(prompt);
  prompt=require('./qa-annual-career-peer-action-local').prepare(prompt);
@@ -239,6 +240,7 @@ function schemaFor(prompt,reportSchema){
 }
 function decode(value,prompt){
  prompt=require('./qa-mbti-late-added-local').prepare(prompt);
+ prompt=require('./qa-mbti-dated-comparison-local').prepare(prompt);
  prompt=require('./qa-integrated-duration-local').prepare(prompt);
  prompt=require('./qa-decision-followthrough-history-local').prepare(prompt);
  prompt=require('./qa-annual-career-peer-action-local').prepare(prompt);

@@ -6,6 +6,7 @@ const comparison=require('./report-native-mbti-comparison'),dimensions=require('
 const marker='sourceOwnedNativeMbtiHeader';
 const REFS=['person.mbti','natal.month.stem'];
 function build(prompt,chapter,source){
+ if(require('./qa-mbti-dated-comparison-local').marker(prompt))return null;
  if(!prompt||!Object.hasOwn(prompt,'paidNativeMbtiDifferenceOmission')||!Object.hasOwn(prompt,'paidNativeMbtiComparisonReader'))return null;
  if(!omission.enabled(prompt)||!dimensions.nativeScope(prompt)||!comparison.enabled(prompt))throw Error('NATIVE_MBTI_HEADER_SCOPE');
  if(!chapter||chapter.anchor!=='agreement')return null;
@@ -24,6 +25,7 @@ function build(prompt,chapter,source){
  return Object.freeze({kind:'verified-native-mbti-anchor-header-v1',anchor:'agreement',sourceRefs:Object.freeze([...REFS]),inputType:proof.inputType,monthStem:proof.monthStem,monthRole:proof.monthRole,priorHeader:Object.freeze({...oldHeader}),...header,additionalPaidTopic:false,observedBehavior:false,sajuAgreementVerified:false});
 }
 function effective(prompt,chapter,source){
+ const dated=require('./qa-mbti-dated-comparison-local').canonicalRow(prompt,source);if(dated){if(!eq(dated,chapter?.topics?.difference?.sourceOwnedQaMbtiDatedComparison))throw Error('QA_MBTI_DATED_HEADER_DRIFT');return {title:dated.header.title,keyJudgment:dated.header.keyJudgment}}
  if(prompt&&'paidNativeMbtiReflectionOffline' in prompt){
   const proof=require('./report-native-mbti-reflection-offline').build(prompt);
   if(!eq(proof,chapter?.topics?.difference?.sourceOwnedNativeMbtiReflectionOffline))throw Error('OFFLINE_REFLECTION_HEADER_DRIFT');

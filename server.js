@@ -129,6 +129,7 @@ async function callOpenAI(prompt,onProviderResponse=null){
  if(prompt!=null&&'qaRelationshipRoleConflictAlternateV1' in Object(prompt))throw Error('QA_RELATION_ROLE_LOCAL_NEVER_BILLABLE');
  if(prompt!=null&&'qaRelationshipExpressionAlternateV1' in Object(prompt))throw Error('QA_RELATION_EXPRESSION_LOCAL_NEVER_BILLABLE');
  if(prompt!=null&&'qaRelationshipCoordinationAlternateV1' in Object(prompt))throw Error('QA_COORD_LOCAL_NEVER_BILLABLE');
+ if(prompt!=null&&'qaMbtiDatedComparisonLocalV1' in Object(prompt))throw Error('QA_MBTI_DATED_LOCAL_NEVER_BILLABLE');
  if(prompt!=null&&'qaMoney95CompositeOfflineV1' in Object(prompt))throw Error('QA_MONEY95_COMPOSITE_NEVER_BILLABLE');
  if(prompt!=null&&'qaAnnualChangeReaderPreview' in Object(prompt))
   throw Error('QA_ANNUAL_CHANGE_READER_PREVIEW_NEVER_BILLABLE');
@@ -215,6 +216,7 @@ async function callModel(prompt,onProviderResponse=null){
  if(prompt!=null&&'qaRelationshipRoleConflictAlternateV1' in Object(prompt))throw Error('QA_RELATION_ROLE_LOCAL_NEVER_BILLABLE');
  if(prompt!=null&&'qaRelationshipExpressionAlternateV1' in Object(prompt))throw Error('QA_RELATION_EXPRESSION_LOCAL_NEVER_BILLABLE');
  if(prompt!=null&&'qaRelationshipCoordinationAlternateV1' in Object(prompt))throw Error('QA_COORD_LOCAL_NEVER_BILLABLE');
+ if(prompt!=null&&'qaMbtiDatedComparisonLocalV1' in Object(prompt))throw Error('QA_MBTI_DATED_LOCAL_NEVER_BILLABLE');
  if(prompt!=null&&'qaMoney95CompositeOfflineV1' in Object(prompt))throw Error('QA_MONEY95_COMPOSITE_NEVER_BILLABLE');
  if(prompt!=null&&'qaAnnualChangeReaderPreview' in Object(prompt))
   throw Error('QA_ANNUAL_CHANGE_READER_PREVIEW_NEVER_BILLABLE');

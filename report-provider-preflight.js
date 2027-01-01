@@ -87,6 +87,11 @@ function inspect(prompt,payload,schema){
   if(!eq(payload,c)||!eq(c.task.chapters.relationship.topics.conflict[H.KEY],row)||slot.type!=='object'||slot.anyOf||!exact(p.label,row.label)||!exact(p.text,row.text)||!eq(b.refs.items.enum,row.sourceRefs)||b.refs.minItems!==2||b.refs.maxItems!==2||!['interpretation','condition','limit'].every(k=>exact(b[k],row[k]))||!['title','keyJudgment','mood'].every(k=>exact(props[k],row.header[k])))return ['qa-relationship-role-local-schema-drift'];
   }catch{return ['qa-relationship-role-local-scope-unverified'];}
  }
+ if('qaMbtiDatedComparisonLocalV1' in Object(prompt)){
+  try{const H=require('./qa-mbti-dated-comparison-local'),row=H.canonicalRow(prompt),c=writer.compile(prompt),props=schema.properties.chapters.properties.mbti_contradiction.properties,slot=props.paragraphs.properties.difference,p=slot.properties,b=p.basis.properties,exact=(x,v)=>eq(x?.enum,[v]);
+  if(!eq(schema,writer.schema(prompt,require('./report-wire').schemaFor(prompt,require('./report-schema.json'))))||!eq(payload,c)||!eq(c.task.chapters.mbti_contradiction.topics.difference[H.KEY],row)||slot.type!=='object'||slot.anyOf||!exact(p.label,row.label)||!exact(p.text,row.text)||!eq(b.refs.items.enum,row.sourceRefs)||b.refs.minItems!==2||b.refs.maxItems!==2||!['interpretation','condition','limit'].every(k=>exact(b[k],row[k]))||!['title','keyJudgment','mood'].every(k=>exact(props[k],row.header[k])))return ['qa-mbti-dated-comparison-local-schema-drift'];
+  }catch{return ['qa-mbti-dated-comparison-local-scope-unverified'];}
+ }
  if('qaRelationshipExpressionAlternateV1' in Object(prompt)||('qaRelationshipRoleConflictAlternateV1' in Object(prompt)&&require('./qa-relationship-expression-local').marker(prompt))){
   try{const H=require('./qa-relationship-expression-local'),row=H.canonicalRow(prompt),c=writer.compile(prompt),props=schema.properties.chapters.properties.relationship.properties,slot=props.paragraphs.properties.expression,p=slot.properties,b=p.basis.properties,exact=(x,v)=>eq(x?.enum,[v]);
   if(!eq(schema,writer.schema(prompt,require('./report-wire').schemaFor(prompt,require('./report-schema.json'))))||!eq(payload,c)||!eq(c.task.chapters.relationship.topics.expression[H.KEY],row)||slot.type!=='object'||slot.anyOf||!exact(p.label,row.label)||!exact(p.text,row.text)||!eq(b.refs.items.enum,row.sourceRefs)||b.refs.minItems!==2||b.refs.maxItems!==2||!['interpretation','condition','limit'].every(k=>exact(b[k],row[k]))||!['title','keyJudgment','mood'].every(k=>exact(props[k],row.header[k])))return ['qa-relationship-expression-local-schema-drift'];
@@ -125,6 +130,7 @@ function inspect(prompt,payload,schema){
  }
  if(!('qaRelationshipRoleConflictAlternateV1' in Object(prompt))&&Object.values(payload?.task?.chapters||{}).some(ch=>Object.values(ch?.topics||{}).some(t=>t&&'sourceOwnedQaRelationshipRoleConflictAlternate' in t)))return ['qa-relationship-role-local-unmarked-forgery'];
  if(!('qaRelationshipExpressionAlternateV1' in Object(prompt))&&!('qaRelationshipRoleConflictAlternateV1' in Object(prompt)&&require('./qa-relationship-expression-local').marker(prompt))&&Object.values(payload?.task?.chapters||{}).some(ch=>Object.values(ch?.topics||{}).some(t=>t&&'sourceOwnedQaRelationshipExpressionAlternate' in t)))return ['qa-relationship-expression-local-unmarked-forgery'];
+ if(!('qaMbtiDatedComparisonLocalV1' in Object(prompt))&&Object.values(payload?.task?.chapters||{}).some(ch=>Object.values(ch?.topics||{}).some(t=>t&&'sourceOwnedQaMbtiDatedComparison' in t)))return ['qa-mbti-dated-local-unmarked-forgery'];
  if(!('qaRelationshipCoordinationAlternateV1' in Object(prompt))&&!('qaRelationshipRoleConflictAlternateV1' in Object(prompt)&&require('./qa-relationship-coordination-local').marker(prompt))&&Object.values(payload?.task?.chapters||{}).some(ch=>Object.values(ch?.topics||{}).some(t=>t&&'sourceOwnedQaRelationshipCoordinationAlternate' in t)))return ['qa-relationship-coordination-local-unmarked-forgery'];
  const errors=[];
  const note=(v)=>errors.push(v);
@@ -411,7 +417,7 @@ function inspect(prompt,payload,schema){
    if(!directive||!slot){note('body-topic-missing:'+id+'/'+topic);continue}
    const active=directive.mode!=='state-limits';
    if(id==='mbti_contradiction'&&topic==='difference'&&prompt.paidNativeMbtiDimensions===true&&
-      directive.mode!==plan.topicTasks?.[topic]?.mode)note('mbti-difference-topic-mode-drift');
+      directive.mode!==plan.topicTasks?.[topic]?.mode&&!require('./qa-mbti-dated-comparison-local').marker(prompt))note('mbti-difference-topic-mode-drift');
    if(Object.hasOwn(directive,'sourceOwnedNativeMbtiComparisonReader')&&(!active||id!=='mbti_contradiction'||topic!=='agreement'||!Object.hasOwn(prompt,'paidNativeMbtiComparisonReader')))
     note('native-mbti-comparison-scope-unverified:'+id+'/'+topic);
    if(Object.hasOwn(directive,'sourceOwnedNativeAnnualChangeReader')&&(!active||id!=='year_2027'||topic!=='change'||!Object.hasOwn(prompt,'paidNativeAnnualChangeReader')))
@@ -953,7 +959,7 @@ function inspect(prompt,payload,schema){
         require('./report-paid-mbti-dimension')
          .build(prompt.facts.person?.mbti,topic)?.computedCondition))
     note('invalid-input-only-mbti-preference-source:'+id+'/'+topic);
-   if(!isolatedPreference&&
+   if(!isolatedPreference&&!(id==='mbti_contradiction'&&topic==='difference'&&require('./qa-mbti-dated-comparison-local').marker(prompt))&&
       ['mbti_contradiction','integrated_judgment'].includes(id)&&
       payload.source?.['person.mbti']&&(!refs.has('person.mbti')||
       ![...refs].some(x=>x.startsWith('natal.'))))
