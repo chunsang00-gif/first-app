@@ -1,0 +1,2 @@
+# QA-only V25 source proof overlay
+Strictly versioned new overlay on freshly rehearsed exact V24 runtime. BASE_V24_SHA256 and OVERLAY_SHA256 checked by sibling v26 rehearsal before application. Tests adapt only relative paths to the freshly generated V24 baseline; no earlier code modified. The two V25 overlays are separate and must not be layered atop one another. No external provider, merchant, production, normal delivery or paid approval.

@@ -1,0 +1,7 @@
+8c67781061c1c46296383bc3344542bb12461cb84cbec79696178c6bc7e7f6d5  overlay/qa-annual-money-transaction-local.js
+ee27b7f6dba14b7c4ecdd47065c2745779352587f255e0a718c95a1e9b57d595  overlay/qa-money95-composite-run.js
+7d985ab9982a4ae98be80ba61871c9c05ee12cd1d54f590e36453f0a230ecf2a  overlay/qa-v25-source-money35-tests.js
+0e0147fd0aacb3b846d2d80c33cc91d4cac189eeb94636a6dc802fc01ba853e6  overlay/report-delivery-scope.js
+12d3412119b88619e139fce4f22d70c607947a1e9146d455eb29a3031ee816d0  overlay/report-paid-reader-question-domain.js
+f449a08e853fd5ce819fa2b0deae9a29d1261834944acb5ebabe9506ccc60a5c  overlay/report-validator.js
+06ed5faa3bbf95752c6af99e365c354fba21e464a6970b29e38755d1f8c9263c  overlay/run-v25-source-money35.js

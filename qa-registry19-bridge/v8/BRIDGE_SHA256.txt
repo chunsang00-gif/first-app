@@ -1,0 +1,12 @@
+cc9cb7a2602671652026f8555b846f3bdf071d5fa684bd988d3f37ebccfa79a8  ./browser-capture54.json
+9e836363fb83a0c5d2d076959ac6a79df6f6428c7d5fc23d53b28db3e2017880  ./explicit54.json
+8228d9bde7446275b82dd0d5aca1a89207aac36fb768769f2dda5b144cd2f734  ./qa-prospective-intake-api-v5.js
+92b5eb26b4004186d9d0145935d11df3aee20f8a36f765054e24c99785602ac9  ./qa-prospective-intake-source-only-expression-preview.html
+886ef9988b62c7ca33b531f95ad6309239e839dacf41e88378a1a44995b0c358  ./qa-prospective-occurrence-intake-v6.js
+0252c3c5862ea5fcc39cbc6418c018dadd513bc76909797c5787789b0f3df812  ./qa-prospective-source-citation-plan-v5.js
+6369d3a1ae698a971974b5ca3e14347aba2ec6b594abfb7a930b4b261dbc1f47  ./qa-prospective-source-plan-registry-v8.js
+33bc3e3dea0f05e8ecf807acfbe36239f36db6079a91e1ff81cba31b88a65e38  ./qa-registry19-actual-generation-v8-source-expression.js
+056ad20ee01df9b9569d7f400f140e42446eaaa5ac1189e8938f33c7c3d42852  ./qa-registry19-source-expression-scope-owner-tests.js
+cf3159efb4ca83afec6b573ea98f46278b37161559e26126987cf6a2dd75de65  ./qa-registry19-source-expression54-tests.js
+ecf59b8cef1601204b9324c7d810bcaaefbc8f63eeca4d2903f9633162c52f9d  ./run-registry19-v8-captured54.js
+00dd6b824f7d545f4c29b9661bbe95d83bd26cabdb7d0877344089980a080fbd  ./run-registry19-v8-source-expression54.js

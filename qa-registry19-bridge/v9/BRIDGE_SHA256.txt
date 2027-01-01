@@ -1,0 +1,13 @@
+8709fb26cbd7cfc49a42d51c7dbc40b164413e29ed6bcd925d5f2a6c1a6277fb  ./browser-capture51.json
+6773b16a14d024916cc1c3cfd34448c2b4869fdba78687ebd8a94fd6b4cbe579  ./explicit51.json
+dfbcd73fc032c93574a24aed89bbfd9a14eadfaccb848cf37f152f849389578c  ./qa-prospective-intake-api-v6.js
+0375d25043c56e87d939d7df7e44afa65c5562788098300dab7c22114c82dcc1  ./qa-prospective-intake-source-only-expression-money-preview.html
+d3a505d76dfc3fbb9a6c87aa84308eee4d63425cae57af9a76bfdb46253eb36f  ./qa-prospective-occurrence-intake-v7.js
+6150701a827e57c9c8a97fc3cf8ad51b45fcea63503c65c11aea967fde61832b  ./qa-prospective-source-citation-plan-v6.js
+70a1de0801e8e9d1d48f223c446d2e8ad9d00a45b692a5b88caaf17966022fff  ./qa-prospective-source-plan-registry-v9.js
+8650b263bbceed1c616b2b7d5d0dfa30f724bfa457e2d7fe73614ee412afd145  ./qa-registry19-actual-generation-v9-source-expression-money.js
+515c44b735c6b6fe41b4043dadf73422840a1cc0e7001c38cec69bac4a8b081c  ./qa-registry19-source-expression-money-scope-owner-tests.js
+6d958cad6e305bdcd6333cea3eead16f47beb7888511c385cb94dbab388fbfa1  ./qa-registry19-source-expression-money51-portable-tests.js
+a874675557f904cb18f9834c4e557e29e9bd0faafc44872a2f683b80d1b8c769  ./qa-registry19-source-expression-money51-tests.js
+f753e8fa2afd9d4aa20946517bfddfd855870559b6b46b93adb5ee1e994de8b0  ./run-registry19-v9-captured51.js
+e2dc8e4c924398fcd6cb720cbaa1ce67de00c2d66195ac4ea59607fe911ffdae  ./run-registry19-v9-source-expression-money51.js
