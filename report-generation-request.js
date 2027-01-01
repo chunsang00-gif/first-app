@@ -563,6 +563,7 @@ function ordinaryMbtiDifferenceOmitted(prompt){
 }
 function compile(prompt){
  if('qaCoreSeasonalAdditiveLocalV1' in Object(prompt))throw Error('QA_CORE_SEASONAL_LOCAL_NOT_PROVIDER_PROMPT');
+ if('qaAnnualOverviewMonthAdditiveLocalV1' in Object(prompt))throw Error('QA_ANNUAL_MONTH_PRIVATE_ADAPTER_ONLY');
  prompt=require('./qa-mbti-late-added-local').prepare(prompt);
  prompt=require('./qa-mbti-dated-comparison-local').prepare(prompt);
  prompt=require('./qa-integrated-duration-local').prepare(prompt);
@@ -1508,6 +1509,7 @@ function nativeAdditionalRow(prompt,payload,id,topic,permitted){
 }
 function schema(prompt,transport){
  if('qaCoreSeasonalAdditiveLocalV1' in Object(prompt))throw Error('QA_CORE_SEASONAL_LOCAL_NOT_PROVIDER_SCHEMA');
+ if('qaAnnualOverviewMonthAdditiveLocalV1' in Object(prompt))throw Error('QA_ANNUAL_MONTH_PRIVATE_ADAPTER_ONLY');
  prompt=require('./qa-mbti-late-added-local').prepare(prompt);
  prompt=require('./qa-mbti-dated-comparison-local').prepare(prompt);
  prompt=require('./qa-integrated-duration-local').prepare(prompt);

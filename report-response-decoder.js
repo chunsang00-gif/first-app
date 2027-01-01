@@ -6,6 +6,7 @@ const generation=require('./report-generation-request');
 const reader=require('./report-reader-policy');
 function decode(value,prompt){
  if('qaCoreSeasonalAdditiveLocalV1' in Object(prompt))return require('./qa-core-seasonal-additive-local').decodeMarked(prompt,value);
+ if('qaAnnualOverviewMonthAdditiveLocalV1' in Object(prompt))throw Error('QA_ANNUAL_MONTH_PRIVATE_ADAPTER_ONLY');
  // These two shapes are operator-only archived provider failures, never
  // successful report data. They must round-trip through free QA replay.
  if(value?.status==='invalid_json')throw Error('AI report service returned invalid report data');
