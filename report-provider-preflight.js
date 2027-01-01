@@ -65,6 +65,11 @@ function inspect(prompt,payload,schema){
   if(!eq(payload,c)||!eq(c.task.chapters.relationship.topics.conflict[H.KEY],row)||slot.type!=='object'||slot.anyOf||!exact(p.label,row.label)||!exact(p.text,row.text)||!eq(b.refs.items.enum,row.sourceRefs)||b.refs.minItems!==2||b.refs.maxItems!==2||!['interpretation','condition','limit'].every(k=>exact(b[k],row[k]))||!['title','keyJudgment','mood'].every(k=>exact(props[k],row.header[k])))return ['qa-relationship-role-local-schema-drift'];
   }catch{return ['qa-relationship-role-local-scope-unverified'];}
  }
+ if('qaRelationshipExpressionAlternateV1' in Object(prompt)||('qaRelationshipRoleConflictAlternateV1' in Object(prompt)&&require('./qa-relationship-expression-local').marker(prompt))){
+  try{const H=require('./qa-relationship-expression-local'),row=H.canonicalRow(prompt),c=writer.compile(prompt),props=schema.properties.chapters.properties.relationship.properties,slot=props.paragraphs.properties.expression,p=slot.properties,b=p.basis.properties,exact=(x,v)=>eq(x?.enum,[v]);
+  if(!eq(schema,writer.schema(prompt,require('./report-wire').schemaFor(prompt,require('./report-schema.json'))))||!eq(payload,c)||!eq(c.task.chapters.relationship.topics.expression[H.KEY],row)||slot.type!=='object'||slot.anyOf||!exact(p.label,row.label)||!exact(p.text,row.text)||!eq(b.refs.items.enum,row.sourceRefs)||b.refs.minItems!==2||b.refs.maxItems!==2||!['interpretation','condition','limit'].every(k=>exact(b[k],row[k]))||!['title','keyJudgment','mood'].every(k=>exact(props[k],row.header[k])))return ['qa-relationship-expression-local-schema-drift'];
+  }catch{return ['qa-relationship-expression-local-scope-unverified'];}
+ }
  if('qaMoneySharedAllocationRiskLocalV1' in prompt){
   try{const H=require('./qa-money-overlap-risk-local'),row=H.row(prompt),c=writer.compile(prompt),p0=schema.properties.chapters.properties.money.properties.paragraphs.properties,slot=p0.risk,p=slot.properties,b=p.basis.properties,exact=(x,v)=>eq(x?.enum,[v]);
   if(!eq(payload,c)||!eq(c.task.chapters.money.topics.risk[H.KEY],row)||slot.type!=='object'||slot.anyOf||!exact(p.label,row.label)||!exact(p.text,row.text)||!eq(b.refs.items.enum,row.sourceRefs)||b.refs.minItems!==2||b.refs.maxItems!==2||!['interpretation','condition','limit'].every(k=>exact(b[k],row[k])))return ['qa-overlap-risk-local-schema-drift'];
@@ -92,6 +97,7 @@ function inspect(prompt,payload,schema){
   }catch{return ['offline-reflection-scope-unverified'];}
  }
  if(!('qaRelationshipRoleConflictAlternateV1' in Object(prompt))&&Object.values(payload?.task?.chapters||{}).some(ch=>Object.values(ch?.topics||{}).some(t=>t&&'sourceOwnedQaRelationshipRoleConflictAlternate' in t)))return ['qa-relationship-role-local-unmarked-forgery'];
+ if(!('qaRelationshipExpressionAlternateV1' in Object(prompt))&&!('qaRelationshipRoleConflictAlternateV1' in Object(prompt)&&require('./qa-relationship-expression-local').marker(prompt))&&Object.values(payload?.task?.chapters||{}).some(ch=>Object.values(ch?.topics||{}).some(t=>t&&'sourceOwnedQaRelationshipExpressionAlternate' in t)))return ['qa-relationship-expression-local-unmarked-forgery'];
  const errors=[];
  const note=(v)=>errors.push(v);
  if(!payload||!schema||!['body','synthesis'].includes(prompt?.stage))
@@ -588,7 +594,7 @@ function inspect(prompt,payload,schema){
     }
    }
    const expression=id==='relationship'&&topic==='expression'&&directive.sourceOwnedExpressionReader;
-   if(id==='relationship'&&topic==='expression'){
+   if(id==='relationship'&&topic==='expression'&&!require('./qa-relationship-expression-local').marker(prompt)){
     const reader=require('./report-paid-relationship-expression-reader');let fresh=null;
     try{fresh=reader.build(prompt.facts,directive,payload.source);}catch{note('expression-calculation-unverified');}
     if(!require('node:util').isDeepStrictEqual(fresh,expression||null))note('expression-reader-source-drift');

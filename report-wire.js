@@ -153,6 +153,7 @@ function schemaFor(prompt,reportSchema){
  prompt=require("./qa-decision-evidence-stage-local").prepare(prompt);
  prompt=require("./qa-money-overlap-risk-local").prepare(prompt);
  prompt=require("./qa-relationship-group-place-local").prepare(prompt);
+ prompt=require("./qa-relationship-expression-local").prepare(prompt);
  prompt=require("./qa-annual-relation-action-local").prepare(prompt);
  prompt=require("./qa-annual-money-action-local").prepare(prompt);
  if(!Array.isArray(prompt?.requestedSections))return reportSchema;
@@ -244,6 +245,7 @@ function decode(value,prompt){
  prompt=require("./qa-decision-evidence-stage-local").prepare(prompt);
  prompt=require("./qa-money-overlap-risk-local").prepare(prompt);
  prompt=require("./qa-relationship-group-place-local").prepare(prompt);
+ prompt=require("./qa-relationship-expression-local").prepare(prompt);
  prompt=require("./qa-annual-relation-action-local").prepare(prompt);
  prompt=require("./qa-annual-money-action-local").prepare(prompt);
  if(!Array.isArray(prompt?.requestedSections))return value;
