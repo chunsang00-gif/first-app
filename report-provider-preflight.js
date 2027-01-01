@@ -106,7 +106,7 @@ function inspect(prompt,payload,schema){
  }
  if('qaMoneySharedAllocationRiskLocalV1' in prompt||require('./qa-career-growth-assessment-local').getCompositeMarker(prompt)?.risk){
   try{const H=require('./qa-money-overlap-risk-local'),row=H.row(prompt),c=writer.compile(prompt),p0=schema.properties.chapters.properties.money.properties.paragraphs.properties,slot=p0.risk,p=slot.properties,b=p.basis.properties,exact=(x,v)=>eq(x?.enum,[v]);
-  if(!eq(payload,c)||!eq(c.task.chapters.money.topics.risk[H.KEY],row)||slot.type!=='object'||slot.anyOf||!exact(p.label,row.label)||!exact(p.text,row.text)||!eq(b.refs.items.enum,row.sourceRefs)||b.refs.minItems!==2||b.refs.maxItems!==2||!['interpretation','condition','limit'].every(k=>exact(b[k],row[k])))return ['qa-overlap-risk-local-schema-drift'];
+  if(!eq(payload,c)||!eq(c.task.chapters.money.topics.risk[H.KEY],row)||slot.type!=='object'||slot.anyOf||!exact(p.label,row.label)||!exact(p.text,row.text)||!eq(b.refs.items.enum,row.sourceRefs)||b.refs.minItems!==row.sourceRefs.length||b.refs.maxItems!==row.sourceRefs.length||!['interpretation','condition','limit'].every(k=>exact(b[k],row[k])))return ['qa-overlap-risk-local-schema-drift'];
   }catch{return ['qa-overlap-risk-local-scope-unverified'];}
  }
 

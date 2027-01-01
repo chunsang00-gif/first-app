@@ -2187,7 +2187,7 @@ function schema(prompt,transport){
    if(task.sourceOwnedQaMoneySharedAllocationRisk){
     const fixed=require("./qa-money-overlap-risk-local").row(prompt,payload.source);
     if(!require("util").isDeepStrictEqual(fixed,task.sourceOwnedQaMoneySharedAllocationRisk))throw Error("QA_OVERLAP_RISK_LOCAL_SCHEMA_DRIFT");
-    p.properties.label.enum=[fixed.label];p.properties.text.enum=[fixed.text];basis.properties.refs.items.enum=fixed.sourceRefs;basis.properties.refs.minItems=2;basis.properties.refs.maxItems=2;for(const k of ["interpretation","condition","limit"])basis.properties[k].enum=[fixed[k]];chapter.properties.paragraphs.properties[topic]=p;
+    p.properties.label.enum=[fixed.label];p.properties.text.enum=[fixed.text];basis.properties.refs.items.enum=fixed.sourceRefs;basis.properties.refs.minItems=fixed.sourceRefs.length;basis.properties.refs.maxItems=fixed.sourceRefs.length;for(const k of ["interpretation","condition","limit"])basis.properties[k].enum=[fixed[k]];chapter.properties.paragraphs.properties[topic]=p;
    }
    if(task.sourceOwnedNativeMbtiReflectionOffline){
     const expected=require('./report-native-mbti-reflection-offline').build(prompt);
