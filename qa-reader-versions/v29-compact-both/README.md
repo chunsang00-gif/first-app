@@ -1,0 +1,5 @@
+# v29-compact-both private QA-only versioned overlay
+Apply only to exact base pinned in BASE_SHA256. Existing historical mode selectors and pins unchanged; this version is isolated from defaults. Source freeze bb1d4f45cba92b08b93ff95591123d31e34015a00656191909fc3264f169b9cd.
+No provider, merchant, normal, paid or sale approval.
+
+Run `bash qa-reader-versions/v29-compact-both/rehearse.sh REPOSITORY NEW_SCRATCH_ROOT`. First clean exact historical V26 and V27 sources and fresh actuals. Four earlier V28 source variants are checked against exact historical synthetic regression fixtures and unknown selector negatives, without using those fixtures as live generation authority. Both V29 variants are separate actual fresh canonical local author/decode runs, not a union: source-only teamwork+approach raw3e149512/report93f05a3f, compact history+money raw43d46bb4/report23d30ef0. V29 compact receipt/CP comparisons to exact V28 historical fixtures; source-pair changed two rows exact V28, other33/CPs exact fresh V27. Pin mutation probes separate scratch; no default update. 

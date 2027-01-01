@@ -1,0 +1,113 @@
+{
+  "input": {
+    "birthDate": "1995-02-17",
+    "birthTime": "02:20",
+    "calendar": "solar",
+    "gender": "male",
+    "birthCountry": "KR",
+    "birthplace": "서울",
+    "mbti": "ISFP",
+    "readerDecision": "적금을 유지할지 대출을 상환할지 고민입니다.",
+    "unknownBirthTime": false
+  },
+  "response": {
+    "kind": "qa-occurrence-intake-v9-compact-money",
+    "groups": {
+      "support": {
+        "occurrenceId": "qa-support-003",
+        "scopeChoice": "confirm:support:v1",
+        "answers": {
+          "expenseBeforeApplicationIsEligible": "yes",
+          "separateOwnContributionAmountSpecified": "no"
+        }
+      },
+      "conflict": {
+        "occurrenceId": "qa-conflict-007",
+        "scopeChoice": "confirm:conflict:v1",
+        "answers": {
+          "preferredPlaceDiffers": "yes",
+          "explicitSamePlaceRequest": "no"
+        }
+      },
+      "coordination": {
+        "occurrenceId": "qa-coordination-002",
+        "scopeChoice": "confirm:coordination:v1",
+        "answers": {
+          "attendeeSharingAgreed": "yes",
+          "nonattendeeSharingSeparatelyAgreed": "no"
+        }
+      },
+      "annualRelationship": {
+        "occurrenceId": "qa-annualRelationship-009",
+        "scopeChoice": "confirm:annualRelationship:v1",
+        "answers": {
+          "originalPairIncludedInPlan": "yes",
+          "additionalParticipantInSamePlan": "no"
+        }
+      },
+      "contact": {
+        "occurrenceId": "qa-contact-001",
+        "scopeChoice": "confirm:contact:v1",
+        "answers": {
+          "closePersonSelfIdentified": true,
+          "greetingOrUpdatePurpose": "yes",
+          "explicitReplyRequestContentPlan": "no"
+        }
+      },
+      "approach": {
+        "occurrenceId": "qa-approach-005",
+        "scopeChoice": "confirm:approach:v1",
+        "answers": {
+          "optionA": {
+            "resultMeetsKnownCriterion": "yes",
+            "repeatResourcesReady": "unknown"
+          },
+          "optionB": {
+            "resultMeetsKnownCriterion": "unknown",
+            "repeatResourcesReady": "yes"
+          }
+        }
+      },
+      "history": {
+        "occurrenceId": "qa-history-006",
+        "scopeChoice": "confirm:history:v1",
+        "answers": {
+          "criterionSetBeforeFirstObservation": true,
+          "activity": "garden-care",
+          "first": {
+            "date": "2026-09-10",
+            "purpose": "regular-care",
+            "criterion": "planned-care-record",
+            "criterionStatus": "met"
+          },
+          "later": {
+            "date": "2026-11-20",
+            "condition": "schedule-changed",
+            "originalCriterionStatus": "unmet",
+            "purposeStatus": "kept",
+            "methodStatus": "changed"
+          }
+        }
+      },
+      "teamwork": {
+        "occurrenceId": "fixture-actual-teamwork-only",
+        "scopeChoice": "confirm:teamwork:v1",
+        "answers": {
+          "otherPartMustFinishBeforeMineStarts": "yes",
+          "separatePartsMustMergeAtEnd": "no"
+        }
+      },
+      "integratedMoney": {
+        "scopeChoice": "confirm:integratedMoney:v1",
+        "occurrenceId": "qa-integratedMoney-999",
+        "answers": {
+          "availableWon": "10000000",
+          "retainWon": "7000000",
+          "repayWon": "5000000",
+          "fixedChoice": "retain"
+        }
+      }
+    },
+    "sharedCareer": null
+  }
+}

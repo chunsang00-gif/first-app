@@ -1,0 +1,294 @@
+{
+  "rows": [
+    {
+      "id": "money95",
+      "input": {
+        "birthDate": "1995-02-17",
+        "birthTime": "02:20",
+        "calendar": "solar",
+        "birthCountry": "KR",
+        "birthplace": "서울",
+        "gender": "male",
+        "mbti": "ISFP",
+        "readerDecision": "적금을 유지할지 대출을 상환할지 고민입니다."
+      }
+    },
+    {
+      "id": "money68",
+      "input": {
+        "calendar": "solar",
+        "birthCountry": "KR",
+        "birthplace": "서울",
+        "birthDate": "1968-09-25",
+        "birthTime": "08:20",
+        "gender": "male",
+        "mbti": "ISFP",
+        "readerDecision": "적금을 유지할지 대출을 상환할지 고민입니다."
+      }
+    },
+    {
+      "id": "work65",
+      "input": {
+        "birthDate": "1965-05-17",
+        "birthTime": "02:20",
+        "calendar": "solar",
+        "birthCountry": "KR",
+        "birthplace": "서울",
+        "gender": "female",
+        "mbti": "ISFP",
+        "readerDecision": "기존 일을 유지할지 새로운 기술을 배울지 고민입니다."
+      }
+    },
+    {
+      "id": "stress86",
+      "input": {
+        "calendar": "solar",
+        "birthDate": "1986-08-15",
+        "birthTime": "14:20",
+        "birthCountry": "KR",
+        "birthplace": "서울",
+        "gender": "male",
+        "mbti": "ISFP",
+        "readerDecision": "스트레스가 쌓여 잠시 휴식을 취할지 계속할지 고민입니다."
+      }
+    },
+    {
+      "id": "money00-A",
+      "input": {
+        "calendar": "solar",
+        "birthDate": "2000-05-15",
+        "birthTime": "14:20",
+        "birthCountry": "KR",
+        "birthplace": "서울",
+        "gender": "male",
+        "mbti": "ISFP",
+        "readerDecision": "적금을 유지할지 대출을 상환할지 고민입니다.",
+        "readerReflection": {
+          "kind": "reader-reflection-v1",
+          "mbtiTraining": {
+            "commonTiming": "fixed",
+            "first": {
+              "procedure": "known",
+              "understanding": "own"
+            },
+            "second": {
+              "procedure": "unclear",
+              "understanding": "help"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "money00-B",
+      "input": {
+        "calendar": "solar",
+        "birthDate": "2000-05-15",
+        "birthTime": "14:20",
+        "birthCountry": "KR",
+        "birthplace": "서울",
+        "gender": "male",
+        "mbti": "ISFP",
+        "readerDecision": "적금을 유지할지 대출을 상환할지 고민입니다.",
+        "readerReflection": {
+          "kind": "reader-reflection-v1",
+          "mbtiTraining": {
+            "commonTiming": "fixed",
+            "first": {
+              "procedure": "unclear",
+              "understanding": "help"
+            },
+            "second": {
+              "procedure": "known",
+              "understanding": "own"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "money00-revised-old",
+      "input": {
+        "calendar": "solar",
+        "birthDate": "2000-05-15",
+        "birthTime": "14:20",
+        "birthplace": "서울",
+        "birthCountry": "KR",
+        "unknownBirthTime": false,
+        "leapMonth": false,
+        "gender": "male",
+        "mbti": "ISFP",
+        "name": "",
+        "readerDecision": "적금을 유지할지 대출을 상환할지 고민입니다.",
+        "readerReflection": {
+          "kind": "reader-reflection-v1",
+          "mbtiTraining": {
+            "commonTiming": "fixed",
+            "first": {
+              "procedure": "known",
+              "understanding": "own"
+            },
+            "second": {
+              "procedure": "unclear",
+              "understanding": "help"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "money94-reacquired",
+      "input": {
+        "calendar": "solar",
+        "birthDate": "1994-10-15",
+        "birthTime": "02:20",
+        "gender": "male",
+        "mbti": "ISFP",
+        "readerDecision": "적금을 유지할지 대출을 상환할지 고민입니다."
+      }
+    },
+    {
+      "id": "money94entp-reacquired",
+      "input": {
+        "calendar": "solar",
+        "birthDate": "1994-11-15",
+        "birthTime": "14:20",
+        "birthCountry": "KR",
+        "birthplace": "서울",
+        "gender": "male",
+        "mbti": "ENTP",
+        "readerDecision": "적금을 유지할지 대출을 상환할지 고민입니다."
+      }
+    },
+    {
+      "id": "annual-money-shared-dev",
+      "input": {
+        "birthCountry": "KR",
+        "birthplace": "서울",
+        "calendar": "solar",
+        "gender": "female",
+        "mbti": "ISFP",
+        "name": "가상검증",
+        "birthDate": "1969-03-09",
+        "birthTime": "04:20",
+        "unknownBirthTime": false,
+        "readerDecision": "적금을 유지할지 대출을 상환할지 고민입니다."
+      }
+    },
+    {
+      "id": "annual-relationship-conditions-dev",
+      "input": {
+        "birthCountry": "KR",
+        "birthplace": "서울",
+        "calendar": "solar",
+        "gender": "female",
+        "mbti": "ISFP",
+        "name": "가상검증",
+        "unknownBirthTime": false,
+        "birthDate": "1983-08-22",
+        "birthTime": "04:20",
+        "readerDecision": "적금을 유지할지 대출을 상환할지 고민입니다."
+      }
+    },
+    {
+      "id": "annual-career-peer-exception-dev",
+      "input": {
+        "calendar": "solar",
+        "birthDate": "1962-05-13",
+        "birthTime": "02:20",
+        "birthplace": "서울",
+        "birthCountry": "KR",
+        "unknownBirthTime": false,
+        "leapMonth": false,
+        "gender": "male",
+        "mbti": "ISFP",
+        "name": "가상검증",
+        "readerDecision": "기존 일을 유지할지 새로운 기술을 배울지 고민입니다."
+      }
+    },
+    {
+      "id": "anchor-INFP",
+      "input": {
+        "birthDate": "1995-02-17",
+        "birthTime": "02:20",
+        "calendar": "solar",
+        "birthCountry": "KR",
+        "birthplace": "서울",
+        "gender": "male",
+        "mbti": "INFP",
+        "unknownBirthTime": false,
+        "readerDecision": "적금을 유지할지 대출을 상환할지 고민입니다."
+      }
+    },
+    {
+      "id": "anchor-ISTJ",
+      "input": {
+        "birthDate": "1995-02-17",
+        "birthTime": "02:20",
+        "calendar": "solar",
+        "birthCountry": "KR",
+        "birthplace": "서울",
+        "gender": "male",
+        "mbti": "ISTJ",
+        "unknownBirthTime": false,
+        "readerDecision": "적금을 유지할지 대출을 상환할지 고민입니다."
+      }
+    },
+    {
+      "id": "anchor-hour-04",
+      "input": {
+        "birthDate": "1995-02-17",
+        "birthTime": "04:20",
+        "calendar": "solar",
+        "birthCountry": "KR",
+        "birthplace": "서울",
+        "gender": "male",
+        "mbti": "ISFP",
+        "unknownBirthTime": false,
+        "readerDecision": "적금을 유지할지 대출을 상환할지 고민입니다."
+      }
+    },
+    {
+      "id": "synthetic-1992-f-ENTJ",
+      "input": {
+        "birthDate": "1992-06-10",
+        "birthTime": "10:20",
+        "calendar": "solar",
+        "birthCountry": "KR",
+        "birthplace": "서울",
+        "gender": "female",
+        "mbti": "ENTJ",
+        "unknownBirthTime": false,
+        "readerDecision": "적금을 유지할지 대출을 상환할지 고민입니다."
+      }
+    },
+    {
+      "id": "synthetic-1988-f-ENFP",
+      "input": {
+        "birthDate": "1989-09-16",
+        "birthTime": "08:20",
+        "calendar": "solar",
+        "birthCountry": "KR",
+        "birthplace": "서울",
+        "gender": "female",
+        "mbti": "ENFP",
+        "unknownBirthTime": false,
+        "readerDecision": "적금을 유지할지 대출을 상환할지 고민입니다."
+      }
+    },
+    {
+      "id": "synthetic-1976-f-INTJ",
+      "input": {
+        "birthDate": "1976-11-21",
+        "birthTime": "14:20",
+        "calendar": "solar",
+        "birthCountry": "KR",
+        "birthplace": "서울",
+        "gender": "female",
+        "mbti": "INTJ",
+        "unknownBirthTime": false,
+        "readerDecision": "적금을 유지할지 대출을 상환할지 고민입니다."
+      }
+    }
+  ]
+}
