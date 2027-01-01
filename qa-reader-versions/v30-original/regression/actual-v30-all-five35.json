@@ -1,0 +1,2770 @@
+{
+  "result": {
+    "status": "ready",
+    "report": {
+      "meta": {
+        "calculationNote": "입력한 출생 시각을 그대로 사용하며 출생지에 따른 시간 차이는 보정하지 않습니다. 밤 11시대도 입력한 날짜로 계산합니다. 2027년 풀이는 전통적인 사주 계산에 따른 참고 해석이며, 실제 사건을 예측한 결과는 아닙니다. 여러 해에 걸친 변화는 연도별로 비교하며 바뀌는 정확한 날짜까지 구분하지 않습니다.",
+        "characterGender": "male",
+        "name": "",
+        "mbti": "ISFP",
+        "readerDecision": "적금을 유지할지 대출을 상환할지 고민입니다.",
+        "chart": {
+          "year": "乙亥",
+          "month": "戊寅",
+          "day": "己卯",
+          "hour": "乙丑"
+        },
+        "profileBalance": {
+          "mode": "saju-mbti",
+          "note": "사주와 MBTI를 정해진 규칙으로 표시한 참고 지표",
+          "scaleLabel": "성격·능력·행동 빈도를 측정한 점수가 아닙니다",
+          "axes": {
+            "relationship": 80,
+            "achievement": 48,
+            "emotion": 76,
+            "planning": 76,
+            "independence": 58
+          }
+        },
+        "targetYear": 2027,
+        "versions": {
+          "ruleset": "premium-v2",
+          "prompt": "reader-depth-v2",
+          "schema": "concise-v8",
+          "deliveryContract": "offline-combined-money95-all-five-v30-private"
+        },
+        "deliveryContract": {
+          "kind": "offline-combined-money95-all-five-v30-private",
+          "mode": "adaptive-v1",
+          "catalogVersion": "concise-v8",
+          "plannedIds": [
+            "saju_core",
+            "mbti_contradiction",
+            "decision",
+            "money",
+            "career",
+            "relationship",
+            "stress",
+            "integrated_judgment",
+            "year_2027",
+            "year_2027_money",
+            "year_2027_career",
+            "year_2027_relationship"
+          ],
+          "chapters": [
+            {
+              "id": "saju_core",
+              "anchorTopic": "strength",
+              "allowedTopicIds": [
+                "temperament",
+                "strength"
+              ],
+              "deliveredTopicIds": [
+                "temperament",
+                "strength"
+              ]
+            },
+            {
+              "id": "mbti_contradiction",
+              "anchorTopic": "agreement",
+              "allowedTopicIds": [
+                "agreement",
+                "difference",
+                "information",
+                "judgment",
+                "energy",
+                "planning"
+              ],
+              "deliveredTopicIds": [
+                "agreement",
+                "difference",
+                "information",
+                "judgment",
+                "energy",
+                "planning"
+              ]
+            },
+            {
+              "id": "decision",
+              "anchorTopic": "approach",
+              "allowedTopicIds": [
+                "approach",
+                "followthrough"
+              ],
+              "deliveredTopicIds": [
+                "approach",
+                "followthrough"
+              ]
+            },
+            {
+              "id": "money",
+              "anchorTopic": "earning",
+              "allowedTopicIds": [
+                "earning",
+                "spending",
+                "risk"
+              ],
+              "deliveredTopicIds": [
+                "earning",
+                "spending",
+                "risk"
+              ]
+            },
+            {
+              "id": "career",
+              "anchorTopic": "workstyle",
+              "allowedTopicIds": [
+                "workstyle",
+                "teamwork",
+                "growth",
+                "change"
+              ],
+              "deliveredTopicIds": [
+                "workstyle",
+                "teamwork",
+                "growth",
+                "change"
+              ]
+            },
+            {
+              "id": "relationship",
+              "anchorTopic": "closeness",
+              "allowedTopicIds": [
+                "closeness",
+                "expression",
+                "conflict",
+                "coordination"
+              ],
+              "deliveredTopicIds": [
+                "closeness",
+                "expression",
+                "conflict",
+                "coordination"
+              ]
+            },
+            {
+              "id": "stress",
+              "anchorTopic": "trigger",
+              "allowedTopicIds": [
+                "trigger",
+                "response"
+              ],
+              "deliveredTopicIds": [
+                "trigger",
+                "response"
+              ]
+            },
+            {
+              "id": "integrated_judgment",
+              "anchorTopic": "insight",
+              "allowedTopicIds": [
+                "insight",
+                "tradeoff"
+              ],
+              "deliveredTopicIds": [
+                "insight",
+                "tradeoff"
+              ]
+            },
+            {
+              "id": "year_2027",
+              "anchorTopic": "change",
+              "allowedTopicIds": [
+                "change",
+                "impact",
+                "new_triad",
+                "root_contrast"
+              ],
+              "deliveredTopicIds": [
+                "change",
+                "impact",
+                "new_triad",
+                "root_contrast"
+              ]
+            },
+            {
+              "id": "year_2027_money",
+              "anchorTopic": "change",
+              "allowedTopicIds": [
+                "change",
+                "action"
+              ],
+              "deliveredTopicIds": [
+                "change",
+                "action"
+              ]
+            },
+            {
+              "id": "year_2027_career",
+              "anchorTopic": "change",
+              "allowedTopicIds": [
+                "change",
+                "action"
+              ],
+              "deliveredTopicIds": [
+                "change",
+                "action"
+              ]
+            },
+            {
+              "id": "year_2027_relationship",
+              "anchorTopic": "change",
+              "allowedTopicIds": [
+                "change",
+                "action"
+              ],
+              "deliveredTopicIds": [
+                "change",
+                "action"
+              ]
+            }
+          ],
+          "evidenceEligibleTopicUpperBound": 35,
+          "actualChapterCount": 12,
+          "actualTopicCount": 35,
+          "valueDisclosure": {
+            "kind": "report-value-disclosure-v30-private-all-five",
+            "scope": "delivered",
+            "topicCount": 35,
+            "independentPaidValueApproved": false,
+            "knownPublicSourceOverlapTopicIds": [
+              "saju_core.strength",
+              "money.earning",
+              "career.workstyle",
+              "year_2027.change"
+            ],
+            "selfReportedOnlyTopicIds": [
+              "mbti_contradiction.information",
+              "mbti_contradiction.judgment",
+              "mbti_contradiction.energy",
+              "mbti_contradiction.planning",
+              "decision.followthrough",
+              "integrated_judgment.tradeoff"
+            ],
+            "frameworkComparisonTopicIds": [
+              "mbti_contradiction.agreement"
+            ],
+            "annualRoleAlreadyNatalTopicIds": [],
+            "annualPairAlreadyNatalTopicIds": [],
+            "knownPublicSourceOverlapTopicCount": 4,
+            "selfReportedOnlyTopicCount": 6,
+            "frameworkComparisonTopicCount": 1,
+            "annualRoleAlreadyNatalTopicCount": 0,
+            "annualPairAlreadyNatalTopicCount": 0,
+            "sameNatalPairAlreadyDeliveredTopicIds": [],
+            "sameNatalPairAlreadyDeliveredTopicCount": 0,
+            "sameNatalPairPriorTopics": {},
+            "sourceOnlyApproachTopicIds": [
+              "decision.approach"
+            ],
+            "sourceOnlyApproachActualContextInferred": false,
+            "sourceOnlyApproachIndependentPaidValueApproved": false,
+            "typedSelfReportOnlyTopicIds": [
+              "decision.followthrough",
+              "integrated_judgment.tradeoff"
+            ],
+            "typedSelfReportOnlyTopicCount": 2,
+            "typedJointContextTopicIds": [
+              "integrated_judgment.insight"
+            ],
+            "typedJointContextIndependentPaidValueApproved": false,
+            "integratedMoneyFactualCalculationTopicIds": [
+              "integrated_judgment.insight",
+              "integrated_judgment.tradeoff"
+            ],
+            "integratedMoneyIndependentTraditionalProof": false,
+            "integratedMoneyIndependentPaidValueApproved": false,
+            "mixedTraditionalTypedTopicIds": [
+              "relationship.conflict",
+              "year_2027_relationship.change",
+              "relationship.coordination",
+              "year_2027_money.action",
+              "year_2027_relationship.action"
+            ],
+            "mixedTraditionalTypedTopicCount": 5,
+            "alternateRelationshipRoleTopicIds": [
+              "relationship.conflict"
+            ],
+            "oldBranchClashQuestionSatisfied": false,
+            "mixedTraditionalTypedIndependentPaidValueApproved": false,
+            "annualRelationshipGroupReusedFrom": "year_2027.new_triad",
+            "independentNewTraditionalProof": false,
+            "oldAnnualRelationshipDirectDayPairSatisfied": false,
+            "sourceOnlyExpressionTopicIds": [
+              "relationship.expression"
+            ],
+            "sourceOnlyExpressionActualContextInferred": false,
+            "sourceOnlyExpressionIndependentPaidValueApproved": false,
+            "alternateAnnualImpactTopicIds": [
+              "year_2027.impact"
+            ],
+            "oldDirectImpactQuestionSourceSatisfied": false,
+            "annualImpactPriorLearningRoleContrastOwner": "year_2027_career.change",
+            "annualImpactIndependentPaidValueApproved": false,
+            "sourceOnlyGrowthTopicIds": [
+              "career.growth"
+            ],
+            "sourceOnlyGrowthActualContextInferred": false,
+            "sourceOnlyGrowthIndependentPaidValueApproved": false,
+            "sourceOnlyTeamworkTopicIds": [
+              "career.teamwork"
+            ],
+            "sourceOnlyTeamworkActualContextInferred": false,
+            "sourceOnlyTeamworkIndependentPaidValueApproved": false,
+            "oldLiteralStrengthAndConflictQuestionSatisfied": false,
+            "alternateCoordinationTopicIds": [
+              "relationship.coordination"
+            ],
+            "oldIsolatedDayHarmonySatisfied": false,
+            "oldAnnualMoneyActionLiteralSatisfied": false,
+            "annualMoneySupportIndependentNewTraditionalProof": false,
+            "annualMoneySupportProgramEligibilityVerified": false,
+            "oldAnnualRelationshipActionLiteralSatisfied": false,
+            "annualContactIndependentNewTraditionalProof": false,
+            "annualContactActualContactObserved": false,
+            "coreSeasonalAdditiveTopicIds": [
+              "saju_core.strength"
+            ],
+            "coreSeasonalExistingFreeRecapRetained": true,
+            "coreSeasonalIndependentPaidValueApproved": false,
+            "moneyEarningAdditiveTopicIds": [
+              "money.earning"
+            ],
+            "moneyEarningExistingFreeRecapRetained": true,
+            "moneyEarningIndependentPaidValueApproved": false,
+            "annualMonthAdditiveTopicIds": [
+              "year_2027.change"
+            ],
+            "annualMonthExistingFreeRecapRetained": true,
+            "annualMonthIndependentPaidValueApproved": false,
+            "sourceOnlyRiskTopicIds": [
+              "money.risk"
+            ],
+            "sourceOnlyRiskActualContextInferred": false,
+            "sourceOnlyRiskIndependentPaidValueApproved": false,
+            "currentMbtiReferenceTopicIds": [
+              "mbti_contradiction.difference"
+            ],
+            "currentMbtiTypedHistoryUsed": false,
+            "oldLiteralMbtiMismatchSatisfied": false,
+            "currentMbtiIndependentTraditionalProof": false,
+            "currentMbtiIndependentPaidValueApproved": false,
+            "sourceOnlyStressTopicIds": [
+              "stress.trigger",
+              "stress.response"
+            ],
+            "sourceOnlyHandoverTopicIds": [
+              "year_2027_career.action"
+            ],
+            "sourceOnlyStressHandoverActualContextInferred": false,
+            "sourceOnlyStressHandoverIndependentPaidValueApproved": false,
+            "sourceOnlyAnnualMoneyTopicIds": [
+              "year_2027_money.change"
+            ],
+            "sourceOnlyAnnualMoneyIndependentPaidValueApproved": false,
+            "combinedBodyNaturalnessTopicIds": [
+              "mbti_contradiction.difference",
+              "money.risk"
+            ],
+            "combinedSourceFoldGrammarTopicIds": [
+              "mbti_contradiction.information",
+              "mbti_contradiction.judgment",
+              "mbti_contradiction.energy",
+              "mbti_contradiction.planning",
+              "money.earning"
+            ],
+            "combinedNaturalnessIndependentPaidValueApproved": false,
+            "compactFollowthroughTopicIds": [
+              "decision.followthrough"
+            ],
+            "compactFollowthroughHistoryComplete": false,
+            "compactFollowthroughActualOutcomeInferred": false,
+            "compactFollowthroughIndependentPaidValueApproved": false
+          },
+          "saleApproved": false,
+          "developmentOnly": true,
+          "authenticatedPaidReceipt": false,
+          "independentPaidValueApproved": false,
+          "compactFollowthroughAdmission": {
+            "kind": "run-owned-decision-followthrough-compact-reflection-v2",
+            "chapterId": "decision",
+            "topicId": "followthrough",
+            "sourceRefs": [
+              "reader_context.followthrough.sameSeparateNonfinancialDecisionOptIn",
+              "reader_context.followthrough.purpose",
+              "reader_context.followthrough.method",
+              "reader_context.followthrough.criterionApplicability",
+              "reader_context.followthrough.goal",
+              "reader_context.followthrough.successCriterion"
+            ],
+            "packetBinding": "7546a0f0168abdc24528cb7511ba074cf2250b4716ffc537f0b7ce5f0819248c",
+            "bodySha": "2368335651d9d4bfeb8d8efdfc0ea6f46571c736c3dfece410649811f0cd759b",
+            "evidenceSha": "84d2712c4e2afe1aa2097c7ede33d183f6017f2914a83986e13a83afaf346580",
+            "historyComplete": false,
+            "reflectionComplete": true,
+            "actualOutcomeCalculated": false,
+            "causalityAssessed": false,
+            "calculated": false,
+            "independentPaidValueApproved": false,
+            "authenticatedPaidReceipt": false,
+            "saleApproved": false
+          },
+          "sourceOnlyApproachAdmission": {
+            "kind": "run-owned-source-only-decision-approach-v1",
+            "chapterId": "decision",
+            "topicId": "approach",
+            "sourceRefs": [
+              "natal.month.hidden.丙",
+              "natal.hour.hidden.辛",
+              "natal.year.hidden.壬"
+            ],
+            "sourceBinding": "2f0669657e8187053954e9a7458ab5f44c933efbac227b8dc5dc870efa92c083",
+            "bodySha": "73749ba38388b6f24cc338d4ebf0b8bbd5f369aabc696205d3c4d1c36ab2e428",
+            "evidenceSha": "43b9f58179a209c8edcf3c261ced1e2b25a27c675827d690a5ca5496786f1d4e",
+            "typedContextRequired": false,
+            "actualStatusInferred": false,
+            "actualSelectionInferred": false,
+            "oldLiteralSatisfied": false,
+            "priorOwnerTopics": [
+              "career.workstyle",
+              "money.earning"
+            ],
+            "priorSourceReuseDisclosed": true,
+            "newIndependentTraditionalMechanism": false,
+            "actualSameRunOwnershipVerified": true,
+            "independentPaidValueApproved": false,
+            "authenticatedPaidReceipt": false,
+            "saleApproved": false
+          },
+          "sourceOnlyAnnualMoneyAdmission": {
+            "kind": "run-owned-annual-money-source-only-revision-v1",
+            "chapterId": "year_2027_money",
+            "topicId": "change",
+            "sourceRefs": [
+              "annual.stem",
+              "natal.hour.hidden.辛",
+              "natal.year.hidden.壬"
+            ],
+            "sourceBinding": "eba4395713f6dc6fc3418ed9a27bc646f8cc8a07834718aa406d4ab8f37f0251",
+            "bodySha": "86865a939f22207d94f18d086ff97c09403fa81e718b5c8023eb68e8ba5f8269",
+            "evidenceSha": "7664ee4cf3fcfd4a8587a65573afb39b26feb606b444ff65b9a8bc30ad4c8602",
+            "typedContextRequired": false,
+            "actualStatusInferred": false,
+            "traditionalCalculatedDirection": true,
+            "priorNatalEdgeReuseDisclosed": true,
+            "actualSameRunOwnershipVerified": true,
+            "actualTransactionVerified": false,
+            "independentPaidValueApproved": false,
+            "saleApproved": false
+          },
+          "integratedMoneyAdmission": {
+            "kind": "run-owned-integrated-money-v3",
+            "sourceOwnershipComparisonOnly": false,
+            "sameRunAuthority": true,
+            "chapterId": "integrated_judgment",
+            "topicIds": [
+              "insight",
+              "tradeoff"
+            ],
+            "priorOwners": [
+              {
+                "id": "money.spending",
+                "digest": "aeb26e7c9f543f8664ade9fdc9bb451fc0a15b1b2e78028fdeaca995cb40dc93"
+              },
+              {
+                "id": "mbti_contradiction.planning",
+                "digest": "3662754921f28879d2e0e9d25102181a014c9967028d4582c6f9f675a94591fa"
+              }
+            ],
+            "packetBinding": "a015ec6e57a63f47e98ac59585ab90a31264471a92270cee467372fac33df652",
+            "contextBinding": "ed969158b2d8c470a4a72e8b8b90ebfd769d855de7e4c6b3a65b51396e7753be",
+            "sourceRefs": {
+              "insight": [
+                "natal.year.hidden.壬",
+                "natal.hour.hidden.癸",
+                "person.mbti",
+                "reader_context.private.integrated-money.scope",
+                "reader_context.private.integrated-money.availableWon",
+                "reader_context.private.integrated-money.retainWon",
+                "reader_context.private.integrated-money.repayWon",
+                "reader_context.private.integrated-money.fixedChoice"
+              ],
+              "tradeoff": [
+                "reader_context.private.integrated-money.scope",
+                "reader_context.private.integrated-money.availableWon",
+                "reader_context.private.integrated-money.retainWon",
+                "reader_context.private.integrated-money.repayWon",
+                "reader_context.private.integrated-money.fixedChoice",
+                "reader_context.private.integrated-money.derived.totalWon",
+                "reader_context.private.integrated-money.derived.differenceWon",
+                "reader_context.private.integrated-money.derived.insightDigest"
+              ]
+            },
+            "typedSourceKinds": {
+              "insight": "joint-traditional-context-and-typed-observation-v1",
+              "tradeoff": "reader-self-report-v1"
+            },
+            "derivedMoneyCalculatedOnlyFromEnteredValues": true,
+            "independentNewTraditionalProof": false,
+            "actualBehaviorIndependentlyObserved": false,
+            "independentPaidValueApproved": false,
+            "saleApproved": false,
+            "actualSameRunOwnershipVerified": true
+          },
+          "relationshipRoleAlternateAdmission": {
+            "kind": "run-owned-relationship-group-place-alternate-self-report-v1",
+            "sourceVersion": "role-conflict-groups-v1-private-development",
+            "chapterId": "relationship",
+            "topicId": "conflict",
+            "sourceRefs": [
+              "natal.day.hidden.乙",
+              "natal.month.stem"
+            ],
+            "typedRefs": [
+              "reader_context.relationshipGroupPlace.kind",
+              "reader_context.relationshipGroupPlace.optIn",
+              "reader_context.relationshipGroupPlace.sameGroupMeal",
+              "reader_context.relationshipGroupPlace.preferredPlaceDiffers",
+              "reader_context.relationshipGroupPlace.explicitSamePlaceRequest"
+            ],
+            "packetContextBinding": "318ac24ed64c9ba587b412bcef0876e4adebbb299d32f6e345ba2f681ea7a166",
+            "typedContext": {
+              "kind": "relationship-group-place-contrast-v1",
+              "optIn": true,
+              "sameGroupMeal": true,
+              "preferredPlaceDiffers": "yes",
+              "explicitSamePlaceRequest": "no"
+            },
+            "oldBranchClashQuestionSatisfied": false,
+            "actualRelationshipObserved": false,
+            "independentPaidValueApproved": false,
+            "saleApproved": false
+          },
+          "annualRelationshipGroupPlanAlternateAdmission": {
+            "kind": "run-owned-annual-relationship-group-plan-alternate-v1",
+            "chapterId": "year_2027_relationship",
+            "topicId": "change",
+            "sourceRefs": [
+              "facts.targetYearBranchRelations",
+              "facts.targetYearBranchContext.annualContext.day"
+            ],
+            "typedRefs": [
+              "reader_context.annualRelationshipGroupPlan.originalPairIncludedInPlan",
+              "reader_context.annualRelationshipGroupPlan.additionalParticipantInSamePlan"
+            ],
+            "typedContext": {
+              "kind": "annual-relationship-group-plan-scope-v1",
+              "optIn": true,
+              "samePlannedActivity": true,
+              "originalPairIncludedInPlan": "yes",
+              "additionalParticipantInSamePlan": "no"
+            },
+            "packetContextBinding": "aa29bfbbd9219a59cefa92ebab7b1c9c088da483e19a6b7ad10caac39d20d07d",
+            "priorGroupOwner": {
+              "groupOwner": [
+                {
+                  "topic": "year_2027.new_triad",
+                  "refs": [
+                    "facts.targetYearBranchRelations"
+                  ]
+                }
+              ],
+              "groupEvidenceUsedPreviously": true,
+              "priorOwnerBodyHash": "cc581348064f306d9318d885ce2ce75ecfd2ad10c8a5638d56272d104f39a6df",
+              "priorOwnerEvidenceHash": "4de44322102dba169a3f4da138cccbea19344d69b6337f115daaec3e83862b94",
+              "independentNewTraditionalProof": false
+            },
+            "oldLiteralDirectDayPairSatisfied": false,
+            "groupSourceReused": true,
+            "newTraditionalIndependentProof": false,
+            "actualConsentVerified": false,
+            "actualAttendanceVerified": false,
+            "independentPaidValueApproved": false,
+            "saleApproved": false
+          },
+          "sourceOnlyExpressionAdmission": {
+            "kind": "run-owned-relationship-expression-source-only-v25",
+            "chapterId": "relationship",
+            "topicId": "expression",
+            "sourceRefs": [
+              "natal.hour.hidden.辛",
+              "natal.day.hidden.乙"
+            ],
+            "sourceBinding": "40add181809e3ef9773664610a2323ec2b7ee49cabb04dac6316f490bd6fc54a",
+            "bodySha": "e0d7d94e9ec911332d75a8cc456edecb4c9d51d297772f058099b48dfdaf1f32",
+            "evidenceSha": "6eaaf4832c4a60e8f82cd4137fdbec15b2dd2abd663b1feb327eb59b4ba362ed",
+            "typedContextRequired": false,
+            "actualStatusInferred": false,
+            "traditionalCalculatedDirection": true,
+            "actualEmotionVerified": false,
+            "actualExpressionVerified": false,
+            "patternEstablished": false,
+            "ordinaryLiteralSatisfied": false,
+            "independentPaidValueApproved": false,
+            "saleApproved": false,
+            "actualSameRunOwnershipVerified": true,
+            "authenticatedPaidReceipt": false
+          },
+          "annualImpactInventoryAdmission": {
+            "kind": "run-owned-annual-impact-inventory-structural-v2",
+            "chapterId": "year_2027",
+            "topicId": "impact",
+            "sourceRefs": [
+              "annual.stem",
+              "annual.hidden.己",
+              "annual.hidden.丁",
+              "annual.hidden.乙",
+              "natal.hour.hidden.己",
+              "natal.year.stem",
+              "natal.day.hidden.乙",
+              "natal.hour.stem",
+              "natal.day.stem",
+              "natal.month.hidden.丙"
+            ],
+            "packetBinding": "d4c625e22534c59c988c2838e51e3f4bcab3cfa705a0e10e3bb008afe9c77434",
+            "inventoryOccurrences": 4,
+            "inventoryDistinctRoles": 3,
+            "novelSpecificRoles": 1,
+            "repeatedNatalSpecificRoles": 2,
+            "priorLearningRoleContrastOwner": "year_2027_career.change",
+            "priorAnnualVisibleRoleOwner": "year_2027.change",
+            "priorRootExistenceOwner": "year_2027.root_contrast",
+            "oldDirectImpactQuestionSourceSatisfied": false,
+            "newBroadLearningFamily": false,
+            "independentNewTraditionalProof": false,
+            "independentPaidValueApproved": false,
+            "actualEffectAssessed": false,
+            "actualEventObserved": false,
+            "saleApproved": false
+          },
+          "sourceOnlyGrowthAdmission": {
+            "kind": "run-owned-source-only-career-growth-assessment-v1",
+            "chapterId": "career",
+            "topicId": "growth",
+            "sourceRefs": [
+              "natal.month.hidden.甲",
+              "natal.month.hidden.丙"
+            ],
+            "sourceBinding": "a015ec6e57a63f47e98ac59585ab90a31264471a92270cee467372fac33df652",
+            "bodySha": "54b16175ce98e7d773e178730de64961420817e837f125bc19a87ae3c9812981",
+            "evidenceSha": "fb84e9cd52fbdbec94ea253cc4060ffee07ef240a2ff6a57cf716846f986bf5f",
+            "typedContextRequired": false,
+            "actualStatusInferred": false,
+            "oldLiteralSatisfied": false,
+            "actualSameRunOwnershipVerified": true,
+            "priorIndividualSourceReuseDisclosed": true,
+            "priorIndividualSourceOwners": [
+              "saju_core.strength",
+              "career.workstyle"
+            ],
+            "newIndependentTraditionalMechanism": false,
+            "actualCompetenceAssessed": false,
+            "actualEvaluationOutcomeAssessed": false,
+            "planFulfillmentVerified": false,
+            "historicalDirectionOnly": true,
+            "independentPaidValueApproved": false,
+            "authenticatedPaidReceipt": false,
+            "saleApproved": false
+          },
+          "sourceOnlyTeamworkAdmission": {
+            "kind": "run-owned-source-only-career-teamwork-sequence-v1",
+            "chapterId": "career",
+            "topicId": "teamwork",
+            "sourceRefs": [
+              "natal.month.stem",
+              "natal.month.hidden.戊",
+              "natal.hour.hidden.己"
+            ],
+            "sourceBinding": "a015ec6e57a63f47e98ac59585ab90a31264471a92270cee467372fac33df652",
+            "bodySha": "6a752c2109ab66e5d12161d16c76250066c0383b9672d7714518d2bd8d03c1b1",
+            "evidenceSha": "7ee00dcd5cf58504c43b8a6b417d506f6767d55346f9724b6af76614a7ccec9f",
+            "typedContextRequired": false,
+            "actualStatusInferred": false,
+            "oldLiteralStrengthAndConflictQuestionSatisfied": false,
+            "actualSameRunOwnershipVerified": true,
+            "priorIndividualSourceReuseDisclosed": true,
+            "priorIndividualSourceOwners": [
+              "saju_core.strength",
+              "mbti_contradiction.agreement"
+            ],
+            "newIndependentTraditionalMechanism": false,
+            "causalDirectionClaimed": false,
+            "actualCooperationAssessed": false,
+            "actualConflictAssessed": false,
+            "planFulfillmentVerified": false,
+            "independentPaidValueApproved": false,
+            "authenticatedPaidReceipt": false,
+            "saleApproved": false
+          },
+          "relationshipCoordinationAlternateAdmission": {
+            "kind": "run-owned-relationship-coordination-sharing-scope-v1",
+            "chapterId": "relationship",
+            "topicId": "coordination",
+            "sourceRefs": [
+              "facts.natalBranchRelations"
+            ],
+            "typedRefs": [
+              "reader_context.relationshipCoordination.optIn",
+              "reader_context.relationshipCoordination.sameDiscussionSummary",
+              "reader_context.relationshipCoordination.attendeeSharingAgreed",
+              "reader_context.relationshipCoordination.nonattendeeSharingSeparatelyAgreed"
+            ],
+            "typedContext": {
+              "kind": "relationship-coordination-sharing-scope-v1",
+              "optIn": true,
+              "sameDiscussionSummary": true,
+              "attendeeSharingAgreed": "yes",
+              "nonattendeeSharingSeparatelyAgreed": "no"
+            },
+            "packetContextBinding": "5fc7e4fa2c107079209c47b0cda99fd101dead875acede1b751ed9475c68a7d7",
+            "traditionalMethodDisagreement": true,
+            "oldIsolatedDayHarmonySatisfied": false,
+            "methodPriorityAssessed": false,
+            "actualConsentVerified": false,
+            "actualTransmissionVerified": false,
+            "independentPaidValueApproved": false,
+            "saleApproved": false
+          },
+          "annualMoneySupportAdmission": {
+            "kind": "run-owned-annual-money-support-program-v2",
+            "chapterId": "year_2027_money",
+            "topicId": "action",
+            "sourceRefs": [
+              "annual.hidden.己",
+              "natal.hour.hidden.癸",
+              "fortune.activeDecade"
+            ],
+            "typedRefs": [
+              "reader_context.annualMoneySupport.expenseBeforeApplicationIsEligible",
+              "reader_context.annualMoneySupport.separateOwnContributionAmountSpecified"
+            ],
+            "packetContextBinding": "dbff42560c2c4e6691f3b62b2996bc78198f787603c60c56596dcff6a166662b",
+            "typedContext": {
+              "kind": "annual-money-contemplated-support-program-v1",
+              "optIn": true,
+              "sameContemplatedProgram": true,
+              "expenseBeforeApplicationIsEligible": "yes",
+              "separateOwnContributionAmountSpecified": "no"
+            },
+            "oldAnnualMoneyChangeVerifiedExact": true,
+            "priorAnalogousOwners": [
+              "money.risk",
+              "saju_core.temperament",
+              "year_2027_career.action"
+            ],
+            "priorAnnualInventoryOwner": "year_2027.impact",
+            "sourcePositionPairsNovelOnly": true,
+            "allAnalogousDirectionsAlreadyRead": true,
+            "oldActionLiteralSatisfied": false,
+            "typedConditionsNotCalculated": true,
+            "independentNewTraditionalProof": false,
+            "independentPaidValueApproved": false,
+            "actualEligibilityVerified": false,
+            "actualProgramExistsVerified": false,
+            "actualAwardVerified": false,
+            "actualPaymentObserved": false,
+            "ownContributionAmountInferred": false,
+            "recommendationGiven": false,
+            "saleApproved": false
+          },
+          "annualRelationshipContactPurposeAdmission": {
+            "kind": "run-owned-annual-contact-purpose-alternate-v2",
+            "chapterId": "year_2027_relationship",
+            "topicId": "action",
+            "sourceRefs": [
+              "annual.hidden.己",
+              "natal.hour.hidden.辛"
+            ],
+            "typedRefs": [
+              "reader_context.annualRelationshipContactPurpose.greetingOrUpdatePurpose",
+              "reader_context.annualRelationshipContactPurpose.explicitReplyRequestContentPlan"
+            ],
+            "typedContext": {
+              "kind": "annual-relationship-contact-purpose-plan-v2",
+              "optIn": true,
+              "sameContemplatedMessage": true,
+              "closePersonSelfIdentified": true,
+              "greetingOrUpdatePurpose": "yes",
+              "explicitReplyRequestContentPlan": "no"
+            },
+            "packetContextBinding": "d6ad01e4218d450050533e3b284853437b706e8bf7560fdd829fda54e838ea69",
+            "priorSourceOwners": {
+              "scope": "actual-accepted32-current-run",
+              "sameRunAuthority": true,
+              "sourcePairPreviouslyOwned": false,
+              "owners": {
+                "annual.hidden.己": [
+                  "year_2027.impact",
+                  "year_2027_money.action"
+                ],
+                "natal.hour.hidden.辛": [
+                  "decision.approach",
+                  "money.earning",
+                  "career.workstyle",
+                  "relationship.expression",
+                  "year_2027_money.change"
+                ]
+              },
+              "ledger": [
+                {
+                  "topic": "saju_core.temperament",
+                  "refs": [
+                    "natal.hour.stem",
+                    "natal.hour.hidden.癸"
+                  ],
+                  "bodyHash": "29f2eeed7fb97eed95596dbc98bbcb90d58835104099ca702e21a5ee722241b1",
+                  "evidenceHash": "81b0303b3ef3be60344aa1c1d577fccdbd7f5a9eb4184af8098933d0ff9071d7"
+                },
+                {
+                  "topic": "saju_core.strength",
+                  "refs": [
+                    "natal.month.stem",
+                    "natal.month.hidden.甲"
+                  ],
+                  "bodyHash": "d168f90755a9a793fb3877ef8e7284e0472347081ef2ec20bccd6cc6b6462065",
+                  "evidenceHash": "7310237c7c5acc8b40cf2ae18f48a3541fb933c18a614313e28c757073e117d4"
+                },
+                {
+                  "topic": "mbti_contradiction.agreement",
+                  "refs": [
+                    "person.mbti",
+                    "natal.month.stem"
+                  ],
+                  "bodyHash": "5bba50e094850eadf88e3f05a306d56eedf87d52eaf40f8b44f7e47e4573ae63",
+                  "evidenceHash": "7a86078d29a6fea4be2e9f3668832e7b25e20f7d9ffba47717a81262e56813b2"
+                },
+                {
+                  "topic": "mbti_contradiction.information",
+                  "refs": [
+                    "person.mbti"
+                  ],
+                  "bodyHash": "9ceae5ca7a404c16f81b928cd0e6d857d00498d8927641b4ee56981ae1a51b05",
+                  "evidenceHash": "e5929d298184989972f939e4ca2f35b703160797d0f08bc5b140ded2f72f0353"
+                },
+                {
+                  "topic": "mbti_contradiction.judgment",
+                  "refs": [
+                    "person.mbti"
+                  ],
+                  "bodyHash": "286e37ed083b44fd8d6c542a923b5a4155044276db1e41699a75c6dbf4fe95af",
+                  "evidenceHash": "75880aeddf9e6ea1ce87febe478c9302fa8ee4475fc959175186917c10725293"
+                },
+                {
+                  "topic": "mbti_contradiction.energy",
+                  "refs": [
+                    "person.mbti"
+                  ],
+                  "bodyHash": "ee4f82ceeeeaeef6d20bdb74bf159f529d08b994204a5f99a2ef422aa974b6d0",
+                  "evidenceHash": "85320bb653360f4475587b5ae0a46c83633c11916be1db7976970c327a886980"
+                },
+                {
+                  "topic": "mbti_contradiction.planning",
+                  "refs": [
+                    "person.mbti"
+                  ],
+                  "bodyHash": "a6132c88087e914479e4671cf8d1289259798b2a59baa4f6de59085b1ecfa7f0",
+                  "evidenceHash": "f33f33063593d55defbf43c00288376145a4d848452c1cf10c8aed3d10b8b772"
+                },
+                {
+                  "topic": "decision.approach",
+                  "refs": [
+                    "natal.month.hidden.丙",
+                    "natal.hour.hidden.辛",
+                    "natal.year.hidden.壬"
+                  ],
+                  "bodyHash": "73749ba38388b6f24cc338d4ebf0b8bbd5f369aabc696205d3c4d1c36ab2e428",
+                  "evidenceHash": "43b9f58179a209c8edcf3c261ced1e2b25a27c675827d690a5ca5496786f1d4e"
+                },
+                {
+                  "topic": "decision.followthrough",
+                  "refs": [],
+                  "bodyHash": "2368335651d9d4bfeb8d8efdfc0ea6f46571c736c3dfece410649811f0cd759b",
+                  "evidenceHash": "84d2712c4e2afe1aa2097c7ede33d183f6017f2914a83986e13a83afaf346580"
+                },
+                {
+                  "topic": "money.earning",
+                  "refs": [
+                    "natal.hour.hidden.辛",
+                    "natal.year.hidden.壬"
+                  ],
+                  "bodyHash": "21369a0f57f950d53a3000dca19a9e3183419409eca7ad21480f0ae6a212ce77",
+                  "evidenceHash": "d0842ab65c8f44b09c8884b6810925df3cb218ac6355a1f6ab4ddb61cd4334fc"
+                },
+                {
+                  "topic": "money.spending",
+                  "refs": [
+                    "natal.year.hidden.壬",
+                    "natal.hour.hidden.癸"
+                  ],
+                  "bodyHash": "dab0558161abfbf77c8a3fccf373ca8356bb5be00e72831ebf819381bd9214ec",
+                  "evidenceHash": "36ec18e9a4f3834ecf952e2e58f6a817d3a4cabeb22c6afd7b063b00ba5d3fd6"
+                },
+                {
+                  "topic": "money.risk",
+                  "refs": [
+                    "natal.month.stem",
+                    "natal.hour.hidden.癸"
+                  ],
+                  "bodyHash": "6f72d3ec913c3f7e7fafa27585e6479df8d10c9c286acbbaa4aebe7fd662fef9",
+                  "evidenceHash": "b5ab17e1b4515154bac12ffb01afd20b07da958e12e6af1294ae7fdab7359a1a"
+                },
+                {
+                  "topic": "career.workstyle",
+                  "refs": [
+                    "natal.month.hidden.丙",
+                    "natal.hour.hidden.辛"
+                  ],
+                  "bodyHash": "dabb7f58ae8a71a7935400d1ec3a866934739f913e44d49963b2d26a00ab3d97",
+                  "evidenceHash": "5c114065faa850c389ae7ffde6d71680011a93ceda588657bb61681111255817"
+                },
+                {
+                  "topic": "career.teamwork",
+                  "refs": [
+                    "natal.month.stem",
+                    "natal.month.hidden.戊",
+                    "natal.hour.hidden.己"
+                  ],
+                  "bodyHash": "6a752c2109ab66e5d12161d16c76250066c0383b9672d7714518d2bd8d03c1b1",
+                  "evidenceHash": "7ee00dcd5cf58504c43b8a6b417d506f6767d55346f9724b6af76614a7ccec9f"
+                },
+                {
+                  "topic": "career.growth",
+                  "refs": [
+                    "natal.month.hidden.甲",
+                    "natal.month.hidden.丙"
+                  ],
+                  "bodyHash": "54b16175ce98e7d773e178730de64961420817e837f125bc19a87ae3c9812981",
+                  "evidenceHash": "fb84e9cd52fbdbec94ea253cc4060ffee07ef240a2ff6a57cf716846f986bf5f"
+                },
+                {
+                  "topic": "career.change",
+                  "refs": [
+                    "fortune.activeDecade",
+                    "natal.year.hidden.甲"
+                  ],
+                  "bodyHash": "2b26782eaab64a107e124ddaa346954cb93ff3e1e6ede7c1068b4705e33e4551",
+                  "evidenceHash": "583b42e139590683ee0e582d78b06bc8fd03ff6e2b5d6b542f73157a964c0a0f"
+                },
+                {
+                  "topic": "relationship.closeness",
+                  "refs": [
+                    "natal.day.hidden.乙"
+                  ],
+                  "bodyHash": "5907d1128b80870ad3076e545fc6312dbb6147566afcae395138f021508f95f5",
+                  "evidenceHash": "1009ba9810fd46247cc01a0c111dbddf1a91ac6c3bfefde2bdaecd984df32855"
+                },
+                {
+                  "topic": "relationship.expression",
+                  "refs": [
+                    "natal.hour.hidden.辛",
+                    "natal.day.hidden.乙"
+                  ],
+                  "bodyHash": "e0d7d94e9ec911332d75a8cc456edecb4c9d51d297772f058099b48dfdaf1f32",
+                  "evidenceHash": "6eaaf4832c4a60e8f82cd4137fdbec15b2dd2abd663b1feb327eb59b4ba362ed"
+                },
+                {
+                  "topic": "relationship.conflict",
+                  "refs": [
+                    "natal.day.hidden.乙",
+                    "natal.month.stem"
+                  ],
+                  "bodyHash": "7095b40d5c5dfc78e67ac2fe2d6b1eb6a80bbd786a28bb494635d03432230360",
+                  "evidenceHash": "9f04874a5987cfa80bd696f76ea8ab5c53b6639d9b14a9f7222b6576c40dbcdd"
+                },
+                {
+                  "topic": "relationship.coordination",
+                  "refs": [
+                    "facts.natalBranchRelations"
+                  ],
+                  "bodyHash": "42894fc779811d6f3e81133169d0c3d4f2e4580bd716c94303802b6671cbc0aa",
+                  "evidenceHash": "48b5677f673f18512123233e1d9b85c775b9935e46da22caa75e12d0947be9c7"
+                },
+                {
+                  "topic": "stress.trigger",
+                  "refs": [
+                    "natal.year.hidden.甲",
+                    "natal.year.stem"
+                  ],
+                  "bodyHash": "540b119c91d0fef1fee812f20cae8fc33a812da5758622c1958e3fb0b2121e2e",
+                  "evidenceHash": "ca8778e88978bc438ce5eb5995b817ce4f975b2a09212ce3974fb7df7805bd98"
+                },
+                {
+                  "topic": "stress.response",
+                  "refs": [
+                    "natal.year.stem",
+                    "natal.month.hidden.丙"
+                  ],
+                  "bodyHash": "b8207514b3f59b8b41e92295b175c7f4a9fa3181788a904c32c208eb0093153c",
+                  "evidenceHash": "95afcf3f513024aea6f7e08f169ba96d5e0c33607cf118ce19cac9cd65dbaf8e"
+                },
+                {
+                  "topic": "integrated_judgment.insight",
+                  "refs": [
+                    "natal.year.hidden.壬",
+                    "natal.hour.hidden.癸",
+                    "person.mbti"
+                  ],
+                  "bodyHash": "9ce9eda2dcd5efd8d3702897fe582c156ded62aee6b13cdcdba85868da7e5040",
+                  "evidenceHash": "d15a88d58915522426d290c6133ad585ec3493b80e98c7f85c7e1743539563b1"
+                },
+                {
+                  "topic": "integrated_judgment.tradeoff",
+                  "refs": [],
+                  "bodyHash": "80361ff6f3685ce872ae97d4b35c2fe18e7c8473d5a1898bc21abd9632f5f6be",
+                  "evidenceHash": "d7f16f0e98a0146f88f6b301a522943e06b10cf83986e470dbefda32faad9e12"
+                },
+                {
+                  "topic": "year_2027.change",
+                  "refs": [
+                    "facts.annualTenGods"
+                  ],
+                  "bodyHash": "2622712f04fdf34866882e11b92f08980ad8e0032c0df85ad162f4f7edf0ccf6",
+                  "evidenceHash": "7b24eea13cd697051a5bee611488386176972d6d6d06ca3874f9abd00c08477f"
+                },
+                {
+                  "topic": "year_2027.impact",
+                  "refs": [
+                    "annual.stem",
+                    "annual.hidden.己",
+                    "annual.hidden.丁",
+                    "annual.hidden.乙",
+                    "natal.hour.hidden.己",
+                    "natal.year.stem",
+                    "natal.day.hidden.乙",
+                    "natal.hour.stem",
+                    "natal.day.stem",
+                    "natal.month.hidden.丙"
+                  ],
+                  "bodyHash": "6a10e381ef200620efc8261b0345e848ae47a453fdc8b841e6a8a6afc3c90f2d",
+                  "evidenceHash": "5eb1e57b6483f9a101b561c141507ff874933e8626754712a01ea3c250fb8f50"
+                },
+                {
+                  "topic": "year_2027.new_triad",
+                  "refs": [
+                    "facts.targetYearBranchRelations"
+                  ],
+                  "bodyHash": "cc581348064f306d9318d885ce2ce75ecfd2ad10c8a5638d56272d104f39a6df",
+                  "evidenceHash": "23ed91e81548293e89f60046a078b95025e3824f7f8e1c408f834fd091053d3b"
+                },
+                {
+                  "topic": "year_2027.root_contrast",
+                  "refs": [
+                    "facts.rootConditions"
+                  ],
+                  "bodyHash": "4822bc6a591b3ad6a09c3be1fd3973f41478b5e0f53869b92558f28e63b67d65",
+                  "evidenceHash": "876cc231ac9edd31d1da41817e297e69e3e6a0fe7be807cb4bf7f5dd92a40d2f"
+                },
+                {
+                  "topic": "year_2027_money.change",
+                  "refs": [
+                    "annual.stem",
+                    "natal.hour.hidden.辛",
+                    "natal.year.hidden.壬"
+                  ],
+                  "bodyHash": "86865a939f22207d94f18d086ff97c09403fa81e718b5c8023eb68e8ba5f8269",
+                  "evidenceHash": "7664ee4cf3fcfd4a8587a65573afb39b26feb606b444ff65b9a8bc30ad4c8602"
+                },
+                {
+                  "topic": "year_2027_money.action",
+                  "refs": [
+                    "annual.hidden.己",
+                    "natal.hour.hidden.癸",
+                    "fortune.activeDecade"
+                  ],
+                  "bodyHash": "53a8278858934d2df2bfecfc89566c035f0a2d3b128c2af8680050af664a86ce",
+                  "evidenceHash": "9f41348b4ddf21148fed5e92dae00f563f6474ef9a482d36af70663d85f646ad"
+                },
+                {
+                  "topic": "year_2027_career.change",
+                  "refs": [
+                    "annual.stem",
+                    "natal.month.hidden.丙"
+                  ],
+                  "bodyHash": "bec6b242ed56202993976220a3ad6ea165eb8e40a5ee5f6f69ad94fe1d8ecefb",
+                  "evidenceHash": "c4486a021dafdc3a135d97c9567bdce62634abd59f7eab58f7e7808448fad54c"
+                },
+                {
+                  "topic": "year_2027_career.action",
+                  "refs": [
+                    "fortune.activeDecade",
+                    "annual.stem",
+                    "natal.hour.hidden.己"
+                  ],
+                  "bodyHash": "9bd7e9dabe4621e7caa34e508a043b73554b8b62913f0c2d73cb56c5ac2b4740",
+                  "evidenceHash": "ec55cd467dd5b5e71a4c5679be5d1970fd6f6c60f94d1f72d1c8f742723029dd"
+                }
+              ],
+              "priorSectionsHash": "6e1f328088c7b198dcbb19220b7fad558d439377fec18c8947ed7abd14bef874",
+              "oldGroupOwner": {
+                "groupOwner": [
+                  {
+                    "topic": "year_2027.new_triad",
+                    "refs": [
+                      "facts.targetYearBranchRelations"
+                    ]
+                  }
+                ],
+                "groupEvidenceUsedPreviously": true,
+                "priorOwnerBodyHash": "cc581348064f306d9318d885ce2ce75ecfd2ad10c8a5638d56272d104f39a6df",
+                "priorOwnerEvidenceHash": "4de44322102dba169a3f4da138cccbea19344d69b6337f115daaec3e83862b94",
+                "independentNewTraditionalProof": false
+              }
+            },
+            "oldLiteralActionSatisfied": false,
+            "newIndependentTraditionalMechanism": false,
+            "sourceRoleRepeated": true,
+            "actualContactObserved": false,
+            "recipientObligationInferred": false,
+            "actualOutcomePredicted": false,
+            "independentPaidValueApproved": false,
+            "saleApproved": false
+          },
+          "mbtiCurrentReferenceAdmission": {
+            "kind": "run-owned-current-planning-reference-natural-v81",
+            "chapterId": "mbti_contradiction",
+            "topicId": "difference",
+            "sourceRefs": [
+              "person.mbti"
+            ],
+            "derivedSourceId": "privateDerived.currentPlanningReference",
+            "derivedProof": {
+              "packetBinding": "a015ec6e57a63f47e98ac59585ab90a31264471a92270cee467372fac33df652",
+              "surfacePositions": [
+                {
+                  "id": "natal.year.stem",
+                  "glyph": "乙",
+                  "element": "wood"
+                },
+                {
+                  "id": "natal.year.branch",
+                  "glyph": "亥",
+                  "element": "water"
+                },
+                {
+                  "id": "natal.month.stem",
+                  "glyph": "戊",
+                  "element": "earth"
+                },
+                {
+                  "id": "natal.month.branch",
+                  "glyph": "寅",
+                  "element": "wood"
+                },
+                {
+                  "id": "natal.day.stem",
+                  "glyph": "己",
+                  "element": "earth"
+                },
+                {
+                  "id": "natal.day.branch",
+                  "glyph": "卯",
+                  "element": "wood"
+                },
+                {
+                  "id": "natal.hour.stem",
+                  "glyph": "乙",
+                  "element": "wood"
+                },
+                {
+                  "id": "natal.hour.branch",
+                  "glyph": "丑",
+                  "element": "earth"
+                }
+              ],
+              "earthIds": [
+                "natal.month.stem",
+                "natal.day.stem",
+                "natal.hour.branch"
+              ],
+              "metalIds": [],
+              "base": 69,
+              "bonus": 7,
+              "raw": 76,
+              "actual": 76,
+              "baselineWithoutInput": 69,
+              "currentInput": "ISFP",
+              "derivedReferenceOnly": true,
+              "actualHistoricalDisplayObserved": false,
+              "actualTraitObserved": false,
+              "oldLiteralMismatchSatisfied": false,
+              "newIndependentTraditionalProof": false,
+              "additionalQuestionCount": 0
+            },
+            "priorCurrentRunOwner": {
+              "kind": "actual-current-run-before-natural-current-reference-v1",
+              "priorSectionsHash": "2ccb30b462d9afbf1c32423e9edb8c847ff3a1c1fa96cd266835738704a45bec",
+              "priorOwnerRows": [
+                {
+                  "topic": "saju_core.temperament",
+                  "refs": [
+                    "natal.hour.stem",
+                    "natal.hour.hidden.癸"
+                  ],
+                  "bodySha": "29f2eeed7fb97eed95596dbc98bbcb90d58835104099ca702e21a5ee722241b1",
+                  "evidenceSha": "81b0303b3ef3be60344aa1c1d577fccdbd7f5a9eb4184af8098933d0ff9071d7"
+                },
+                {
+                  "topic": "saju_core.strength",
+                  "refs": [
+                    "natal.month.stem",
+                    "natal.month.hidden.甲",
+                    "facts.seasonalEvidence",
+                    "facts.qiEvidence"
+                  ],
+                  "bodySha": "6e73c711ae773f26d1742c4eba76da655af1d6a134c75260951d52fcce2560fc",
+                  "evidenceSha": "7310237c7c5acc8b40cf2ae18f48a3541fb933c18a614313e28c757073e117d4"
+                }
+              ],
+              "priorTimingOwners": 0,
+              "archiveAuthority": false
+            },
+            "typedHistoryUsed": false,
+            "additionalQuestionCount": 0,
+            "oldLiteralIndependentRoleTypeMismatchSatisfied": false,
+            "newTraditionalProof": false,
+            "actualTraitObserved": false,
+            "independentPaidValueApproved": false,
+            "saleApproved": false
+          },
+          "coreSeasonalAdditiveAdmission": {
+            "kind": "run-owned-seasonal-core-additive-v1",
+            "chapterId": "saju_core",
+            "topicId": "strength",
+            "sourceRefs": [
+              "facts.seasonalEvidence",
+              "facts.qiEvidence"
+            ],
+            "oldFreeRecapPreserved": true,
+            "newCalculationOnly": true,
+            "oldFreeRecapSourceRefs": [
+              "natal.month.stem",
+              "natal.month.hidden.甲"
+            ],
+            "packetBinding": "a015ec6e57a63f47e98ac59585ab90a31264471a92270cee467372fac33df652",
+            "bodyHash": "6e73c711ae773f26d1742c4eba76da655af1d6a134c75260951d52fcce2560fc",
+            "evidenceHash": "f7f0c85cc69b132b8d4a3672ae62c2ed2cb6149658d337633719bf8be9ca355d",
+            "actualTraitObserved": false,
+            "relativeStrengthAssessed": false,
+            "activeSeasonalQiAssessed": false,
+            "independentPaidValueApproved": false,
+            "saleApproved": false
+          },
+          "moneyEarningAdditiveAdmission": {
+            "kind": "run-owned-money-earning-additive-pair-v1",
+            "chapterId": "money",
+            "topicId": "earning",
+            "sourceRefs": [
+              "natal.hour.hidden.辛",
+              "natal.hour.hidden.癸"
+            ],
+            "oldFreeRecapSourceRefs": [
+              "natal.hour.hidden.辛",
+              "natal.year.hidden.壬"
+            ],
+            "oldFreeRecapPreserved": true,
+            "oldPairOwners": [
+              "decision.approach",
+              "money.earning",
+              "year_2027_money.change"
+            ],
+            "sharedIndividualSourceOwners": [
+              {
+                "ref": "natal.hour.hidden.辛",
+                "oldOwners": [
+                  "decision.approach",
+                  "money.earning",
+                  "career.workstyle",
+                  "relationship.expression",
+                  "year_2027_money.change",
+                  "year_2027_relationship.action"
+                ]
+              },
+              {
+                "ref": "natal.year.hidden.壬",
+                "oldOwners": [
+                  "decision.approach",
+                  "money.earning",
+                  "money.spending",
+                  "integrated_judgment.insight",
+                  "year_2027_money.change"
+                ]
+              },
+              {
+                "ref": "natal.hour.hidden.癸",
+                "oldOwners": [
+                  "saju_core.temperament",
+                  "money.spending",
+                  "money.risk",
+                  "integrated_judgment.insight",
+                  "year_2027_money.action"
+                ]
+              }
+            ],
+            "newPairOwner": "money.earning",
+            "packetBinding": "a015ec6e57a63f47e98ac59585ab90a31264471a92270cee467372fac33df652",
+            "bodyHash": "05a3e5cb310a408b02514ded48a37aeff67002f1fa89a8ced2e331faaf02e6ad",
+            "evidenceHash": "38a310601467e640d8ff820918f8d091b6992b9896c7242cdd61370d26f29e6a",
+            "newIndependentTraditionalMethod": false,
+            "actualIncomeObserved": false,
+            "regularIrregularIncomeInferred": false,
+            "actualWorkObserved": false,
+            "independentPaidValueApproved": false,
+            "saleApproved": false
+          },
+          "annualMonthAdditiveAdmission": {
+            "kind": "private-annual-month-additive-verified-derived-source-v1",
+            "chapterId": "year_2027",
+            "topicId": "change",
+            "existingSourceRefs": [
+              "facts.annualTenGods"
+            ],
+            "derivedSourceId": "privateDerived.monthlyRoleContrast",
+            "derivedSourceProof": {
+              "unadmittedPath": "prospective.calculated2027MonthlyRoles",
+              "calendarKind": "qa-kst-2027-jie-month-calendar-v1",
+              "sourcePinnedLunarJavascript": "1.7.7",
+              "actualLocalKST": true,
+              "rows": [
+                {
+                  "index": 9,
+                  "pillar": "庚戌",
+                  "role": "상관",
+                  "stem": "庚",
+                  "startLocal": "2027-10-08 21:17:06",
+                  "endLocalExclusive": "2027-11-08 00:38:35",
+                  "novelToNatalAnnual": true,
+                  "existingSourceIds": [],
+                  "relationFromAnnualStem": {
+                    "stem": "丁",
+                    "targetStem": "庚",
+                    "element": "fire-controls-metal",
+                    "actualEffectAssessed": false,
+                    "relativeStrengthAssessed": false
+                  }
+                },
+                {
+                  "index": 10,
+                  "pillar": "辛亥",
+                  "role": "식신",
+                  "stem": "辛",
+                  "startLocal": "2027-11-08 00:38:35",
+                  "endLocalExclusive": "2027-12-07 17:37:41",
+                  "novelToNatalAnnual": false,
+                  "existingSourceIds": [
+                    "natal.hour.hidden.辛"
+                  ],
+                  "relationFromAnnualStem": {
+                    "stem": "丁",
+                    "targetStem": "辛",
+                    "element": "fire-controls-metal",
+                    "actualEffectAssessed": false,
+                    "relativeStrengthAssessed": false
+                  }
+                }
+              ]
+            },
+            "packetBinding": "1c1acbad7aa2eb322df127111a504101ad601a2371aa5ae38e64f8331a6c225e",
+            "freeOverlapRetained": true,
+            "existingAnnualImpactInventorySeparate": true,
+            "oldProviderSourceUnchanged": true,
+            "notCountedAsNewOrdinaryLedgerPath": true,
+            "actualSameRunOwnershipVerified": true,
+            "independentPaidValueApproved": false,
+            "saleApproved": false,
+            "bodyHash": "db1a2a143478d09a4b084ec1928b6cc4715e57f52d82652d922822aab1b8331e",
+            "evidenceHash": "84f2bd05fa7707b40765c8785dad27f034268815480b692e2113e34515d94697"
+          },
+          "sourceOnlyRiskAdmission": {
+            "kind": "run-owned-source-only-risk-v1",
+            "sourceRefs": [
+              "natal.month.stem",
+              "natal.hour.hidden.癸"
+            ],
+            "sourceBinding": "356137602b641ee577d55367ceacc11990b67153747db9be6e11e84e655fb076",
+            "bodySha": "6f72d3ec913c3f7e7fafa27585e6479df8d10c9c286acbbaa4aebe7fd662fef9",
+            "evidenceSha": "b5ab17e1b4515154bac12ffb01afd20b07da958e12e6af1294ae7fdab7359a1a",
+            "typedContextRequired": false,
+            "actualStatusInferred": false,
+            "ordinaryLiteralSatisfied": false,
+            "sourceReuseDisclosed": true,
+            "priorCoreAndBuyerOwnersVerified": true,
+            "actualSameRunOwnershipVerified": true,
+            "independentPaidValueApproved": false,
+            "authenticatedPaidReceipt": false,
+            "saleApproved": false
+          },
+          "combinedSourceNaturalReaderAdmission": {
+            "kind": "run-owned-combined-source-natural-reader-v1",
+            "bodyNaturalnessTopicIds": [
+              "mbti_contradiction.difference",
+              "money.risk"
+            ],
+            "sourceFoldGrammarTopicIds": [
+              "mbti_contradiction.information",
+              "mbti_contradiction.judgment",
+              "mbti_contradiction.energy",
+              "mbti_contradiction.planning",
+              "money.earning"
+            ],
+            "sourceOverlayDigest": "43a4e201b5b0b75bb391d54ba7cf72db5e9a6d3a5db7a43fc56cfc880f560c47",
+            "rowBindings": [
+              {
+                "topicId": "mbti_contradiction.difference",
+                "sourceRefs": [
+                  "person.mbti"
+                ],
+                "bodyHash": "346e13e49a05ab409905f423abd940041581fcc5359f68802d9eafe8f410bf33",
+                "evidenceHash": "30ce3dbc7932f33f5e55b5805ba6c27e498ad3c5fff81dc0398bbb286d1bbcc2"
+              },
+              {
+                "topicId": "money.risk",
+                "sourceRefs": [
+                  "natal.month.stem",
+                  "natal.hour.hidden.癸"
+                ],
+                "bodyHash": "6f72d3ec913c3f7e7fafa27585e6479df8d10c9c286acbbaa4aebe7fd662fef9",
+                "evidenceHash": "e91a8db881db1450a615231ed6d0ad115ee3e9c2fb5733d41df49cc5193022ed"
+              },
+              {
+                "topicId": "mbti_contradiction.information",
+                "sourceRefs": [
+                  "person.mbti"
+                ],
+                "bodyHash": "9ceae5ca7a404c16f81b928cd0e6d857d00498d8927641b4ee56981ae1a51b05",
+                "evidenceHash": "86b02ab1c05f2acd47f7e804be2da85bd25dd1c5ee2b9e5d5f452e855e885865"
+              },
+              {
+                "topicId": "mbti_contradiction.judgment",
+                "sourceRefs": [
+                  "person.mbti"
+                ],
+                "bodyHash": "286e37ed083b44fd8d6c542a923b5a4155044276db1e41699a75c6dbf4fe95af",
+                "evidenceHash": "f194ab0aa7e843d2a1a2b92ba6753fc2f182d50cfa03ad2008de51156d4dd87b"
+              },
+              {
+                "topicId": "mbti_contradiction.energy",
+                "sourceRefs": [
+                  "person.mbti"
+                ],
+                "bodyHash": "ee4f82ceeeeaeef6d20bdb74bf159f529d08b994204a5f99a2ef422aa974b6d0",
+                "evidenceHash": "18e663d78b9e004fd84eaffde6cedbb3b67045120ec2a1b0933566800b4ac291"
+              },
+              {
+                "topicId": "mbti_contradiction.planning",
+                "sourceRefs": [
+                  "person.mbti"
+                ],
+                "bodyHash": "a6132c88087e914479e4671cf8d1289259798b2a59baa4f6de59085b1ecfa7f0",
+                "evidenceHash": "9382dcb6f17b4d0755a9cbb4f62cb2ee3da6be653ebec3797c6c2ea16e8e4168"
+              },
+              {
+                "topicId": "money.earning",
+                "sourceRefs": [
+                  "natal.hour.hidden.辛",
+                  "natal.year.hidden.壬",
+                  "natal.hour.hidden.癸"
+                ],
+                "bodyHash": "05a3e5cb310a408b02514ded48a37aeff67002f1fa89a8ced2e331faaf02e6ad",
+                "evidenceHash": "177524699069176b8734f8c13da4f8137a4737b26074f7e360859d7274ebf224"
+              }
+            ],
+            "sourceOnlyStressHandoverRetained": true,
+            "currentReferenceNoDatedHistory": true,
+            "additionalTopicCount": 0,
+            "independentPaidValueApproved": false,
+            "authenticatedPaidReceipt": false,
+            "saleApproved": false
+          },
+          "sourceOnlyStressAdmission": {
+            "kind": "run-owned-source-only-secondary-stress-v1",
+            "topicIds": [
+              "stress.trigger",
+              "stress.response"
+            ],
+            "rows": [
+              {
+                "topicId": "stress.trigger",
+                "sourceRefs": [
+                  "natal.year.hidden.甲",
+                  "natal.year.stem"
+                ],
+                "bodySha": "540b119c91d0fef1fee812f20cae8fc33a812da5758622c1958e3fb0b2121e2e",
+                "evidenceSha": "ca8778e88978bc438ce5eb5995b817ce4f975b2a09212ce3974fb7df7805bd98"
+              },
+              {
+                "topicId": "stress.response",
+                "sourceRefs": [
+                  "natal.year.stem",
+                  "natal.month.hidden.丙"
+                ],
+                "bodySha": "b8207514b3f59b8b41e92295b175c7f4a9fa3181788a904c32c208eb0093153c",
+                "evidenceSha": "95afcf3f513024aea6f7e08f169ba96d5e0c33607cf118ce19cac9cd65dbaf8e"
+              }
+            ],
+            "sourceBinding": "fb214bd8a5ce4c28e00437670159fd90c8f9f01e8d0804e965682b9aeaa03558",
+            "typedContextRequired": false,
+            "actualStatusInferred": false,
+            "oldLiteralSatisfied": false,
+            "priorAnnualInventoryRefReuseDisclosed": true,
+            "priorCoreAndBuyerOwnersVerified": true,
+            "actualSameRunOwnershipVerified": true,
+            "actualStressObserved": false,
+            "actualHealthDiagnosed": false,
+            "actualRecoveryPredicted": false,
+            "independentPaidValueApproved": false,
+            "authenticatedPaidReceipt": false,
+            "saleApproved": false
+          },
+          "sourceOnlyHandoverAdmission": {
+            "kind": "run-owned-source-only-annual-career-handover-v1",
+            "chapterId": "year_2027_career",
+            "topicId": "action",
+            "sourceRefs": [
+              "fortune.activeDecade",
+              "annual.stem",
+              "natal.hour.hidden.己"
+            ],
+            "sourceBinding": "4e0094ed9defac0022a87e4a16058e410a1bfaf9289a3dd59e3c97d5e13ece89",
+            "bodySha": "9bd7e9dabe4621e7caa34e508a043b73554b8b62913f0c2d73cb56c5ac2b4740",
+            "evidenceSha": "ec55cd467dd5b5e71a4c5679be5d1970fd6f6c60f94d1f72d1c8f742723029dd",
+            "typedContextRequired": false,
+            "actualStatusInferred": false,
+            "oldLiteralSatisfied": false,
+            "priorYearInventoryRefReuseDisclosed": true,
+            "actualCoworkerVerified": false,
+            "planFulfillmentVerified": false,
+            "actualAccessVerified": false,
+            "independentPaidValueApproved": false,
+            "saleApproved": false,
+            "actualSameRunOwnershipVerified": true,
+            "authenticatedPaidReceipt": false
+          }
+        }
+      },
+      "sections": [
+        {
+          "id": "saju_core",
+          "title": "공동 자원과 요구와 책임",
+          "keyJudgment": "태어난 달에서는 공동 자원을, 태어난 해에서는 요구와 책임을 살피는 뜻이 확인됩니다.",
+          "evidence": [
+            "temperament: natal.hour.stem (시간 乙 편관); natal.hour.hidden.癸 (시지 癸 편재) / 해석: 태어난 시간의 안쪽 글자가 겉글자를 뒷받침합니다. 태어난 시간의 안쪽 글자는 필요한 돈이나 물품을 마련하는 뜻입니다. 겉글자는 갑자기 생긴 요구와 책임을 살피는 뜻입니다. / 조건: 갑작스러운 요구를 맡을 때 쓸 돈이나 물품을 마련할 길이 있는지가 책임을 감당하는 조건입니다. / 한계: 출생시간의 두 글자를 대조한 전통 풀이의 범위이며 실제 행동이나 결과는 확인되지 않습니다.",
+            "strength: natal.month.stem (월간 戊 겁재); natal.month.hidden.甲 (월지 甲 정관) / 해석: 정해진 역할과 규칙의 뜻이 공동 자원을 나누는 뜻을 제약하는 계산 방향입니다. / 조건: 무료 출생월 풀이에서 이미 살핀 공동 자원의 사용 몫과 역할·승인·검수의 기준을 복습합니다. / 한계: 실제 공동 자원이나 성격의 정도, 행동 결과를 판단하지 않습니다.",
+            "strength: facts.seasonalEvidence; facts.qiEvidence / 해석: 계절의 대표 기운이 직접 뒷받침하는 방향은 아니지만, 같은 달의 안쪽과 겉글자에는 별도로 뒷받침하거나 같은 성질인 글자가 있습니다. / 조건: 계절의 대표 기운과 다른 출생월 위치의 관계를 따로 계산해 비교합니다. 달의 두 흙 글자는 서로 같은 글자로 독립 강도 증거 두 개가 아닙니다. / 한계: 전통 분류의 계산이며 실제 성격, 강약, 지배하는 숨은 글자, 실제 영향이나 결과는 판단하지 않습니다."
+          ],
+          "mood": "reflective",
+          "bodyTopics": [
+            "temperament",
+            "strength"
+          ],
+          "bodyLabels": [
+            "갑작스러운 책임의 조건",
+            "계절과 태어난 달의 기본 풀이"
+          ],
+          "body": [
+            "태어난 시간의 안쪽 글자가 겉글자를 뒷받침합니다. 태어난 시간의 안쪽 글자는 필요한 돈이나 물품을 마련하는 뜻입니다. 겉글자는 갑자기 생긴 요구와 책임을 살피는 뜻입니다. 갑작스러운 요구를 맡을 때 쓸 돈이나 물품을 마련할 길이 있는지가 책임을 감당하는 조건입니다.",
+            "태어난 계절만 보고 이 사주가 약하다고 말할 수는 없습니다. 이 사주는 봄의 중심 기운을 나무로, 태어난 날의 중심을 흙으로 봅니다. 전통 계산에서 나무는 흙에 제한을 두는 관계입니다. 하지만 태어난 달의 안쪽에는 흙을 뒷받침하는 불 글자와 태어난 날과 같은 흙 계열의 글자가 있고, 달의 겉에도 같은 흙 계열의 글자가 있습니다. 계절의 중심은 직접 돕는 관계가 아니지만, 같은 달 안에는 돕는 관계와 같은 성질의 글자도 함께 있는 배치입니다. 글자의 위치가 서로 다르다는 계산이며, 어느 쪽의 힘이 더 크거나 실제 성격이 강하고 약하다는 뜻은 아닙니다.\n\n함께 쓰는 물품이나 예산은 각자의 몫을 정했다고 관리가 끝나는 것은 아닙니다. 누가 사용을 승인하고 이상 여부를 살필지는 별개의 조건입니다. 이 주제는 무료 풀이에서도 살펴본 내용입니다. 태어난 달의 겉글자는 공동 자원의 몫을, 중심 안쪽 글자는 맡은 역할과 규칙을 뜻합니다. 전통 계산에서는 안쪽 글자가 겉글자의 뜻을 제한합니다. 이 관계가 실제 행동이나 성과를 보여 주는 것은 아닙니다."
+          ]
+        },
+        {
+          "id": "mbti_contradiction",
+          "title": "함께 쓸 물품과 예산을 나눌 때",
+          "keyJudgment": "입력하신 MBTI 유형은 구체적인 사실과 참가자에게 미칠 영향을 먼저 살피는 방식을 뜻합니다. 사주에서는 그와 별도로 한정된 물품과 예산을 어느 준비에 먼저 쓸지도 살핍니다.",
+          "evidence": [
+            "agreement: person.mbti; natal.month.stem (월간 戊 겁재) / 해석: 직접 입력한 정보·판단 선호와 태어난 달의 전통 분류 겁재 (한정된 물품이나 기회를 여러 사람이 나눠야 하는 문제)는 서로 별개의 해석입니다. / 조건: 가정한 행사 준비에서 참여 조건과 별도로 확인할 준비 사항을 살피는 경우입니다. / 한계: 사주와 MBTI가 실제 성격에서 일치하는지, 어떤 선택을 했는지는 이 풀이로 알 수 없습니다.",
+            "difference: person.mbti / 해석: 앱 참고값의 현재 계산: 기본 48 + 흙 3자리×7 + 쇠 0자리×4 = 69. 현재 MBTI 입력: ISFP. S 또는 J가 있으면 7을 한 번 더하고, 둘 다 없으면 더하지 않습니다. 현재 추가값: 7, 최종 표시값: 76. privateDerived.currentPlanningReference는 별도의 앱 표시 계산 자료이며, 새로운 사주 출처가 아닙니다. / 조건: 현재 출생 정보와 입력한 MBTI를 같은 계산 방법으로 다시 산출한 표시입니다. MBTI를 입력하지 않았을 때의 기본값은 비교 계산일 뿐 과거 검사가 아닙니다. / 한계: 실제 성격이나 계획 능력, 이전 검사 결과 및 과거 표시값, 독립적인 사주와 성격 유형의 차이를 확인하거나 예측하지 않습니다.",
+            "information: person.mbti / 해석: 직접 입력한 ISFP의 S는 정보를 접할 때 구체적인 사실과 실제 경험을 먼저 살피는 선호입니다. / 조건: 직접 입력하신 MBTI ISFP의 S는 정보를 접할 때 구체적인 사실을 우선할지 가능한 연결을 우선할지에 관한 선호입니다. 구체적으로 확인한 사실과 이전 경험을 먼저 살피는 정보 선호를 나타내는 입력이며, 새 자료가 도착했을 때 무엇을 먼저 확인하고 어떤 정보를 보완할 것인가라는 질문을 살펴봅니다. 실제 판단 정확도·상상력·창의력·업무 능력은 측정하지 않았습니다. 사주 계산은 이 선호를 증명하거나 반박하지 않습니다. / 한계: 이 선호는 실제 기억력이나 정보 판단의 정확도를 측정한 결과가 아닙니다.",
+            "judgment: person.mbti / 해석: 직접 입력한 ISFP의 F는 판단할 때 중요하게 여기는 가치와 사람에게 미칠 영향을 먼저 살피는 선호입니다. / 조건: 직접 입력하신 MBTI ISFP의 F는 선택할 때 일관된 기준을 우선할지 사람에게 미치는 영향을 우선할지에 관한 선호입니다. 중요하게 여기는 가치와 사람에게 미치는 영향을 먼저 살피는 판단 선호를 나타내는 입력이며, 두 제안에서 충족해야 할 조건과 사람에게 미칠 영향을 비교할 때 무엇을 먼저 확인할 것인가라는 질문을 살펴봅니다. 지능·공감 능력·실제 결단력이나 어느 판단이 더 옳은지는 측정하지 않았습니다. 사주 계산은 이 선호를 증명하거나 반박하지 않습니다. / 한계: 이 선호가 실제 친절함이나 공감 능력, 논리적 판단 능력을 증명하는 자료는 아닙니다.",
+            "energy: person.mbti / 해석: 입력하신 ISFP에서 I는 다른 사람과 의견을 나누기 전에 혼자 생각을 정리하는 과정이 더 편안하다는 선호를 뜻합니다. / 조건: 직접 입력하신 MBTI ISFP의 I는 생각을 정리할 때 혼자 숙고할지 외부 상호작용을 거칠지에 관한 선호입니다. 혼자 생각을 정리하는 과정을 더 편안하게 여기는 선호를 나타내는 입력이며, 의견을 나누기 전 혼자 정리할 시간과 대화할 기회 중 무엇을 먼저 둘 것인가라는 질문을 살펴봅니다. 말수·사회성·대인 능력과 실제 행동 빈도는 확인하지 않았습니다. 사주 계산은 이 선호를 증명하거나 반박하지 않습니다. / 한계: 어떤 방식이 더 편안한지에 관한 입력이며, 친구가 많거나 적다는 뜻은 아닙니다.",
+            "planning: person.mbti / 해석: 입력하신 ISFP에서 P는 새 정보가 들어올 때 계획을 바꿀 수 있도록 결정의 여지를 남겨 두는 쪽을 선호한다는 뜻입니다. / 조건: 직접 입력하신 MBTI ISFP의 P는 일정과 결정을 미리 정할지, 상황을 보며 바꿀 여지를 둘지에 관한 선호입니다. 정보와 선택의 여지를 열어 두며 상황에 맞춰 조정하는 쪽을 선호한다는 입력이며, 남아 있는 정보를 기다릴 때 마감 시점을 미리 정할지 수정 여지를 남길 것인가라는 질문을 살펴봅니다. 성실함·미루는 습관·실행 성과나 마감 준수 여부는 측정하지 않았습니다. 사주 계산은 이 선호를 증명하거나 반박하지 않습니다. / 한계: 일정을 정하는 방식에 관한 선호이며, 일을 미루거나 마감을 어긴다는 뜻은 아닙니다."
+          ],
+          "mood": "reflective",
+          "bodyTopics": [
+            "agreement",
+            "difference",
+            "information",
+            "judgment",
+            "energy",
+            "planning"
+          ],
+          "bodyLabels": [
+            "좋은 제안과 한정된 자원의 배분",
+            "P인데 참고값이 76인 이유",
+            "확인한 사실과 아직 모르는 사실",
+            "공지 방식이 독자에게 미칠 영향",
+            "의견을 말하기 전 생각 정리",
+            "새로운 정보에 맞춰 바꿀 여유"
+          ],
+          "body": [
+            "지인이 주말 행사 준비를 같이하자고 했다고 해 볼까요. 입력하신 ISFP의 S와 F는 구체적인 사실과 사람에게 미칠 영향을 먼저 살피는 선호를 뜻합니다. 행사에서 실제로 맡을 일이 무엇인지 살펴본 뒤 가족이나 함께 준비하는 사람이 받을 부담도 생각해 볼 수 있겠지요.\n\n태어난 달의 전통 사주 풀이에서는 한정된 물품이나 기회를 여러 사람이 나눠야 하는 문제에 주목합니다. 행사에 사용할 물품이나 예산이 충분하지 않다면 어떤 준비에 먼저 배정할지 함께 정해야 합니다. 참가 의사를 밝힌 것만으로 필요한 만큼의 물품을 확보했다고 볼 수는 없으니까요.\n\n사주와 MBTI가 실제 성격에서 일치하는지, 어떤 선택을 했는지는 이 풀이로 알 수 없습니다.",
+            "앱의 ‘현실/계획’에 표시된 숫자는 계획 능력을 재는 점수가 아닙니다. 입력하신 ISFP의 P는 계획을 조정할 여지를 남기는 쪽을 선호한다는 뜻입니다.\n\n출생표 겉글자로 계산한 기본값은 69입니다. MBTI 입력에 S 또는 J가 있으면 앱은 7을 한 번만 더합니다. 현재는 S가 들어 있어 7을 더합니다. 그래서 현재 참고값은 76입니다. P 자체 때문에 이 값이 나온 것은 아닙니다.\n\n이 숫자는 현재 앱의 표시 방식에 따른 계산 결과일 뿐, 실제 계획 능력이나 이전 검사 결과를 뜻하지 않습니다.",
+            "직접 입력한 ISFP의 S는 정보를 접할 때 구체적인 사실과 실제 경험을 먼저 살피는 선호입니다. 가령 방문 안내문에 주소와 개장 시각은 적혀 있지만 휴무일 안내가 없다고 해봅시다. 적혀 있는 두 사항을 먼저 대조하고, 휴무일처럼 빠진 항목은 방문 전에 따로 알아볼 수 있습니다. 이전에 비슷한 장소가 문을 열었던 경험이 있어도 이번 장소의 휴무일이 같다는 자료가 되지는 않습니다. 이 선호는 실제 기억력이나 정보 판단의 정확도를 측정한 결과가 아닙니다.",
+            "직접 입력한 ISFP의 F는 판단할 때 중요하게 여기는 가치와 사람에게 미칠 영향을 먼저 살피는 선호입니다. 가령 모임 공지를 종이와 화면 중 어느 방식으로 전달할지 고른다고 해봅시다. 공지를 받아야 할 사람이 화면의 작은 글씨를 읽기 어려운지, 종이 안내를 받기 어려운 참여자도 있는지 각 방식의 영향을 살펴볼 수 있습니다. 필요한 안내를 누구도 놓치지 않는 것이 중요한 가치라면, 그 영향에 따라 두 전달 방법을 비교하는 질문입니다. 이 선호가 실제 친절함이나 공감 능력, 논리적 판단 능력을 증명하는 자료는 아닙니다.",
+            "입력하신 ISFP에서 I는 다른 사람과 의견을 나누기 전에 혼자 생각을 정리하는 과정이 더 편안하다는 선호를 뜻합니다. 친구들과 함께 읽은 책에 대해 이야기한다고 해봅시다. 모임 전에 인상 깊었던 부분과 궁금한 점을 짧게 적어 두면 대화를 시작하기가 한결 수월할 수 있습니다. 그렇다고 모든 답을 혼자 정해 갈 필요는 없습니다. 대화에서 생각이 달라지거나 새로운 질문이 생길 수도 있으니까요. 어떤 방식이 더 편안한지에 관한 입력이며, 친구가 많거나 적다는 뜻은 아닙니다.",
+            "입력하신 ISFP에서 P는 새 정보가 들어올 때 계획을 바꿀 수 있도록 결정의 여지를 남겨 두는 쪽을 선호한다는 뜻입니다. 친구와 주말에 전시를 보기로 했지만 아직 장소가 확정되지 않았다고 해봅시다. 이동 순서를 미리 확정하지 않으면 장소 공지에 맞춰 일정을 조정하기 쉽습니다. 다만 예매 마감처럼 기다리면 선택 자체가 사라지는 일은 먼저 정해야 합니다. 바꿀 수 있는 일정과 결정해야 할 시점을 나누는 것이 도움이 됩니다. 일정을 정하는 방식에 관한 선호이며, 일을 미루거나 마감을 어긴다는 뜻은 아닙니다."
+          ]
+        },
+        {
+          "id": "decision",
+          "title": "두 방식에서 확인한 사실",
+          "keyJudgment": "두 방식에서 확인한 사실이 다르면 어느 쪽이 앞선다고 볼 수 없습니다.",
+          "evidence": [
+            "approach: natal.month.hidden.丙 (월지 丙 정인); natal.hour.hidden.辛 (시지 辛 식신); natal.year.hidden.壬 (연지 壬 정재) / 해석: 같은 시지 안쪽 辛 식신을 기존 직업과 금전 풀이가 함께 인용합니다. 월지 안쪽 丙 정인이 시지 辛에 제한을 두는 방향과 시지 辛 식신이 연지 안쪽 壬 정재를 생하는 방향은 서로 다른 전통 관계입니다. 결과가 알려진 기준에 맞는지와 반복할 여건이 있는지는 다른 확인 대상입니다. / 조건: 같은 정기 결과물과 같은 알려진 기준을 전제로 한 가상의 두 방식에서 한 방식의 결과가 기준에 맞는 경우와 다른 방식의 반복 여건이 마련된 경우를 비교합니다. 확인하지 않은 항목을 실패로 보지 않습니다. 실제 고객 답변이나 선택 결과는 입력받지 않았습니다. / 한계: 기존 직업과 금전 풀이에서 확인한 출처의 관계를 활용했습니다. 실제 결과, 여건, 성과, 선택의 우열, 전통 관계의 강약이나 실제 작용, 독립된 새 출처 및 결제 승인은 판단하지 않습니다.",
+            "followthrough: reader_context.followthrough.sameSeparateNonfinancialDecisionOptIn; reader_context.followthrough.purpose; reader_context.followthrough.method; reader_context.followthrough.criterionApplicability; reader_context.followthrough.goal; reader_context.followthrough.successCriterion / 해석: 자기 보고한 최초 목표 및 관찰 가능한 기준과 현재 목적·방법의 변화, 기준의 현재 의미를 구별합니다. / 조건: 선택한 목표와 기준은 당시의 자기 보고입니다. 실제 관찰값, 날짜, 달성 여부 또는 새 목적의 내용은 입력하지 않았습니다. / 한계: 실제 성공·실패·행동·원인·효과나 더 나은 선택을 확정하지 않으며 사주·MBTI로 알아낸 성향이 아닙니다."
+          ],
+          "mood": "reflective",
+          "bodyTopics": [
+            "approach",
+            "followthrough"
+          ],
+          "bodyLabels": [
+            "한 번 확인한 결과와 반복할 여건",
+            "이전 결정 돌아보기"
+          ],
+          "body": [
+            "이 보고서의 직업과 금전 풀이에서는 태어난 시간의 같은 안쪽 글자가 쓰였습니다. 직업 풀이에서는 배운 지침이 결과물을 만드는 방식에 기준을 두는 관계였고, 금전 풀이에서는 결과물을 내놓는 뜻이 다음 일을 이어 갈 자원과 비용을 관리하는 뜻을 뒷받침하는 관계였습니다. 완성된 결과가 기준에 맞는지와 그 일을 다시 할 여건이 마련됐는지는 서로 다른 질문입니다.\n\n매주 창고에 붙일 재고표를 만드는 두 방식을 비교한다고 가정해 봅시다. 한 방식은 시험 출력한 재고표의 품목 번호와 수량이 기준으로 삼은 재고 기록과 모두 일치했지만 다음 주에도 같은 기기와 시간을 확보할 수 있는지는 아직 확인하지 못한 경우입니다. 다른 방식은 다음 주에 쓸 기기와 시간이 마련됐지만 시험 출력한 표가 같은 기준을 충족하는지는 아직 확인하지 못한 경우입니다. 두 방식에서 확인한 항목이 다르므로 같은 수준으로 검증됐다고 보기는 어렵습니다.\n\n첫 방식에서는 반복할 여건이, 둘째 방식에서는 결과가 기준에 맞는지가 남은 확인 대상입니다. 두 경우는 실제로 확인한 답을 옮긴 것이 아니라 비교를 돕기 위한 가상 예시입니다.",
+            "처음 이루려던 목표로 “취미로 만들던 개인 모형 하나를 완성하는 것”을 선택하셨습니다. 당시에는 “처음 정한 부품을 모두 조립했는지”를 기준으로 삼았다고 답하셨습니다. 처음 목적은 그대로지만 방법은 달라졌다고 답하셨습니다. 그 기준은 지금도 의미가 있다고 보셨습니다.\n\n처음 정한 부품이 무엇이었는지 떠올릴 수 있다면, 실제로 조립한 부품과 대조해 보세요. 부품 조립을 마쳤는지와 표면이 깔끔한지는 다른 문제입니다. 방법을 바꿨기 때문에 실제로 좋아졌다는 뜻은 아닙니다.\n\n직접 고른 목표와 기준을 바탕으로 돌아본 내용입니다. 실제 성과나 사주와의 인과관계를 확인한 것은 아닙니다."
+          ]
+        },
+        {
+          "id": "money",
+          "title": "적금 유지와 대출 상환",
+          "keyJudgment": "매달 필요한 돈과 따로 마련할 자금을 구별합니다.",
+          "evidence": [
+            "earning: natal.hour.hidden.辛 (시지 辛 식신); natal.year.hidden.壬 (연지 壬 정재) / 해석: 한 번 판매해서 돈을 받았다고 끝나는 것이 아니라, 다음 일을 맡을 때 필요한 비용이 남는지도 살펴야 합니다. 전통 사주에서 태어난 시간의 아랫글자에 담긴 한 글자는 완성한 결과물을 전달하는 일, 태어난 해의 아랫글자에 담긴 한 글자는 반복 비용과 필요한 자원을 꾸준히 관리하는 일을 뜻합니다. 앞의 역할과 뒤의 역할이 연결된 양상으로 풀이합니다. / 조건: 가상으로 결과물을 제공하고 그 대가를 정하는 상황에서 시지 지장간의 식신은 완성해서 전달할 결과물의 범위를 묻고, 연지 지장간의 정재는 반복해서 들어갈 비용과 관리 자원을 묻습니다. 첫 번째만 검토하면 일을 이어갈 비용과 자원 계획이 빠집니다. 반대로 두 번째만 검토하면 끝내야 할 결과물과 마감 기준이 빠집니다. 이 비교는 실제 수입·성격·재물운을 확인하거나 보장하지 않는다. / 한계: 두 글자 모두 사주표의 아랫글자 속에 숨어 있습니다. 사주표에서 두 글자 사이에는 태어난 달과 태어난 날의 글자도 있습니다. 옛 사주 풀이에서도 두 글자의 관계만 보고 수입이 생긴다고 판단하지는 않습니다. 태어난 달의 전체 풀이와 각 글자의 강약, 주변 글자가 미치는 영향까지 살피지 않았기 때문입니다. 이 풀이는 사주표 속 두 글자의 관계를 설명한 것입니다. 실제 수입이나 재산이 얼마나 늘지, 거래가 성공할지, 어느 글자의 영향이 더 강하거나 중요한지는 확인할 수 없습니다.",
+            "spending: natal.year.hidden.壬 (연지 壬 정재); natal.hour.hidden.癸 (시지 癸 편재) / 해석: 꾸준한 자원 관리와 외부 자원 활용은 같은 계열의 서로 다른 관점입니다. 서로 돕거나 누르는 계산 방향은 없으며 어느 쪽이 우세한지도 판단하지 않았습니다. / 조건: 적금 유지와 대출 상환 각각에서 지속적인 부담과 필요한 자금 마련 조건을 구별합니다. / 한계: 실제 재정 내역, 소비 습관, 소득이나 선택 결과를 확인하지 않았습니다.",
+            "risk: natal.month.stem (월간 戊 겁재); natal.hour.hidden.癸 (시지 癸 편재) / 해석: 태어난 달의 겉글자가 태어난 시간의 안쪽 글자에 제한을 두는 전통 계산 방향입니다. 공동으로 배정한 몫과 밖에서 마련한 자원을 따로 사용할 수 있는 몫은 구별됩니다. / 조건: 같은 외부 물품이 이미 공동으로 쓰기로 정한 몫이면서 별도 사용 가능 몫으로도 분류되는 경우에 한정한 가상 예시입니다. 실제 고객 상황은 입력받지 않았습니다. / 한계: 시간 안쪽 글자와 같은 글자가 네 겉자리에 없다는 사실과 두 글자의 계산 방향은 실제 재물, 손실, 다른 사람 행동, 강약, 격국이나 금융 선택을 판단하는 증거가 아닙니다.",
+            "earning: natal.hour.hidden.辛 (시지 辛 식신); natal.hour.hidden.癸 (시지 癸 편재) / 해석: 태어난 시간 안쪽의 辛 식신이 같은 시간 안쪽의 癸 편재와 태어난 해 안쪽의 壬 정재 각각을 뒷받침하는 방향으로 계산됩니다. 같은 辛을 두 번 새 근거로 세지 않으며 癸는 기존의 자원 풀이에도 사용된 위치입니다. / 조건: 기존 결과물을 수정하는 상황이 아니라 이미 합의한 기존 납품과 새 별도 요청에 대한 대가를 구별하는 가상의 예로 두 분류를 설명합니다. 실제 거래나 돈을 받았는지는 확인하지 않습니다. / 한계: 이 전통 계산은 실제 수입의 형태나 크기, 거래 성사, 수입 안정성, 각 글자의 영향이나 강약을 결정하지 않습니다."
+          ],
+          "mood": "reflective",
+          "bodyTopics": [
+            "earning",
+            "spending",
+            "risk"
+          ],
+          "bodyLabels": [
+            "기존 약속의 결과물과 별도 새 요청의 대가",
+            "적금과 대출, 정기 부담과 남길 돈",
+            "함께 쓰기로 한 몫과 따로 쓸 수 있는 몫"
+          ],
+          "body": [
+            "결과물을 만들어 건네고 대가를 받는 일에도, 이미 약속된 일을 되풀이하는 경우와 별도의 새 요청을 받아 일을 맡는 경우는 구별할 수 있습니다. 예를 들어 매달 제품 사진을 납품하기로 한 약속이 있다면 이번 달 납품분에 대한 대가인지, 별도로 행사 사진을 새로 찍어 달라는 부탁에는 그 행사 촬영 자체의 대가가 정해져 있는지 따로 볼 수 있습니다. 기존 납품분의 수정 비용을 말하는 것은 아닙니다. 태어난 시간 안쪽에 결과물을 만드는 뜻의 글자와 돈을 살피는 다른 종류의 글자가 함께 있습니다. 무료 풀이에서 본 태어난 해 안쪽의 돈 글자와는 종류가 다르며, 전통 관계표에서는 결과물을 만드는 글자가 두 돈 글자를 뒷받침하는 방향입니다. 이 예시는 두 종류의 풀이를 이해하기 위한 가정일 뿐, 일정한 수입과 일회성 수입이 실제 들어오는지를 사주로 구분한 것은 아닙니다.\n\n아래는 무료 풀이에서도 살펴본 기존 내용입니다.\n\n전통 사주에서 이 조합은 결과물을 만들어 대가를 받는 일이 일을 계속할 비용을 관리하는 데 도움이 되는 관계로 읽습니다. 한 번 돈을 벌었다고 끝나는 것이 아니라 다음 일을 시작할 때 필요한 비용까지 남는지 살필 필요가 있습니다.\n\n예를 들어 사진 촬영을 맡아 사진을 전달하고 돈을 받았다고 가정해 봅시다. 다음 의뢰의 교통비와 인화 비용을 빼면 실제로 사용할 수 있는 돈이 얼마나 남는지 달라집니다. 반대로 비용을 정확히 알아도 사진의 분량과 제출 날짜, 받을 돈이 정해지지 않으면 다음 일을 계속할 수 있을지 알 수 없습니다.\n\n사주표에 있는 일부 글자의 관계만 살펴본 풀이입니다. 태어난 달의 전체 구성과 글자마다 미치는 영향은 여기서 판단하지 않았습니다.\n\n실제로 수입이나 재산이 늘지, 거래가 성공할지, 어느 쪽의 영향이 더 큰지는 이 풀이만으로 알 수 없습니다.",
+            "매달 일정한 돈을 관리하는 일과 필요할 때 한꺼번에 돈을 마련하는 일은 다릅니다. 이 사주의 금전 풀이에는 두 가지 뜻이 함께 나옵니다. 다만 한쪽이 다른 쪽을 돕거나 가로막는 관계로 풀이하지는 않습니다.\n\n적금을 유지하는 경우에는 매달 약속한 금액을 넣은 뒤 생활비와 비상금이 얼마나 남는지 살펴보세요. 적금 외에 따로 마련할 돈이 있는지도 생각해 보세요.\n\n대출을 상환하는 경우에는 갚고 나서 매달 내야 할 상환금이 어떻게 달라지는지, 갚은 뒤에도 생활에 필요한 현금이 남는지 살펴보세요. 중도상환 수수료를 내야 한다면 실제 이자 절감액에서 그 비용을 빼고 비교해야 합니다.\n\n실제 적금 이율, 대출 이율과 수수료, 남길 비상금에 따라 결론이 달라집니다. 이 풀이만으로 어느 쪽이 더 유리한지 정할 수는 없습니다.",
+            "밖에서 마련한 돈이나 물건을 이미 내 손에 갖고 있다고 해서 전부를 내 몫으로 쓸 수 있는 것은 아닙니다. 예를 들어 공동 행사에 후원받은 물품의 일부를 함께 쓰기로 정했다면, 그 몫까지 내가 따로 쓸 물품에 넣는 순간 같은 물건을 두 번 세게 됩니다.\n\n이 사주에서는 태어난 달의 겉글자가 여러 사람이 나눠 쓰는 몫을, 태어난 시간의 안쪽 글자가 밖에서 마련하는 자원을 뜻합니다. 시간 안쪽 글자와 같은 글자는 태어난 해·달·날·시간의 겉자리 어디에도 없습니다. 전통 계산에서는 달의 글자가 시간 안쪽 글자의 뜻에 제한을 두는 방향입니다. 다만 이 관계로 실제 손실이나 다른 사람이 돈을 가져갈 일을 알 수는 없습니다."
+          ]
+        },
+        {
+          "id": "career",
+          "title": "배운 방법과 완성한 결과",
+          "keyJudgment": "설명을 듣고 배웠다면 끝낸 일도 그 설명과 맞는지 살펴보세요.",
+          "evidence": [
+            "workstyle: natal.month.hidden.丙 (월지 丙 정인); natal.hour.hidden.辛 (시지 辛 식신) / 해석: 배운 작업 방법과 완성한 결과는 따로 살펴야 합니다. 전통 사주에서는 태어난 달의 아랫글자에 담긴 한 글자의 지침과 조언을 받아 배우는 뜻이 태어난 시간의 아랫글자에 담긴 한 글자의 완성한 결과물을 내놓는 방식에 기준을 두는 관계로 풀이합니다. / 조건: 가상으로 새 작업 방식을 검토하는 상황에서 월지 지장간의 정인은 기존 지침이나 조언을 어떤 근거로 배워 적용하는지 묻고, 시지 지장간의 식신은 완성된 결과물을 어떤 기준으로 확인할지 묻는다. 방법을 이해하는 첫 조건만 검토하면 완료된 결과물과 검수 기준이 빠진다. 결과나 개선안을 검토하는 둘째 조건만 남기면 확인된 지침을 참고할 근거가 빠진다. 두 글자 사이의 오행 계산은 첫 번째 글자의 오행이 두 번째 글자의 오행을 극합니다. 이것이 실제 업무 능력, 입사·승진 결과 또는 사주상의 우선순위라는 뜻은 아니다. / 한계: 이 풀이는 실제 업무 능력이나 직장 성과, 입사나 승진 여부를 확인한 것이 아니며 두 뜻 중 어느 쪽이 더 강한지도 정하지 않습니다.",
+            "teamwork: natal.month.stem (월간 戊 겁재); natal.month.hidden.戊 (월지 戊 겁재); natal.hour.hidden.己 (시지 己 비견) / 해석: 태어난 달의 겉글자와 안쪽 글자 하나는 같은 흙 글자입니다. 태어난 시간 안쪽 글자는 달의 글자와는 다르지만 태어난 날의 중심 글자와 같습니다. 전통 풀이에서는 두 종류 모두 동료 관계를 살피는 분류입니다. 달의 겉과 안에 같은 글자가 있다고 해서 두 종류로 세지는 않습니다. 달의 겉글자는 앞선 강점 풀이와 좋은 제안을 받았을 때 맡을 일을 살핀 부분에도 사용했습니다. / 조건: 같은 가공·조립 일을 가정하여 앞 작업의 완료가 다음 작업의 시작 조건인지, 각자 만든 부분을 마지막에 결합해야 하는지 구별합니다. 실제 업무 계획이나 동료 상황을 입력받지 않았습니다. / 한계: 두 전통 분류의 배치만 확인했습니다. 실제 작업 순서와 결합 방식, 협업 여부, 역할, 업무 능력, 강약 및 성과를 판단하지 않습니다.",
+            "growth: natal.month.hidden.甲 (월지 甲 정관); natal.month.hidden.丙 (월지 丙 정인) / 해석: 태어난 달의 중심 안쪽 글자는 맡은 역할과 정해진 규칙을, 그 다음 안쪽 글자는 설명을 받아 익히는 과정을 뜻합니다. 전통 계산에서 앞의 글자가 뒤의 글자를 뒷받침하는 방향입니다. 겉에는 같은 나무 계열의 다른 글자가 있지만 여기서 살핀 두 글자 자체는 겉에 드러나지 않습니다. 앞서 사주의 강점과 일하는 방식에서 각각 살핀 글자이며, 이 항목에서는 둘의 관계를 학습 평가의 질문으로 좁혀 읽습니다. / 조건: 둘이 같은 실습에서 평가받는다고 가정할 때 공동 결과물을 제출하는 일과 개인이 익힌 과정을 따로 보여 주는 일을 구별하는 질문입니다. 실제 교육이나 평가 계획을 입력받지 않았습니다. / 한계: 이 관계만으로 실제 배움의 효과, 개인의 능력, 맡은 부분이나 평가 결과를 판단하지 않습니다.",
+            "change: fortune.activeDecade; natal.year.hidden.甲 (연지 甲 정관) / 해석: 출생 쪽에서는 정해진 업무 범위와 승인 기준을 확인하는 문제를, 해당 기간 쪽에서는 예외적인 요구를 받았을 때 담당자와 책임 범위를 확인하는 문제를 살피는 전통적인 분류입니다. / 조건: 출생 당시 year의 지장간 정관은 정해진 직무·역할의 기준을 묻는 전통적 분류다. 2019-04-06 02:20부터 2029-04-06 02:20 직전까지의 대운 (해당 연도 입춘부터 다음 입춘 직전까지 포함)의 겉글자 편관은 예외 요구와 책임 범위을 묻는다. 동일한 직업 관련 분류군 안에서 종류가 달라지지만 직업을 바꾸거나 승진한다는 사건은 이 계산만으로 알 수 없다. / 한계: 어느 쪽이 더 강한지, 실제 이직이나 승진이 일어날지는 이 계산으로 알 수 없습니다."
+          ],
+          "mood": "reflective",
+          "bodyTopics": [
+            "workstyle",
+            "teamwork",
+            "growth",
+            "change"
+          ],
+          "bodyLabels": [
+            "배운 대로 하고 결과까지 확인하기",
+            "작업 순서와 마지막 결합",
+            "공동 결과물과 개인별로 익힌 과정",
+            "업무 기준과 예외 요청"
+          ],
+          "body": [
+            "배운 방식대로 일을 마쳤더라도 결과물에 빠진 것이 없는지는 따로 살펴야 합니다. 전통 사주에서는 배운 지침이 결과물을 만드는 방식에 제한을 두는 관계로 읽습니다.\n\n처음 모임의 회계 정리를 맡았다고 가정해 볼까요. 기존 담당자에게 영수증을 날짜별로 저장하고 합계를 맞추는 방법을 배웠다면, 정산표에 적은 금액을 실제 영수증과 대조할 수 있습니다. 방법을 배운 사실만으로 정산표의 숫자가 맞는 건 아니니까요. 반대로 합계만 맞아 보여도 어떤 날짜나 항목의 영수증을 포함했는지는 별도로 살펴야 합니다.\n\n실제 업무 능력이나 직장 성과, 입사·승진 여부를 판단하는 풀이는 아닙니다. 두 뜻 중 어느 쪽이 더 강한지도 정하지 않습니다.",
+            "가공과 조립을 나눠 맡는다고 가정해 봅시다. 먼저 가공한 부품을 넘겨받아 조립한다면 앞 작업이 끝나야 다음 작업을 시작할 수 있습니다. 서로 다른 부품을 따로 만드는 일이라면 동시에 시작할 수도 있지만, 완성하려면 마지막에 두 부품을 결합해야 합니다. 한 작업에 두 조건이 모두 들어갈 수도 있습니다. 먼저 끝나야 하는 부분과 마지막에 합칠 부분은 별개의 조건입니다.\n\n태어난 달의 겉글자와 안쪽 글자 하나는 같은 흙 글자입니다. 태어난 시간 안쪽 글자는 달의 글자와는 다르지만 태어난 날의 중심 글자와 같습니다. 전통 풀이에서는 두 종류 모두 동료 관계를 살피는 분류입니다. 달의 겉과 안에 같은 글자가 있다고 해서 두 종류로 세지는 않습니다. 달의 겉글자는 앞선 강점 풀이와 좋은 제안을 받았을 때 맡을 일을 살핀 부분에도 사용했습니다. 실제 작업 순서는 사주표가 아니라 작업 내용에 따라 정해집니다.",
+            "함께 만든 결과물만으로 각 사람이 무엇을 배웠는지까지 알기는 어렵습니다. 둘이 제빵 실습에서 빵을 만들어 평가받는다고 가정해 봅시다. 빵 한 개를 함께 제출하는 것과 반죽이나 굽기 중 누가 어떤 과정을 맡았는지 각자 보여 주는 것은 다릅니다. 결과물에 두 사람의 이름이 적혀 있어도 각 사람이 익힌 내용까지 확인되는 것은 아닙니다.\n\n태어난 달의 중심 안쪽 글자는 맡은 역할과 정해진 규칙을, 그 다음 안쪽 글자는 설명을 받아 익히는 과정을 뜻합니다. 전통 계산에서 앞의 글자가 뒤의 글자를 뒷받침하는 방향입니다. 겉에는 같은 나무 계열의 다른 글자가 있지만 여기서 살핀 두 글자 자체는 겉에 드러나지 않습니다. 앞서 사주의 강점과 일하는 방식에서 각각 살핀 글자이며, 이 항목에서는 둘의 관계를 학습 평가의 질문으로 좁혀 읽습니다. 이 풀이는 실제 실습이나 평가를 받고 있다는 뜻이 아닙니다.",
+            "태어난 해의 안쪽 글자에서는 정해진 업무 범위와 승인 기준을 확인하는 문제를 살핍니다. 해당 10년 주기(2019-04-06 02:20부터 2029-04-06 02:20 직전까지)는 2027년을 포함하는 기간으로, 사주에서 한 해의 시작으로 보는 입춘부터 다음 입춘 직전까지가 모두 들어갑니다. 이 기간의 겉글자에서는 예외적인 요구를 받았을 때 담당자와 책임 범위를 확인하는 문제를 살핍니다. 가령 정해진 담당 업무 외에 새 요청을 받는다면, 기존 역할에 따라 처리할 일과 별도의 책임 확인이 필요한 일을 구별하는 질문입니다. 어느 쪽이 더 강한지, 실제 이직이나 승진이 일어날지는 이 계산으로 알 수 없습니다."
+          ]
+        },
+        {
+          "id": "relationship",
+          "title": "가까운 사람의 부탁과 대신할 수 없는 결정",
+          "keyJudgment": "도울 수 있는 것과 대신 판단할 수 없는 것을 나누어 이야기할 수 있습니다.",
+          "evidence": [
+            "closeness: natal.day.hidden.乙 (일지 乙 편관) / 해석: 태어난 날의 안쪽 글자에 담긴 예상하지 못한 요구에 대응하는 뜻을, 가까운 사람의 가상 부탁에서 도움과 상대가 결정할 일을 구별하는 질문으로 읽습니다. / 조건: 친한 사람이 이삿짐 정리를 함께하자고 부탁했을 때 상자를 옮기는 일과 어떤 개인적인 사진이나 편지를 버릴지 판단하는 일을 구분하는 가상 상황입니다. / 한계: 실제 부탁, 대화 방식, 관계의 결과나 상대 감정을 확인하지 않았습니다.",
+            "expression: natal.hour.hidden.辛 (시지 辛 식신); natal.day.hidden.乙 (일지 乙 편관) / 해석: 시지 안쪽 辛 식신에서 일지 안쪽 乙 편관으로 제한하는 전통 계산 방향입니다. 辛은 겉글자에 없으며 乙은 연간과 시간에도 있지만 정확한 일지 안쪽 위치를 참조합니다. 출생월 본기는 甲 정관으로 이 관계의 실제 작용과 강약을 판단하지 않습니다. / 조건: 같은 가상의 부탁에 대해 감사와 곤란함을 각각 전달하는 두 표현을 구별하는 예시입니다. 실제 고객의 답은 입력받지 않았습니다. / 한계: 실제 마음이나 표현, 상대의 반응, 관계 개선이나 요구 감소를 확인하거나 예측하지 않습니다.",
+            "conflict: natal.day.hidden.乙 (일지 乙 편관); natal.month.stem (월간 戊 겁재) / 해석: 일지 안쪽 본기 乙 편관에서 월간 戊 겁재로 오행이 극하는 방향을 확인했습니다. 같은 乙이 연간과 시간에도 보이지만 이 후보는 일지 안쪽의 정확한 위치만 참조합니다. 월지 본기는 甲 정관으로, 전통 월겁 격국이나 관살 제겁의 실제 효과를 판단하지 않습니다. / 조건: 같은 단체 식사 장소를 정한 경험에 한하여 개인 장소 선호와 모두 같은 장소로 참석해 달라는 요청 여부를 별개의 직접 입력으로 보존합니다. 직접 일지 충이 없고 기존 충 해석은 제공되지 않습니다. / 한계: 계산 방향은 강약이나 원인, 실제 갈등·압박·감정·배제·동의·참석 또는 관계의 길흉이나 성과를 판단하지 않습니다. 모름은 아니오로 처리하지 않습니다.",
+            "coordination: facts.natalBranchRelations / 해석: 연지 亥와 월지 寅는 현재 채택한 육합 및 육파 관계표에 각각 기록됩니다. 《三命通會》 권2의 육합과 권3의 네 가지 파 분류, 《太黅》 권6의 여섯 가지 파 분류는 구별합니다. 일지는 포함되지 않으며 독립 일지 육합, 합화, 우선순위 또는 작용을 판단하지 않습니다. / 조건: 같이 모여 이야기를 나눈 뒤 정리한 같은 내용에 한하여 참석자끼리 공유하기로 두 사람이 합의했는지, 모임 밖의 사람에게도 공유하기로 따로 합의했는지를 각각 직접 입력으로 보존합니다. / 한계: 실제 합의나 상대의 동의, 전달, 관계의 조화 또는 불화, 합화나 우선순위를 판단하지 않습니다. 모름은 아니오가 아니며 합의하지 않았다는 답은 실제 거절이나 불화가 있었다는 뜻이 아닙니다."
+          ],
+          "mood": "reflective",
+          "bodyTopics": [
+            "closeness",
+            "expression",
+            "conflict",
+            "coordination"
+          ],
+          "bodyLabels": [
+            "도움과 상대의 결정을 구별하기",
+            "한 부탁에 대한 두 가지 표현",
+            "내가 원하는 장소와 실제로 받은 요청",
+            "모임 안팎에 공유하기로 한 합의"
+          ],
+          "body": [
+            "가까운 사람이 무언가를 부탁한다고 해서 그 사람의 결정까지 대신한다는 뜻은 아닙니다. 태어난 날의 안쪽 글자는 갑자기 들어온 부탁에서 내가 도울 일과 상대가 결정할 일을 구별하는 전통 풀이로 이어집니다. 예를 들어 친한 사람이 이삿짐 정리를 함께하자고 했다고 해 봅시다. 상자를 옮기는 일은 도울 수 있어도, 어떤 사진이나 편지를 버릴지는 그 사람의 뜻에 달려 있습니다. 같이 정리해 달라는 말이 물건을 버리는 결정까지 맡겼다는 뜻은 아닙니다. 도움을 주는 것과 상대의 결정을 넘겨받는 것은 구별됩니다. 가까운 사람의 실제 마음이나 행동을 확인한 사례는 아닙니다.",
+            "가까운 사람이 갑자기 함께 준비할 일을 부탁했다고 가정해 봅시다. 함께하자고 해 준 것은 고맙지만, 갑작스러운 부탁이라 준비하기 어렵다고 말할 수도 있습니다. 고맙다는 말과 불편하다는 말을 함께 전할 수 있으며, 어느 한쪽을 말했다고 다른 쪽도 전달되었다는 뜻은 아닙니다.\n\n태어난 시간 안쪽 글자는 생각을 말이나 글로 표현하는 활동을, 태어난 날 안쪽 글자는 뜻밖의 요구에 대응하는 일을 나타냅니다. 전통 계산에서 앞 글자가 뒤 글자에 제한을 두는 방향이지만 말로 실제 부탁이 줄거나 상대의 마음이 달라진다는 뜻은 아닙니다.",
+            "태어난 날의 아래 글자와 태어난 다른 시기의 아래 글자 사이에는 전통 관계표에서 서로 마주 보는 관계가 없습니다. 여기에서는 그 관계가 아니라 별도의 계산을 살핍니다. 태어난 날의 안쪽 글자는 뜻밖의 요구에 대응하는 뜻으로, 태어난 달의 겉글자는 여럿 사이의 나눔을 살피는 뜻으로 읽습니다. 전통 계산에서는 앞쪽 글자가 뒤쪽 글자에 제한을 두는 방향입니다. 어느 쪽이 강하거나 실제 결과를 낸다는 뜻은 아닙니다.\n\n여러 사람이 함께 모일 장소를 정할 때 내가 다른 장소를 더 좋아한다는 것과, 모두 같은 장소로 참석해 달라는 요청을 실제로 받은 것은 별개입니다. 예를 들어 함께 식사할 곳으로 다른 가게를 원했더라도 모두 정한 한 곳으로 와 달라는 요청을 받은 적은 없을 수 있습니다. 반대로 같은 곳에 참석해 달라는 요청을 받았다고 내가 다른 장소를 원한다거나 실제로 갈등했다는 뜻은 아닙니다.\n\n다른 장소를 더 좋아했다고 답하셨습니다. 모두 같은 장소로 와 달라는 요청을 받지 않았다고 답하셨습니다. 이는 직접 입력한 내용이며, 사주로 실제 관계 갈등이나 행동을 확인한 것은 아닙니다.",
+            "태어난 해와 달의 아래 글자 두 개는 옛 관계표에서 서로 짝을 이룹니다. 다른 옛 관계표에서는 같은 두 글자를 별도의 항목에도 올립니다. 옛 문헌마다 두 글자를 분류하는 방식이 다르고 태어난 날의 글자는 이 짝에 포함되지 않습니다. 어느 풀이가 우선하거나 두 사람의 관계가 실제로 좋고 나쁘다고 정하지는 않습니다.\n\n같이 모인 뒤 정리한 내용을 모임 참석자끼리 공유하기로 두 분이 합의했는지, 모임 밖의 사람에게도 공유하기로 따로 합의했는지는 별개입니다.\n\n모임에 참석한 사람끼리 공유하기로 합의했다고 답하셨습니다. 모임 밖의 사람에게도 공유하기로 따로 합의하지 않았다고 답하셨습니다. 합의 여부와 실제로 내용을 전달했는지는 별개의 일입니다. 이는 직접 입력한 답이며, 다른 사람의 동의나 실제 전달 여부를 확인한 것은 아닙니다."
+          ]
+        },
+        {
+          "id": "stress",
+          "title": "기존 조항과 새 요청을 구별하는 조건",
+          "keyJudgment": "기존 문구와 새 문구에서 접수 대상으로 삼은 조건을 구별하는 내용입니다.",
+          "evidence": [
+            "trigger: natal.year.hidden.甲 (연지 甲 정관); natal.year.stem (연간 乙 편관) / 해석: 태어난 해 안쪽 甲 정관과 겉글자 乙 편관은 같은 목 성질이며 서로 생하거나 극하는 관계로 계산되지 않습니다. / 조건: 같은 가상의 접수 업무에서 기존 문구와 새 요청 및 해당 조항 설명의 차이를 예로 듭니다. 실제 고객 상황이나 답은 입력받지 않았습니다. / 한계: 실제 스트레스 정도, 건강 상태, 부담 감소, 동의 여부, 업무 성과나 문제 해결을 판단하지 않습니다.",
+            "response: natal.year.stem (연간 乙 편관); natal.month.hidden.丙 (월지 丙 정인) / 해석: 태어난 해 겉글자 乙 편관이 태어난 달 안쪽 丙 정인을 생하는 방향입니다. 앞의 연간 분류 목록에도 두 글자가 인용되었지만 이 예시는 그 분류 목록이 아닌 두 글자 사이의 계산 방향입니다. 실제 영향이나 해결은 아닙니다. / 조건: 같은 가상의 접수 업무에서 기존 문구와 새 요청 및 해당 조항 설명의 차이를 예로 듭니다. 실제 고객 상황이나 답은 입력받지 않았습니다. / 한계: 실제 스트레스 정도, 건강 상태, 부담 감소, 동의 여부, 업무 성과나 문제 해결을 판단하지 않습니다."
+          ],
+          "mood": "reflective",
+          "bodyTopics": [
+            "trigger",
+            "response"
+          ],
+          "bodyLabels": [
+            "문서에 적힌 조건과 새 문구의 적용 범위",
+            "요청 반복과 조항 설명"
+          ],
+          "body": [
+            "기존 문서에는 필수 서류를 낸 신청만 접수한다고 적혀 있는데 새 요청은 서류 없는 신청도 받으라는 내용이라고 가정해 봅시다. 새 문구가 모든 신청에 적용되는지, 별도의 예외에 관한 것인지에 따라 두 문구가 서로 어긋나는지 달라집니다. 태어난 해에는 정해 둔 조건을 따르는 뜻과 뜻밖의 요구에 대응하는 뜻이 함께 나타나지만 서로 돕거나 가로막는 관계로 계산하지 않습니다.",
+            "같은 접수 상황에서 새 요청을 되풀이하는 말과 기존 필수 서류 조항이 어느 신청에 적용되는지 알려 주는 설명은 다릅니다. 전통 계산에서는 태어난 해의 뜻밖의 요구를 나타내는 글자가 태어난 달의 설명을 받아 이해하는 글자를 뒷받침합니다. 실제 부담이 줄었거나 문제가 해결됐다고 판단하지는 않습니다."
+          ]
+        },
+        {
+          "id": "integrated_judgment",
+          "title": "같은 돈으로 세운 두 가지 목표",
+          "keyJudgment": "남길 돈과 갚으려는 돈에 대해 직접 입력한 조건을 함께 비교합니다.",
+          "evidence": [
+            "insight: natal.year.hidden.壬 (연지 壬 정재); natal.hour.hidden.癸 (시지 癸 편재); person.mbti; reader_context.private.integrated-money.scope; reader_context.private.integrated-money.availableWon; reader_context.private.integrated-money.retainWon; reader_context.private.integrated-money.repayWon; reader_context.private.integrated-money.fixedChoice / 해석: 기존 금전 풀이와 입력한 계획 선호를 다시 인용합니다. 같은 돈으로 어느 금액을 줄일 수 있는지는 직접 답한 별개의 조건으로 구분했습니다. / 조건: 한 번의 결정에 쓸 돈을 같은 자금으로 확인했고 남길 금액과 갚으려는 금액이 겹치지 않는다고 입력했습니다. / 한계: 실제 자금이나 대출 조건을 확인한 것은 아닙니다. 사주와 MBTI로 금액이나 선택 결과를 판단하지 않습니다.",
+            "tradeoff: reader_context.private.integrated-money.scope; reader_context.private.integrated-money.availableWon; reader_context.private.integrated-money.retainWon; reader_context.private.integrated-money.repayWon; reader_context.private.integrated-money.fixedChoice; reader_context.private.integrated-money.derived.totalWon; reader_context.private.integrated-money.derived.differenceWon; reader_context.private.integrated-money.derived.insightDigest / 해석: 직접 입력한 같은 자금과 두 금액의 합계 및 차이를 계산했습니다. 어느 금액을 조정할 수 있는지에 대한 답을 조건으로 적용합니다. / 조건: 같은 결정의 서로 겹치지 않는 두 금액이라는 명시적 확인과 세 금액 및 조정 조건이 모두 있을 때에만 계산합니다. / 한계: 직접 입력한 금액만 단순 비교했습니다. 실제 대출 조건, 상환 의무, 이자, 수수료, 다른 지출 및 앞으로의 수입은 확인하지 않았습니다. 어느 쪽을 선택하라는 뜻도, 사주나 MBTI로 돈을 예측한 결과도 아닙니다."
+          ],
+          "mood": "reflective",
+          "bodyTopics": [
+            "insight",
+            "tradeoff"
+          ],
+          "bodyLabels": [
+            "남길 돈과 갚을 돈을 조정할 수 있는지",
+            "같은 자금으로 두 금액을 적용하면"
+          ],
+          "body": [
+            "앞선 금전 풀이에서는 꾸준히 관리하는 돈과 필요할 때 마련하는 돈을 구별했습니다. 입력하신 ISFP에서 P는 계획을 조정할 여지를 두는 쪽을 선호한다는 뜻입니다. 어느 금액을 고정할지는 아래에서 직접 고른 답을 적용합니다. 이번 결정에서 사용할 수 있다고 입력한 돈은 10,000,000원입니다. 남겨 둘 돈 7,000,000원과 갚으려는 돈 5,000,000원은 서로 겹치지 않는 금액이라고 답하셨습니다. 남겨 둘 돈은 줄일 수 없고, 갚으려는 금액은 조정할 수 있다고 답하셨습니다. 어느 금액을 줄일 수 있다고 답했는지는 이번 결정의 조건이며, 성격 유형과는 별개의 정보입니다. 실제 자금이나 대출 조건을 확인한 것은 아닙니다. 사주와 MBTI로 금액이나 선택 결과를 판단하지 않습니다.",
+            "두 조건을 그대로 함께 적용하면 2,000,000원이 부족합니다. 남겨 둘 금액을 고정하면, 이 자금에서 갚는 데 사용할 수 있는 금액의 상한은 3,000,000원입니다. 직접 입력한 금액만 단순 비교했습니다. 실제 대출 조건, 상환 의무, 이자, 수수료, 다른 지출 및 앞으로의 수입은 확인하지 않았습니다. 어느 쪽을 선택하라는 뜻도, 사주나 MBTI로 돈을 예측한 결과도 아닙니다."
+          ]
+        },
+        {
+          "id": "year_2027",
+          "title": "2027년 풀이의 의미와 한계",
+          "keyJudgment": "이 해의 계산으로 전통적인 해석 범위를 확인하되 실제로 일어날 일을 단정하지 않습니다.",
+          "evidence": [
+            "change: facts.annualTenGods / 해석: 2027년의 전통 분류 편인: 낯선 정보나 다른 관점에서 이해하는 일. / 조건: 2027년 입춘부터 다음 해 입춘 직전까지의 기본 풀이입니다. / 한계: 새로운 역할이나 사건이 생긴다는 예측이 아닙니다.",
+            "impact: annual.stem (2027년 천간 丁 편인); annual.hidden.己 (2027년 지지 지장간 己 비견); annual.hidden.丁 (2027년 지지 지장간 丁 편인); annual.hidden.乙 (2027년 지지 지장간 乙 편관); natal.hour.hidden.己 (시지 己 비견); natal.year.stem (연간 乙 편관); natal.day.hidden.乙 (일지 乙 편관); natal.hour.stem (시간 乙 편관); natal.day.stem (일간 己 일간); natal.month.hidden.丙 (월지 丙 정인) / 해석: 2027년 丁未의 겉 丁 편인 및 안쪽 己 비견, 丁 편인, 乙 편관 네 위치는 세 가지 세부 분류입니다. 원국 전체 열세 위치를 비교하면 丁 편인은 없고 같은 인성 범주의 丙 정인이 있습니다. 이 편인·정인 구별과 올해의 겉글자 의미는 기존 연간 직업 및 연간 변화에서 이미 설명했습니다. 己 비견은 태어난 시간의 안쪽에 있으며 같은 己인 태어난 날의 중심은 일간으로 별도입니다. 乙 편관은 태어난 해와 시간의 겉, 태어난 날의 안쪽에 있습니다. 위치와 세부 분류를 구별하는 계산이며 연간 변화의 의미나 뿌리 존재를 새로운 독립 근거로 중복 계산하지 않습니다. / 조건: 해당 출생 전체 위치의 실제 분류와 2027년 입춘부터 다음 입춘 직전까지 네 위치의 분류를 대조했습니다. 겉과 안쪽이 같은 분류인 것, 태어난 때에 이미 있던 분류, 원국에 없던 세부 분류를 서로 구별합니다. / 한계: 새 세부 분류를 새로운 큰 범주, 강약, 실제 효능, 사람 또는 사건으로 해석하지 않습니다. 앞 직업 및 연간 변화의 뜻을 새로운 독립 전통 근거라고 주장하지 않으며 기존 직접 연간 관계에 대한 해석 범위를 대신 입증하지 않습니다.",
+            "new_triad: facts.targetYearBranchRelations / 해석: 태어난 해의 아래 글자는 돼지, 태어난 날의 아래 글자는 토끼를 나타냅니다. 태어났을 때 두 글자는 있었지만 양 글자는 없었습니다. 2027년의 아래 글자는 양이므로, 출생 때 없던 세 글자 배치가 2027년을 더한 전통 관계표에서 확인됩니다. / 조건: 2027년의 未 지지가 더해지면 태어난 해 亥과 태어난 날 卯 지지와 함께 亥卯未(삼합)의 세 글자가 처음으로 모입니다. 태어날 때의 원국만으로는 이 세 글자가 모두 갖춰지지 않았습니다. 이는 전통 관계표의 구성요소가 완성된다는 뜻이지 합화, 좋은 시기, 수입·직업·인간관계 사건이 실제로 일어난다는 판정은 아닙니다. / 한계: 이 표에서 세 글자가 모였다는 사실만으로 어느 기운이 더 강해지거나 실제 좋은 일이 일어난다고 판단하지 않습니다.",
+            "root_contrast: facts.rootConditions / 해석: 태어난 날의 중심 글자는 흙을 나타냅니다. 태어난 시간의 안쪽에는 중심 글자와 똑같은 글자가 있고, 태어난 달의 안쪽에는 중심 글자와 다르지만 같은 흙 계열에 속하는 글자가 있습니다. 2027년의 양 글자와 태어난 시간의 소 글자는 전통 관계표에서 서로 마주 보는 배치지만, 태어난 달의 호랑이 글자와는 그런 배치가 아닙니다. / 조건: 태어난 날의 중심 글자 己와 같은 오행의 숨은 글자가 태어난 시간의 丑와 태어난 달의 寅에 각각 계산됩니다. 2027년 지지 未는 태어난 시간의 丑와 충 관계이지만 태어난 달의 寅는 같은 세운 충에 직접 포함되지 않습니다. 이는 서로 다른 출처 두 곳의 관계표 비교일 뿐, 뿌리가 소멸하거나 힘이 줄고 운세가 나빠진다는 뜻은 아닙니다. / 한계: 한 자리에서 이런 관계가 확인됐다고 다른 자리의 글자까지 사라지거나 실제 힘이 약해진다고 판단하지 않습니다. 실제 생활의 변화도 이 계산만으로 알 수 없습니다.",
+            "change: privateDerived.monthlyRoleContrast / 해석: 2027년 丁 편인의 전체 주제는 무료 풀이에서도 확인됩니다. KST 절기 기준 2027-10-08 21:17:06~2027-11-08 00:38:35 직전 庚戌 상관과 2027-11-08 00:38:35~2027-12-07 17:37:41 직전 辛亥 식신의 겉글자, 연간 丁에서 각 월별 겉글자로 제한하는 전통 오행 방향을 정확히 구별했습니다. 월별 자료는 별도 계산 근거이며 기존 일반 사실 묶음에 아직 채택되지 않았습니다. / 조건: 같은 2027년 절기 범위 안의 연도 글자와 10월 8일~11월 8일, 11월 8일~12월 7일의 월별 겉글자 분류를 전통 계산에 따라 비교합니다. 실제 계획 또는 날짜별 행위를 입력받거나 판단하지 않습니다. / 한계: 실제 이해, 표현, 결과물, 수입이나 관계 변화, 어느 달이 유리한지 및 실제 강약·작용을 판단하지 않습니다. 무료 연간 풀이와 기존 직업 풀이의 근거를 새 독립 유료 출처로 계산하지 않습니다."
+          ],
+          "mood": "reflective",
+          "bodyTopics": [
+            "change",
+            "impact",
+            "new_triad",
+            "root_contrast"
+          ],
+          "bodyLabels": [
+            "낯선 정보와 월별 표현의 차이",
+            "올해 새 종류와 반복되는 종류",
+            "출생 때 없던 세 자리 배치",
+            "마주 보는 한 자리와 별도 자리"
+          ],
+          "body": [
+            "전통 사주로 보는 2027년 풀이는 낯선 정보를 어떻게 받아들이고 이해할지에 주목합니다.\n\n처음 보는 버스 노선도를 펼쳐 보았다고 가정해 봅시다. 정류장 이름을 하나씩 읽는 일과 두 노선이 어디에서 이어지는지 전체 연결을 이해하는 일은 다릅니다. 이 해의 전통 풀이에서는 낯선 정보의 연결을 이해하는 쪽을 살핍니다.\n\n사주에서 2027년은 2월 4일 입춘부터 2028년 2월 4일 입춘 직전까지를 뜻합니다. 이 풀이만으로 실제 새로운 역할이나 사건이 생긴다고 판단하지는 않습니다.\n\n2027년 전체 풀이에서는 낯선 내용을 이해하는 뜻을 살폈습니다. 10~12월에는 표현과 결과물을 다루는 두 세부 분류가 차례로 나타납니다.\n\n10월 8일 21:17:06부터 11월 8일 00:38:35 직전까지는 익숙한 방식과 다른 표현을 살피는 분류입니다. 태어난 때와 올해 전체 글자에는 없던 세부 분류입니다.\n\n11월 8일 00:38:35부터 12월 7일 17:37:41 직전까지는 표현을 결과물로 만드는 뜻의 분류입니다. 올해 전체 글자에는 없지만 태어난 때에는 이미 나타났던 분류입니다. 두 기간은 한국 표준시의 절기 경계로 나눴습니다.\n\n올해의 겉글자는 두 기간 동안 그대로입니다. 전통 계산에서 이해를 뜻하는 올해 겉글자가 두 월별 표현·결과 글자에 제한을 두는 방향이 각각 나타납니다. 이 비교로 어느 달에 실제 일을 하거나 성과가 나타난다거나, 어느 기간이 더 유리하다고 정하지는 않습니다.",
+            "2027년에 새로 보이는 풀이의 종류는 한 가지입니다. 처음 접하는 내용을 자기 방식으로 이해하는 뜻입니다. 올해 겉과 안쪽에 같은 글자로 두 번 나타나지만, 새로운 주제가 두 가지라는 뜻은 아닙니다. 태어날 때에도 다른 사람에게 배워 익히는 뜻이 있었으므로 배움 자체가 올해 처음 등장하는 것은 아닙니다.\n\n올해 안쪽에는 자기 의견과 동료 관계를 살피는 뜻, 갑작스러운 요구에 대응하는 뜻도 있습니다. 앞의 뜻은 태어난 시간 안쪽에, 뒤의 뜻은 태어난 해와 시간의 겉자리 및 태어난 날 안쪽에 이미 나타났습니다.\n\n올해 네 자리의 글자를 종류별로 나누면 새로운 분류 하나와 기존 분류 두 가지입니다. 같은 글자가 여러 자리에 놓여도 실제로 그 영향이 더 크거나 변화가 여러 번 일어난다는 뜻은 아닙니다.",
+            "태어난 해의 아래 글자는 돼지, 태어난 날의 아래 글자는 토끼를 나타냅니다. 태어났을 때 두 글자는 있었지만 양 글자는 없었습니다. 2027년의 아래 글자는 양이므로, 출생 때 없던 세 글자 배치가 2027년을 더한 전통 관계표에서 확인됩니다. 이 표에서 세 글자가 모였다는 사실만으로 어느 기운이 더 강해지거나 실제 좋은 일이 일어난다고 판단하지 않습니다.",
+            "태어난 날의 중심 글자는 흙을 나타냅니다. 태어난 시간의 안쪽에는 중심 글자와 똑같은 글자가 있고, 태어난 달의 안쪽에는 중심 글자와 다르지만 같은 흙 계열에 속하는 글자가 있습니다. 2027년의 양 글자와 태어난 시간의 소 글자는 전통 관계표에서 서로 마주 보는 배치지만, 태어난 달의 호랑이 글자와는 그런 배치가 아닙니다. 한 자리에서 이런 관계가 확인됐다고 다른 자리의 글자까지 사라지거나 실제 힘이 약해진다고 판단하지 않습니다. 실제 생활의 변화도 이 계산만으로 알 수 없습니다."
+          ]
+        },
+        {
+          "id": "year_2027_money",
+          "title": "2027년 금액과 수정 범위",
+          "keyJudgment": "처음 정한 금액에 포함되는 수정분과 별도로 정산할 조건은 다른 질문입니다.",
+          "evidence": [
+            "change: annual.stem (2027년 천간 丁 편인); natal.hour.hidden.辛 (시지 辛 식신); natal.year.hidden.壬 (연지 壬 정재) / 해석: 2027년 겉글자 丁에서 태어난 시각 안쪽 辛으로 제한하는 방향, 辛에서 태어난 해 안쪽 壬으로 뒷받침하는 방향, 壬에서 丁으로 제한하는 방향이 계산됩니다. 기존 금전 및 결정 풀이의 辛→壬 관계를 독립 새 근거로 다시 세지 않습니다. 세 방향으로부터 실제 거래 조건을 추정하지 않습니다. / 조건: 2027년 2월 4일 10:46:18부터 2028년 2월 4일 16:31:13 직전까지가 계산된 2019-04-06 02:20:00부터 2029-04-06 02:20:00 직전까지의 기간에 포함됩니다. 두 안쪽 글자는 출생표 겉글자에 없으며 같은 결과물 수정에 대한 가상의 비교입니다. 실제 거래 조건을 입력받지 않았습니다. / 한계: 전통 계산의 위치와 방향만 확인했습니다. 실제 변경, 합의, 입금, 손익, 실제 작용 또는 어느 조건이 유리한지는 판단하지 않습니다.",
+            "action: annual.hidden.己 (2027년 지지 지장간 己 비견); natal.hour.hidden.癸 (시지 癸 편재); fortune.activeDecade / 해석: 세운 未 안쪽 본기 己 비견이 시지 안쪽 癸 편재를 극하고, 癸 편재가 대운 겉글자 乙 편관을 생하며, 대운 乙 편관이 세운 안쪽 己 비견을 극하는 세 계산 방향입니다. 기존 money.risk의 월간 戊→시지 癸, saju_core.temperament의 시지 癸→시간 乙, year_2027_career.action의 대운 乙→시지 己는 이미 같은 분류군 또는 같은 글자와 역할의 방향을 설명한 근거입니다. 새 위치의 연결만 비교하며 새로운 전통 독립 근거나 실제 지원 제도 조건으로 판단하지 않습니다. / 조건: 2027년 입춘 전체가 검증된 대운 乙亥 기간에 포함됩니다. 출생 시지 癸는 출생 겉글자로 드러나지 않습니다. 같은 가상의 지원 제도를 알아보는 상황의 신청 전 비용 포함 여부와 별도 본인 부담액 명시 여부는 각각 직접 입력한 조건입니다. / 한계: 실제 지원 자격, 비용 인정, 금액, 신청 승인, 지급, 반환, 채무, 손익, 사람이나 행동, 격·강약·유불리 및 추천은 판단하지 않습니다. 미확인과 미명시를 구별하며 부담액 미명시는 본인 부담금이 없다는 뜻이 아닙니다."
+          ],
+          "mood": "reflective",
+          "bodyTopics": [
+            "change",
+            "action"
+          ],
+          "bodyLabels": [
+            "수정에 대응하는 금액과 정산 조건",
+            "신청 전에 쓴 비용과 본인 부담금"
+          ],
+          "body": [
+            "같은 안내 그림의 글자를 고쳐 달라는 요청을 받았다고 가정해 봅시다. 이미 정해 둔 제작비에 이런 수정이 포함되는 경우와, 그 범위를 넘는 수정에 별도 금액과 지급 날짜를 합의하는 경우는 다릅니다. 수정 작업을 맡았다는 말만으로 추가 대가가 정해진 것은 아닙니다.\n\n2027년 겉글자는 낯선 내용을 이해하는 뜻, 태어난 시각 안쪽 글자는 결과물을 만드는 뜻, 태어난 해 안쪽 글자는 꾸준히 관리하는 자원의 뜻으로 풀이합니다. 전통 계산에서는 올해 글자가 결과물을 만드는 글자에 제한을 두고, 결과물 글자는 자원 글자를 뒷받침하며, 자원 글자는 다시 올해 글자에 제한을 두는 방향입니다. 결과물과 자원이 이어지는 방향은 앞의 결정과 금전 풀이에서 이미 살폈습니다. 두 안쪽 글자는 출생표의 겉글자에는 나타나지 않습니다.\n\n여기서는 새 일을 맡아 얻는 수입이 아니라, 같은 결과물을 수정할 때 대가가 어디까지 대응하는지를 구별했습니다. 세 방향은 거래 조건이 아니라 전통 분류 사이의 연결입니다. 실제 수정 범위와 별도 지급 여부는 당사자가 합의한 내용을 확인할 문제입니다.",
+            "지원 제도를 알아볼 때는 이미 낸 비용이 지원 대상에 들어가는지와 앞으로 본인이 따로 내야 할 돈이 정해져 있는지를 나누어 볼 수 있습니다.\n\n올해 안쪽에서 나란히 일을 맡는 뜻의 글자가 태어난 시간 안쪽의 외부 자원을 뜻하는 글자에 제한을 두는 방향입니다. 그 자원 글자는 현재 긴 기간에서 예상 밖의 요구를 살피는 뜻의 글자를 뒷받침하며, 긴 기간의 글자는 다시 올해 안쪽 글자에 제한을 두는 방향입니다. 앞의 사주·금전·직업 풀이에서 비슷한 뜻을 다뤘지만 여기서는 올해와 긴 기간이라는 별도의 위치를 대조합니다. 실제 돈이나 사람이 이 방향대로 움직인다는 판단은 아닙니다.\n\n예를 들어 공동 전시를 준비하면서 장비 비용을 지원하는 제도를 알아본다고 해 봅시다. 지원 신청 전에 이미 낸 비용도 지원 대상에 포함되는지, 지원 조건에서 본인이 따로 내야 할 금액을 명시했는지는 다른 문제입니다. 먼저 낸 비용이 지원 대상이라고 해도 내가 따로 내야 할 금액까지 정해지는 것은 아닙니다.\n\n지원 신청 전에 이미 낸 비용도 지원 대상에 들어간다고 적으셨습니다. 지원 조건에 본인이 따로 내야 할 금액이 명시되어 있지 않다고 적으셨습니다. 본인이 따로 내야 할 금액이 적혀 있지 않다고 해서 본인 부담금이 없다는 뜻은 아닙니다. 직접 입력한 조건이며 실제 지원금을 받거나 본인 부담이 발생한다는 예측이 아닙니다."
+          ]
+        },
+        {
+          "id": "year_2027_career",
+          "title": "2027년 직업에서 살펴볼 조건",
+          "keyJudgment": "설명을 충분히 들었다고 낯선 자료의 의미까지 스스로 이해한 것은 아닙니다.",
+          "evidence": [
+            "change: annual.stem (2027년 천간 丁 편인); natal.month.hidden.丙 (월지 丙 정인) / 해석: 태어난 달의 안쪽 글자는 필요한 설명이나 도움을 받아 익히는 질문에 해당하고, 2027년의 겉글자는 낯선 자료의 내용을 스스로 연결해 이해하는 질문에 해당합니다. 같은 전통 분류 안에서 서로 다른 질문입니다. / 조건: 가령 출생 때의 뜻은 새 교육 안내가 주어졌을 때 어떤 설명이나 도움을 받아 익힐지 살펴보는 경우로, 2027년의 뜻은 처음 보는 작업 문서를 읽을 때 어떤 부분의 뜻을 직접 연결해 이해할지 살펴보는 경우로 설명합니다. 두 경우에 확인할 내용은 다릅니다. / 한계: 이 계산으로 실제 업무 변화나 승진, 이직, 학습 성과를 예측하지 않습니다.",
+            "action: fortune.activeDecade; annual.stem (2027년 천간 丁 편인); natal.hour.hidden.己 (시지 己 비견) / 해석: 대운 乙의 편관이 시지 본기 己 비견을 극하는 방향, 대운 乙이 세운 丁 편인을 생하는 방향, 세운 丁이 시지 己를 생하는 방향을 각각 확인했습니다. 연간 분류 목록에도 丁과 己가 인용되었으나 여기서는 그 목록이 아니라 별도의 기간·출생 위치 사이 계산 방향입니다. 시지 본기 己는 일간 己와 동일한 글자지만 그 정확한 숨은 위치만 참조하며 실제 동료나 작용의 강약을 판단하지 않습니다. / 조건: 2027년 입춘 전체를 포함하는 검증된 기간 乙亥와 해당 연도 丁未를 함께 참조합니다. 가상의 인수인계 기록에서 내 해석과 원본 위치를 남기는 일을 구별합니다. 실제 고객의 인수인계 계획이나 답은 입력받지 않았습니다. / 한계: 계산은 격국·용신·통관 효과, 실제 업무성과·동료의 행동·접근 권한·승진·이직이나 계획의 우열을 판단하지 않습니다."
+          ],
+          "mood": "reflective",
+          "bodyTopics": [
+            "change",
+            "action"
+          ],
+          "bodyLabels": [
+            "설명을 받아 배우기 · 자료를 스스로 이해하기",
+            "인수인계 기록과 원본 자료의 위치"
+          ],
+          "body": [
+            "태어난 때의 직업 풀이에서는 도움이나 설명을 받아 익히는 쪽에 주목합니다. 2027년에는 처음 보는 자료를 자기 방식으로 이해하는 과정도 함께 살펴봅니다.\n\n가령 새로운 프로그램을 배운다고 해 볼까요. 강사가 알려 준 기능을 순서대로 따라 할 수 있어도, 처음 만나는 화면에서 어떤 기능부터 찾아야 하는지는 별도의 문제입니다. 설명을 받아 익히는 과정과 스스로 익숙하지 않은 부분의 뜻을 이해하는 과정을 구별해 볼 수 있습니다.\n\n이 계산으로 실제 업무 변화나 승진, 이직, 학습 성과를 예측하지 않습니다.",
+            "인수인계할 때 내가 이해한 내용을 기록으로 남기는 것과, 다음 사람이 원본을 다시 찾아볼 수 있도록 자료 위치를 함께 남기는 일은 다릅니다. 원본 위치만 적었다고 전달하려는 내용까지 기록한 것은 아니고, 내 해석만 남겼다고 원본 위치가 알려진 것도 아닙니다.\n\n앞선 직업 변화 풀이에서는 현재 긴 기간을 뜻밖의 요구에 대응하는 뜻으로 읽었습니다. 2027년의 겉글자는 낯선 자료를 내 방식으로 이해하는 뜻이고, 태어난 시간의 안쪽 글자는 나란히 일을 맡는 뜻입니다. 전통 계산에서 긴 기간의 글자는 시간 안쪽 글자의 뜻에 제한을 두는 방향이지만, 긴 기간의 글자가 올해 글자를 뒷받침하고 올해 글자가 시간 안쪽 글자를 뒷받침하는 계산도 함께 나타납니다. 두 방향의 실제 작용이나 어느 쪽이 더 강한지는 판단하지 않습니다. 원본의 위치를 기록해 두는 것과 다음 맡을 사람이 그 자료를 실제로 열어 볼 수 있는 것은 또 다른 문제입니다. 위치가 적혀 있어도 열람할 수 있다는 뜻은 아닙니다."
+          ]
+        },
+        {
+          "id": "year_2027_relationship",
+          "title": "2027년 관계에서 확인할 참여 계획",
+          "keyJudgment": "세 자리 전통 계산과 같은 활동의 참여자 계획을 구별합니다.",
+          "evidence": [
+            "change: facts.targetYearBranchRelations; facts.targetYearBranchContext.annualContext.day / 해석: 기존 year_2027.new_triad에서 설명한 亥卯未 세 자리 중 일지 卯가 포함되어 있다는 같은 계산을 참고하되, 일지 卯와 세운 未 간에는 직접 충·육합 관계가 확인되지 않았음을 별도 범위로 구별합니다. 기존 세 글자 배열을 독립 새 계산 근거로 세지 않습니다. 두 참여 계획 상태는 계산값이 아니라 직접 입력한 것입니다. / 조건: 2027년 KST 입춘 2027-02-04 10:46:18부터 2028-02-04 16:31:13 직전까지가 계산된 2019-04-06 02:20:00부터 2029-04-06 02:20:00 직전까지의 대운에 포함됩니다. 고전에서 날 위치를 자신·배우자 관련 위치로 분류하기도 하나, 태어난 글자와 사람을 대응시키거나 가운데 위치를 사람의 중심 역할로 해석하지 않습니다. 같은 계획에 관해 먼저 이야기한 두 사람의 계획 포함 여부와 추가 참여자의 포함 여부를 따로 입력한 상태입니다. / 한계: 실제 관계 변화, 참여자 수, 참석·감정·결혼·이별·갈등 및 관계의 강약을 예측하지 않습니다. 확인하지 않은 입력을 아니오로 바꾸지 않습니다.",
+            "action: annual.hidden.己 (2027년 지지 지장간 己 비견); natal.hour.hidden.辛 (시지 辛 식신) / 해석: 2027년 지지 未의 안쪽 중심 己 비견과 출생 시지 丑의 안쪽 잔여 辛 식신 사이에 흙에서 금으로 생하는 전통 오행 방향이 있습니다. 출생 시지의 己 비견과 辛 식신도 같은 관계 방향으로 분류할 수 있으므로 그 관계가 올해 처음 생긴 것으로 해석하지 않습니다. 올해 안쪽 己는 겉글자가 아니며 출생시간 안쪽 辛과 같은 겉글도 원국에서 확인되지 않습니다. 현대 연락의 목적을 사주에서 계산하는 것은 아닙니다. / 조건: 같은 가까운 사람에게 보내려고 생각하는 하나의 메시지에 대해 본인이 자신의 안부나 소식을 전하려는 목적이 있는지, 별도로 상대에게 답을 부탁하는 내용을 넣으려는 계획인지 두 상태를 각각 직접 입력한 경우입니다. / 한계: 실제 연락 여부, 상대의 의사나 답할 의무, 답장 여부, 친밀함이나 거리감, 감정 또는 앞으로의 관계 결과를 판단하지 않습니다. 계산으로 실제 작용이나 강약을 판단하지 않습니다. 모름을 아니오로 바꾸지 않습니다."
+          ],
+          "mood": "reflective",
+          "bodyTopics": [
+            "change",
+            "action"
+          ],
+          "bodyLabels": [
+            "기존 두 사람과 추가 참여 계획",
+            "안부를 전하는 말과 답을 부탁하는 말"
+          ],
+          "body": [
+            "앞의 2027년 계산에서 본 세 자리 관계에는 태어난 날의 글자도 포함됩니다. 그러나 태어난 날의 글자와 2027년 글자 둘 사이에서 서로 마주 보거나 두 글자가 짝을 이루는 관계는 확인되지 않았습니다. 전통 계산에서도 세 글자의 배치와 두 글자의 직접 관계는 따로 구별합니다. 이 표의 글자들을 사람 수나 실제 사람 사이의 친밀함에 대응시키지는 않습니다.\n\n여럿이 함께하는 모임을 준비한다고 해 봅시다. 먼저 이야기한 두 사람이 현재 같은 계획에 포함되어 있는지와, 그 계획에 다른 한 사람도 포함되어 있는지는 별개의 확인입니다. 여기서는 누구를 만날지 정해 주는 대신 현재 입력한 참여 계획 두 가지를 구별합니다.\n\n먼저 이야기한 두 사람이 같은 계획에 포함되어 있다고 답하셨습니다. 추가 참여자는 같은 계획에 포함되어 있지 않다고 답하셨습니다. 두 답변은 직접 입력한 계획의 상태이며 2027년 참석 여부, 실제 친밀함이나 새로운 만남을 사주에서 알아낸 결과가 아닙니다.",
+            "올해 안쪽 글자는 자기 의견과 동료 관계를 살피는 뜻이고, 태어난 시간 안쪽 글자는 생각을 말이나 글로 나타내는 뜻입니다. 전통 계산에서는 앞 글자가 뒤 글자를 뒷받침하는 방향입니다. 태어난 시간에도 올해와 같은 글자가 있어 이런 뜻이 올해 처음 생긴 것은 아닙니다.\n\n예를 들어 가까운 사람에게 메시지를 보낼 계획이라고 해 볼까요. 안부나 내 소식을 전하고 싶은 것과 상대에게 어떤 일에 관한 답을 부탁하는 내용을 담는 것은 다릅니다. 소식만 전할 수도 있고, 소식을 전하면서 구체적인 질문을 함께 넣을 수도 있습니다.\n\n안부나 소식을 전하려는 목적이 있다고 답하셨습니다. 그 메시지에 상대에게 답을 부탁하는 내용을 넣을 계획은 아니라고 답하셨습니다. 두 답은 한 메시지에 담을 내용을 직접 입력한 계획입니다. 답을 부탁하는 말을 넣기로 했는지와 상대가 그 부탁을 받아들였는지는 다른 문제입니다. 부탁을 넣더라도 상대가 반드시 답해야 하는 것은 아닙니다."
+          ]
+        }
+      ],
+      "cover": {
+        "headline": "사주와 MBTI를 함께 살펴본 풀이",
+        "description": "직접 입력하신 고민을 중심으로 사주 풀이에서 살펴볼 부분을 정리했습니다. 실제 선택은 적금과 대출의 조건을 비교한 뒤 판단할 수 있습니다.",
+        "keywords": [
+          "적금과 대출",
+          "배운 방법과 결과",
+          "부탁과 책임"
+        ],
+        "highlights": [
+          {
+            "sectionId": "money",
+            "title": "적금 유지와 대출 상환",
+            "description": "세후 이자와 상환 비용, 남길 현금을 비교할 수 있습니다."
+          },
+          {
+            "sectionId": "career",
+            "title": "설명을 받아 배우고 결과물을 확인하기",
+            "description": "배운 방법을 실제 작업 결과에서 확인할 수 있습니다."
+          },
+          {
+            "sectionId": "relationship",
+            "title": "부탁에 대답할 때 맡을 범위",
+            "description": "직접 도울 부분과 확인이 더 필요한 부분을 구별합니다."
+          }
+        ]
+      },
+      "finalJudgment": {
+        "headline": "돈에 관한 두 선택의 판단 조건",
+        "body": [
+          "결과물을 만들어 대가를 받는 일을 하고 계신다면, 다음 작업에 들 교통비나 소모품 비용도 남겨 둘 돈에 포함해 생각할 수 있습니다. 적금을 유지한다면 만기 때 받을 세후 이자와 중도해지 때 받을 금액을 비교해 보세요. 대출을 상환한다면 같은 기간 줄어드는 이자에서 중도상환 수수료를 뺀 금액을 살펴보세요. 내는 돈의 크기와 시점이 다르면 이자만 비교하기 어렵고, 생활비와 비상금도 고려해야 합니다."
+        ],
+        "strengths": [
+          "배운 방법을 적용한 뒤 실제 결과가 필요한 기준에 맞는지 확인하기."
+        ],
+        "watchouts": [
+          "부탁을 도와주는 일과 상대의 결정까지 대신하는 일을 구별하기."
+        ],
+        "routines": [],
+        "closingQuestion": "실제 금리와 납입·상환 일정, 해지·상환 비용, 남겨 둘 현금을 알아야 어느 쪽이 더 유리한지 비교할 수 있습니다.",
+        "afterClosingText": ""
+      }
+    },
+    "qa": {
+      "pass": true,
+      "errors": [],
+      "warnings": [],
+      "issues": [],
+      "buyerChoiceFinalReview": {
+        "applicable": true,
+        "humanReviewRequired": true,
+        "semanticApproval": "not-assessed",
+        "blockingCodes": [],
+        "reviewCodes": []
+      },
+      "semanticReview": {
+        "requiresHumanReview": true,
+        "releaseVerdict": "not-assessed",
+        "findings": [
+          {
+            "code": "shared-annual-label-review",
+            "sections": [
+              "year_2027_money",
+              "year_2027_career"
+            ],
+            "label": "편인"
+          },
+          {
+            "code": "shared-annual-label-review",
+            "sections": [
+              "year_2027_money",
+              "year_2027_relationship"
+            ],
+            "label": "식신"
+          },
+          {
+            "code": "shared-annual-label-review",
+            "sections": [
+              "year_2027_money",
+              "year_2027_career",
+              "year_2027_relationship"
+            ],
+            "label": "비견"
+          },
+          {
+            "code": "shared-annual-label-review",
+            "sections": [
+              "year_2027_money",
+              "year_2027_career"
+            ],
+            "label": "편관"
+          }
+        ]
+      },
+      "releaseGate": {
+        "releaseVerdict": "not-approved",
+        "technicalChecks": "passed",
+        "humanReviewRequired": true,
+        "manualChecks": [
+          "calculation-to-interpretation-meaning",
+          "distinct-interpretations-across-chapters",
+          "natural-Korean-and-jargon",
+          "depth-worth-paying-for",
+          "2027-limits-and-non-deterministic-events"
+        ],
+        "failedTechnicalChecks": [],
+        "sourceCoverage": {
+          "paragraphsTotal": 35,
+          "withCitations": 35,
+          "reviewable": true,
+          "status": "canonical-source-data",
+          "existingCanonicalParagraphs": 33,
+          "typedSelfReportParagraphs": 2,
+          "typedSelfReportIndependentPaidValueApproved": false,
+          "compactReflectionParagraphs": 1,
+          "compactReflectionHistoryComplete": false,
+          "compactReflectionIndependentPaidValueApproved": false,
+          "typedJointContextParagraphsWithinCanonical": 1,
+          "typedJointContextIndependentPaidValueApproved": false
+        },
+        "deliveryScope": {
+          "kind": "final-report-delivery-scope-v1",
+          "status": "verified-structural-counts",
+          "errors": [],
+          "plannedChapters": 12,
+          "actualDeliveredChapters": 12,
+          "evidenceEligibleTopicUpperBound": 35,
+          "freeBaselineTopicCount": 1,
+          "additionalTopicCandidateUpperBound": 34,
+          "actualDeliveredTopics": 35,
+          "actualAlreadyFreeTopics": 1,
+          "actualAdditionalDeliveredTopics": 34,
+          "omittedEligibleTopicCount": 0,
+          "byChapter": [
+            {
+              "id": "saju_core",
+              "planned": true,
+              "eligibleTopicUpperBound": 2,
+              "freeBaselineTopicCount": 1,
+              "additionalTopicCandidateUpperBound": 1,
+              "actualDeliveredTopics": 2,
+              "actualAlreadyFreeTopics": 1,
+              "actualAdditionalDeliveredTopics": 1,
+              "omittedOptionalTopicIds": []
+            },
+            {
+              "id": "mbti_contradiction",
+              "planned": true,
+              "eligibleTopicUpperBound": 6,
+              "freeBaselineTopicCount": 0,
+              "additionalTopicCandidateUpperBound": 6,
+              "actualDeliveredTopics": 6,
+              "actualAlreadyFreeTopics": 0,
+              "actualAdditionalDeliveredTopics": 6,
+              "omittedOptionalTopicIds": []
+            },
+            {
+              "id": "decision",
+              "planned": true,
+              "eligibleTopicUpperBound": 2,
+              "freeBaselineTopicCount": 0,
+              "additionalTopicCandidateUpperBound": 2,
+              "actualDeliveredTopics": 2,
+              "actualAlreadyFreeTopics": 0,
+              "actualAdditionalDeliveredTopics": 2,
+              "omittedOptionalTopicIds": []
+            },
+            {
+              "id": "money",
+              "planned": true,
+              "eligibleTopicUpperBound": 3,
+              "freeBaselineTopicCount": 0,
+              "additionalTopicCandidateUpperBound": 3,
+              "actualDeliveredTopics": 3,
+              "actualAlreadyFreeTopics": 0,
+              "actualAdditionalDeliveredTopics": 3,
+              "omittedOptionalTopicIds": []
+            },
+            {
+              "id": "career",
+              "planned": true,
+              "eligibleTopicUpperBound": 4,
+              "freeBaselineTopicCount": 0,
+              "additionalTopicCandidateUpperBound": 4,
+              "actualDeliveredTopics": 4,
+              "actualAlreadyFreeTopics": 0,
+              "actualAdditionalDeliveredTopics": 4,
+              "omittedOptionalTopicIds": []
+            },
+            {
+              "id": "relationship",
+              "planned": true,
+              "eligibleTopicUpperBound": 4,
+              "freeBaselineTopicCount": 0,
+              "additionalTopicCandidateUpperBound": 4,
+              "actualDeliveredTopics": 4,
+              "actualAlreadyFreeTopics": 0,
+              "actualAdditionalDeliveredTopics": 4,
+              "omittedOptionalTopicIds": []
+            },
+            {
+              "id": "stress",
+              "planned": true,
+              "eligibleTopicUpperBound": 2,
+              "freeBaselineTopicCount": 0,
+              "additionalTopicCandidateUpperBound": 2,
+              "actualDeliveredTopics": 2,
+              "actualAlreadyFreeTopics": 0,
+              "actualAdditionalDeliveredTopics": 2,
+              "omittedOptionalTopicIds": []
+            },
+            {
+              "id": "integrated_judgment",
+              "planned": true,
+              "eligibleTopicUpperBound": 2,
+              "freeBaselineTopicCount": 0,
+              "additionalTopicCandidateUpperBound": 2,
+              "actualDeliveredTopics": 2,
+              "actualAlreadyFreeTopics": 0,
+              "actualAdditionalDeliveredTopics": 2,
+              "omittedOptionalTopicIds": []
+            },
+            {
+              "id": "year_2027",
+              "planned": true,
+              "eligibleTopicUpperBound": 4,
+              "freeBaselineTopicCount": 0,
+              "additionalTopicCandidateUpperBound": 4,
+              "actualDeliveredTopics": 4,
+              "actualAlreadyFreeTopics": 0,
+              "actualAdditionalDeliveredTopics": 4,
+              "omittedOptionalTopicIds": []
+            },
+            {
+              "id": "year_2027_money",
+              "planned": true,
+              "eligibleTopicUpperBound": 2,
+              "freeBaselineTopicCount": 0,
+              "additionalTopicCandidateUpperBound": 2,
+              "actualDeliveredTopics": 2,
+              "actualAlreadyFreeTopics": 0,
+              "actualAdditionalDeliveredTopics": 2,
+              "omittedOptionalTopicIds": []
+            },
+            {
+              "id": "year_2027_career",
+              "planned": true,
+              "eligibleTopicUpperBound": 2,
+              "freeBaselineTopicCount": 0,
+              "additionalTopicCandidateUpperBound": 2,
+              "actualDeliveredTopics": 2,
+              "actualAlreadyFreeTopics": 0,
+              "actualAdditionalDeliveredTopics": 2,
+              "omittedOptionalTopicIds": []
+            },
+            {
+              "id": "year_2027_relationship",
+              "planned": true,
+              "eligibleTopicUpperBound": 2,
+              "freeBaselineTopicCount": 0,
+              "additionalTopicCandidateUpperBound": 2,
+              "actualDeliveredTopics": 2,
+              "actualAlreadyFreeTopics": 0,
+              "actualAdditionalDeliveredTopics": 2,
+              "omittedOptionalTopicIds": []
+            }
+          ],
+          "valueDisclosure": {
+            "kind": "report-value-disclosure-v30-private-all-five",
+            "scope": "delivered",
+            "topicCount": 35,
+            "independentPaidValueApproved": false,
+            "knownPublicSourceOverlapTopicIds": [
+              "saju_core.strength",
+              "money.earning",
+              "career.workstyle",
+              "year_2027.change"
+            ],
+            "selfReportedOnlyTopicIds": [
+              "mbti_contradiction.information",
+              "mbti_contradiction.judgment",
+              "mbti_contradiction.energy",
+              "mbti_contradiction.planning",
+              "decision.followthrough",
+              "integrated_judgment.tradeoff"
+            ],
+            "frameworkComparisonTopicIds": [
+              "mbti_contradiction.agreement"
+            ],
+            "annualRoleAlreadyNatalTopicIds": [],
+            "annualPairAlreadyNatalTopicIds": [],
+            "knownPublicSourceOverlapTopicCount": 4,
+            "selfReportedOnlyTopicCount": 6,
+            "frameworkComparisonTopicCount": 1,
+            "annualRoleAlreadyNatalTopicCount": 0,
+            "annualPairAlreadyNatalTopicCount": 0,
+            "sameNatalPairAlreadyDeliveredTopicIds": [],
+            "sameNatalPairAlreadyDeliveredTopicCount": 0,
+            "sameNatalPairPriorTopics": {},
+            "sourceOnlyApproachTopicIds": [
+              "decision.approach"
+            ],
+            "sourceOnlyApproachActualContextInferred": false,
+            "sourceOnlyApproachIndependentPaidValueApproved": false,
+            "typedSelfReportOnlyTopicIds": [
+              "decision.followthrough",
+              "integrated_judgment.tradeoff"
+            ],
+            "typedSelfReportOnlyTopicCount": 2,
+            "typedJointContextTopicIds": [
+              "integrated_judgment.insight"
+            ],
+            "typedJointContextIndependentPaidValueApproved": false,
+            "integratedMoneyFactualCalculationTopicIds": [
+              "integrated_judgment.insight",
+              "integrated_judgment.tradeoff"
+            ],
+            "integratedMoneyIndependentTraditionalProof": false,
+            "integratedMoneyIndependentPaidValueApproved": false,
+            "mixedTraditionalTypedTopicIds": [
+              "relationship.conflict",
+              "year_2027_relationship.change",
+              "relationship.coordination",
+              "year_2027_money.action",
+              "year_2027_relationship.action"
+            ],
+            "mixedTraditionalTypedTopicCount": 5,
+            "alternateRelationshipRoleTopicIds": [
+              "relationship.conflict"
+            ],
+            "oldBranchClashQuestionSatisfied": false,
+            "mixedTraditionalTypedIndependentPaidValueApproved": false,
+            "annualRelationshipGroupReusedFrom": "year_2027.new_triad",
+            "independentNewTraditionalProof": false,
+            "oldAnnualRelationshipDirectDayPairSatisfied": false,
+            "sourceOnlyExpressionTopicIds": [
+              "relationship.expression"
+            ],
+            "sourceOnlyExpressionActualContextInferred": false,
+            "sourceOnlyExpressionIndependentPaidValueApproved": false,
+            "alternateAnnualImpactTopicIds": [
+              "year_2027.impact"
+            ],
+            "oldDirectImpactQuestionSourceSatisfied": false,
+            "annualImpactPriorLearningRoleContrastOwner": "year_2027_career.change",
+            "annualImpactIndependentPaidValueApproved": false,
+            "sourceOnlyGrowthTopicIds": [
+              "career.growth"
+            ],
+            "sourceOnlyGrowthActualContextInferred": false,
+            "sourceOnlyGrowthIndependentPaidValueApproved": false,
+            "sourceOnlyTeamworkTopicIds": [
+              "career.teamwork"
+            ],
+            "sourceOnlyTeamworkActualContextInferred": false,
+            "sourceOnlyTeamworkIndependentPaidValueApproved": false,
+            "oldLiteralStrengthAndConflictQuestionSatisfied": false,
+            "alternateCoordinationTopicIds": [
+              "relationship.coordination"
+            ],
+            "oldIsolatedDayHarmonySatisfied": false,
+            "oldAnnualMoneyActionLiteralSatisfied": false,
+            "annualMoneySupportIndependentNewTraditionalProof": false,
+            "annualMoneySupportProgramEligibilityVerified": false,
+            "oldAnnualRelationshipActionLiteralSatisfied": false,
+            "annualContactIndependentNewTraditionalProof": false,
+            "annualContactActualContactObserved": false,
+            "coreSeasonalAdditiveTopicIds": [
+              "saju_core.strength"
+            ],
+            "coreSeasonalExistingFreeRecapRetained": true,
+            "coreSeasonalIndependentPaidValueApproved": false,
+            "moneyEarningAdditiveTopicIds": [
+              "money.earning"
+            ],
+            "moneyEarningExistingFreeRecapRetained": true,
+            "moneyEarningIndependentPaidValueApproved": false,
+            "annualMonthAdditiveTopicIds": [
+              "year_2027.change"
+            ],
+            "annualMonthExistingFreeRecapRetained": true,
+            "annualMonthIndependentPaidValueApproved": false,
+            "sourceOnlyRiskTopicIds": [
+              "money.risk"
+            ],
+            "sourceOnlyRiskActualContextInferred": false,
+            "sourceOnlyRiskIndependentPaidValueApproved": false,
+            "currentMbtiReferenceTopicIds": [
+              "mbti_contradiction.difference"
+            ],
+            "currentMbtiTypedHistoryUsed": false,
+            "oldLiteralMbtiMismatchSatisfied": false,
+            "currentMbtiIndependentTraditionalProof": false,
+            "currentMbtiIndependentPaidValueApproved": false,
+            "sourceOnlyStressTopicIds": [
+              "stress.trigger",
+              "stress.response"
+            ],
+            "sourceOnlyHandoverTopicIds": [
+              "year_2027_career.action"
+            ],
+            "sourceOnlyStressHandoverActualContextInferred": false,
+            "sourceOnlyStressHandoverIndependentPaidValueApproved": false,
+            "sourceOnlyAnnualMoneyTopicIds": [
+              "year_2027_money.change"
+            ],
+            "sourceOnlyAnnualMoneyIndependentPaidValueApproved": false,
+            "combinedBodyNaturalnessTopicIds": [
+              "mbti_contradiction.difference",
+              "money.risk"
+            ],
+            "combinedSourceFoldGrammarTopicIds": [
+              "mbti_contradiction.information",
+              "mbti_contradiction.judgment",
+              "mbti_contradiction.energy",
+              "mbti_contradiction.planning",
+              "money.earning"
+            ],
+            "combinedNaturalnessIndependentPaidValueApproved": false,
+            "compactFollowthroughTopicIds": [
+              "decision.followthrough"
+            ],
+            "compactFollowthroughHistoryComplete": false,
+            "compactFollowthroughActualOutcomeInferred": false,
+            "compactFollowthroughIndependentPaidValueApproved": false
+          },
+          "countsAreNotTraditionalExpertReview": true,
+          "actualReaderValueIndependentlyApproved": false,
+          "saleApproved": false,
+          "independentHumanReviewCompleted": false
+        },
+        "message": "자동 품질 검사는 유료 출시 승인이 아닙니다. 원문과 계산 근거를 대조한 사람의 독립적 심사가 필요합니다."
+      }
+    },
+    "headingRepairs": [],
+    "coverage": {
+      "canGenerate": true,
+      "groups": [
+        [
+          "saju_core",
+          "mbti_contradiction"
+        ],
+        [
+          "money",
+          "career"
+        ],
+        [
+          "relationship"
+        ],
+        [
+          "year_2027"
+        ],
+        [
+          "year_2027_career"
+        ],
+        [
+          "stress"
+        ],
+        [
+          "decision"
+        ],
+        [
+          "year_2027_money"
+        ],
+        [
+          "integrated_judgment"
+        ],
+        [
+          "year_2027_relationship"
+        ]
+      ],
+      "plannedIds": [
+        "saju_core",
+        "mbti_contradiction",
+        "decision",
+        "money",
+        "career",
+        "relationship",
+        "stress",
+        "integrated_judgment",
+        "year_2027",
+        "year_2027_money",
+        "year_2027_career",
+        "year_2027_relationship"
+      ],
+      "omitted": [],
+      "issues": [],
+      "supportedDomains": [
+        "money",
+        "career",
+        "relationship"
+      ],
+      "minimumPersonalDomains": 2,
+      "nativeMbtiDifferenceOmission": true
+    },
+    "deliveryContractRequired": true,
+    "developmentOnly": true,
+    "authenticatedPaidReceipt": false,
+    "independentPaidValueApproved": false,
+    "saleApproved": false,
+    "provider": 0,
+    "merchant": 0,
+    "mockCalls": 7,
+    "localDecoderOperations": 10,
+    "coreSeasonalLocalAdapterOperations": 1,
+    "earningLocalAdapterOperations": 1,
+    "monthlyLocalAdapterOperations": 1
+  },
+  "calls": 7,
+  "checkpoints": [
+    {
+      "ids": [
+        "saju_core"
+      ],
+      "sections": [
+        {
+          "id": "saju_core",
+          "title": "공동 자원과 요구와 책임",
+          "keyJudgment": "태어난 달에서는 공동 자원을, 태어난 해에서는 요구와 책임을 살피는 뜻이 확인됩니다.",
+          "evidence": [
+            "temperament: natal.hour.stem (시간 乙 편관); natal.hour.hidden.癸 (시지 癸 편재) / 해석: 태어난 시간의 안쪽 글자가 겉글자를 뒷받침합니다. 태어난 시간의 안쪽 글자는 필요한 돈이나 물품을 마련하는 뜻입니다. 겉글자는 갑자기 생긴 요구와 책임을 살피는 뜻입니다. / 조건: 갑작스러운 요구를 맡을 때 쓸 돈이나 물품을 마련할 길이 있는지가 책임을 감당하는 조건입니다. / 한계: 출생시간의 두 글자를 대조한 전통 풀이의 범위이며 실제 행동이나 결과는 확인되지 않습니다.",
+            "strength: natal.month.stem (월간 戊 겁재); natal.month.hidden.甲 (월지 甲 정관) / 해석: 정해진 역할과 규칙의 뜻이 공동 자원을 나누는 뜻을 제약하는 계산 방향입니다. / 조건: 무료 출생월 풀이에서 이미 살핀 공동 자원의 사용 몫과 역할·승인·검수의 기준을 복습합니다. / 한계: 실제 공동 자원이나 성격의 정도, 행동 결과를 판단하지 않습니다.",
+            "strength: facts.seasonalEvidence; facts.qiEvidence / 해석: 계절의 대표 기운이 직접 뒷받침하는 방향은 아니지만, 같은 달의 안쪽과 겉글자에는 별도로 뒷받침하거나 같은 성질인 글자가 있습니다. / 조건: 계절의 대표 기운과 다른 출생월 위치의 관계를 따로 계산해 비교합니다. 달의 두 흙 글자는 서로 같은 글자로 독립 강도 증거 두 개가 아닙니다. / 한계: 전통 분류의 계산이며 실제 성격, 강약, 지배하는 숨은 글자, 실제 영향이나 결과는 판단하지 않습니다."
+          ],
+          "mood": "reflective",
+          "bodyTopics": [
+            "temperament",
+            "strength"
+          ],
+          "bodyLabels": [
+            "갑작스러운 책임의 조건",
+            "계절과 태어난 달의 기본 풀이"
+          ],
+          "body": [
+            "태어난 시간의 안쪽 글자가 겉글자를 뒷받침합니다. 태어난 시간의 안쪽 글자는 필요한 돈이나 물품을 마련하는 뜻입니다. 겉글자는 갑자기 생긴 요구와 책임을 살피는 뜻입니다. 갑작스러운 요구를 맡을 때 쓸 돈이나 물품을 마련할 길이 있는지가 책임을 감당하는 조건입니다.",
+            "태어난 계절만 보고 이 사주가 약하다고 말할 수는 없습니다. 이 사주는 봄의 중심 기운을 나무로, 태어난 날의 중심을 흙으로 봅니다. 전통 계산에서 나무는 흙에 제한을 두는 관계입니다. 하지만 태어난 달의 안쪽에는 흙을 뒷받침하는 불 글자와 태어난 날과 같은 흙 계열의 글자가 있고, 달의 겉에도 같은 흙 계열의 글자가 있습니다. 계절의 중심은 직접 돕는 관계가 아니지만, 같은 달 안에는 돕는 관계와 같은 성질의 글자도 함께 있는 배치입니다. 글자의 위치가 서로 다르다는 계산이며, 어느 쪽의 힘이 더 크거나 실제 성격이 강하고 약하다는 뜻은 아닙니다.\n\n함께 쓰는 물품이나 예산은 각자의 몫을 정했다고 관리가 끝나는 것은 아닙니다. 누가 사용을 승인하고 이상 여부를 살필지는 별개의 조건입니다. 이 주제는 무료 풀이에서도 살펴본 내용입니다. 태어난 달의 겉글자는 공동 자원의 몫을, 중심 안쪽 글자는 맡은 역할과 규칙을 뜻합니다. 전통 계산에서는 안쪽 글자가 겉글자의 뜻을 제한합니다. 이 관계가 실제 행동이나 성과를 보여 주는 것은 아닙니다."
+          ]
+        }
+      ],
+      "completedSections": 1
+    },
+    {
+      "ids": [
+        "mbti_contradiction"
+      ],
+      "sections": [
+        {
+          "id": "mbti_contradiction",
+          "title": "함께 쓸 물품과 예산을 나눌 때",
+          "keyJudgment": "입력하신 MBTI 유형은 구체적인 사실과 참가자에게 미칠 영향을 먼저 살피는 방식을 뜻합니다. 사주에서는 그와 별도로 한정된 물품과 예산을 어느 준비에 먼저 쓸지도 살핍니다.",
+          "evidence": [
+            "agreement: person.mbti; natal.month.stem (월간 戊 겁재) / 해석: 직접 입력한 정보·판단 선호와 태어난 달의 전통 분류 겁재 (한정된 물품이나 기회를 여러 사람이 나눠야 하는 문제)는 서로 별개의 해석입니다. / 조건: 가정한 행사 준비에서 참여 조건과 별도로 확인할 준비 사항을 살피는 경우입니다. / 한계: 사주와 MBTI가 실제 성격에서 일치하는지, 어떤 선택을 했는지는 이 풀이로 알 수 없습니다.",
+            "difference: person.mbti / 해석: 앱 참고값의 현재 계산: 기본 48 + 흙 3자리×7 + 쇠 0자리×4 = 69. 현재 MBTI 입력: ISFP. S 또는 J가 있으면 7을 한 번 더하고, 둘 다 없으면 더하지 않습니다. 현재 추가값: 7, 최종 표시값: 76. privateDerived.currentPlanningReference는 별도의 앱 표시 계산 자료이며, 새로운 사주 출처가 아닙니다. / 조건: 현재 출생 정보와 입력한 MBTI를 같은 계산 방법으로 다시 산출한 표시입니다. MBTI를 입력하지 않았을 때의 기본값은 비교 계산일 뿐 과거 검사가 아닙니다. / 한계: 실제 성격이나 계획 능력, 이전 검사 결과 및 과거 표시값, 독립적인 사주와 성격 유형의 차이를 확인하거나 예측하지 않습니다.",
+            "information: person.mbti / 해석: 직접 입력한 ISFP의 S는 정보를 접할 때 구체적인 사실과 실제 경험을 먼저 살피는 선호입니다. / 조건: 직접 입력하신 MBTI ISFP의 S는 정보를 접할 때 구체적인 사실을 우선할지 가능한 연결을 우선할지에 관한 선호입니다. 구체적으로 확인한 사실과 이전 경험을 먼저 살피는 정보 선호를 나타내는 입력이며, 새 자료가 도착했을 때 무엇을 먼저 확인하고 어떤 정보를 보완할 것인가라는 질문을 살펴봅니다. 실제 판단 정확도·상상력·창의력·업무 능력은 측정하지 않았습니다. 사주 계산은 이 선호를 증명하거나 반박하지 않습니다. / 한계: 이 선호는 실제 기억력이나 정보 판단의 정확도를 측정한 결과가 아닙니다.",
+            "judgment: person.mbti / 해석: 직접 입력한 ISFP의 F는 판단할 때 중요하게 여기는 가치와 사람에게 미칠 영향을 먼저 살피는 선호입니다. / 조건: 직접 입력하신 MBTI ISFP의 F는 선택할 때 일관된 기준을 우선할지 사람에게 미치는 영향을 우선할지에 관한 선호입니다. 중요하게 여기는 가치와 사람에게 미치는 영향을 먼저 살피는 판단 선호를 나타내는 입력이며, 두 제안에서 충족해야 할 조건과 사람에게 미칠 영향을 비교할 때 무엇을 먼저 확인할 것인가라는 질문을 살펴봅니다. 지능·공감 능력·실제 결단력이나 어느 판단이 더 옳은지는 측정하지 않았습니다. 사주 계산은 이 선호를 증명하거나 반박하지 않습니다. / 한계: 이 선호가 실제 친절함이나 공감 능력, 논리적 판단 능력을 증명하는 자료는 아닙니다.",
+            "energy: person.mbti / 해석: 입력하신 ISFP에서 I는 다른 사람과 의견을 나누기 전에 혼자 생각을 정리하는 과정이 더 편안하다는 선호를 뜻합니다. / 조건: 직접 입력하신 MBTI ISFP의 I는 생각을 정리할 때 혼자 숙고할지 외부 상호작용을 거칠지에 관한 선호입니다. 혼자 생각을 정리하는 과정을 더 편안하게 여기는 선호를 나타내는 입력이며, 의견을 나누기 전 혼자 정리할 시간과 대화할 기회 중 무엇을 먼저 둘 것인가라는 질문을 살펴봅니다. 말수·사회성·대인 능력과 실제 행동 빈도는 확인하지 않았습니다. 사주 계산은 이 선호를 증명하거나 반박하지 않습니다. / 한계: 어떤 방식이 더 편안한지에 관한 입력이며, 친구가 많거나 적다는 뜻은 아닙니다.",
+            "planning: person.mbti / 해석: 입력하신 ISFP에서 P는 새 정보가 들어올 때 계획을 바꿀 수 있도록 결정의 여지를 남겨 두는 쪽을 선호한다는 뜻입니다. / 조건: 직접 입력하신 MBTI ISFP의 P는 일정과 결정을 미리 정할지, 상황을 보며 바꿀 여지를 둘지에 관한 선호입니다. 정보와 선택의 여지를 열어 두며 상황에 맞춰 조정하는 쪽을 선호한다는 입력이며, 남아 있는 정보를 기다릴 때 마감 시점을 미리 정할지 수정 여지를 남길 것인가라는 질문을 살펴봅니다. 성실함·미루는 습관·실행 성과나 마감 준수 여부는 측정하지 않았습니다. 사주 계산은 이 선호를 증명하거나 반박하지 않습니다. / 한계: 일정을 정하는 방식에 관한 선호이며, 일을 미루거나 마감을 어긴다는 뜻은 아닙니다."
+          ],
+          "mood": "reflective",
+          "bodyTopics": [
+            "agreement",
+            "difference",
+            "information",
+            "judgment",
+            "energy",
+            "planning"
+          ],
+          "bodyLabels": [
+            "좋은 제안과 한정된 자원의 배분",
+            "P인데 참고값이 76인 이유",
+            "확인한 사실과 아직 모르는 사실",
+            "공지 방식이 독자에게 미칠 영향",
+            "의견을 말하기 전 생각 정리",
+            "새로운 정보에 맞춰 바꿀 여유"
+          ],
+          "body": [
+            "지인이 주말 행사 준비를 같이하자고 했다고 해 볼까요. 입력하신 ISFP의 S와 F는 구체적인 사실과 사람에게 미칠 영향을 먼저 살피는 선호를 뜻합니다. 행사에서 실제로 맡을 일이 무엇인지 살펴본 뒤 가족이나 함께 준비하는 사람이 받을 부담도 생각해 볼 수 있겠지요.\n\n태어난 달의 전통 사주 풀이에서는 한정된 물품이나 기회를 여러 사람이 나눠야 하는 문제에 주목합니다. 행사에 사용할 물품이나 예산이 충분하지 않다면 어떤 준비에 먼저 배정할지 함께 정해야 합니다. 참가 의사를 밝힌 것만으로 필요한 만큼의 물품을 확보했다고 볼 수는 없으니까요.\n\n사주와 MBTI가 실제 성격에서 일치하는지, 어떤 선택을 했는지는 이 풀이로 알 수 없습니다.",
+            "앱의 ‘현실/계획’에 표시된 숫자는 계획 능력을 재는 점수가 아닙니다. 입력하신 ISFP의 P는 계획을 조정할 여지를 남기는 쪽을 선호한다는 뜻입니다.\n\n출생표 겉글자로 계산한 기본값은 69입니다. MBTI 입력에 S 또는 J가 있으면 앱은 7을 한 번만 더합니다. 현재는 S가 들어 있어 7을 더합니다. 그래서 현재 참고값은 76입니다. P 자체 때문에 이 값이 나온 것은 아닙니다.\n\n이 숫자는 현재 앱의 표시 방식에 따른 계산 결과일 뿐, 실제 계획 능력이나 이전 검사 결과를 뜻하지 않습니다.",
+            "직접 입력한 ISFP의 S는 정보를 접할 때 구체적인 사실과 실제 경험을 먼저 살피는 선호입니다. 가령 방문 안내문에 주소와 개장 시각은 적혀 있지만 휴무일 안내가 없다고 해봅시다. 적혀 있는 두 사항을 먼저 대조하고, 휴무일처럼 빠진 항목은 방문 전에 따로 알아볼 수 있습니다. 이전에 비슷한 장소가 문을 열었던 경험이 있어도 이번 장소의 휴무일이 같다는 자료가 되지는 않습니다. 이 선호는 실제 기억력이나 정보 판단의 정확도를 측정한 결과가 아닙니다.",
+            "직접 입력한 ISFP의 F는 판단할 때 중요하게 여기는 가치와 사람에게 미칠 영향을 먼저 살피는 선호입니다. 가령 모임 공지를 종이와 화면 중 어느 방식으로 전달할지 고른다고 해봅시다. 공지를 받아야 할 사람이 화면의 작은 글씨를 읽기 어려운지, 종이 안내를 받기 어려운 참여자도 있는지 각 방식의 영향을 살펴볼 수 있습니다. 필요한 안내를 누구도 놓치지 않는 것이 중요한 가치라면, 그 영향에 따라 두 전달 방법을 비교하는 질문입니다. 이 선호가 실제 친절함이나 공감 능력, 논리적 판단 능력을 증명하는 자료는 아닙니다.",
+            "입력하신 ISFP에서 I는 다른 사람과 의견을 나누기 전에 혼자 생각을 정리하는 과정이 더 편안하다는 선호를 뜻합니다. 친구들과 함께 읽은 책에 대해 이야기한다고 해봅시다. 모임 전에 인상 깊었던 부분과 궁금한 점을 짧게 적어 두면 대화를 시작하기가 한결 수월할 수 있습니다. 그렇다고 모든 답을 혼자 정해 갈 필요는 없습니다. 대화에서 생각이 달라지거나 새로운 질문이 생길 수도 있으니까요. 어떤 방식이 더 편안한지에 관한 입력이며, 친구가 많거나 적다는 뜻은 아닙니다.",
+            "입력하신 ISFP에서 P는 새 정보가 들어올 때 계획을 바꿀 수 있도록 결정의 여지를 남겨 두는 쪽을 선호한다는 뜻입니다. 친구와 주말에 전시를 보기로 했지만 아직 장소가 확정되지 않았다고 해봅시다. 이동 순서를 미리 확정하지 않으면 장소 공지에 맞춰 일정을 조정하기 쉽습니다. 다만 예매 마감처럼 기다리면 선택 자체가 사라지는 일은 먼저 정해야 합니다. 바꿀 수 있는 일정과 결정해야 할 시점을 나누는 것이 도움이 됩니다. 일정을 정하는 방식에 관한 선호이며, 일을 미루거나 마감을 어긴다는 뜻은 아닙니다."
+          ]
+        }
+      ],
+      "completedSections": 2
+    },
+    {
+      "ids": [
+        "money",
+        "career"
+      ],
+      "sections": [
+        {
+          "id": "money",
+          "title": "적금 유지와 대출 상환",
+          "keyJudgment": "매달 필요한 돈과 따로 마련할 자금을 구별합니다.",
+          "evidence": [
+            "earning: natal.hour.hidden.辛 (시지 辛 식신); natal.year.hidden.壬 (연지 壬 정재) / 해석: 한 번 판매해서 돈을 받았다고 끝나는 것이 아니라, 다음 일을 맡을 때 필요한 비용이 남는지도 살펴야 합니다. 전통 사주에서 태어난 시간의 아랫글자에 담긴 한 글자는 완성한 결과물을 전달하는 일, 태어난 해의 아랫글자에 담긴 한 글자는 반복 비용과 필요한 자원을 꾸준히 관리하는 일을 뜻합니다. 앞의 역할과 뒤의 역할이 연결된 양상으로 풀이합니다. / 조건: 가상으로 결과물을 제공하고 그 대가를 정하는 상황에서 시지 지장간의 식신은 완성해서 전달할 결과물의 범위를 묻고, 연지 지장간의 정재는 반복해서 들어갈 비용과 관리 자원을 묻습니다. 첫 번째만 검토하면 일을 이어갈 비용과 자원 계획이 빠집니다. 반대로 두 번째만 검토하면 끝내야 할 결과물과 마감 기준이 빠집니다. 이 비교는 실제 수입·성격·재물운을 확인하거나 보장하지 않는다. / 한계: 두 글자 모두 사주표의 아랫글자 속에 숨어 있습니다. 사주표에서 두 글자 사이에는 태어난 달과 태어난 날의 글자도 있습니다. 옛 사주 풀이에서도 두 글자의 관계만 보고 수입이 생긴다고 판단하지는 않습니다. 태어난 달의 전체 풀이와 각 글자의 강약, 주변 글자가 미치는 영향까지 살피지 않았기 때문입니다. 이 풀이는 사주표 속 두 글자의 관계를 설명한 것입니다. 실제 수입이나 재산이 얼마나 늘지, 거래가 성공할지, 어느 글자의 영향이 더 강하거나 중요한지는 확인할 수 없습니다.",
+            "spending: natal.year.hidden.壬 (연지 壬 정재); natal.hour.hidden.癸 (시지 癸 편재) / 해석: 꾸준한 자원 관리와 외부 자원 활용은 같은 계열의 서로 다른 관점입니다. 서로 돕거나 누르는 계산 방향은 없으며 어느 쪽이 우세한지도 판단하지 않았습니다. / 조건: 적금 유지와 대출 상환 각각에서 지속적인 부담과 필요한 자금 마련 조건을 구별합니다. / 한계: 실제 재정 내역, 소비 습관, 소득이나 선택 결과를 확인하지 않았습니다.",
+            "risk: natal.month.stem (월간 戊 겁재); natal.hour.hidden.癸 (시지 癸 편재) / 해석: 태어난 달의 겉글자가 태어난 시간의 안쪽 글자에 제한을 두는 전통 계산 방향입니다. 공동으로 배정한 몫과 밖에서 마련한 자원을 따로 사용할 수 있는 몫은 구별됩니다. / 조건: 같은 외부 물품이 이미 공동으로 쓰기로 정한 몫이면서 별도 사용 가능 몫으로도 분류되는 경우에 한정한 가상 예시입니다. 실제 고객 상황은 입력받지 않았습니다. / 한계: 시간 안쪽 글자와 같은 글자가 네 겉자리에 없다는 사실과 두 글자의 계산 방향은 실제 재물, 손실, 다른 사람 행동, 강약, 격국이나 금융 선택을 판단하는 증거가 아닙니다.",
+            "earning: natal.hour.hidden.辛 (시지 辛 식신); natal.hour.hidden.癸 (시지 癸 편재) / 해석: 태어난 시간 안쪽의 辛 식신이 같은 시간 안쪽의 癸 편재와 태어난 해 안쪽의 壬 정재 각각을 뒷받침하는 방향으로 계산됩니다. 같은 辛을 두 번 새 근거로 세지 않으며 癸는 기존의 자원 풀이에도 사용된 위치입니다. / 조건: 기존 결과물을 수정하는 상황이 아니라 이미 합의한 기존 납품과 새 별도 요청에 대한 대가를 구별하는 가상의 예로 두 분류를 설명합니다. 실제 거래나 돈을 받았는지는 확인하지 않습니다. / 한계: 이 전통 계산은 실제 수입의 형태나 크기, 거래 성사, 수입 안정성, 각 글자의 영향이나 강약을 결정하지 않습니다."
+          ],
+          "mood": "reflective",
+          "bodyTopics": [
+            "earning",
+            "spending",
+            "risk"
+          ],
+          "bodyLabels": [
+            "기존 약속의 결과물과 별도 새 요청의 대가",
+            "적금과 대출, 정기 부담과 남길 돈",
+            "함께 쓰기로 한 몫과 따로 쓸 수 있는 몫"
+          ],
+          "body": [
+            "결과물을 만들어 건네고 대가를 받는 일에도, 이미 약속된 일을 되풀이하는 경우와 별도의 새 요청을 받아 일을 맡는 경우는 구별할 수 있습니다. 예를 들어 매달 제품 사진을 납품하기로 한 약속이 있다면 이번 달 납품분에 대한 대가인지, 별도로 행사 사진을 새로 찍어 달라는 부탁에는 그 행사 촬영 자체의 대가가 정해져 있는지 따로 볼 수 있습니다. 기존 납품분의 수정 비용을 말하는 것은 아닙니다. 태어난 시간 안쪽에 결과물을 만드는 뜻의 글자와 돈을 살피는 다른 종류의 글자가 함께 있습니다. 무료 풀이에서 본 태어난 해 안쪽의 돈 글자와는 종류가 다르며, 전통 관계표에서는 결과물을 만드는 글자가 두 돈 글자를 뒷받침하는 방향입니다. 이 예시는 두 종류의 풀이를 이해하기 위한 가정일 뿐, 일정한 수입과 일회성 수입이 실제 들어오는지를 사주로 구분한 것은 아닙니다.\n\n아래는 무료 풀이에서도 살펴본 기존 내용입니다.\n\n전통 사주에서 이 조합은 결과물을 만들어 대가를 받는 일이 일을 계속할 비용을 관리하는 데 도움이 되는 관계로 읽습니다. 한 번 돈을 벌었다고 끝나는 것이 아니라 다음 일을 시작할 때 필요한 비용까지 남는지 살필 필요가 있습니다.\n\n예를 들어 사진 촬영을 맡아 사진을 전달하고 돈을 받았다고 가정해 봅시다. 다음 의뢰의 교통비와 인화 비용을 빼면 실제로 사용할 수 있는 돈이 얼마나 남는지 달라집니다. 반대로 비용을 정확히 알아도 사진의 분량과 제출 날짜, 받을 돈이 정해지지 않으면 다음 일을 계속할 수 있을지 알 수 없습니다.\n\n사주표에 있는 일부 글자의 관계만 살펴본 풀이입니다. 태어난 달의 전체 구성과 글자마다 미치는 영향은 여기서 판단하지 않았습니다.\n\n실제로 수입이나 재산이 늘지, 거래가 성공할지, 어느 쪽의 영향이 더 큰지는 이 풀이만으로 알 수 없습니다.",
+            "매달 일정한 돈을 관리하는 일과 필요할 때 한꺼번에 돈을 마련하는 일은 다릅니다. 이 사주의 금전 풀이에는 두 가지 뜻이 함께 나옵니다. 다만 한쪽이 다른 쪽을 돕거나 가로막는 관계로 풀이하지는 않습니다.\n\n적금을 유지하는 경우에는 매달 약속한 금액을 넣은 뒤 생활비와 비상금이 얼마나 남는지 살펴보세요. 적금 외에 따로 마련할 돈이 있는지도 생각해 보세요.\n\n대출을 상환하는 경우에는 갚고 나서 매달 내야 할 상환금이 어떻게 달라지는지, 갚은 뒤에도 생활에 필요한 현금이 남는지 살펴보세요. 중도상환 수수료를 내야 한다면 실제 이자 절감액에서 그 비용을 빼고 비교해야 합니다.\n\n실제 적금 이율, 대출 이율과 수수료, 남길 비상금에 따라 결론이 달라집니다. 이 풀이만으로 어느 쪽이 더 유리한지 정할 수는 없습니다.",
+            "밖에서 마련한 돈이나 물건을 이미 내 손에 갖고 있다고 해서 전부를 내 몫으로 쓸 수 있는 것은 아닙니다. 예를 들어 공동 행사에 후원받은 물품의 일부를 함께 쓰기로 정했다면, 그 몫까지 내가 따로 쓸 물품에 넣는 순간 같은 물건을 두 번 세게 됩니다.\n\n이 사주에서는 태어난 달의 겉글자가 여러 사람이 나눠 쓰는 몫을, 태어난 시간의 안쪽 글자가 밖에서 마련하는 자원을 뜻합니다. 시간 안쪽 글자와 같은 글자는 태어난 해·달·날·시간의 겉자리 어디에도 없습니다. 전통 계산에서는 달의 글자가 시간 안쪽 글자의 뜻에 제한을 두는 방향입니다. 다만 이 관계로 실제 손실이나 다른 사람이 돈을 가져갈 일을 알 수는 없습니다."
+          ]
+        },
+        {
+          "id": "career",
+          "title": "배운 방법과 완성한 결과",
+          "keyJudgment": "설명을 듣고 배웠다면 끝낸 일도 그 설명과 맞는지 살펴보세요.",
+          "evidence": [
+            "workstyle: natal.month.hidden.丙 (월지 丙 정인); natal.hour.hidden.辛 (시지 辛 식신) / 해석: 배운 작업 방법과 완성한 결과는 따로 살펴야 합니다. 전통 사주에서는 태어난 달의 아랫글자에 담긴 한 글자의 지침과 조언을 받아 배우는 뜻이 태어난 시간의 아랫글자에 담긴 한 글자의 완성한 결과물을 내놓는 방식에 기준을 두는 관계로 풀이합니다. / 조건: 가상으로 새 작업 방식을 검토하는 상황에서 월지 지장간의 정인은 기존 지침이나 조언을 어떤 근거로 배워 적용하는지 묻고, 시지 지장간의 식신은 완성된 결과물을 어떤 기준으로 확인할지 묻는다. 방법을 이해하는 첫 조건만 검토하면 완료된 결과물과 검수 기준이 빠진다. 결과나 개선안을 검토하는 둘째 조건만 남기면 확인된 지침을 참고할 근거가 빠진다. 두 글자 사이의 오행 계산은 첫 번째 글자의 오행이 두 번째 글자의 오행을 극합니다. 이것이 실제 업무 능력, 입사·승진 결과 또는 사주상의 우선순위라는 뜻은 아니다. / 한계: 이 풀이는 실제 업무 능력이나 직장 성과, 입사나 승진 여부를 확인한 것이 아니며 두 뜻 중 어느 쪽이 더 강한지도 정하지 않습니다.",
+            "teamwork: natal.month.stem (월간 戊 겁재); natal.month.hidden.戊 (월지 戊 겁재); natal.hour.hidden.己 (시지 己 비견) / 해석: 태어난 달의 겉글자와 안쪽 글자 하나는 같은 흙 글자입니다. 태어난 시간 안쪽 글자는 달의 글자와는 다르지만 태어난 날의 중심 글자와 같습니다. 전통 풀이에서는 두 종류 모두 동료 관계를 살피는 분류입니다. 달의 겉과 안에 같은 글자가 있다고 해서 두 종류로 세지는 않습니다. 달의 겉글자는 앞선 강점 풀이와 좋은 제안을 받았을 때 맡을 일을 살핀 부분에도 사용했습니다. / 조건: 같은 가공·조립 일을 가정하여 앞 작업의 완료가 다음 작업의 시작 조건인지, 각자 만든 부분을 마지막에 결합해야 하는지 구별합니다. 실제 업무 계획이나 동료 상황을 입력받지 않았습니다. / 한계: 두 전통 분류의 배치만 확인했습니다. 실제 작업 순서와 결합 방식, 협업 여부, 역할, 업무 능력, 강약 및 성과를 판단하지 않습니다.",
+            "growth: natal.month.hidden.甲 (월지 甲 정관); natal.month.hidden.丙 (월지 丙 정인) / 해석: 태어난 달의 중심 안쪽 글자는 맡은 역할과 정해진 규칙을, 그 다음 안쪽 글자는 설명을 받아 익히는 과정을 뜻합니다. 전통 계산에서 앞의 글자가 뒤의 글자를 뒷받침하는 방향입니다. 겉에는 같은 나무 계열의 다른 글자가 있지만 여기서 살핀 두 글자 자체는 겉에 드러나지 않습니다. 앞서 사주의 강점과 일하는 방식에서 각각 살핀 글자이며, 이 항목에서는 둘의 관계를 학습 평가의 질문으로 좁혀 읽습니다. / 조건: 둘이 같은 실습에서 평가받는다고 가정할 때 공동 결과물을 제출하는 일과 개인이 익힌 과정을 따로 보여 주는 일을 구별하는 질문입니다. 실제 교육이나 평가 계획을 입력받지 않았습니다. / 한계: 이 관계만으로 실제 배움의 효과, 개인의 능력, 맡은 부분이나 평가 결과를 판단하지 않습니다.",
+            "change: fortune.activeDecade; natal.year.hidden.甲 (연지 甲 정관) / 해석: 출생 쪽에서는 정해진 업무 범위와 승인 기준을 확인하는 문제를, 해당 기간 쪽에서는 예외적인 요구를 받았을 때 담당자와 책임 범위를 확인하는 문제를 살피는 전통적인 분류입니다. / 조건: 출생 당시 year의 지장간 정관은 정해진 직무·역할의 기준을 묻는 전통적 분류다. 2019-04-06 02:20부터 2029-04-06 02:20 직전까지의 대운 (해당 연도 입춘부터 다음 입춘 직전까지 포함)의 겉글자 편관은 예외 요구와 책임 범위을 묻는다. 동일한 직업 관련 분류군 안에서 종류가 달라지지만 직업을 바꾸거나 승진한다는 사건은 이 계산만으로 알 수 없다. / 한계: 어느 쪽이 더 강한지, 실제 이직이나 승진이 일어날지는 이 계산으로 알 수 없습니다."
+          ],
+          "mood": "reflective",
+          "bodyTopics": [
+            "workstyle",
+            "teamwork",
+            "growth",
+            "change"
+          ],
+          "bodyLabels": [
+            "배운 대로 하고 결과까지 확인하기",
+            "작업 순서와 마지막 결합",
+            "공동 결과물과 개인별로 익힌 과정",
+            "업무 기준과 예외 요청"
+          ],
+          "body": [
+            "배운 방식대로 일을 마쳤더라도 결과물에 빠진 것이 없는지는 따로 살펴야 합니다. 전통 사주에서는 배운 지침이 결과물을 만드는 방식에 제한을 두는 관계로 읽습니다.\n\n처음 모임의 회계 정리를 맡았다고 가정해 볼까요. 기존 담당자에게 영수증을 날짜별로 저장하고 합계를 맞추는 방법을 배웠다면, 정산표에 적은 금액을 실제 영수증과 대조할 수 있습니다. 방법을 배운 사실만으로 정산표의 숫자가 맞는 건 아니니까요. 반대로 합계만 맞아 보여도 어떤 날짜나 항목의 영수증을 포함했는지는 별도로 살펴야 합니다.\n\n실제 업무 능력이나 직장 성과, 입사·승진 여부를 판단하는 풀이는 아닙니다. 두 뜻 중 어느 쪽이 더 강한지도 정하지 않습니다.",
+            "가공과 조립을 나눠 맡는다고 가정해 봅시다. 먼저 가공한 부품을 넘겨받아 조립한다면 앞 작업이 끝나야 다음 작업을 시작할 수 있습니다. 서로 다른 부품을 따로 만드는 일이라면 동시에 시작할 수도 있지만, 완성하려면 마지막에 두 부품을 결합해야 합니다. 한 작업에 두 조건이 모두 들어갈 수도 있습니다. 먼저 끝나야 하는 부분과 마지막에 합칠 부분은 별개의 조건입니다.\n\n태어난 달의 겉글자와 안쪽 글자 하나는 같은 흙 글자입니다. 태어난 시간 안쪽 글자는 달의 글자와는 다르지만 태어난 날의 중심 글자와 같습니다. 전통 풀이에서는 두 종류 모두 동료 관계를 살피는 분류입니다. 달의 겉과 안에 같은 글자가 있다고 해서 두 종류로 세지는 않습니다. 달의 겉글자는 앞선 강점 풀이와 좋은 제안을 받았을 때 맡을 일을 살핀 부분에도 사용했습니다. 실제 작업 순서는 사주표가 아니라 작업 내용에 따라 정해집니다.",
+            "함께 만든 결과물만으로 각 사람이 무엇을 배웠는지까지 알기는 어렵습니다. 둘이 제빵 실습에서 빵을 만들어 평가받는다고 가정해 봅시다. 빵 한 개를 함께 제출하는 것과 반죽이나 굽기 중 누가 어떤 과정을 맡았는지 각자 보여 주는 것은 다릅니다. 결과물에 두 사람의 이름이 적혀 있어도 각 사람이 익힌 내용까지 확인되는 것은 아닙니다.\n\n태어난 달의 중심 안쪽 글자는 맡은 역할과 정해진 규칙을, 그 다음 안쪽 글자는 설명을 받아 익히는 과정을 뜻합니다. 전통 계산에서 앞의 글자가 뒤의 글자를 뒷받침하는 방향입니다. 겉에는 같은 나무 계열의 다른 글자가 있지만 여기서 살핀 두 글자 자체는 겉에 드러나지 않습니다. 앞서 사주의 강점과 일하는 방식에서 각각 살핀 글자이며, 이 항목에서는 둘의 관계를 학습 평가의 질문으로 좁혀 읽습니다. 이 풀이는 실제 실습이나 평가를 받고 있다는 뜻이 아닙니다.",
+            "태어난 해의 안쪽 글자에서는 정해진 업무 범위와 승인 기준을 확인하는 문제를 살핍니다. 해당 10년 주기(2019-04-06 02:20부터 2029-04-06 02:20 직전까지)는 2027년을 포함하는 기간으로, 사주에서 한 해의 시작으로 보는 입춘부터 다음 입춘 직전까지가 모두 들어갑니다. 이 기간의 겉글자에서는 예외적인 요구를 받았을 때 담당자와 책임 범위를 확인하는 문제를 살핍니다. 가령 정해진 담당 업무 외에 새 요청을 받는다면, 기존 역할에 따라 처리할 일과 별도의 책임 확인이 필요한 일을 구별하는 질문입니다. 어느 쪽이 더 강한지, 실제 이직이나 승진이 일어날지는 이 계산으로 알 수 없습니다."
+          ]
+        }
+      ],
+      "completedSections": 4
+    },
+    {
+      "ids": [
+        "relationship"
+      ],
+      "sections": [
+        {
+          "id": "relationship",
+          "title": "가까운 사람의 부탁과 대신할 수 없는 결정",
+          "keyJudgment": "도울 수 있는 것과 대신 판단할 수 없는 것을 나누어 이야기할 수 있습니다.",
+          "evidence": [
+            "closeness: natal.day.hidden.乙 (일지 乙 편관) / 해석: 태어난 날의 안쪽 글자에 담긴 예상하지 못한 요구에 대응하는 뜻을, 가까운 사람의 가상 부탁에서 도움과 상대가 결정할 일을 구별하는 질문으로 읽습니다. / 조건: 친한 사람이 이삿짐 정리를 함께하자고 부탁했을 때 상자를 옮기는 일과 어떤 개인적인 사진이나 편지를 버릴지 판단하는 일을 구분하는 가상 상황입니다. / 한계: 실제 부탁, 대화 방식, 관계의 결과나 상대 감정을 확인하지 않았습니다.",
+            "expression: natal.hour.hidden.辛 (시지 辛 식신); natal.day.hidden.乙 (일지 乙 편관) / 해석: 시지 안쪽 辛 식신에서 일지 안쪽 乙 편관으로 제한하는 전통 계산 방향입니다. 辛은 겉글자에 없으며 乙은 연간과 시간에도 있지만 정확한 일지 안쪽 위치를 참조합니다. 출생월 본기는 甲 정관으로 이 관계의 실제 작용과 강약을 판단하지 않습니다. / 조건: 같은 가상의 부탁에 대해 감사와 곤란함을 각각 전달하는 두 표현을 구별하는 예시입니다. 실제 고객의 답은 입력받지 않았습니다. / 한계: 실제 마음이나 표현, 상대의 반응, 관계 개선이나 요구 감소를 확인하거나 예측하지 않습니다.",
+            "conflict: natal.day.hidden.乙 (일지 乙 편관); natal.month.stem (월간 戊 겁재) / 해석: 일지 안쪽 본기 乙 편관에서 월간 戊 겁재로 오행이 극하는 방향을 확인했습니다. 같은 乙이 연간과 시간에도 보이지만 이 후보는 일지 안쪽의 정확한 위치만 참조합니다. 월지 본기는 甲 정관으로, 전통 월겁 격국이나 관살 제겁의 실제 효과를 판단하지 않습니다. / 조건: 같은 단체 식사 장소를 정한 경험에 한하여 개인 장소 선호와 모두 같은 장소로 참석해 달라는 요청 여부를 별개의 직접 입력으로 보존합니다. 직접 일지 충이 없고 기존 충 해석은 제공되지 않습니다. / 한계: 계산 방향은 강약이나 원인, 실제 갈등·압박·감정·배제·동의·참석 또는 관계의 길흉이나 성과를 판단하지 않습니다. 모름은 아니오로 처리하지 않습니다.",
+            "coordination: facts.natalBranchRelations / 해석: 연지 亥와 월지 寅는 현재 채택한 육합 및 육파 관계표에 각각 기록됩니다. 《三命通會》 권2의 육합과 권3의 네 가지 파 분류, 《太黅》 권6의 여섯 가지 파 분류는 구별합니다. 일지는 포함되지 않으며 독립 일지 육합, 합화, 우선순위 또는 작용을 판단하지 않습니다. / 조건: 같이 모여 이야기를 나눈 뒤 정리한 같은 내용에 한하여 참석자끼리 공유하기로 두 사람이 합의했는지, 모임 밖의 사람에게도 공유하기로 따로 합의했는지를 각각 직접 입력으로 보존합니다. / 한계: 실제 합의나 상대의 동의, 전달, 관계의 조화 또는 불화, 합화나 우선순위를 판단하지 않습니다. 모름은 아니오가 아니며 합의하지 않았다는 답은 실제 거절이나 불화가 있었다는 뜻이 아닙니다."
+          ],
+          "mood": "reflective",
+          "bodyTopics": [
+            "closeness",
+            "expression",
+            "conflict",
+            "coordination"
+          ],
+          "bodyLabels": [
+            "도움과 상대의 결정을 구별하기",
+            "한 부탁에 대한 두 가지 표현",
+            "내가 원하는 장소와 실제로 받은 요청",
+            "모임 안팎에 공유하기로 한 합의"
+          ],
+          "body": [
+            "가까운 사람이 무언가를 부탁한다고 해서 그 사람의 결정까지 대신한다는 뜻은 아닙니다. 태어난 날의 안쪽 글자는 갑자기 들어온 부탁에서 내가 도울 일과 상대가 결정할 일을 구별하는 전통 풀이로 이어집니다. 예를 들어 친한 사람이 이삿짐 정리를 함께하자고 했다고 해 봅시다. 상자를 옮기는 일은 도울 수 있어도, 어떤 사진이나 편지를 버릴지는 그 사람의 뜻에 달려 있습니다. 같이 정리해 달라는 말이 물건을 버리는 결정까지 맡겼다는 뜻은 아닙니다. 도움을 주는 것과 상대의 결정을 넘겨받는 것은 구별됩니다. 가까운 사람의 실제 마음이나 행동을 확인한 사례는 아닙니다.",
+            "가까운 사람이 갑자기 함께 준비할 일을 부탁했다고 가정해 봅시다. 함께하자고 해 준 것은 고맙지만, 갑작스러운 부탁이라 준비하기 어렵다고 말할 수도 있습니다. 고맙다는 말과 불편하다는 말을 함께 전할 수 있으며, 어느 한쪽을 말했다고 다른 쪽도 전달되었다는 뜻은 아닙니다.\n\n태어난 시간 안쪽 글자는 생각을 말이나 글로 표현하는 활동을, 태어난 날 안쪽 글자는 뜻밖의 요구에 대응하는 일을 나타냅니다. 전통 계산에서 앞 글자가 뒤 글자에 제한을 두는 방향이지만 말로 실제 부탁이 줄거나 상대의 마음이 달라진다는 뜻은 아닙니다.",
+            "태어난 날의 아래 글자와 태어난 다른 시기의 아래 글자 사이에는 전통 관계표에서 서로 마주 보는 관계가 없습니다. 여기에서는 그 관계가 아니라 별도의 계산을 살핍니다. 태어난 날의 안쪽 글자는 뜻밖의 요구에 대응하는 뜻으로, 태어난 달의 겉글자는 여럿 사이의 나눔을 살피는 뜻으로 읽습니다. 전통 계산에서는 앞쪽 글자가 뒤쪽 글자에 제한을 두는 방향입니다. 어느 쪽이 강하거나 실제 결과를 낸다는 뜻은 아닙니다.\n\n여러 사람이 함께 모일 장소를 정할 때 내가 다른 장소를 더 좋아한다는 것과, 모두 같은 장소로 참석해 달라는 요청을 실제로 받은 것은 별개입니다. 예를 들어 함께 식사할 곳으로 다른 가게를 원했더라도 모두 정한 한 곳으로 와 달라는 요청을 받은 적은 없을 수 있습니다. 반대로 같은 곳에 참석해 달라는 요청을 받았다고 내가 다른 장소를 원한다거나 실제로 갈등했다는 뜻은 아닙니다.\n\n다른 장소를 더 좋아했다고 답하셨습니다. 모두 같은 장소로 와 달라는 요청을 받지 않았다고 답하셨습니다. 이는 직접 입력한 내용이며, 사주로 실제 관계 갈등이나 행동을 확인한 것은 아닙니다.",
+            "태어난 해와 달의 아래 글자 두 개는 옛 관계표에서 서로 짝을 이룹니다. 다른 옛 관계표에서는 같은 두 글자를 별도의 항목에도 올립니다. 옛 문헌마다 두 글자를 분류하는 방식이 다르고 태어난 날의 글자는 이 짝에 포함되지 않습니다. 어느 풀이가 우선하거나 두 사람의 관계가 실제로 좋고 나쁘다고 정하지는 않습니다.\n\n같이 모인 뒤 정리한 내용을 모임 참석자끼리 공유하기로 두 분이 합의했는지, 모임 밖의 사람에게도 공유하기로 따로 합의했는지는 별개입니다.\n\n모임에 참석한 사람끼리 공유하기로 합의했다고 답하셨습니다. 모임 밖의 사람에게도 공유하기로 따로 합의하지 않았다고 답하셨습니다. 합의 여부와 실제로 내용을 전달했는지는 별개의 일입니다. 이는 직접 입력한 답이며, 다른 사람의 동의나 실제 전달 여부를 확인한 것은 아닙니다."
+          ]
+        }
+      ],
+      "completedSections": 5
+    },
+    {
+      "ids": [
+        "year_2027"
+      ],
+      "sections": [
+        {
+          "id": "year_2027",
+          "title": "2027년 풀이의 의미와 한계",
+          "keyJudgment": "이 해의 계산으로 전통적인 해석 범위를 확인하되 실제로 일어날 일을 단정하지 않습니다.",
+          "evidence": [
+            "change: facts.annualTenGods / 해석: 2027년의 전통 분류 편인: 낯선 정보나 다른 관점에서 이해하는 일. / 조건: 2027년 입춘부터 다음 해 입춘 직전까지의 기본 풀이입니다. / 한계: 새로운 역할이나 사건이 생긴다는 예측이 아닙니다.",
+            "impact: annual.stem (2027년 천간 丁 편인); annual.hidden.己 (2027년 지지 지장간 己 비견); annual.hidden.丁 (2027년 지지 지장간 丁 편인); annual.hidden.乙 (2027년 지지 지장간 乙 편관); natal.hour.hidden.己 (시지 己 비견); natal.year.stem (연간 乙 편관); natal.day.hidden.乙 (일지 乙 편관); natal.hour.stem (시간 乙 편관); natal.day.stem (일간 己 일간); natal.month.hidden.丙 (월지 丙 정인) / 해석: 2027년 丁未의 겉 丁 편인 및 안쪽 己 비견, 丁 편인, 乙 편관 네 위치는 세 가지 세부 분류입니다. 원국 전체 열세 위치를 비교하면 丁 편인은 없고 같은 인성 범주의 丙 정인이 있습니다. 이 편인·정인 구별과 올해의 겉글자 의미는 기존 연간 직업 및 연간 변화에서 이미 설명했습니다. 己 비견은 태어난 시간의 안쪽에 있으며 같은 己인 태어난 날의 중심은 일간으로 별도입니다. 乙 편관은 태어난 해와 시간의 겉, 태어난 날의 안쪽에 있습니다. 위치와 세부 분류를 구별하는 계산이며 연간 변화의 의미나 뿌리 존재를 새로운 독립 근거로 중복 계산하지 않습니다. / 조건: 해당 출생 전체 위치의 실제 분류와 2027년 입춘부터 다음 입춘 직전까지 네 위치의 분류를 대조했습니다. 겉과 안쪽이 같은 분류인 것, 태어난 때에 이미 있던 분류, 원국에 없던 세부 분류를 서로 구별합니다. / 한계: 새 세부 분류를 새로운 큰 범주, 강약, 실제 효능, 사람 또는 사건으로 해석하지 않습니다. 앞 직업 및 연간 변화의 뜻을 새로운 독립 전통 근거라고 주장하지 않으며 기존 직접 연간 관계에 대한 해석 범위를 대신 입증하지 않습니다.",
+            "new_triad: facts.targetYearBranchRelations / 해석: 태어난 해의 아래 글자는 돼지, 태어난 날의 아래 글자는 토끼를 나타냅니다. 태어났을 때 두 글자는 있었지만 양 글자는 없었습니다. 2027년의 아래 글자는 양이므로, 출생 때 없던 세 글자 배치가 2027년을 더한 전통 관계표에서 확인됩니다. / 조건: 2027년의 未 지지가 더해지면 태어난 해 亥과 태어난 날 卯 지지와 함께 亥卯未(삼합)의 세 글자가 처음으로 모입니다. 태어날 때의 원국만으로는 이 세 글자가 모두 갖춰지지 않았습니다. 이는 전통 관계표의 구성요소가 완성된다는 뜻이지 합화, 좋은 시기, 수입·직업·인간관계 사건이 실제로 일어난다는 판정은 아닙니다. / 한계: 이 표에서 세 글자가 모였다는 사실만으로 어느 기운이 더 강해지거나 실제 좋은 일이 일어난다고 판단하지 않습니다.",
+            "root_contrast: facts.rootConditions / 해석: 태어난 날의 중심 글자는 흙을 나타냅니다. 태어난 시간의 안쪽에는 중심 글자와 똑같은 글자가 있고, 태어난 달의 안쪽에는 중심 글자와 다르지만 같은 흙 계열에 속하는 글자가 있습니다. 2027년의 양 글자와 태어난 시간의 소 글자는 전통 관계표에서 서로 마주 보는 배치지만, 태어난 달의 호랑이 글자와는 그런 배치가 아닙니다. / 조건: 태어난 날의 중심 글자 己와 같은 오행의 숨은 글자가 태어난 시간의 丑와 태어난 달의 寅에 각각 계산됩니다. 2027년 지지 未는 태어난 시간의 丑와 충 관계이지만 태어난 달의 寅는 같은 세운 충에 직접 포함되지 않습니다. 이는 서로 다른 출처 두 곳의 관계표 비교일 뿐, 뿌리가 소멸하거나 힘이 줄고 운세가 나빠진다는 뜻은 아닙니다. / 한계: 한 자리에서 이런 관계가 확인됐다고 다른 자리의 글자까지 사라지거나 실제 힘이 약해진다고 판단하지 않습니다. 실제 생활의 변화도 이 계산만으로 알 수 없습니다.",
+            "change: privateDerived.monthlyRoleContrast / 해석: 2027년 丁 편인의 전체 주제는 무료 풀이에서도 확인됩니다. KST 절기 기준 2027-10-08 21:17:06~2027-11-08 00:38:35 직전 庚戌 상관과 2027-11-08 00:38:35~2027-12-07 17:37:41 직전 辛亥 식신의 겉글자, 연간 丁에서 각 월별 겉글자로 제한하는 전통 오행 방향을 정확히 구별했습니다. 월별 자료는 별도 계산 근거이며 기존 일반 사실 묶음에 아직 채택되지 않았습니다. / 조건: 같은 2027년 절기 범위 안의 연도 글자와 10월 8일~11월 8일, 11월 8일~12월 7일의 월별 겉글자 분류를 전통 계산에 따라 비교합니다. 실제 계획 또는 날짜별 행위를 입력받거나 판단하지 않습니다. / 한계: 실제 이해, 표현, 결과물, 수입이나 관계 변화, 어느 달이 유리한지 및 실제 강약·작용을 판단하지 않습니다. 무료 연간 풀이와 기존 직업 풀이의 근거를 새 독립 유료 출처로 계산하지 않습니다."
+          ],
+          "mood": "reflective",
+          "bodyTopics": [
+            "change",
+            "impact",
+            "new_triad",
+            "root_contrast"
+          ],
+          "bodyLabels": [
+            "낯선 정보와 월별 표현의 차이",
+            "올해 새 종류와 반복되는 종류",
+            "출생 때 없던 세 자리 배치",
+            "마주 보는 한 자리와 별도 자리"
+          ],
+          "body": [
+            "전통 사주로 보는 2027년 풀이는 낯선 정보를 어떻게 받아들이고 이해할지에 주목합니다.\n\n처음 보는 버스 노선도를 펼쳐 보았다고 가정해 봅시다. 정류장 이름을 하나씩 읽는 일과 두 노선이 어디에서 이어지는지 전체 연결을 이해하는 일은 다릅니다. 이 해의 전통 풀이에서는 낯선 정보의 연결을 이해하는 쪽을 살핍니다.\n\n사주에서 2027년은 2월 4일 입춘부터 2028년 2월 4일 입춘 직전까지를 뜻합니다. 이 풀이만으로 실제 새로운 역할이나 사건이 생긴다고 판단하지는 않습니다.\n\n2027년 전체 풀이에서는 낯선 내용을 이해하는 뜻을 살폈습니다. 10~12월에는 표현과 결과물을 다루는 두 세부 분류가 차례로 나타납니다.\n\n10월 8일 21:17:06부터 11월 8일 00:38:35 직전까지는 익숙한 방식과 다른 표현을 살피는 분류입니다. 태어난 때와 올해 전체 글자에는 없던 세부 분류입니다.\n\n11월 8일 00:38:35부터 12월 7일 17:37:41 직전까지는 표현을 결과물로 만드는 뜻의 분류입니다. 올해 전체 글자에는 없지만 태어난 때에는 이미 나타났던 분류입니다. 두 기간은 한국 표준시의 절기 경계로 나눴습니다.\n\n올해의 겉글자는 두 기간 동안 그대로입니다. 전통 계산에서 이해를 뜻하는 올해 겉글자가 두 월별 표현·결과 글자에 제한을 두는 방향이 각각 나타납니다. 이 비교로 어느 달에 실제 일을 하거나 성과가 나타난다거나, 어느 기간이 더 유리하다고 정하지는 않습니다.",
+            "2027년에 새로 보이는 풀이의 종류는 한 가지입니다. 처음 접하는 내용을 자기 방식으로 이해하는 뜻입니다. 올해 겉과 안쪽에 같은 글자로 두 번 나타나지만, 새로운 주제가 두 가지라는 뜻은 아닙니다. 태어날 때에도 다른 사람에게 배워 익히는 뜻이 있었으므로 배움 자체가 올해 처음 등장하는 것은 아닙니다.\n\n올해 안쪽에는 자기 의견과 동료 관계를 살피는 뜻, 갑작스러운 요구에 대응하는 뜻도 있습니다. 앞의 뜻은 태어난 시간 안쪽에, 뒤의 뜻은 태어난 해와 시간의 겉자리 및 태어난 날 안쪽에 이미 나타났습니다.\n\n올해 네 자리의 글자를 종류별로 나누면 새로운 분류 하나와 기존 분류 두 가지입니다. 같은 글자가 여러 자리에 놓여도 실제로 그 영향이 더 크거나 변화가 여러 번 일어난다는 뜻은 아닙니다.",
+            "태어난 해의 아래 글자는 돼지, 태어난 날의 아래 글자는 토끼를 나타냅니다. 태어났을 때 두 글자는 있었지만 양 글자는 없었습니다. 2027년의 아래 글자는 양이므로, 출생 때 없던 세 글자 배치가 2027년을 더한 전통 관계표에서 확인됩니다. 이 표에서 세 글자가 모였다는 사실만으로 어느 기운이 더 강해지거나 실제 좋은 일이 일어난다고 판단하지 않습니다.",
+            "태어난 날의 중심 글자는 흙을 나타냅니다. 태어난 시간의 안쪽에는 중심 글자와 똑같은 글자가 있고, 태어난 달의 안쪽에는 중심 글자와 다르지만 같은 흙 계열에 속하는 글자가 있습니다. 2027년의 양 글자와 태어난 시간의 소 글자는 전통 관계표에서 서로 마주 보는 배치지만, 태어난 달의 호랑이 글자와는 그런 배치가 아닙니다. 한 자리에서 이런 관계가 확인됐다고 다른 자리의 글자까지 사라지거나 실제 힘이 약해진다고 판단하지 않습니다. 실제 생활의 변화도 이 계산만으로 알 수 없습니다."
+          ]
+        }
+      ],
+      "completedSections": 6
+    },
+    {
+      "ids": [
+        "year_2027_career"
+      ],
+      "sections": [
+        {
+          "id": "year_2027_career",
+          "title": "2027년 직업에서 살펴볼 조건",
+          "keyJudgment": "설명을 충분히 들었다고 낯선 자료의 의미까지 스스로 이해한 것은 아닙니다.",
+          "evidence": [
+            "change: annual.stem (2027년 천간 丁 편인); natal.month.hidden.丙 (월지 丙 정인) / 해석: 태어난 달의 안쪽 글자는 필요한 설명이나 도움을 받아 익히는 질문에 해당하고, 2027년의 겉글자는 낯선 자료의 내용을 스스로 연결해 이해하는 질문에 해당합니다. 같은 전통 분류 안에서 서로 다른 질문입니다. / 조건: 가령 출생 때의 뜻은 새 교육 안내가 주어졌을 때 어떤 설명이나 도움을 받아 익힐지 살펴보는 경우로, 2027년의 뜻은 처음 보는 작업 문서를 읽을 때 어떤 부분의 뜻을 직접 연결해 이해할지 살펴보는 경우로 설명합니다. 두 경우에 확인할 내용은 다릅니다. / 한계: 이 계산으로 실제 업무 변화나 승진, 이직, 학습 성과를 예측하지 않습니다.",
+            "action: fortune.activeDecade; annual.stem (2027년 천간 丁 편인); natal.hour.hidden.己 (시지 己 비견) / 해석: 대운 乙의 편관이 시지 본기 己 비견을 극하는 방향, 대운 乙이 세운 丁 편인을 생하는 방향, 세운 丁이 시지 己를 생하는 방향을 각각 확인했습니다. 연간 분류 목록에도 丁과 己가 인용되었으나 여기서는 그 목록이 아니라 별도의 기간·출생 위치 사이 계산 방향입니다. 시지 본기 己는 일간 己와 동일한 글자지만 그 정확한 숨은 위치만 참조하며 실제 동료나 작용의 강약을 판단하지 않습니다. / 조건: 2027년 입춘 전체를 포함하는 검증된 기간 乙亥와 해당 연도 丁未를 함께 참조합니다. 가상의 인수인계 기록에서 내 해석과 원본 위치를 남기는 일을 구별합니다. 실제 고객의 인수인계 계획이나 답은 입력받지 않았습니다. / 한계: 계산은 격국·용신·통관 효과, 실제 업무성과·동료의 행동·접근 권한·승진·이직이나 계획의 우열을 판단하지 않습니다."
+          ],
+          "mood": "reflective",
+          "bodyTopics": [
+            "change",
+            "action"
+          ],
+          "bodyLabels": [
+            "설명을 받아 배우기 · 자료를 스스로 이해하기",
+            "인수인계 기록과 원본 자료의 위치"
+          ],
+          "body": [
+            "태어난 때의 직업 풀이에서는 도움이나 설명을 받아 익히는 쪽에 주목합니다. 2027년에는 처음 보는 자료를 자기 방식으로 이해하는 과정도 함께 살펴봅니다.\n\n가령 새로운 프로그램을 배운다고 해 볼까요. 강사가 알려 준 기능을 순서대로 따라 할 수 있어도, 처음 만나는 화면에서 어떤 기능부터 찾아야 하는지는 별도의 문제입니다. 설명을 받아 익히는 과정과 스스로 익숙하지 않은 부분의 뜻을 이해하는 과정을 구별해 볼 수 있습니다.\n\n이 계산으로 실제 업무 변화나 승진, 이직, 학습 성과를 예측하지 않습니다.",
+            "인수인계할 때 내가 이해한 내용을 기록으로 남기는 것과, 다음 사람이 원본을 다시 찾아볼 수 있도록 자료 위치를 함께 남기는 일은 다릅니다. 원본 위치만 적었다고 전달하려는 내용까지 기록한 것은 아니고, 내 해석만 남겼다고 원본 위치가 알려진 것도 아닙니다.\n\n앞선 직업 변화 풀이에서는 현재 긴 기간을 뜻밖의 요구에 대응하는 뜻으로 읽었습니다. 2027년의 겉글자는 낯선 자료를 내 방식으로 이해하는 뜻이고, 태어난 시간의 안쪽 글자는 나란히 일을 맡는 뜻입니다. 전통 계산에서 긴 기간의 글자는 시간 안쪽 글자의 뜻에 제한을 두는 방향이지만, 긴 기간의 글자가 올해 글자를 뒷받침하고 올해 글자가 시간 안쪽 글자를 뒷받침하는 계산도 함께 나타납니다. 두 방향의 실제 작용이나 어느 쪽이 더 강한지는 판단하지 않습니다. 원본의 위치를 기록해 두는 것과 다음 맡을 사람이 그 자료를 실제로 열어 볼 수 있는 것은 또 다른 문제입니다. 위치가 적혀 있어도 열람할 수 있다는 뜻은 아닙니다."
+          ]
+        }
+      ],
+      "completedSections": 7
+    },
+    {
+      "ids": [
+        "stress"
+      ],
+      "sections": [
+        {
+          "id": "stress",
+          "title": "기존 조항과 새 요청을 구별하는 조건",
+          "keyJudgment": "기존 문구와 새 문구에서 접수 대상으로 삼은 조건을 구별하는 내용입니다.",
+          "evidence": [
+            "trigger: natal.year.hidden.甲 (연지 甲 정관); natal.year.stem (연간 乙 편관) / 해석: 태어난 해 안쪽 甲 정관과 겉글자 乙 편관은 같은 목 성질이며 서로 생하거나 극하는 관계로 계산되지 않습니다. / 조건: 같은 가상의 접수 업무에서 기존 문구와 새 요청 및 해당 조항 설명의 차이를 예로 듭니다. 실제 고객 상황이나 답은 입력받지 않았습니다. / 한계: 실제 스트레스 정도, 건강 상태, 부담 감소, 동의 여부, 업무 성과나 문제 해결을 판단하지 않습니다.",
+            "response: natal.year.stem (연간 乙 편관); natal.month.hidden.丙 (월지 丙 정인) / 해석: 태어난 해 겉글자 乙 편관이 태어난 달 안쪽 丙 정인을 생하는 방향입니다. 앞의 연간 분류 목록에도 두 글자가 인용되었지만 이 예시는 그 분류 목록이 아닌 두 글자 사이의 계산 방향입니다. 실제 영향이나 해결은 아닙니다. / 조건: 같은 가상의 접수 업무에서 기존 문구와 새 요청 및 해당 조항 설명의 차이를 예로 듭니다. 실제 고객 상황이나 답은 입력받지 않았습니다. / 한계: 실제 스트레스 정도, 건강 상태, 부담 감소, 동의 여부, 업무 성과나 문제 해결을 판단하지 않습니다."
+          ],
+          "mood": "reflective",
+          "bodyTopics": [
+            "trigger",
+            "response"
+          ],
+          "bodyLabels": [
+            "문서에 적힌 조건과 새 문구의 적용 범위",
+            "요청 반복과 조항 설명"
+          ],
+          "body": [
+            "기존 문서에는 필수 서류를 낸 신청만 접수한다고 적혀 있는데 새 요청은 서류 없는 신청도 받으라는 내용이라고 가정해 봅시다. 새 문구가 모든 신청에 적용되는지, 별도의 예외에 관한 것인지에 따라 두 문구가 서로 어긋나는지 달라집니다. 태어난 해에는 정해 둔 조건을 따르는 뜻과 뜻밖의 요구에 대응하는 뜻이 함께 나타나지만 서로 돕거나 가로막는 관계로 계산하지 않습니다.",
+            "같은 접수 상황에서 새 요청을 되풀이하는 말과 기존 필수 서류 조항이 어느 신청에 적용되는지 알려 주는 설명은 다릅니다. 전통 계산에서는 태어난 해의 뜻밖의 요구를 나타내는 글자가 태어난 달의 설명을 받아 이해하는 글자를 뒷받침합니다. 실제 부담이 줄었거나 문제가 해결됐다고 판단하지는 않습니다."
+          ]
+        }
+      ],
+      "completedSections": 8
+    },
+    {
+      "ids": [
+        "decision"
+      ],
+      "sections": [
+        {
+          "id": "decision",
+          "title": "두 방식에서 확인한 사실",
+          "keyJudgment": "두 방식에서 확인한 사실이 다르면 어느 쪽이 앞선다고 볼 수 없습니다.",
+          "evidence": [
+            "approach: natal.month.hidden.丙 (월지 丙 정인); natal.hour.hidden.辛 (시지 辛 식신); natal.year.hidden.壬 (연지 壬 정재) / 해석: 같은 시지 안쪽 辛 식신을 기존 직업과 금전 풀이가 함께 인용합니다. 월지 안쪽 丙 정인이 시지 辛에 제한을 두는 방향과 시지 辛 식신이 연지 안쪽 壬 정재를 생하는 방향은 서로 다른 전통 관계입니다. 결과가 알려진 기준에 맞는지와 반복할 여건이 있는지는 다른 확인 대상입니다. / 조건: 같은 정기 결과물과 같은 알려진 기준을 전제로 한 가상의 두 방식에서 한 방식의 결과가 기준에 맞는 경우와 다른 방식의 반복 여건이 마련된 경우를 비교합니다. 확인하지 않은 항목을 실패로 보지 않습니다. 실제 고객 답변이나 선택 결과는 입력받지 않았습니다. / 한계: 기존 직업과 금전 풀이에서 확인한 출처의 관계를 활용했습니다. 실제 결과, 여건, 성과, 선택의 우열, 전통 관계의 강약이나 실제 작용, 독립된 새 출처 및 결제 승인은 판단하지 않습니다.",
+            "followthrough: reader_context.followthrough.sameSeparateNonfinancialDecisionOptIn; reader_context.followthrough.purpose; reader_context.followthrough.method; reader_context.followthrough.criterionApplicability; reader_context.followthrough.goal; reader_context.followthrough.successCriterion / 해석: 자기 보고한 최초 목표 및 관찰 가능한 기준과 현재 목적·방법의 변화, 기준의 현재 의미를 구별합니다. / 조건: 선택한 목표와 기준은 당시의 자기 보고입니다. 실제 관찰값, 날짜, 달성 여부 또는 새 목적의 내용은 입력하지 않았습니다. / 한계: 실제 성공·실패·행동·원인·효과나 더 나은 선택을 확정하지 않으며 사주·MBTI로 알아낸 성향이 아닙니다."
+          ],
+          "mood": "reflective",
+          "bodyTopics": [
+            "approach",
+            "followthrough"
+          ],
+          "bodyLabels": [
+            "한 번 확인한 결과와 반복할 여건",
+            "이전 결정 돌아보기"
+          ],
+          "body": [
+            "이 보고서의 직업과 금전 풀이에서는 태어난 시간의 같은 안쪽 글자가 쓰였습니다. 직업 풀이에서는 배운 지침이 결과물을 만드는 방식에 기준을 두는 관계였고, 금전 풀이에서는 결과물을 내놓는 뜻이 다음 일을 이어 갈 자원과 비용을 관리하는 뜻을 뒷받침하는 관계였습니다. 완성된 결과가 기준에 맞는지와 그 일을 다시 할 여건이 마련됐는지는 서로 다른 질문입니다.\n\n매주 창고에 붙일 재고표를 만드는 두 방식을 비교한다고 가정해 봅시다. 한 방식은 시험 출력한 재고표의 품목 번호와 수량이 기준으로 삼은 재고 기록과 모두 일치했지만 다음 주에도 같은 기기와 시간을 확보할 수 있는지는 아직 확인하지 못한 경우입니다. 다른 방식은 다음 주에 쓸 기기와 시간이 마련됐지만 시험 출력한 표가 같은 기준을 충족하는지는 아직 확인하지 못한 경우입니다. 두 방식에서 확인한 항목이 다르므로 같은 수준으로 검증됐다고 보기는 어렵습니다.\n\n첫 방식에서는 반복할 여건이, 둘째 방식에서는 결과가 기준에 맞는지가 남은 확인 대상입니다. 두 경우는 실제로 확인한 답을 옮긴 것이 아니라 비교를 돕기 위한 가상 예시입니다.",
+            "처음 이루려던 목표로 “취미로 만들던 개인 모형 하나를 완성하는 것”을 선택하셨습니다. 당시에는 “처음 정한 부품을 모두 조립했는지”를 기준으로 삼았다고 답하셨습니다. 처음 목적은 그대로지만 방법은 달라졌다고 답하셨습니다. 그 기준은 지금도 의미가 있다고 보셨습니다.\n\n처음 정한 부품이 무엇이었는지 떠올릴 수 있다면, 실제로 조립한 부품과 대조해 보세요. 부품 조립을 마쳤는지와 표면이 깔끔한지는 다른 문제입니다. 방법을 바꿨기 때문에 실제로 좋아졌다는 뜻은 아닙니다.\n\n직접 고른 목표와 기준을 바탕으로 돌아본 내용입니다. 실제 성과나 사주와의 인과관계를 확인한 것은 아닙니다."
+          ]
+        }
+      ],
+      "completedSections": 9
+    },
+    {
+      "ids": [
+        "year_2027_money"
+      ],
+      "sections": [
+        {
+          "id": "year_2027_money",
+          "title": "2027년 금액과 수정 범위",
+          "keyJudgment": "처음 정한 금액에 포함되는 수정분과 별도로 정산할 조건은 다른 질문입니다.",
+          "evidence": [
+            "change: annual.stem (2027년 천간 丁 편인); natal.hour.hidden.辛 (시지 辛 식신); natal.year.hidden.壬 (연지 壬 정재) / 해석: 2027년 겉글자 丁에서 태어난 시각 안쪽 辛으로 제한하는 방향, 辛에서 태어난 해 안쪽 壬으로 뒷받침하는 방향, 壬에서 丁으로 제한하는 방향이 계산됩니다. 기존 금전 및 결정 풀이의 辛→壬 관계를 독립 새 근거로 다시 세지 않습니다. 세 방향으로부터 실제 거래 조건을 추정하지 않습니다. / 조건: 2027년 2월 4일 10:46:18부터 2028년 2월 4일 16:31:13 직전까지가 계산된 2019-04-06 02:20:00부터 2029-04-06 02:20:00 직전까지의 기간에 포함됩니다. 두 안쪽 글자는 출생표 겉글자에 없으며 같은 결과물 수정에 대한 가상의 비교입니다. 실제 거래 조건을 입력받지 않았습니다. / 한계: 전통 계산의 위치와 방향만 확인했습니다. 실제 변경, 합의, 입금, 손익, 실제 작용 또는 어느 조건이 유리한지는 판단하지 않습니다.",
+            "action: annual.hidden.己 (2027년 지지 지장간 己 비견); natal.hour.hidden.癸 (시지 癸 편재); fortune.activeDecade / 해석: 세운 未 안쪽 본기 己 비견이 시지 안쪽 癸 편재를 극하고, 癸 편재가 대운 겉글자 乙 편관을 생하며, 대운 乙 편관이 세운 안쪽 己 비견을 극하는 세 계산 방향입니다. 기존 money.risk의 월간 戊→시지 癸, saju_core.temperament의 시지 癸→시간 乙, year_2027_career.action의 대운 乙→시지 己는 이미 같은 분류군 또는 같은 글자와 역할의 방향을 설명한 근거입니다. 새 위치의 연결만 비교하며 새로운 전통 독립 근거나 실제 지원 제도 조건으로 판단하지 않습니다. / 조건: 2027년 입춘 전체가 검증된 대운 乙亥 기간에 포함됩니다. 출생 시지 癸는 출생 겉글자로 드러나지 않습니다. 같은 가상의 지원 제도를 알아보는 상황의 신청 전 비용 포함 여부와 별도 본인 부담액 명시 여부는 각각 직접 입력한 조건입니다. / 한계: 실제 지원 자격, 비용 인정, 금액, 신청 승인, 지급, 반환, 채무, 손익, 사람이나 행동, 격·강약·유불리 및 추천은 판단하지 않습니다. 미확인과 미명시를 구별하며 부담액 미명시는 본인 부담금이 없다는 뜻이 아닙니다."
+          ],
+          "mood": "reflective",
+          "bodyTopics": [
+            "change",
+            "action"
+          ],
+          "bodyLabels": [
+            "수정에 대응하는 금액과 정산 조건",
+            "신청 전에 쓴 비용과 본인 부담금"
+          ],
+          "body": [
+            "같은 안내 그림의 글자를 고쳐 달라는 요청을 받았다고 가정해 봅시다. 이미 정해 둔 제작비에 이런 수정이 포함되는 경우와, 그 범위를 넘는 수정에 별도 금액과 지급 날짜를 합의하는 경우는 다릅니다. 수정 작업을 맡았다는 말만으로 추가 대가가 정해진 것은 아닙니다.\n\n2027년 겉글자는 낯선 내용을 이해하는 뜻, 태어난 시각 안쪽 글자는 결과물을 만드는 뜻, 태어난 해 안쪽 글자는 꾸준히 관리하는 자원의 뜻으로 풀이합니다. 전통 계산에서는 올해 글자가 결과물을 만드는 글자에 제한을 두고, 결과물 글자는 자원 글자를 뒷받침하며, 자원 글자는 다시 올해 글자에 제한을 두는 방향입니다. 결과물과 자원이 이어지는 방향은 앞의 결정과 금전 풀이에서 이미 살폈습니다. 두 안쪽 글자는 출생표의 겉글자에는 나타나지 않습니다.\n\n여기서는 새 일을 맡아 얻는 수입이 아니라, 같은 결과물을 수정할 때 대가가 어디까지 대응하는지를 구별했습니다. 세 방향은 거래 조건이 아니라 전통 분류 사이의 연결입니다. 실제 수정 범위와 별도 지급 여부는 당사자가 합의한 내용을 확인할 문제입니다.",
+            "지원 제도를 알아볼 때는 이미 낸 비용이 지원 대상에 들어가는지와 앞으로 본인이 따로 내야 할 돈이 정해져 있는지를 나누어 볼 수 있습니다.\n\n올해 안쪽에서 나란히 일을 맡는 뜻의 글자가 태어난 시간 안쪽의 외부 자원을 뜻하는 글자에 제한을 두는 방향입니다. 그 자원 글자는 현재 긴 기간에서 예상 밖의 요구를 살피는 뜻의 글자를 뒷받침하며, 긴 기간의 글자는 다시 올해 안쪽 글자에 제한을 두는 방향입니다. 앞의 사주·금전·직업 풀이에서 비슷한 뜻을 다뤘지만 여기서는 올해와 긴 기간이라는 별도의 위치를 대조합니다. 실제 돈이나 사람이 이 방향대로 움직인다는 판단은 아닙니다.\n\n예를 들어 공동 전시를 준비하면서 장비 비용을 지원하는 제도를 알아본다고 해 봅시다. 지원 신청 전에 이미 낸 비용도 지원 대상에 포함되는지, 지원 조건에서 본인이 따로 내야 할 금액을 명시했는지는 다른 문제입니다. 먼저 낸 비용이 지원 대상이라고 해도 내가 따로 내야 할 금액까지 정해지는 것은 아닙니다.\n\n지원 신청 전에 이미 낸 비용도 지원 대상에 들어간다고 적으셨습니다. 지원 조건에 본인이 따로 내야 할 금액이 명시되어 있지 않다고 적으셨습니다. 본인이 따로 내야 할 금액이 적혀 있지 않다고 해서 본인 부담금이 없다는 뜻은 아닙니다. 직접 입력한 조건이며 실제 지원금을 받거나 본인 부담이 발생한다는 예측이 아닙니다."
+          ]
+        }
+      ],
+      "completedSections": 10
+    },
+    {
+      "ids": [
+        "integrated_judgment"
+      ],
+      "sections": [
+        {
+          "id": "integrated_judgment",
+          "title": "같은 돈으로 세운 두 가지 목표",
+          "keyJudgment": "남길 돈과 갚으려는 돈에 대해 직접 입력한 조건을 함께 비교합니다.",
+          "evidence": [
+            "insight: natal.year.hidden.壬 (연지 壬 정재); natal.hour.hidden.癸 (시지 癸 편재); person.mbti; reader_context.private.integrated-money.scope; reader_context.private.integrated-money.availableWon; reader_context.private.integrated-money.retainWon; reader_context.private.integrated-money.repayWon; reader_context.private.integrated-money.fixedChoice / 해석: 기존 금전 풀이와 입력한 계획 선호를 다시 인용합니다. 같은 돈으로 어느 금액을 줄일 수 있는지는 직접 답한 별개의 조건으로 구분했습니다. / 조건: 한 번의 결정에 쓸 돈을 같은 자금으로 확인했고 남길 금액과 갚으려는 금액이 겹치지 않는다고 입력했습니다. / 한계: 실제 자금이나 대출 조건을 확인한 것은 아닙니다. 사주와 MBTI로 금액이나 선택 결과를 판단하지 않습니다.",
+            "tradeoff: reader_context.private.integrated-money.scope; reader_context.private.integrated-money.availableWon; reader_context.private.integrated-money.retainWon; reader_context.private.integrated-money.repayWon; reader_context.private.integrated-money.fixedChoice; reader_context.private.integrated-money.derived.totalWon; reader_context.private.integrated-money.derived.differenceWon; reader_context.private.integrated-money.derived.insightDigest / 해석: 직접 입력한 같은 자금과 두 금액의 합계 및 차이를 계산했습니다. 어느 금액을 조정할 수 있는지에 대한 답을 조건으로 적용합니다. / 조건: 같은 결정의 서로 겹치지 않는 두 금액이라는 명시적 확인과 세 금액 및 조정 조건이 모두 있을 때에만 계산합니다. / 한계: 직접 입력한 금액만 단순 비교했습니다. 실제 대출 조건, 상환 의무, 이자, 수수료, 다른 지출 및 앞으로의 수입은 확인하지 않았습니다. 어느 쪽을 선택하라는 뜻도, 사주나 MBTI로 돈을 예측한 결과도 아닙니다."
+          ],
+          "mood": "reflective",
+          "bodyTopics": [
+            "insight",
+            "tradeoff"
+          ],
+          "bodyLabels": [
+            "남길 돈과 갚을 돈을 조정할 수 있는지",
+            "같은 자금으로 두 금액을 적용하면"
+          ],
+          "body": [
+            "앞선 금전 풀이에서는 꾸준히 관리하는 돈과 필요할 때 마련하는 돈을 구별했습니다. 입력하신 ISFP에서 P는 계획을 조정할 여지를 두는 쪽을 선호한다는 뜻입니다. 어느 금액을 고정할지는 아래에서 직접 고른 답을 적용합니다. 이번 결정에서 사용할 수 있다고 입력한 돈은 10,000,000원입니다. 남겨 둘 돈 7,000,000원과 갚으려는 돈 5,000,000원은 서로 겹치지 않는 금액이라고 답하셨습니다. 남겨 둘 돈은 줄일 수 없고, 갚으려는 금액은 조정할 수 있다고 답하셨습니다. 어느 금액을 줄일 수 있다고 답했는지는 이번 결정의 조건이며, 성격 유형과는 별개의 정보입니다. 실제 자금이나 대출 조건을 확인한 것은 아닙니다. 사주와 MBTI로 금액이나 선택 결과를 판단하지 않습니다.",
+            "두 조건을 그대로 함께 적용하면 2,000,000원이 부족합니다. 남겨 둘 금액을 고정하면, 이 자금에서 갚는 데 사용할 수 있는 금액의 상한은 3,000,000원입니다. 직접 입력한 금액만 단순 비교했습니다. 실제 대출 조건, 상환 의무, 이자, 수수료, 다른 지출 및 앞으로의 수입은 확인하지 않았습니다. 어느 쪽을 선택하라는 뜻도, 사주나 MBTI로 돈을 예측한 결과도 아닙니다."
+          ]
+        }
+      ],
+      "completedSections": 11
+    },
+    {
+      "ids": [
+        "year_2027_relationship"
+      ],
+      "sections": [
+        {
+          "id": "year_2027_relationship",
+          "title": "2027년 관계에서 확인할 참여 계획",
+          "keyJudgment": "세 자리 전통 계산과 같은 활동의 참여자 계획을 구별합니다.",
+          "evidence": [
+            "change: facts.targetYearBranchRelations; facts.targetYearBranchContext.annualContext.day / 해석: 기존 year_2027.new_triad에서 설명한 亥卯未 세 자리 중 일지 卯가 포함되어 있다는 같은 계산을 참고하되, 일지 卯와 세운 未 간에는 직접 충·육합 관계가 확인되지 않았음을 별도 범위로 구별합니다. 기존 세 글자 배열을 독립 새 계산 근거로 세지 않습니다. 두 참여 계획 상태는 계산값이 아니라 직접 입력한 것입니다. / 조건: 2027년 KST 입춘 2027-02-04 10:46:18부터 2028-02-04 16:31:13 직전까지가 계산된 2019-04-06 02:20:00부터 2029-04-06 02:20:00 직전까지의 대운에 포함됩니다. 고전에서 날 위치를 자신·배우자 관련 위치로 분류하기도 하나, 태어난 글자와 사람을 대응시키거나 가운데 위치를 사람의 중심 역할로 해석하지 않습니다. 같은 계획에 관해 먼저 이야기한 두 사람의 계획 포함 여부와 추가 참여자의 포함 여부를 따로 입력한 상태입니다. / 한계: 실제 관계 변화, 참여자 수, 참석·감정·결혼·이별·갈등 및 관계의 강약을 예측하지 않습니다. 확인하지 않은 입력을 아니오로 바꾸지 않습니다.",
+            "action: annual.hidden.己 (2027년 지지 지장간 己 비견); natal.hour.hidden.辛 (시지 辛 식신) / 해석: 2027년 지지 未의 안쪽 중심 己 비견과 출생 시지 丑의 안쪽 잔여 辛 식신 사이에 흙에서 금으로 생하는 전통 오행 방향이 있습니다. 출생 시지의 己 비견과 辛 식신도 같은 관계 방향으로 분류할 수 있으므로 그 관계가 올해 처음 생긴 것으로 해석하지 않습니다. 올해 안쪽 己는 겉글자가 아니며 출생시간 안쪽 辛과 같은 겉글도 원국에서 확인되지 않습니다. 현대 연락의 목적을 사주에서 계산하는 것은 아닙니다. / 조건: 같은 가까운 사람에게 보내려고 생각하는 하나의 메시지에 대해 본인이 자신의 안부나 소식을 전하려는 목적이 있는지, 별도로 상대에게 답을 부탁하는 내용을 넣으려는 계획인지 두 상태를 각각 직접 입력한 경우입니다. / 한계: 실제 연락 여부, 상대의 의사나 답할 의무, 답장 여부, 친밀함이나 거리감, 감정 또는 앞으로의 관계 결과를 판단하지 않습니다. 계산으로 실제 작용이나 강약을 판단하지 않습니다. 모름을 아니오로 바꾸지 않습니다."
+          ],
+          "mood": "reflective",
+          "bodyTopics": [
+            "change",
+            "action"
+          ],
+          "bodyLabels": [
+            "기존 두 사람과 추가 참여 계획",
+            "안부를 전하는 말과 답을 부탁하는 말"
+          ],
+          "body": [
+            "앞의 2027년 계산에서 본 세 자리 관계에는 태어난 날의 글자도 포함됩니다. 그러나 태어난 날의 글자와 2027년 글자 둘 사이에서 서로 마주 보거나 두 글자가 짝을 이루는 관계는 확인되지 않았습니다. 전통 계산에서도 세 글자의 배치와 두 글자의 직접 관계는 따로 구별합니다. 이 표의 글자들을 사람 수나 실제 사람 사이의 친밀함에 대응시키지는 않습니다.\n\n여럿이 함께하는 모임을 준비한다고 해 봅시다. 먼저 이야기한 두 사람이 현재 같은 계획에 포함되어 있는지와, 그 계획에 다른 한 사람도 포함되어 있는지는 별개의 확인입니다. 여기서는 누구를 만날지 정해 주는 대신 현재 입력한 참여 계획 두 가지를 구별합니다.\n\n먼저 이야기한 두 사람이 같은 계획에 포함되어 있다고 답하셨습니다. 추가 참여자는 같은 계획에 포함되어 있지 않다고 답하셨습니다. 두 답변은 직접 입력한 계획의 상태이며 2027년 참석 여부, 실제 친밀함이나 새로운 만남을 사주에서 알아낸 결과가 아닙니다.",
+            "올해 안쪽 글자는 자기 의견과 동료 관계를 살피는 뜻이고, 태어난 시간 안쪽 글자는 생각을 말이나 글로 나타내는 뜻입니다. 전통 계산에서는 앞 글자가 뒤 글자를 뒷받침하는 방향입니다. 태어난 시간에도 올해와 같은 글자가 있어 이런 뜻이 올해 처음 생긴 것은 아닙니다.\n\n예를 들어 가까운 사람에게 메시지를 보낼 계획이라고 해 볼까요. 안부나 내 소식을 전하고 싶은 것과 상대에게 어떤 일에 관한 답을 부탁하는 내용을 담는 것은 다릅니다. 소식만 전할 수도 있고, 소식을 전하면서 구체적인 질문을 함께 넣을 수도 있습니다.\n\n안부나 소식을 전하려는 목적이 있다고 답하셨습니다. 그 메시지에 상대에게 답을 부탁하는 내용을 넣을 계획은 아니라고 답하셨습니다. 두 답은 한 메시지에 담을 내용을 직접 입력한 계획입니다. 답을 부탁하는 말을 넣기로 했는지와 상대가 그 부탁을 받아들였는지는 다른 문제입니다. 부탁을 넣더라도 상대가 반드시 답해야 하는 것은 아닙니다."
+          ]
+        }
+      ],
+      "completedSections": 12
+    }
+  ],
+  "developmentOnly": true,
+  "authenticatedPaidReceipt": false,
+  "saleApproved": false
+}

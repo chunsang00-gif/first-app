@@ -1,0 +1,4 @@
+# V31 source-only conflict over V30 ownerfix, private QA only
+Exact five changed modules and full 16 source pin list, independently accepted conflict source helper. Compatible V30 historical mode retained, no V32 pending mode. Source freeze 0e258305adc094be28d05579f575a39aa33c0f515e215dcba899c8f527827278. No normal/paid.
+
+Run `bash qa-reader-versions/v31/rehearse.sh REPOSITORY NEW_SCRATCH_ROOT`. Fresh V30-ownerfix current canonical generation + live ownership proof first; V31 exact five changed modules over V30 ownerfix base, all16 pinned, independent conflict ownerfix source/helper exact. Fresh V31 actual rawd3591738/reportb515a093, local whole/owner/mode/pin tests, live conflict replay and compatible V30 historical fresh canonical replay on V31 source exact45b6b7fc. Current source and frozen original ownerfix intact, no default route. 
