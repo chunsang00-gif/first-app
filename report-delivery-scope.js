@@ -11,7 +11,7 @@ const freeScope=require('./report-paid-free-recap-scope');
 // the exact permitted plan from the calculated packet; unmarked old receipts
 // retain their original structural count contract.
 function deliveryBlueprint(packet,coverage,report){
- const mo=require('./qa-annual-overview-month-additive-local'),ss=report?.sections;if(ss!==undefined&&(!Array.isArray(ss)||ss.some(s=>s?.id==='year_2027'&&['body','bodyLabels','evidence'].some(k=>!Array.isArray(s[k])))))throw Error('ANNUAL_MONTH_INVALID_SHAPE');
+ const mo=require('./qa-annual-overview-month-additive-local'),ss=report?.sections;if(ss!==undefined&&(!Array.isArray(ss)||ss.some(s=>s?.id==='year_2027'&&['body','bodyLabels','evidence'].some(k=>Object.hasOwn(s,k)&&!Array.isArray(s[k])))))throw Error('ANNUAL_MONTH_INVALID_SHAPE');
  const neg18=require('./qa-anchor18-current-run').coverageProof(coverage,packet,report);if(neg18)return neg18;
  const negSec=report?.sections?.find(s=>s.id==='year_2027');if(negSec?.bodyTopics?.some(t=>['new_triad','root_contrast'].includes(t))&&require('./qa-anchor18-negative-source').graph(packet))throw Error('ANCHOR18_NEGATIVE_REQUIRES_PRIVATE_ADMISSION');
  const anchor=require('./qa-1983-mbti-annual-composite').coverageProof(coverage,packet,report);if(anchor)return anchor;
