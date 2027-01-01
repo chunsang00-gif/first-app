@@ -1,0 +1,1 @@
+'use strict';const A=require('assert/strict'),W=require('./qa-work65-teamwork-source-local'),p=require('./report-facts-node').build(W.INPUT,2027),x=W.row(p).text;A(!x.includes(String.fromCharCode(92)+'n'));A(x.includes(String.fromCharCode(10,10)));console.log('PASS actual paragraph break, no escaped literal');
