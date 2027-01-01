@@ -836,7 +836,7 @@ function compile(prompt){
     }
     // The annual impact topic owns ONLY secondary exact day-pair tables,
     // never a second version of the separately written clash/harmony chapter.
-    if(chapterId==='year_2027'&&topicId==='impact'&&topic.mode!=='state-limits'&&!require('./qa-annual-impact-inventory-local').markedRow(prompt)){
+    if(chapterId==='year_2027'&&topicId==='impact'&&topic.mode!=='state-limits'&&!require('./qa-annual-impact-inventory-local').markedRow(prompt)&&!require('./qa-anchor18-negative-canonical').marked(prompt)?.rows.impact){
      const day=require('./report-paid-annual-day-context').build(prompt.facts);
      if(day){
       if(day.sourceRef&&(!Object.hasOwn(source,day.sourceRef)||
@@ -1132,7 +1132,7 @@ function compile(prompt){
       throw Error('PAID_DAY_HARMONY_SOURCE_NOT_GROUNDED');
      topic.sourceOwnedDayHarmony=verified;
     }
-    if(chapterId==='year_2027'&&['new_triad','root_contrast'].includes(topicId)&&require('./qa-anchor18-negative-canonical').marked(prompt,source)){const fixed=require('./qa-anchor18-negative-canonical').marked(prompt,source).rows[topicId];if(topic.mode!=='use-primary'||!require('node:util').isDeepStrictEqual(permitted,fixed.sourceRefs))throw Error('ANCHOR18_NEGATIVE_CITABLE');topic.sourceOwnedQaAnchor18VerifiedNegative=fixed;}
+    if(chapterId==='year_2027'&&['impact','new_triad','root_contrast'].includes(topicId)&&require('./qa-anchor18-negative-canonical').marked(prompt,source)?.rows[topicId]){const fixed=require('./qa-anchor18-negative-canonical').marked(prompt,source).rows[topicId];if(topic.mode!=='use-primary'||!require('node:util').isDeepStrictEqual(permitted,fixed.sourceRefs))throw Error('ANCHOR18_NEGATIVE_CITABLE');topic.sourceOwnedQaAnchor18VerifiedNegative=fixed;}
     else if(chapterId==='year_2027'&&topicId==='new_triad'&&topic.mode!=='state-limits'){
      const verified=require('./report-paid-annual-triad').candidate(prompt.facts);
      if(!verified||JSON.stringify(verified.sourceRefs)!==
@@ -1681,7 +1681,7 @@ function schema(prompt,transport){
     chapter.properties.keyJudgment.enum=[header.keyJudgment];
    }
   }
-  if(chapterId==='year_2027'&&require('./qa-anchor18-negative-canonical').marked(prompt,payload.source)){const header=require('./qa-anchor18-negative-canonical').marked(prompt,payload.source).header;for(const k of ['title','keyJudgment','mood'])chapter.properties[k].enum=[header[k]];chapter.properties.paragraphs.properties.impact={type:'null'};}
+  if(chapterId==='year_2027'&&require('./qa-anchor18-negative-canonical').marked(prompt,payload.source)){const header=require('./qa-anchor18-negative-canonical').marked(prompt,payload.source).header;for(const k of ['title','keyJudgment','mood'])chapter.properties[k].enum=[header[k]];if(!require('./qa-anchor18-negative-canonical').marked(prompt,payload.source).rows.impact)chapter.properties.paragraphs.properties.impact={type:'null'};}
   delete chapter.properties.evidence;
   chapter.required=chapter.required.filter(k=>k!=='evidence');
   for(const [topic,slot] of Object.entries(chapter.properties.paragraphs.properties)){
@@ -2694,7 +2694,7 @@ function schema(prompt,transport){
      '. 가상의 관계에서 두 서로 다른 요구가 만났을 때를 설명하되 이는 실제 대인갈등의 발생이 아니다. '+
      '사람의 성향, 상대의 성격, 이별·관계 실패를 예언하거나 다른 장의 친밀감·표현 해석을 반복하지 않는다.';
    }
-   if(task.sourceOwnedQaAnchor18VerifiedNegative){const fixed=require('./qa-anchor18-negative-canonical').marked(prompt,payload.source)?.rows[topic];if(!require('node:util').isDeepStrictEqual(fixed,task.sourceOwnedQaAnchor18VerifiedNegative))throw Error('ANCHOR18_NEGATIVE_SCHEMA');p.properties.label.enum=[fixed.label];p.properties.text.enum=[fixed.text];basis.properties.refs.items.enum=fixed.sourceRefs;basis.properties.refs.minItems=1;basis.properties.refs.maxItems=1;for(const k of ['interpretation','condition','limit'])basis.properties[k].enum=[fixed[k]];chapter.properties.paragraphs.properties[topic]=p;}
+   if(task.sourceOwnedQaAnchor18VerifiedNegative){const fixed=require('./qa-anchor18-negative-canonical').marked(prompt,payload.source)?.rows[topic];if(!require('node:util').isDeepStrictEqual(fixed,task.sourceOwnedQaAnchor18VerifiedNegative))throw Error('ANCHOR18_NEGATIVE_SCHEMA');p.properties.label.enum=[fixed.label];p.properties.text.enum=[fixed.text];basis.properties.refs.items.enum=fixed.sourceRefs;basis.properties.refs.minItems=fixed.sourceRefs.length;basis.properties.refs.maxItems=fixed.sourceRefs.length;for(const k of ['interpretation','condition','limit'])basis.properties[k].enum=[fixed[k]];chapter.properties.paragraphs.properties[topic]=p;}
    if(task.sourceOwnedAnnualRootContrast){
     const proof=task.sourceOwnedAnnualRootContrast;
     const actual=require('./report-paid-annual-root-contrast').candidate(prompt.facts);
