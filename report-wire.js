@@ -150,6 +150,7 @@ function schemaFor(prompt,reportSchema){
  prompt=require('./qa-secondary-stress-criterion-local').prepare(prompt);
  prompt=require('./qa-annual-opposite-career-local').prepare(prompt);
  prompt=require('./qa-annual-money-transaction-local').prepare(prompt);
+ prompt=require('./qa-annual-money-support-local').prepare(prompt);
  prompt=require('./qa-anchor18-negative-canonical').prepare(prompt);
  prompt=require('./qa-annual-relationship-group-plan-local').prepare(prompt);
  prompt=require('./qa-annual-impact-inventory-local').prepare(prompt);
@@ -246,6 +247,7 @@ function decode(value,prompt){
  prompt=require('./qa-secondary-stress-criterion-local').prepare(prompt);
  prompt=require('./qa-annual-opposite-career-local').prepare(prompt);
  prompt=require('./qa-annual-money-transaction-local').prepare(prompt);
+ prompt=require('./qa-annual-money-support-local').prepare(prompt);
  prompt=require('./qa-anchor18-negative-canonical').prepare(prompt);
  prompt=require('./qa-annual-relationship-group-plan-local').prepare(prompt);
  prompt=require('./qa-annual-impact-inventory-local').prepare(prompt);

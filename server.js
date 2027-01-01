@@ -109,6 +109,7 @@ async function callOpenAI(prompt,onProviderResponse=null){
  if(prompt!=null&&['qaAnchor18VerifiedNegativeLocalV1','qaAnchor18VerifiedNegativeRunV1','qaAnchor18CompositeRunV1'].some(k=>k in Object(prompt)))throw Error('ANCHOR18_NEGATIVE_NEVER_BILLABLE');
  if(prompt!=null&&'qaAnnualImpactInventoryLocalV2' in Object(prompt))throw Error('ANNUAL_IMPACT_NEVER_BILLABLE');
  if(prompt!=null&&'qaAnnualRelationshipGroupPlanLocalV1' in Object(prompt))throw Error('ANNUAL_RELATIONSHIP_GROUP_NEVER_BILLABLE');
+ if(prompt!=null&&'qaAnnualMoneySupportLocalV2' in Object(prompt))throw Error('ANNUAL_MONEY_SUPPORT_NEVER_BILLABLE');
  if(prompt!=null&&'qaAnnualMoneyTransactionLocalV1' in Object(prompt))throw Error('ANNUAL_MONEY_TRANSACTION_NEVER_BILLABLE');
  assertNoPersonalPlanPrompt(prompt);
  if(prompt!=null&&'qaRelationshipClosenessReaderPreview' in Object(prompt))
@@ -193,6 +194,7 @@ async function callModel(prompt,onProviderResponse=null){
  if(prompt!=null&&['qaAnchor18VerifiedNegativeLocalV1','qaAnchor18VerifiedNegativeRunV1','qaAnchor18CompositeRunV1'].some(k=>k in Object(prompt)))throw Error('ANCHOR18_NEGATIVE_NEVER_BILLABLE');
  if(prompt!=null&&'qaAnnualImpactInventoryLocalV2' in Object(prompt))throw Error('ANNUAL_IMPACT_NEVER_BILLABLE');
  if(prompt!=null&&'qaAnnualRelationshipGroupPlanLocalV1' in Object(prompt))throw Error('ANNUAL_RELATIONSHIP_GROUP_NEVER_BILLABLE');
+ if(prompt!=null&&'qaAnnualMoneySupportLocalV2' in Object(prompt))throw Error('ANNUAL_MONEY_SUPPORT_NEVER_BILLABLE');
  if(prompt!=null&&'qaAnnualMoneyTransactionLocalV1' in Object(prompt))throw Error('ANNUAL_MONEY_TRANSACTION_NEVER_BILLABLE');
  assertNoPersonalPlanPrompt(prompt);
  if(prompt!=null&&'qaRelationshipClosenessReaderPreview' in Object(prompt))
