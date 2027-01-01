@@ -19,6 +19,10 @@ const ordinaryExtensions=[
 ];
 const eq=require('node:util').isDeepStrictEqual;
 function inspect(prompt,payload,schema){
+ const history=require('./qa-decision-followthrough-history-local');
+ if(history.FLAG in Object(prompt))return history.preflight(prompt,payload,schema);
+ if(!('qaDecisionEvidenceStageLocalV1' in Object(prompt))&&history.unmarkedForgery(payload))return ['followthrough-history-unmarked-forgery'];
+
  if('qaAnnualCareerPeerExceptionLocalV1' in Object(prompt)){
   try{const H=require('./qa-annual-career-peer-action-local'),row=H.row(prompt),c=writer.compile(prompt),slot=schema.properties.chapters.properties.year_2027_career.properties.paragraphs.properties.action,p=slot.properties,b=p.basis.properties,exact=(x,v)=>eq(x?.enum,[v]);
   if(!eq(payload,c)||!eq(c.task.chapters.year_2027_career.topics.action[H.KEY],row)||slot.type!=='object'||slot.anyOf||!exact(p.label,row.label)||!exact(p.text,row.text)||!eq(b.refs.items.enum,row.sourceRefs)||b.refs.minItems!==3||b.refs.maxItems!==3||!['interpretation','condition','limit'].every(k=>exact(b[k],row[k])))return ['qa-career-peer-local-schema-drift'];
@@ -30,8 +34,9 @@ function inspect(prompt,payload,schema){
   }catch{return ['qa-integrated-local-scope-unverified'];}
  }
  if('qaDecisionEvidenceStageLocalV1' in prompt){
-  try{const H=require('./qa-decision-evidence-stage-local'),row=H.row(prompt),c=writer.compile(prompt),p0=schema.properties.chapters.properties.decision.properties.paragraphs.properties,slot=p0.approach,p=slot.properties,b=p.basis.properties,exact=(x,v)=>eq(x?.enum,[v]);
-  if(!eq(payload,c)||!eq(c.task.chapters.decision.topics.approach[H.KEY],row)||slot.type!=='object'||slot.anyOf||p0.followthrough.type!=='null'||!exact(p.label,row.label)||!exact(p.text,row.text)||!eq(b.refs.items.enum,row.sourceRefs)||b.refs.minItems!==3||b.refs.maxItems!==3||!['title','keyJudgment','mood'].every(k=>exact(schema.properties.chapters.properties.decision.properties[k],H.HEADER[k]))||!['interpretation','condition','limit'].every(k=>exact(b[k],row[k])))return ['qa-decision-stage-local-schema-drift'];
+  try{const H=require('./qa-decision-evidence-stage-local'),row=H.row(prompt),c=writer.compile(prompt),p0=schema.properties.chapters.properties.decision.properties.paragraphs.properties,slot=p0.approach,p=slot.properties,b=p.basis.properties,exact=(x,v)=>eq(x?.enum,[v]),mixed=history.mixedRow(prompt);
+  if(mixed){const hf=p0.followthrough,hp=hf.properties,hb=hp?.basis?.properties,canonicalSchema=writer.schema(prompt,require('./report-wire').schemaFor(prompt,require('./report-schema.json')));if(!eq(schema,canonicalSchema)||!eq(c.task.chapters.decision.topics.followthrough[history.KEY],mixed)||hf.type!=='object'||hf.anyOf||!exact(hp.label,mixed.label)||!exact(hp.text,mixed.text)||!eq(hb.refs.items.enum,mixed.basis.refs)||hb.refs.minItems!==mixed.basis.refs.length||hb.refs.maxItems!==mixed.basis.refs.length)return ['qa-decision-history-local-schema-drift'];}
+  if(!eq(payload,c)||!eq(c.task.chapters.decision.topics.approach[H.KEY],row)||slot.type!=='object'||slot.anyOf||(!mixed&&p0.followthrough.type!=='null')||!exact(p.label,row.label)||!exact(p.text,row.text)||!eq(b.refs.items.enum,row.sourceRefs)||b.refs.minItems!==3||b.refs.maxItems!==3||!['title','keyJudgment','mood'].every(k=>exact(schema.properties.chapters.properties.decision.properties[k],H.HEADER[k]))||!['interpretation','condition','limit'].every(k=>exact(b[k],row[k])))return ['qa-decision-stage-local-schema-drift'];
   }catch{return ['qa-decision-stage-local-scope-unverified'];}
  }
  if('qaMoneySharedAllocationRiskLocalV1' in prompt){

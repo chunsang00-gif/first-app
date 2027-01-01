@@ -151,7 +151,10 @@ function addressesDeliveredQuestion(question,domain,text){
 // the browser reader. Neither is allowed to infer an un-delivered analysis.
 // A development-only, non-buyer hypothetical comparison is not the
 // buyer's entered dilemma. Recognize its exact source-owned signature.
-function isOfflineDecisionEvidenceStage(s){
+function isOfflineDecisionEvidenceStage(s,history=false){
+ if(history){if(!s||s.id!=='decision'||JSON.stringify(s.bodyTopics)!=='["approach","followthrough"]'||s.body?.length!==2||s.bodyLabels?.length!==2||s.evidence?.length!==2||s.bodyLabels[1]!=='지난 결정의 목적과 방법'||typeof s.evidence[1]!=='string'||!s.evidence[1].startsWith('followthrough: reader_context.followthrough.activity;')||typeof s.body[1]!=='string'||!s.body[1].endsWith('사주나 성격 유형으로 알아낸 사실, 실제 원인 판정 또는 앞으로의 선택 권고가 아닙니다.'))return false;
+  s={...s,bodyTopics:s.bodyTopics.slice(0,1),body:s.body.slice(0,1),bodyLabels:s.bodyLabels.slice(0,1),evidence:s.evidence.slice(0,1)};}
+
  if(s?.id!=='decision'||!Array.isArray(s.bodyTopics)||s.bodyTopics.length!==1||s.bodyTopics[0]!=='approach'||s.bodyLabels?.length!==1||s.bodyLabels[0]!=='결과 확인과 반복할 여건 확인'||!Array.isArray(s.body)||s.body.length!==1||typeof s.body[0]!=='string'||!/^이 보고서의 직업과 금전 풀이에서는 태어난 (해|달|날|시간)의 같은 안쪽 글자가 쓰였습니다\./.test(s.body[0])||!s.body[0].endsWith('이는 직접 입력한 내용이며, 사주로 선택 결과를 확인한 것이 아닙니다.')||!Array.isArray(s.evidence)||s.evidence.length!==1||typeof s.evidence[0]!=='string')return false;
  return /^approach: natal\.(year|month|day|hour)\.hidden\.[甲乙丙丁戊己庚辛壬癸] \((연지|월지|일지|시지) [甲乙丙丁戊己庚辛壬癸] 정인\); natal\.(year|month|day|hour)\.hidden\.[甲乙丙丁戊己庚辛壬癸] \((연지|월지|일지|시지) [甲乙丙丁戊己庚辛壬癸] 식신\); natal\.(year|month|day|hour)\.hidden\.[甲乙丙丁戊己庚辛壬癸] \((연지|월지|일지|시지) [甲乙丙丁戊己庚辛壬癸] 정재\) \/ 해석: /.test(s.evidence[0]);
 }
@@ -165,7 +168,7 @@ function locateDelivered(report){
  // Decision is optional in adaptive-v1. A buyer's topical question may
  // still have a genuinely responsive domain paragraph without any decision
  // chapter. Never require an unsupported extra chapter for navigation.
- const decisionIndex=chapters.findIndex(s=>s.id==='decision'&&!(['offline-decision-evidence-stage-structural-v1','offline-combined-money95-structural-v1'].includes(report.meta?.deliveryContract?.kind)&&isOfflineDecisionEvidenceStage(s))&&
+ const decisionIndex=chapters.findIndex(s=>s.id==='decision'&&!(['offline-decision-evidence-stage-structural-v1','offline-combined-money95-structural-v1','offline-combined-money95-history-structural-v1'].includes(report.meta?.deliveryContract?.kind)&&isOfflineDecisionEvidenceStage(s,report.meta?.deliveryContract?.kind==='offline-combined-money95-history-structural-v1'))&&
   Array.isArray(s.body)&&s.body.some(text=>typeof text==='string'&&text.trim()));
  const domain=chosenDomain(question),chapterIndex=domain?
   chapters.findIndex(s=>s?.id===domain):-1;

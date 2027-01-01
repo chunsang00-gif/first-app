@@ -3,16 +3,20 @@
 // No caller-provided decoded sections, archive or public marker authority.
 const A=require('node:assert/strict'),eq=require('node:util').isDeepStrictEqual,L=require('./report-source-ledger'),Q=require('./report-quality-node'),R=require('./qa-money-overlap-risk-local'),RP=require('./qa-money-overlap-risk-proof'),S=require('./qa-secondary-stress-criterion-local'),D=require('./qa-decision-evidence-stage-local'),DP=require('./qa-decision-evidence-stage-proof');
 const runStates=new WeakMap(),coverageRecords=new WeakMap(),FLAG='qaMoney95CompositeOfflineV1',KIND='offline-combined-money95-structural-v1',baseGroups=[['saju_core'],['mbti_contradiction'],['money','career'],['relationship'],['year_2027'],['year_2027_career']],groups=[...baseGroups,['stress'],['decision']];
-function contextRow(p,c){if(!c||Object.getPrototypeOf(c)!==Object.prototype||Reflect.ownKeys(c).length!==4||!['kind','risk','stress','decision'].every(k=>{let d=Object.getOwnPropertyDescriptor(c,k);return d?.enumerable&&Object.hasOwn(d,'value')})||!['money95-three-context-development-v1','money95-three-context-development-sf-v2'].includes(c.kind))return null;
- if(c.kind==='money95-three-context-development-sf-v2'&&p.person?.mbti!=='ISFP')return null;
- const risk=R.textRow(p,c.risk),stress=S.makeRows(p,c.stress),decision=D.compositeTextRow(p,c.decision);return risk&&stress&&decision?{risk,stress,decision}:null}
+const HISTORY_KIND='money95-four-context-development-sf-history-v3',HISTORY_RECEIPT='offline-combined-money95-history-structural-v1';
+function historyContext(c){const d=c&&Object.getOwnPropertyDescriptor(c,'kind');return !!d&&Object.hasOwn(d,'value')&&d.value===HISTORY_KIND;}
+function decisionContext(c){return historyContext(c)?{kind:'decision-atomic-history-v3',decision:c.decision,history:c.history}:c.decision;}
+function contextRow(p,c){if(!c||Object.getPrototypeOf(c)!==Object.prototype)return null;const keys=['kind','risk','stress','decision',...(historyContext(c)?['history']:[])];if(Reflect.ownKeys(c).length!==keys.length||!keys.every(k=>{let d=Object.getOwnPropertyDescriptor(c,k);return d?.enumerable&&Object.hasOwn(d,'value')})||!['money95-three-context-development-v1','money95-three-context-development-sf-v2',HISTORY_KIND].includes(c.kind))return null;
+ if(c.kind!=='money95-three-context-development-v1'&&p.person?.mbti!=='ISFP')return null;
+ const risk=R.textRow(p,c.risk),stress=S.makeRows(p,c.stress),decision=D.compositeTextRow(p,c.decision),history=historyContext(c)?require('./qa-decision-followthrough-history-proof').row(p,c.history):null;
+ return risk&&stress&&decision&&(!historyContext(c)||history?.provenance.historyComplete)?{risk,stress,decision,...(history?{history}:{})}:null;}
 function stripRisk(sections){const copy=structuredClone(sections),m=copy.find(s=>s.id==='money'),i=m?.bodyTopics?.indexOf('risk')??-1;if(i<0)return null;for(const k of ['body','bodyTopics','bodyLabels','evidence'])m[k].splice(i,1);return copy}
 function riskOwned(p,sections,c){return RP.verifyFinalRows(p,sections,R.textRow(p,c.risk))}
 // Additional two rows are existing self-reported S/F canonical readers,
 // not independently paid natal evidence. Verify them against freshly
 // compiled exact source and strip ONLY for the original 14-row stress proof.
 function sfBase(p,sections,c){
- if(c.kind!=='money95-three-context-development-sf-v2')return sections;
+ if(c.kind==='money95-three-context-development-v1')return sections;
  if(!Array.isArray(sections)||p.person?.mbti!=='ISFP')return null;
  const copy=structuredClone(sections),sec=copy.find(x=>x.id==='mbti_contradiction');
  if(!eq(sec?.bodyTopics,['agreement','information','judgment','energy','planning']))return null;
@@ -26,17 +30,21 @@ function sfBase(p,sections,c){
  return copy;
 }
 function stressOwned(p,sections,c){const clean=sfBase(p,stripRisk(sections.filter(s=>s.id!=='stress'&&s.id!=='decision')),c);return !!clean&&S.verifyOwnership(p,clean)&&S.verifyDelivered(p,sections.find(s=>s.id==='stress'),S.makeRows(p,c.stress))}
-function decisionOwned(p,sections,c){const s=sections.find(x=>x.id==='decision'),r=D.compositeTextRow(p,c.decision);return s&&eq(s.bodyTopics,['approach'])&&['title','keyJudgment','mood'].every(k=>s[k]===D.HEADER[k])&&DP.exactRow(p,s,'approach',r)}
-function verifyFinal(p,sections,c){const base=sections.filter(x=>x.id!=='stress'&&x.id!=='decision'),old=sfBase(p,stripRisk(base),c);return Array.isArray(old)&&old.reduce((n,s)=>n+s.bodyTopics.length,0)===14&&sections.reduce((n,s)=>n+s.bodyTopics.length,0)===(c.kind==='money95-three-context-development-sf-v2'?20:18)&&riskOwned(p,sections,c)&&stressOwned(p,sections,c)&&DP.verifyPriorRows(p,sections.filter(s=>s.id!=='decision'))&&decisionOwned(p,sections,c)&&Q.verifyEvidenceAgainstFacts({sections},p).errors.length===0}
-function lane(M,chapter,key,verifyOwnership,contextRow){return {flag:M.FLAG,chapter,context:c=>c[key],contextRow,prepare:M.prepare,installMarker:M.installCompositeMarker,getMarker:M.getCompositeMarker,authorizeMark:q=>q.stage==='body'&&q.requestedSections.includes(chapter),verifyOwnership}}
+function typedHistory(p,sections,c){if(!historyContext(c))return null;const row=require('./qa-decision-followthrough-history-proof').row(p,c.history),s=sections.find(x=>x.id==='decision');if(!row?.provenance.historyComplete||!eq(s?.bodyTopics,['approach','followthrough'])||s.body[1]!==row.text||s.bodyLabels[1]!==row.label||!eq(L.usedPaths(s,'followthrough'),[]))return null;
+ const evidence='followthrough: '+row.basis.refs.join('; ')+' / 해석: '+row.basis.interpretation+' / 조건: '+row.basis.condition+' / 한계: '+row.basis.limit;
+ if(!eq(s.evidence.filter(e=>e.startsWith('followthrough: ')),[evidence])||sections.some(sec=>sec.evidence.some(e=>e.includes('reader_context.followthrough.')&&(sec!==s||e!==evidence))))return null;
+ return {kind:'run-owned-decision-followthrough-self-report-v1',chapterId:'decision',topicId:'followthrough',sourceRefs:row.basis.refs.slice(),packetBinding:row.provenance.packetBinding,historyComplete:true,independentPaidValueApproved:false,calculated:false,saleApproved:false};}
+function decisionOwned(p,sections,c){const s=sections.find(x=>x.id==='decision'),r=D.compositeTextRow(p,c.decision);return s&&eq(s.bodyTopics,historyContext(c)?['approach','followthrough']:['approach'])&&['title','keyJudgment','mood'].every(k=>s[k]===D.HEADER[k])&&DP.exactRow(p,s,'approach',r)&&(!historyContext(c)||!!typedHistory(p,sections,c))}
+function verifyFinal(p,sections,c){const base=sections.filter(x=>x.id!=='stress'&&x.id!=='decision'),old=sfBase(p,stripRisk(base),c);return Array.isArray(old)&&old.reduce((n,s)=>n+s.bodyTopics.length,0)===14&&sections.reduce((n,s)=>n+s.bodyTopics.length,0)===(historyContext(c)?21:c.kind==='money95-three-context-development-sf-v2'?20:18)&&riskOwned(p,sections,c)&&stressOwned(p,sections,c)&&DP.verifyPriorRows(p,sections.filter(s=>s.id!=='decision'))&&decisionOwned(p,sections,c)&&Q.verifyEvidenceAgainstFacts({sections},p).errors.length===0}
+function lane(M,chapter,key,verifyOwnership,contextRow){return {flag:M.FLAG,chapter,context:c=>key==='decision'?decisionContext(c):c[key],contextRow,prepare:M.prepare,installMarker:M.installCompositeMarker,getMarker:M.getCompositeMarker,authorizeMark:q=>q.stage==='body'&&q.requestedSections.includes(chapter),verifyOwnership}}
 const lanes={
  2:lane(R,'money','risk',(p,s,c)=>RP.verifyPriorRows(p,s),R.textRow),
  6:lane(S,'stress','stress',(p,s,c)=>{const clean=sfBase(p,stripRisk(s),c);return !!clean&&riskOwned(p,s,c)&&S.verifyOwnership(p,clean)},S.makeRows),
- 7:lane(D,'decision','decision',(p,s,c)=>riskOwned(p,s,c)&&stressOwned(p,s,c)&&DP.verifyPriorRows(p,s),D.compositeTextRow)
+ 7:lane(D,'decision','decision',(p,s,c)=>riskOwned(p,s,c)&&stressOwned(p,s,c)&&DP.verifyPriorRows(p,s),(p,c)=>D.compositeTextRow(p,D.ctxDecision(c)))
 };
-function blueprintThrough(s,index){let p=s.plan;if(index>=2)p=R.compositePlan(s.packet,p,s.context.risk);if(index>=6)p=S.compositePlan(s.packet,p,s.context.stress);if(index>=7)p=D.compositePlan(s.packet,p,s.context.decision);return p}
+function blueprintThrough(s,index){let p=s.plan;if(index>=2)p=R.compositePlan(s.packet,p,s.context.risk);if(index>=6)p=S.compositePlan(s.packet,p,s.context.stress);if(index>=7)p=D.compositePlan(s.packet,p,decisionContext(s.context));return p}
 function extendPlan(c,actual,plan,p){A(eq(actual,baseGroups)&&!c.plannedIds.includes('stress')&&!c.plannedIds.includes('decision')&&c.omitted.some(x=>x.id==='stress'&&x.reason==='no-specific-buyer-stress-question')&&c.omitted.some(x=>x.id==='decision'));const ids=Q.IDS.filter(id=>c.plannedIds.includes(id)||['stress','decision'].includes(id));return {coverage:{...c,plannedIds:ids,groups:[...c.groups,['stress'],['decision']],omitted:c.omitted.filter(x=>!['stress','decision'].includes(x.id))},groups}}
-const composite={laneAt:(s,index)=>lanes[index],validateGroups:g=>eq(g,groups),blueprintThrough,verifyFinal,installSynthesis:D.installCompositeSynthesis};
+const composite={laneAt:(s,index)=>lanes[index],validateGroups:g=>eq(g,groups),blueprintThrough,verifyFinal,typedProof:typedHistory,installSynthesis:D.installCompositeSynthesis};
 const engine=require('./report-annual-offline-run-engine').createAnnualOfflineRunEngine({runStates,coverageRecords,FLAG,errorPrefix:'QA_MONEY95_COMPOSITE_',contextRow,extendPlan,canonicalOrder:true,composite});
 function markChapter(ids){const l=Object.keys(lanes).find(k=>eq(ids,groups[k]));return l===undefined?null:lanes[l].chapter}
 function reusedBeforeCombined(s,token,ids,blueprint,prior,packet){
@@ -48,4 +56,5 @@ function reusedBeforeCombined(s,token,ids,blueprint,prior,packet){
  return [...existing,...RP.REFS.filter(ref=>needed.has(ref)).map(path=>({path,chapter:'money',topic:'risk',previousConclusion:L.priorConclusion(m,i)}))];
 }
 function localRaw(q){if(q[S.FLAG]===true)return S.rawLocal(q);if(q[D.FLAG]===true)return D.rawCompositeLocal(q);return null}
-module.exports={...engine,FLAG,KIND,contextRow,markChapter,reusedBeforeCombined,localRaw,verifyFinal,stripRisk,sfBase};
+function typedCoverageProof(coverage,packet,report){const entry=coverageRecords.get(coverage);if(!entry)return null;const v=runStates.get(entry.owner);if(!v?.open||!historyContext(entry.owner.context))return null;A(engine.coverageProof(coverage,packet,report),'QA_HISTORY_COVERAGE_PROOF');const proof=typedHistory(packet,report.sections,entry.owner.context);A(proof,'QA_HISTORY_TYPED_COVERAGE_REQUIRED');return proof;}
+module.exports={...engine,FLAG,KIND,HISTORY_KIND,HISTORY_RECEIPT,typedCoverageProof,contextRow,markChapter,reusedBeforeCombined,localRaw,verifyFinal,stripRisk,sfBase};

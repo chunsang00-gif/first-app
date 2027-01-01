@@ -100,6 +100,7 @@ function validate(r){
  const altMbti=s=>s?.id==='mbti_contradiction'&&(Array.isArray(s.body)&&s.body.some(t=>typeof t==='string'&&t.includes('태어난 달의 안쪽에는 뜻밖의 요구에 대응하는 뜻'))||Array.isArray(s.evidence)&&s.evidence.some(t=>typeof t==='string'&&t.startsWith('difference: ')&&t.includes('natal.month.hidden.戊 (월지 戊 편관)')&&t.includes('natal.month.stem (월간 庚 편인)'))||((declared||version==='concise-v8')&&r.meta?.chart?.month==='庚申'&&Array.isArray(s.bodyTopics)&&s.bodyTopics.includes('difference')&&Array.isArray(s.evidence)&&s.evidence.some(t=>typeof t==='string'&&t.startsWith('difference: ')&&t.includes('natal.month.hidden.戊'))));
  if(r.sections.some(altMbti))issue('offline anchor MBTI not supported by ordinary verified delivery');
  if(r.sections.some(secondaryStress))issue('offline secondary stress criterion not supported by ordinary verified delivery');
+ if(r.sections.some(s=>(Array.isArray(s?.evidence)&&s.evidence.some(e=>typeof e==='string'&&e.includes('reader_context.followthrough.')))||(Array.isArray(s?.bodyLabels)&&s.bodyLabels.includes('지난 결정의 목적과 방법'))||(Array.isArray(s?.body)&&s.body.some(t=>typeof t==='string'&&t.includes('직접 입력한 지난 경험을 정리한 것이며 사주나 성격 유형으로 알아낸 사실')))))issue('offline followthrough history not supported by ordinary verified delivery');
  const adaptiveLegacy=!declared&&ADAPTIVE_LEGACY.includes(version);
  let scope=declared?'invalid-delivery-contract':adaptiveLegacy?'legacy-scope-unverified':'legacy-fixed-layout';
  const ids=r.sections.map(s=>s?.id);

@@ -13,6 +13,7 @@ const freeScope=require('./report-paid-free-recap-scope');
 function deliveryBlueprint(packet,coverage,report){
  const anchor=require('./qa-1983-mbti-annual-composite').coverageProof(coverage,packet,report);if(anchor)return anchor;
  const combined=require('./qa-money95-composite-run').coverageProof(coverage,packet,report);if(combined)return combined;
+ if(report?.sections?.some(s=>(Array.isArray(s?.evidence)&&s.evidence.some(e=>typeof e==='string'&&e.includes('reader_context.followthrough.')))||(Array.isArray(s?.bodyLabels)&&s.bodyLabels.includes('지난 결정의 목적과 방법'))))throw Error('FOLLOWTHROUGH_REQUIRES_PRIVATE_ADMISSION');
  const secondaryStress=require('./qa-secondary-stress-criterion-local').coverageProof(coverage,packet,report);if(secondaryStress)return secondaryStress;
  const opposite=require('./qa-annual-opposite-career-local').coverageProof(coverage,packet,report);if(opposite)return opposite;
  const overlapRisk=require('./qa-money-overlap-risk-local').coverageProof(coverage,packet,report);if(overlapRisk)return overlapRisk;
@@ -112,11 +113,13 @@ function inspect({report,packet,coverage}={}){
  // Disclosure is display-only. Retain the historical accounting fields for
  // compatibility but never infer an independently valuable paid remainder.
  // Only actual retained, structurally valid topic IDs can be disclosed.
- const valueDisclosure=!errors.length?require('./report-value-disclosure').delivered({
+ let valueDisclosure=!errors.length?require('./report-value-disclosure').delivered({
   packet,blueprint,report,
   readingSample:require('./report-reading-sample').build(packet),
   publicDomains:require('./report-product-coverage').alreadyPublicDomainReadings(packet,{includeSourceRefs:true})
  }):null;
+ const typed=!errors.length?require('./qa-money95-composite-run').typedCoverageProof(coverage,packet,report):null;
+ if(typed&&valueDisclosure){valueDisclosure={...valueDisclosure,kind:'report-value-disclosure-v3-private-history',selfReportedOnlyTopicIds:[...valueDisclosure.selfReportedOnlyTopicIds,'decision.followthrough'],selfReportedOnlyTopicCount:valueDisclosure.selfReportedOnlyTopicCount+1,typedSelfReportOnlyTopicIds:['decision.followthrough'],typedSelfReportOnlyTopicCount:1};}
  return {
   kind:'final-report-delivery-scope-v1',
   status:errors.length?'inconsistent':'verified-structural-counts',
@@ -163,11 +166,11 @@ function clientContract({report,packet,coverage,qa}={}){
  const career=!!require('./qa-annual-career-peer-action-local').coverageProof(coverage,packet,report);
  const opposite=!!require('./qa-annual-opposite-career-local').coverageProof(coverage,packet,report);
  const secondaryStress=!!require('./qa-secondary-stress-criterion-local').coverageProof(coverage,packet,report);
- const combined=!!require('./qa-money95-composite-run').coverageProof(coverage,packet,report);
+ const combined=!!require('./qa-money95-composite-run').coverageProof(coverage,packet,report),typed=require('./qa-money95-composite-run').typedCoverageProof(coverage,packet,report);
  const anchor=!!require('./qa-1983-mbti-annual-composite').coverageProof(coverage,packet,report);
- return {kind:anchor?'offline-anchor1983-mbti-annual-structural-v1':combined?'offline-combined-money95-structural-v1':secondaryStress?'offline-secondary-stress-criterion-structural-v1':require('./qa-money-overlap-risk-local').coverageProof(coverage,packet,report)?'offline-money-shared-allocation-risk-structural-v1':opposite?'offline-annual-opposite-career-structural-v1':require('./qa-decision-evidence-stage-local').coverageProof(coverage,packet,report)?'offline-decision-evidence-stage-structural-v1':require('./qa-integrated-shared-output-local').coverageProof(coverage,packet,report)?'offline-integrated-shared-output-structural-v1':career?'offline-annual-career-peer-exception-structural-v1':require('./qa-annual-relation-action-local').coverageProof(coverage,packet,report)?'offline-annual-relationship-conditions-structural-v1':require('./qa-annual-money-action-local').coverageProof(coverage,packet,report)?'offline-annual-money-shared-structural-v1':'verified-adaptive-delivery-v1',mode:'adaptive-v1',catalogVersion:outline.version,
+ return {kind:typed?require('./qa-money95-composite-run').HISTORY_RECEIPT:anchor?'offline-anchor1983-mbti-annual-structural-v1':combined?'offline-combined-money95-structural-v1':secondaryStress?'offline-secondary-stress-criterion-structural-v1':require('./qa-money-overlap-risk-local').coverageProof(coverage,packet,report)?'offline-money-shared-allocation-risk-structural-v1':opposite?'offline-annual-opposite-career-structural-v1':require('./qa-decision-evidence-stage-local').coverageProof(coverage,packet,report)?'offline-decision-evidence-stage-structural-v1':require('./qa-integrated-shared-output-local').coverageProof(coverage,packet,report)?'offline-integrated-shared-output-structural-v1':career?'offline-annual-career-peer-exception-structural-v1':require('./qa-annual-relation-action-local').coverageProof(coverage,packet,report)?'offline-annual-relationship-conditions-structural-v1':require('./qa-annual-money-action-local').coverageProof(coverage,packet,report)?'offline-annual-money-shared-structural-v1':'verified-adaptive-delivery-v1',mode:'adaptive-v1',catalogVersion:outline.version,
   plannedIds,chapters,evidenceEligibleTopicUpperBound:checked.evidenceEligibleTopicUpperBound,
   actualChapterCount:checked.actualDeliveredChapters,actualTopicCount:checked.actualDeliveredTopics,
-  valueDisclosure:checked.valueDisclosure,saleApproved:false,...((career||opposite||secondaryStress||combined||anchor)?{developmentOnly:true,authenticatedPaidReceipt:false,independentPaidValueApproved:false}:{}),...(admission?{reflectionAdmission:admission}:{})};
+  valueDisclosure:checked.valueDisclosure,saleApproved:false,...((career||opposite||secondaryStress||combined||anchor)?{developmentOnly:true,authenticatedPaidReceipt:false,independentPaidValueApproved:false}:{}),...(admission?{reflectionAdmission:admission}:{}),...(typed?{typedSelfReportAdmission:typed}:{})};
 }
 module.exports={inspect,clientContract};

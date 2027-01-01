@@ -270,6 +270,8 @@ function enforceAnnualEvidenceLimits(result,plans,packet){
 }
 async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{},resumeBatches=[],options={}){
  if([input,options].some(o=>o!=null&&('paidNativeMbtiReflectionOffline' in Object(o)||'qa1983MbtiAnnualCompositeLocalV1' in Object(o))))throw Error('REFLECTION_MARKER_NOT_GENERATION_OPTION');
+ if([input,options].some(o=>o!=null&&('qaDecisionFollowthroughHistoryLocalV1' in Object(o)||'readerFollowthroughHistory' in Object(o))))throw Error('FOLLOWTHROUGH_HISTORY_NOT_GENERATION_OPTION');
+
  if([input,options].some(o=>o!=null&&'qaAnnualCareerPeerExceptionLocalV1' in Object(o)))throw Error('QA_CAREER_PEER_LOCAL_NOT_GENERATION_OPTION');
  if([input,options].some(o=>o!=null&&'qaSecondaryStressCriterionLocalV1' in Object(o)))throw Error('QA_SECONDARY_STRESS_LOCAL_NOT_GENERATION_OPTION');
  if([input,options].some(o=>o!=null&&'qaAnnualOppositeCareerLocalV1' in Object(o)))throw Error('QA_OPPOSITE_LOCAL_NOT_GENERATION_OPTION');

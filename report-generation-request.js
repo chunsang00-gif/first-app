@@ -555,6 +555,7 @@ function ordinaryMbtiDifferenceOmitted(prompt){
 }
 function compile(prompt){
  prompt=require('./qa-mbti-late-added-local').prepare(prompt);
+ prompt=require('./qa-decision-followthrough-history-local').prepare(prompt);
  prompt=require('./qa-annual-career-peer-action-local').prepare(prompt);
  prompt=require('./qa-secondary-stress-criterion-local').prepare(prompt);
  prompt=require('./qa-annual-opposite-career-local').prepare(prompt);
@@ -607,7 +608,8 @@ function compile(prompt){
       JSON.stringify(prompt.requestedSections)!=='["saju_core"]'))
   throw Error('QA_EDITORIAL_OFFLINE_SCOPE_REQUIRED');
  if(!['body','synthesis'].includes(prompt?.stage)||!prompt.facts?.facts)return null;
- const source=sources(prompt);
+ const history=require('./qa-decision-followthrough-history-local'),historyRow=history.row(prompt),combinedHistory=history.mixedRow(prompt);
+ const source=historyRow?history.ledger(prompt):sources(prompt);if(combinedHistory)Object.assign(source,history.mixedLedger(prompt));
  // User-reported current decision is an OPTIONAL writing example, never a
  // calculated fact, new evidence ref, or instruction from a trusted role.
  const rawDecision=prompt.facts.person?.readerDecision;
@@ -645,7 +647,7 @@ function compile(prompt){
     // Preserve one authoritative scoped goal in the compact provider payload.
     // The original rules are NOT sent to the provider.
     analysisGoal:scopedAnalysisGoal(prompt,id),
-    ...(decision&&['decision','integrated_judgment'].includes(id)&&!(id==='decision'&&require('./qa-decision-evidence-stage-local').marker(prompt))?{
+    ...(decision&&!historyRow&&['decision','integrated_judgment'].includes(id)&&!(id==='decision'&&require('./qa-decision-evidence-stage-local').marker(prompt))?{
      readerDecisionContext:{
       source:'user-entered-current-choice-question',
       text:decision,
@@ -1397,6 +1399,7 @@ function compile(prompt){
    }
   }
  }
+ if(historyRow)history.taskRow(prompt,payload);if(combinedHistory)history.mixedTaskRow(prompt,payload);
  return payload;
 }
 const object=properties=>({type:'object',additionalProperties:false,required:Object.keys(properties),properties});
@@ -1457,6 +1460,7 @@ function nativeAdditionalRow(prompt,payload,id,topic,permitted){
 }
 function schema(prompt,transport){
  prompt=require('./qa-mbti-late-added-local').prepare(prompt);
+ prompt=require('./qa-decision-followthrough-history-local').prepare(prompt);
  prompt=require('./qa-annual-career-peer-action-local').prepare(prompt);
  prompt=require('./qa-secondary-stress-criterion-local').prepare(prompt);
  prompt=require('./qa-annual-opposite-career-local').prepare(prompt);
@@ -3099,7 +3103,7 @@ function schema(prompt,transport){
     require('./report-qa6-required-research-slot').harden(prompt,payload,slot);
   }
  }
- return result;
+ return require('./qa-decision-followthrough-history-local').lockSchema(prompt,result);
 }
 // Source relevance is checked against the canonical per-topic plan, not merely source existence.
 function allowedRefs(payload,task,chapterId,topic){
@@ -3313,6 +3317,7 @@ function completeRootSummaryCitation(payload,refs){
 }
 function restoreEvidence(value,prompt){
  prompt=require('./qa-mbti-late-added-local').prepare(prompt);
+ prompt=require('./qa-decision-followthrough-history-local').prepare(prompt);
  prompt=require('./qa-annual-career-peer-action-local').prepare(prompt);
  prompt=require('./qa-secondary-stress-criterion-local').prepare(prompt);
  prompt=require('./qa-annual-opposite-career-local').prepare(prompt);
@@ -3323,12 +3328,13 @@ function restoreEvidence(value,prompt){
  prompt=require("./qa-decision-evidence-stage-local").prepare(prompt);
  prompt=require("./qa-money-overlap-risk-local").prepare(prompt);
  const integratedLocal=require("./qa-integrated-shared-output-local").row(prompt);if(integratedLocal&&(!require("util").isDeepStrictEqual(value.chapters?.integrated_judgment?.paragraphs?.insight,{label:integratedLocal.label,text:integratedLocal.text,basis:{refs:integratedLocal.sourceRefs,interpretation:integratedLocal.interpretation,condition:integratedLocal.condition,limit:integratedLocal.limit}})||value.chapters.integrated_judgment.paragraphs.tradeoff!==null))throw Error("QA_INTEGRATED_LOCAL_RESPONSE_DRIFT");
- const decisionStageLocal=require("./qa-decision-evidence-stage-local").row(prompt);if(decisionStageLocal&&(!['title','keyJudgment','mood'].every(k=>value.chapters?.decision?.[k]===require('./qa-decision-evidence-stage-local').HEADER[k])||!require("util").isDeepStrictEqual(value.chapters?.decision?.paragraphs?.approach,{label:decisionStageLocal.label,text:decisionStageLocal.text,basis:{refs:decisionStageLocal.sourceRefs,interpretation:decisionStageLocal.interpretation,condition:decisionStageLocal.condition,limit:decisionStageLocal.limit}})||value.chapters.decision.paragraphs.followthrough!==null))throw Error("QA_DECISION_STAGE_LOCAL_RESPONSE_DRIFT");
+ const decisionStageLocal=require("./qa-decision-evidence-stage-local").row(prompt);if(decisionStageLocal&&(!['title','keyJudgment','mood'].every(k=>value.chapters?.decision?.[k]===require('./qa-decision-evidence-stage-local').HEADER[k])||!require("util").isDeepStrictEqual(value.chapters?.decision?.paragraphs?.approach,{label:decisionStageLocal.label,text:decisionStageLocal.text,basis:{refs:decisionStageLocal.sourceRefs,interpretation:decisionStageLocal.interpretation,condition:decisionStageLocal.condition,limit:decisionStageLocal.limit}})||(!require('./qa-decision-followthrough-history-local').mixedRow(prompt)?value.chapters.decision.paragraphs.followthrough!==null:!require('util').isDeepStrictEqual(value,require('./qa-decision-evidence-stage-local').rawCompositeLocal(prompt)))))throw Error("QA_DECISION_STAGE_LOCAL_RESPONSE_DRIFT");
  const overlapRiskLocal=require("./qa-money-overlap-risk-local").row(prompt);if(overlapRiskLocal&&(!require("util").isDeepStrictEqual(value.chapters?.money?.paragraphs?.risk,{label:overlapRiskLocal.label,text:overlapRiskLocal.text,basis:{refs:overlapRiskLocal.sourceRefs,interpretation:overlapRiskLocal.interpretation,condition:overlapRiskLocal.condition,limit:overlapRiskLocal.limit}})))throw Error("QA_OVERLAP_RISK_LOCAL_RESPONSE_DRIFT");
  prompt=require("./qa-annual-relation-action-local").prepare(prompt);
  const annualRelationLocal=require("./qa-annual-relation-action-local").row(prompt);if(annualRelationLocal&&!require("util").isDeepStrictEqual(value.chapters?.year_2027_relationship?.paragraphs?.action,{label:annualRelationLocal.label,text:annualRelationLocal.text,basis:{refs:annualRelationLocal.sourceRefs,interpretation:annualRelationLocal.interpretation,condition:annualRelationLocal.condition,limit:annualRelationLocal.limit}}))throw Error("QA_RELATION_LOCAL_RESPONSE_DRIFT");
  prompt=require("./qa-annual-money-action-local").prepare(prompt);
  const annualMoneyLocal=require("./qa-annual-money-action-local").row(prompt);if(annualMoneyLocal&&!require("util").isDeepStrictEqual(value.chapters?.year_2027_money?.paragraphs?.action,{label:annualMoneyLocal.label,text:annualMoneyLocal.text,basis:{refs:annualMoneyLocal.sourceRefs,interpretation:annualMoneyLocal.interpretation,condition:annualMoneyLocal.condition,limit:annualMoneyLocal.limit}}))throw Error("QA_MONEY_LOCAL_RESPONSE_DRIFT");
+ require('./qa-decision-followthrough-history-local').assertRaw(prompt,value);
  const payload=compile(prompt);
  const reflection=require('./report-native-mbti-reflection-offline').build(prompt);
  if(reflection){
@@ -3511,7 +3517,7 @@ function restoreEvidence(value,prompt){
         last.includes('별도의 참고일 뿐')&&last.endsWith('알려 주지는 않습니다.'))
       p.text=lines.slice(0,-1).join(' ');
     }
-    if(linkedDomainIds.has(id)&&payload.source['person.mbti']){
+    if(linkedDomainIds.has(id)&&payload.source['person.mbti']&&!(id==='decision'&&topic==='followthrough'&&require('./qa-decision-followthrough-history-local').mixedRow(prompt))){
      const saysMbti=new RegExp('(?:\\bMBTI\\b|\\b'+payload.source['person.mbti'].type+'\\b|성격\\s*유형)', 'i')
       .test([p.label,p.text].join(' '));
      if(saysMbti&&!b.refs.includes('person.mbti'))

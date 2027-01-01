@@ -7,7 +7,11 @@ const sources=require('./report-interpretation-overlap');
 function assess({report,qa,packet,coverage}={}){
  const sections=Array.isArray(report?.sections)?report.sections:[];
  const ids=sections.map(s=>s?.id).filter(Boolean);
- const evidenceCoverage=sources.coverage(sections);
+ let evidenceCoverage=sources.coverage(sections);
+ const typed=coverage&&packet?require('./qa-money95-composite-run').typedCoverageProof(coverage,packet,report):null;
+ if(typed&&evidenceCoverage.paragraphsTotal===evidenceCoverage.withCitations+1&&typed.kind==='run-owned-decision-followthrough-self-report-v1'&&typed.calculated===false&&typed.independentPaidValueApproved===false){
+  evidenceCoverage={...evidenceCoverage,withCitations:evidenceCoverage.withCitations+1,reviewable:true,status:'canonical-source-data',existingCanonicalParagraphs:evidenceCoverage.withCitations,typedSelfReportParagraphs:1,typedSelfReportIndependentPaidValueApproved:false};
+ }
  const deliveryScope=packet?.chart&&coverage?
   require('./report-delivery-scope').inspect({report,packet,coverage}):null;
  const reasons=[];
