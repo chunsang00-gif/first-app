@@ -1,6 +1,7 @@
 'use strict';
 // Isolated local compiler/decoder experiment ONLY. The previously delivered
 // paragraph is a comparator, not same-run authority or paid receipt.
+const L=require('./report-source-ledger');
 const A=require('node:assert/strict'),eq=require('node:util').isDeepStrictEqual,crypto=require('node:crypto');
 const F=require('./report-facts-node'),G=require('./report-analysis-guidance'),D=require('./report-paid-annual-decade-day-context'),R=require('./report-branch-relations'),V=require('./qa-annual-relation-graph'),P=require('./report-paid-core-precharge-value');
 const runStates=new WeakMap(),coverageRecords=new WeakMap();
@@ -26,7 +27,7 @@ function contextRow(p,c){let q=proof(p),x=context(c);if(!q||!x)return null;
  const text='앞에서는 태어난 날이 올해와 긴 기간에 각각 어떤 관계를 이루는지 살폈습니다. 이 사주에서는 올해와 그 긴 기간의 글자 사이에도 앞의 짝이나 맞섬과 다른 별도 관계가 표시됩니다. 각각의 관계를 확인하는 일과 그 관계들을 함께 살피는 일은 구별됩니다. 어느 관계가 더 강한지, 실제로 갈등이 생기는지는 판단하지 않습니다.\n\n예를 들어 모임 기록을 내부용으로 남기는 데 동의하고, 별도로 공개할 요약문을 만드는 데에도 동의했다고 해 봅시다. 두 목적에 모두 동의했더라도 내부 기록 중 어떤 내용까지 공개용 요약문에 담을 수 있는지는 각 약속에 붙은 조건을 함께 살펴야 알 수 있습니다. '+status+' 실제 어떤 내용에 동의했는지, 공개할 권한이 있는지는 이 풀이로 알 수 없습니다.';
  return {kind:FLAG,sourceRefs:REFS.slice(),label:'두 약속의 조건을 함께 지킬 수 있을까?',text,interpretation,condition,limit:'관계의 실제 피해나 갈등·성패·우열·효능, 실제 타인의 동의나 공개 권한을 판단하지 않습니다. 특정 정보 공유를 권장하지 않습니다.',proof:q,developmentOnly:true,saleApproved:false}
 }
-function marker(p){if(!(FLAG in Object(p)))return null;let e=records.get(p);A(process.env.NODE_ENV==='test'&&Object.hasOwn(p,FLAG)&&p[FLAG]===true&&e?.shared.open&&(!e.owner||runStates.get(e.owner)?.open)&&e.hash===hash(p),'QA_RELATION_LOCAL_MARKER_UNVERIFIED');return e;}
+function marker(p){if(!(FLAG in Object(p)))return null;let e=records.get(p);A(process.env.NODE_ENV==='test'&&Object.hasOwn(p,FLAG)&&p[FLAG]===true&&e?.shared.open&&(!e.owner||runStates.get(e.owner)?.open||e.compositeOpen?.())&&e.hash===hash(p),'QA_RELATION_LOCAL_MARKER_UNVERIFIED');return e;}
 function prepare(p){let e=marker(p);if(!e)return p;let orig=G.preflight(p.facts)[CH],old=orig.topicTasks.action,actual=p.analysisGuidance.editorialBlueprint[CH];A(old.mode==='state-limits'&&old.allowedSourceRefs.length===0);
  const next={...orig,topicTasks:{...orig.topicTasks,action:{...old,mode:'use-primary',evidencePresent:true,allowedSourceRefs:REFS.slice(),requiredSourceKinds:[],verifiedFallbackPaths:[],interpretationBoundary:e.row.limit,annualDomainLimit:e.row.limit}},activeTopicKeys:[...orig.activeTopicKeys,'action']};
  A(eq(actual,orig)||eq(actual,next),'QA_RELATION_LOCAL_PLAN_DRIFT');if(eq(actual,next))return p;
@@ -38,3 +39,23 @@ finally{e.shared.open=false;records.delete(p);}}
 module.exports={FLAG,KEY,CH,marker,prepare,row,experiment,contextRow,proof,context};
 
 Object.assign(module.exports,require('./report-annual-offline-run-engine').createAnnualOfflineRunEngine({runStates,coverageRecords,FLAG,CH,REFS,lastGroup:[CH],contextRow,prepare,authorizeMark:q=>!!D.candidate(q.facts),registerMarker:(p,m)=>records.set(p,{...m,shared:{open:true}}),getMarker:p=>records.get(p),errorPrefix:'QA_RELATION_'}));
+
+// Alternate83 same-run extension: existing validated third-edge proof, no new
+// computed source ref. Ordinary change row is actually decoded before adding action.
+function currentBefore(p,c,prior){try{const r=contextRow(p,c);if(!r||!Array.isArray(prior)||prior.length!==7||prior.some(x=>x.id===CH)||require('./report-quality-node').verifyEvidenceAgainstFacts({sections:prior},p).errors.length)return null;
+ const used=prior.flatMap(s=>s.bodyTopics.map(t=>({topic:s.id+'.'+t,refs:L.usedPaths(s,t)})));if(used.some(x=>x.refs.includes(REFS[0])||x.refs.includes(REFS[1])))return null;return {row:r,priorOwnerHash:hash(prior),oldPairPending:true};
+ }catch{return null}}
+function installCompositeMarker(q,cap){offline();const m=require('./report-annual-offline-run-engine').consumeComposite(cap,q,FLAG),f=currentBefore(q.facts,m.ctx,m.priorSections);A(m.owner&&f&&eq(f,m.row)&&m.hash===hash(q),'ANCHOR19_RELATION_CAP');records.set(q,{...m,ctx:context(m.ctx),row:f.row,hash:hash(q),bound:{open:true}})}
+function getCompositeMarker(q){const m=marker(q);return m?.compositeOpen?m:null}
+function ordinaryPrompt(q){const m=marker(q);A(m?.compositeOpen&&!m.oldSection,'ANCHOR19_RELATION_ORDINARY');const t={...q};delete t[FLAG];return t}
+function bindOrdinary(q,raw){const m=marker(q);A(m?.compositeOpen&&!m.oldSection&&raw.chapters[CH].paragraphs.action===null,'ANCHOR19_RELATION_BIND');const orig=ordinaryPrompt(q),old=require('./report-response-decoder').decode(raw,orig).sections[0];A(verifyOld(q.facts,old),'ANCHOR19_RELATION_OLD_CHANGE');m.oldSection=structuredClone(old);m.raw=structuredClone(raw);}
+function rawWithAction(q,old){const m=marker(q),r=row(q);A(m?.oldSection&&eq(old,m.raw),'ANCHOR19_RELATION_RAW');const z=structuredClone(old);z.chapters[CH].paragraphs.action={label:r.label,text:r.text,basis:{refs:r.sourceRefs.slice(),interpretation:r.interpretation,condition:r.condition,limit:r.limit}};return z}
+function stripAction(s){const z=structuredClone(s),i=z.bodyTopics.indexOf('action');A(i===1);for(const k of ['bodyTopics','bodyLabels','body','evidence'])z[k].splice(i,1);return z}
+function verifyOld(p,s){try{const r=D.candidate(p),q={stage:'body',facts:p,requestedSections:[CH],analysisGuidance:{...G.forRequest([CH],p.person.mbti),editorialBlueprint:{[CH]:G.preflight(p)[CH]}}},compiled=require('./report-generation-request').compile(q),task=compiled.task.chapters[CH].topics.change,fixed=require('./report-paid-annual-reading').canonicalRelationshipReader(task.sourceOwnedAnnualRelationship,task.sourceOwnedAnnualDecadeComparison);if(!r||!fixed||!s||!eq(s.bodyTopics,['change'])||s.title!==fixed.title||s.keyJudgment!==fixed.keyJudgment||s.body[0]!==fixed.text||s.bodyLabels[0]!==fixed.label||!eq(L.usedPaths(s,'change'),REFS))return false;return eq(s.evidence,['change: '+REFS.join('; ')+' / 해석: '+fixed.interpretation+' / 조건: '+fixed.condition+' / 한계: '+fixed.limit])}catch{return false}}
+function verifyDelivered(p,sections,c){try{const r=contextRow(p,c),s=sections.find(x=>x.id===CH);if(!r||!s||!eq(s.bodyTopics,['change','action'])||!verifyOld(p,stripAction(s))||s.body[1]!==r.text||s.bodyLabels[1]!==r.label||!eq(L.usedPaths(s,'action'),REFS)||s.evidence[1]!=='action: '+REFS.join('; ')+' / 해석: '+r.interpretation+' / 조건: '+r.condition+' / 한계: '+r.limit)return null;
+ const uses=sections.flatMap(s=>s.bodyTopics.map(t=>({topic:s.id+'.'+t,refs:L.usedPaths(s,t)}))).filter(x=>x.refs.some(z=>REFS.includes(z)));if(!eq(uses,[{topic:CH+'.change',refs:REFS},{topic:CH+'.action',refs:REFS}]))return null;
+ return {kind:'run-owned-anchor1983-annual-relationship-third-edge-v1',chapterId:CH,topicId:'action',sourceRefs:REFS.slice(),typedContext:context(c),packetContextBinding:hash({p,c:context(c)}),oldDirectOwner:CH+'.change',oldAtoms:r.proof.oldAtoms,newAtom:r.proof.newAtom,additionalSourceRefCount:0,oldLiteralActionOrdinarySatisfied:false,actualHarmPredicted:false,actualConsentVerified:false,independentPaidValueApproved:false,saleApproved:false};
+ }catch{return null}}
+function assertReDecode(q,sections){const m=marker(q),s=sections.find(x=>x.id===CH);A(m?.oldSection&&eq(stripAction(s),m.oldSection)&&verifyDelivered(q.facts,[s],m.ctx),'ANCHOR19_RELATION_SAME_RUN');return true}
+function compositePlan(p,b,c){const r=contextRow(p,c),orig=b[CH],old=orig.topicTasks.action;A(r&&old.mode==='state-limits'&&!old.allowedSourceRefs.length);return {...b,[CH]:{...orig,topicTasks:{...orig.topicTasks,action:{...old,mode:'use-primary',evidencePresent:true,allowedSourceRefs:REFS.slice(),requiredSourceKinds:[],verifiedFallbackPaths:[],interpretationBoundary:r.limit,annualDomainLimit:r.limit}},activeTopicKeys:[...orig.activeTopicKeys,'action']}}}
+Object.assign(module.exports,{currentBefore,installCompositeMarker,getCompositeMarker,ordinaryPrompt,bindOrdinary,rawWithAction,stripAction,verifyDelivered,assertReDecode,compositePlan});

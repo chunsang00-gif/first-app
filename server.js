@@ -107,6 +107,7 @@ function assertNoReaderReflectionPrompt(prompt){
 async function callOpenAI(prompt,onProviderResponse=null){
  assertNoReaderReflectionPrompt(prompt);
  if(prompt!=null&&'qaAnnualContactPurposeLocalV1' in Object(prompt))throw Error('ANNUAL_CONTACT_NEVER_BILLABLE');
+ if(prompt!=null&&'qaAnnualRelationshipConditionsLocalV1' in Object(prompt))throw Error('ANCHOR19_RELATION_NEVER_BILLABLE');
  if(prompt!=null&&['qaAnchor18VerifiedNegativeLocalV1','qaAnchor18VerifiedNegativeRunV1','qaAnchor18CompositeRunV1'].some(k=>k in Object(prompt)))throw Error('ANCHOR18_NEGATIVE_NEVER_BILLABLE');
  if(prompt!=null&&'qaAnnualImpactInventoryLocalV2' in Object(prompt))throw Error('ANNUAL_IMPACT_NEVER_BILLABLE');
  if(prompt!=null&&'qaAnnualRelationshipGroupPlanLocalV1' in Object(prompt))throw Error('ANNUAL_RELATIONSHIP_GROUP_NEVER_BILLABLE');
@@ -194,6 +195,7 @@ return require('./report-response-decoder').decode(value,prompt)}
 async function callModel(prompt,onProviderResponse=null){
  assertNoReaderReflectionPrompt(prompt);
  if(prompt!=null&&'qaAnnualContactPurposeLocalV1' in Object(prompt))throw Error('ANNUAL_CONTACT_NEVER_BILLABLE');
+ if(prompt!=null&&'qaAnnualRelationshipConditionsLocalV1' in Object(prompt))throw Error('ANCHOR19_RELATION_NEVER_BILLABLE');
  if(prompt!=null&&['qaAnchor18VerifiedNegativeLocalV1','qaAnchor18VerifiedNegativeRunV1','qaAnchor18CompositeRunV1'].some(k=>k in Object(prompt)))throw Error('ANCHOR18_NEGATIVE_NEVER_BILLABLE');
  if(prompt!=null&&'qaAnnualImpactInventoryLocalV2' in Object(prompt))throw Error('ANNUAL_IMPACT_NEVER_BILLABLE');
  if(prompt!=null&&'qaAnnualRelationshipGroupPlanLocalV1' in Object(prompt))throw Error('ANNUAL_RELATIONSHIP_GROUP_NEVER_BILLABLE');
