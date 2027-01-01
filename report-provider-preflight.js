@@ -19,6 +19,8 @@ const ordinaryExtensions=[
 ];
 const eq=require('node:util').isDeepStrictEqual;
 function inspect(prompt,payload,schema){
+ const anchor18=require('./qa-anchor18-negative-canonical');if(anchor18.FLAG in Object(prompt)||anchor18.RUN in Object(prompt))return anchor18.preflight(prompt,payload,schema);
+ if(Object.values(payload?.task?.chapters||{}).some(ch=>Object.values(ch.topics||{}).some(t=>anchor18.KEY in t)))return ['anchor18-negative-local-unmarked-forgery'];
  if('qaAnnualRelationshipGroupPlanLocalV1' in Object(prompt)){
   try{const H=require('./qa-annual-relationship-group-plan-local'),fixed=H.markedRow(prompt,payload.source),canonical=writer.compile(prompt),header=schema.properties.chapters.properties.year_2027_relationship.properties,slots=header.paragraphs.properties,slot=slots.change,p=slot.properties,b=p.basis.properties,exact=(x,v)=>eq(x?.enum,[v]);
    if(!fixed||!eq(canonical,payload)||!eq(canonical.task.chapters.year_2027_relationship.topics.change[H.KEY],fixed)||slot.type!=='object'||slot.anyOf||slots.action.type!=='null'||!['title','keyJudgment','mood'].every(k=>exact(header[k],fixed[k]))||!exact(p.label,fixed.label)||!exact(p.text,fixed.text)||!eq(b.refs.items.enum,fixed.sourceRefs)||b.refs.minItems!==2||b.refs.maxItems!==2||!['interpretation','condition','limit'].every(k=>exact(b[k],fixed[k])))return ['annual-relationship-group-local-schema-drift'];

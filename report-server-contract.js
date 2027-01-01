@@ -269,6 +269,7 @@ function enforceAnnualEvidenceLimits(result,plans,packet){
  })};
 }
 async function generate(input,callModel,onProgress=()=>{},onValidatedBatch=()=>{},resumeBatches=[],options={}){
+ if([input,options].some(o=>o!=null&&['qaAnchor18VerifiedNegativeLocalV1','qaAnchor18VerifiedNegativeRunV1','qaAnchor18CompositeRunV1'].some(k=>k in Object(o))))throw Error('ANCHOR18_NEGATIVE_NOT_GENERATION_OPTION');
  if([input,options].some(o=>o!=null&&'qaAnnualRelationshipGroupPlanLocalV1' in Object(o)))throw Error('ANNUAL_RELATIONSHIP_GROUP_NOT_GENERATION_OPTION');
  if([input,options].some(o=>o!=null&&'qaAnnualMoneyTransactionLocalV1' in Object(o)))throw Error('ANNUAL_MONEY_TRANSACTION_NOT_GENERATION_OPTION');
  if([input,options].some(o=>o!=null&&('paidNativeMbtiReflectionOffline' in Object(o)||'qa1983MbtiAnnualCompositeLocalV1' in Object(o))))throw Error('REFLECTION_MARKER_NOT_GENERATION_OPTION');
@@ -1389,6 +1390,27 @@ async function generateAnchor1983MbtiAnnualOfflineQA(input,context,author,onBatc
  };
  try{const result=await generateInternal(input,cb,()=>{},onBatch,[],{paidWholeNatalContext:true,enforceBuyerRoute:true},null,{state,token,engine:H,anchorComposite:true});return {...result,developmentOnly:true,authenticatedPaidReceipt:false,independentPaidValueApproved:false,saleApproved:false,provider:0,merchant:0,mockCalls:calls,localDecoderOperations};}finally{H.closeRun(state)}
 }
-module.exports={generateAnchor1983MbtiAnnualOfflineQA,generateMoney95CompositeOfflineQA,generateSecondaryStressCriterionOfflineQA,generateMoneyOverlapRiskOfflineQA,generateAnnualOppositeCareerOfflineQA,generateDecisionApproachOfflineQA,generateIntegratedInsightOfflineQA,generateAnnualCareerPeerOfflineQA,generateAnnualRelationshipOfflineQA,generateAnnualMoneyOfflineQA,earlyPaidCoreChoiceProblems,earlyPaidCoreHourMeaningProblems,earlyPaidCoreMinimumValueProblems,earlyFreePreviewCopyProblems,earlyMbtiReaderProblems,findReusedEvidenceConclusions,enforceAnnualEvidenceLimits,narrativeMotifLedger,IDS,validateShape,buildPrompt,generate,generateMarkedReflectionForOfflineQA,findRepeatedTopicContent,findRecycledThemes,findParaphrasedTopicContent,findRepeatedAdvice,findRepeatedSubstantiveSentences,earlySubstantiveDuplicateErrors,preSynthesisDuplicateErrors};
+async function generateAnchor18NegativeOfflineQA(input,context,author,onBatch=()=>{}){
+ const H=require('./qa-anchor18-current-run'),N=require('./qa-anchor18-negative-canonical'),M=require('./qa-mbti-late-added-local'),C=require('./qa-annual-opposite-career-local'),token=Symbol('1983-composite-engine'),state=H.beginRun(input,context,token);
+ const W=require('./report-generation-request'),T=require('./report-wire'),P=require('./report-provider-preflight'),D=require('./report-response-decoder'),S=require('./report-schema.json'),A=require('node:assert/strict');
+ let calls=0,localDecoderOperations=0;
+ const checked=q=>{const c=W.compile(q);require('./report-instruction-audit').assertTransport(q,c);const s=W.schema(q,T.schemaFor(q,S)),errors=P.inspect(q,c,s);if(errors.length)throw Error('QA_1983_COMPOSITE_PREFLIGHT:'+errors.join(','));return {c,s}};
+ const cb=async q=>{
+  H.registerRun(state,token,q);
+  if(M.buildMarked(q)){
+   const ordinary=M.ordinaryPrompt(q),{c,s}=checked(ordinary);if(++calls>7)throw Error('QA_1983_AUTHOR_CAP');
+   const oldRaw=await author(c,s),old=D.decode(oldRaw,ordinary).sections[0],marked=M.prepare(q),proof=M.buildMarked(marked);checked(marked);
+   const raw=structuredClone(oldRaw);A.equal(raw.chapters.mbti_contradiction.paragraphs.difference,null);raw.chapters.mbti_contradiction.paragraphs.difference=structuredClone(proof.row);
+   if(++localDecoderOperations>3)throw Error('QA_1983_LOCAL_CAP');
+   const decoded=H.decodeRun(state,token,q,raw);A.deepEqual(M.stripDifference(decoded.sections[0]),old,'QA_1983_SAME_RUN_OLD_MB_TI_ROWS');
+   return decoded;
+  }
+  if(N.RUN in q){const ordinary=N.ordinaryPrompt(q),{c,s}=checked(ordinary);if(++calls>7)throw Error('QA_ANCHOR18_AUTHOR_CAP');const oldRaw=await author(c,s),old=D.decode(oldRaw,ordinary),raw=N.bindOrdinary(q,ordinary,oldRaw,old);checked(N.prepare(q));if(++localDecoderOperations>3)throw Error('QA_ANCHOR18_LOCAL_CAP');const decoded=H.decodeRun(state,token,q,raw);A.deepEqual(decoded.sections.map(N.stripSection),old.sections,'ANCHOR18_SAME_RUN_OLD_ANNUAL_AND_MONEY');return decoded;}
+  if(C.row(q)){const p=C.prepare(q);checked(p);if(++localDecoderOperations>3)throw Error('QA_1983_LOCAL_CAP');return H.decodeRun(state,token,q,C.rawLocal(q));}
+  const {c,s}=checked(q);if(++calls>7)throw Error('QA_1983_AUTHOR_CAP');return H.decodeRun(state,token,q,await author(c,s));
+ };
+ try{const result=await generateInternal(input,cb,()=>{},onBatch,[],{paidWholeNatalContext:true,enforceBuyerRoute:true},null,{state,token,engine:H,anchorComposite:true});return {...result,developmentOnly:true,authenticatedPaidReceipt:false,independentPaidValueApproved:false,saleApproved:false,provider:0,merchant:0,mockCalls:calls,localDecoderOperations};}finally{H.closeRun(state)}
+}
+module.exports={generateAnchor18NegativeOfflineQA,generateAnchor1983MbtiAnnualOfflineQA,generateMoney95CompositeOfflineQA,generateSecondaryStressCriterionOfflineQA,generateMoneyOverlapRiskOfflineQA,generateAnnualOppositeCareerOfflineQA,generateDecisionApproachOfflineQA,generateIntegratedInsightOfflineQA,generateAnnualCareerPeerOfflineQA,generateAnnualRelationshipOfflineQA,generateAnnualMoneyOfflineQA,earlyPaidCoreChoiceProblems,earlyPaidCoreHourMeaningProblems,earlyPaidCoreMinimumValueProblems,earlyFreePreviewCopyProblems,earlyMbtiReaderProblems,findReusedEvidenceConclusions,enforceAnnualEvidenceLimits,narrativeMotifLedger,IDS,validateShape,buildPrompt,generate,generateMarkedReflectionForOfflineQA,findRepeatedTopicContent,findRecycledThemes,findParaphrasedTopicContent,findRepeatedAdvice,findRepeatedSubstantiveSentences,earlySubstantiveDuplicateErrors,preSynthesisDuplicateErrors};
 
 

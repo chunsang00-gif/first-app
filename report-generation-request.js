@@ -569,6 +569,7 @@ function compile(prompt){
  prompt=require('./qa-secondary-stress-criterion-local').prepare(prompt);
  prompt=require('./qa-annual-opposite-career-local').prepare(prompt);
  prompt=require('./qa-annual-money-transaction-local').prepare(prompt);
+ prompt=require('./qa-anchor18-negative-canonical').prepare(prompt);
  prompt=require('./qa-annual-relationship-group-plan-local').prepare(prompt);
  prompt=require("./qa-integrated-shared-output-local").prepare(prompt);
  prompt=require("./qa-decision-evidence-stage-local").prepare(prompt);
@@ -1124,7 +1125,8 @@ function compile(prompt){
       throw Error('PAID_DAY_HARMONY_SOURCE_NOT_GROUNDED');
      topic.sourceOwnedDayHarmony=verified;
     }
-    if(chapterId==='year_2027'&&topicId==='new_triad'&&topic.mode!=='state-limits'){
+    if(chapterId==='year_2027'&&['new_triad','root_contrast'].includes(topicId)&&require('./qa-anchor18-negative-canonical').marked(prompt,source)){const fixed=require('./qa-anchor18-negative-canonical').marked(prompt,source).rows[topicId];if(topic.mode!=='use-primary'||!require('node:util').isDeepStrictEqual(permitted,fixed.sourceRefs))throw Error('ANCHOR18_NEGATIVE_CITABLE');topic.sourceOwnedQaAnchor18VerifiedNegative=fixed;}
+    else if(chapterId==='year_2027'&&topicId==='new_triad'&&topic.mode!=='state-limits'){
      const verified=require('./report-paid-annual-triad').candidate(prompt.facts);
      if(!verified||JSON.stringify(verified.sourceRefs)!==
         JSON.stringify(topic.allowedSourceRefs)||
@@ -1133,7 +1135,7 @@ function compile(prompt){
       throw Error('PAID_ANNUAL_TRIAD_SOURCE_NOT_GROUNDED');
      topic.sourceOwnedAnnualTriad=verified;
     }
-    if(chapterId==='year_2027'&&topicId==='root_contrast'&&topic.mode!=='state-limits'){
+    if(chapterId==='year_2027'&&topicId==='root_contrast'&&topic.mode!=='state-limits'&&!topic.sourceOwnedQaAnchor18VerifiedNegative){
      const verified=require('./report-paid-annual-root-contrast').candidate(prompt.facts);
      if(!verified||JSON.stringify(verified.sourceRefs)!==
         JSON.stringify(topic.allowedSourceRefs)||
@@ -1494,6 +1496,7 @@ function schema(prompt,transport){
  prompt=require('./qa-secondary-stress-criterion-local').prepare(prompt);
  prompt=require('./qa-annual-opposite-career-local').prepare(prompt);
  prompt=require('./qa-annual-money-transaction-local').prepare(prompt);
+ prompt=require('./qa-anchor18-negative-canonical').prepare(prompt);
  prompt=require('./qa-annual-relationship-group-plan-local').prepare(prompt);
  prompt=require("./qa-integrated-shared-output-local").prepare(prompt);
  prompt=require("./qa-decision-evidence-stage-local").prepare(prompt);
@@ -1654,6 +1657,7 @@ function schema(prompt,transport){
     chapter.properties.keyJudgment.enum=[header.keyJudgment];
    }
   }
+  if(chapterId==='year_2027'&&require('./qa-anchor18-negative-canonical').marked(prompt,payload.source)){const header=require('./qa-anchor18-negative-canonical').marked(prompt,payload.source).header;for(const k of ['title','keyJudgment','mood'])chapter.properties[k].enum=[header[k]];chapter.properties.paragraphs.properties.impact={type:'null'};}
   delete chapter.properties.evidence;
   chapter.required=chapter.required.filter(k=>k!=='evidence');
   for(const [topic,slot] of Object.entries(chapter.properties.paragraphs.properties)){
@@ -2639,6 +2643,7 @@ function schema(prompt,transport){
      '. 가상의 관계에서 두 서로 다른 요구가 만났을 때를 설명하되 이는 실제 대인갈등의 발생이 아니다. '+
      '사람의 성향, 상대의 성격, 이별·관계 실패를 예언하거나 다른 장의 친밀감·표현 해석을 반복하지 않는다.';
    }
+   if(task.sourceOwnedQaAnchor18VerifiedNegative){const fixed=require('./qa-anchor18-negative-canonical').marked(prompt,payload.source)?.rows[topic];if(!require('node:util').isDeepStrictEqual(fixed,task.sourceOwnedQaAnchor18VerifiedNegative))throw Error('ANCHOR18_NEGATIVE_SCHEMA');p.properties.label.enum=[fixed.label];p.properties.text.enum=[fixed.text];basis.properties.refs.items.enum=fixed.sourceRefs;basis.properties.refs.minItems=1;basis.properties.refs.maxItems=1;for(const k of ['interpretation','condition','limit'])basis.properties[k].enum=[fixed[k]];chapter.properties.paragraphs.properties[topic]=p;}
    if(task.sourceOwnedAnnualRootContrast){
     const proof=task.sourceOwnedAnnualRootContrast;
     const actual=require('./report-paid-annual-root-contrast').candidate(prompt.facts);
@@ -3392,6 +3397,8 @@ function restoreEvidence(value,prompt){
  const roleConflictLocal=require('./qa-relationship-group-place-local').canonicalRow(prompt);if(roleConflictLocal&&(!['title','keyJudgment','mood'].every(k=>value.chapters?.relationship?.[k]===roleConflictLocal.header[k])||!require('util').isDeepStrictEqual(value.chapters?.relationship?.paragraphs?.conflict,{label:roleConflictLocal.label,text:roleConflictLocal.text,basis:{refs:roleConflictLocal.sourceRefs,interpretation:roleConflictLocal.interpretation,condition:roleConflictLocal.condition,limit:roleConflictLocal.limit}})))throw Error('QA_RELATION_ROLE_LOCAL_RESPONSE_DRIFT');
  const expressionLocal=require('./qa-relationship-expression-local').canonicalRow(prompt);if(expressionLocal&&(!['title','keyJudgment','mood'].every(k=>value.chapters?.relationship?.[k]===expressionLocal.header[k])||!require('util').isDeepStrictEqual(value.chapters?.relationship?.paragraphs?.expression,{label:expressionLocal.label,text:expressionLocal.text,basis:{refs:expressionLocal.sourceRefs,interpretation:expressionLocal.interpretation,condition:expressionLocal.condition,limit:expressionLocal.limit}})))throw Error('QA_RELATION_EXPRESSION_LOCAL_RESPONSE_DRIFT');
  prompt=require('./qa-annual-relationship-group-plan-local').prepare(prompt);
+ prompt=require('./qa-anchor18-negative-canonical').prepare(prompt);
+ const neg18=require('./qa-anchor18-negative-canonical').marked(prompt);if(neg18&&!require('node:util').isDeepStrictEqual(value,require('./qa-anchor18-negative-canonical').raw(neg18)))throw Error('ANCHOR18_NEGATIVE_RESPONSE_DRIFT');
  const relationGroup=require('./qa-annual-relationship-group-plan-local').markedRow(prompt);if(relationGroup&&!require('node:util').isDeepStrictEqual(value,{chapters:{year_2027_relationship:{title:relationGroup.title,keyJudgment:relationGroup.keyJudgment,mood:relationGroup.mood,paragraphs:{change:{label:relationGroup.label,text:relationGroup.text,basis:{refs:relationGroup.sourceRefs,interpretation:relationGroup.interpretation,condition:relationGroup.condition,limit:relationGroup.limit}},action:null}}},cover:null,finalJudgment:null}))throw Error('ANNUAL_RELATIONSHIP_GROUP_RESPONSE_DRIFT');
  const transaction=require('./qa-annual-money-transaction-local').markedRow(prompt);if(transaction&&!require('node:util').isDeepStrictEqual(value,{chapters:{year_2027_money:{title:transaction.title,keyJudgment:transaction.keyJudgment,mood:transaction.mood,paragraphs:{change:{label:transaction.label,text:transaction.text,basis:{refs:transaction.sourceRefs,interpretation:transaction.interpretation,condition:transaction.condition,limit:transaction.limit}},action:null}}},cover:null,finalJudgment:null}))throw Error('ANNUAL_MONEY_TRANSACTION_RESPONSE_DRIFT');
  const opposite=require('./qa-annual-opposite-career-local').row(prompt);if(opposite&&!require('node:util').isDeepStrictEqual(value.chapters?.year_2027_career?.paragraphs?.change,{label:opposite.label,text:opposite.text,basis:{refs:opposite.sourceRefs,interpretation:opposite.interpretation,condition:opposite.condition,limit:opposite.limit}}))throw Error('QA_OPPOSITE_RESPONSE_DRIFT');
@@ -4001,7 +4008,7 @@ function restoreEvidence(value,prompt){
         keyJudgment:chapter.keyJudgment,body:[p.label,p.text]}]}).length)
       throw Error('AI report service annual relationship outcome prediction');
     }
-    const proseGap=require('./report-paid-annual-reader-substance')
+    const proseGap=task.sourceOwnedQaAnchor18VerifiedNegative?null:require('./report-paid-annual-reader-substance')
      .inspect(p,id,topic,task,task.sourceOwnedNativeAnnualDomainReader?nativePairDomain:null);
     if(proseGap)
      throw Error('AI report service paid annual reader meaning missing: '+id+':'+topic+':'+proseGap);
