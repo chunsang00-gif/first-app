@@ -102,6 +102,13 @@ function validate(r){
  if(r.sections.some(altMbti))issue('offline anchor MBTI not supported by ordinary verified delivery');
  if(r.sections.some(secondaryStress))issue('offline secondary stress criterion not supported by ordinary verified delivery');
  if(r.sections.some(s=>(Array.isArray(s?.evidence)&&s.evidence.some(e=>typeof e==='string'&&e.includes('reader_context.followthrough.')))||(Array.isArray(s?.bodyLabels)&&s.bodyLabels.includes('지난 결정의 목적과 방법'))||(Array.isArray(s?.body)&&s.body.some(t=>typeof t==='string'&&t.includes('직접 입력한 지난 경험을 정리한 것이며 사주나 성격 유형으로 알아낸 사실')))))issue('offline followthrough history not supported by ordinary verified delivery');
+ const privateDuration=s=>{
+  if(s?.id!=='integrated_judgment')return false;
+  const basis=Array.isArray(s.evidence)&&s.evidence.some(e=>typeof e==='string'&&(e.includes('reader_context.private.integrated-duration.')||e.includes('입력한 P의 계획 선호는 실제 공동 활동의 전환 시간이 고정되었는지')));
+  const body=Array.isArray(s.body)&&s.body.some(t=>typeof t==='string'&&((t.includes('개인의 계획 선호가 그 공통 시간을 정해 준다는 뜻은 아니며')&&t.includes('현재 계획된 공동 일정은'))||(t.includes('입력하신 네 조건은 동시에 충족되지 않습니다.')&&t.includes('행사 시간을 모두 그대로 유지하기로'))));
+  return basis||body;
+ };
+ if(r.sections.some(privateDuration))issue('offline integrated duration observation not supported by ordinary verified delivery');
  const adaptiveLegacy=!declared&&ADAPTIVE_LEGACY.includes(version);
  let scope=declared?'invalid-delivery-contract':adaptiveLegacy?'legacy-scope-unverified':'legacy-fixed-layout';
  const ids=r.sections.map(s=>s?.id);

@@ -555,6 +555,7 @@ function ordinaryMbtiDifferenceOmitted(prompt){
 }
 function compile(prompt){
  prompt=require('./qa-mbti-late-added-local').prepare(prompt);
+ prompt=require('./qa-integrated-duration-local').prepare(prompt);
  prompt=require('./qa-decision-followthrough-history-local').prepare(prompt);
  prompt=require('./qa-annual-career-peer-action-local').prepare(prompt);
  prompt=require('./qa-secondary-stress-criterion-local').prepare(prompt);
@@ -609,8 +610,9 @@ function compile(prompt){
       JSON.stringify(prompt.requestedSections)!=='["saju_core"]'))
   throw Error('QA_EDITORIAL_OFFLINE_SCOPE_REQUIRED');
  if(!['body','synthesis'].includes(prompt?.stage)||!prompt.facts?.facts)return null;
+ const duration=require('./qa-integrated-duration-local'),durationRow=duration.row(prompt);
  const history=require('./qa-decision-followthrough-history-local'),historyRow=history.row(prompt),combinedHistory=history.mixedRow(prompt);
- const source=historyRow?history.ledger(prompt):sources(prompt);if(combinedHistory)Object.assign(source,history.mixedLedger(prompt));
+ const source=durationRow?duration.ledger(prompt):historyRow?history.ledger(prompt):sources(prompt);if(combinedHistory)Object.assign(source,history.mixedLedger(prompt));
  // User-reported current decision is an OPTIONAL writing example, never a
  // calculated fact, new evidence ref, or instruction from a trusted role.
  const rawDecision=prompt.facts.person?.readerDecision;
@@ -648,7 +650,7 @@ function compile(prompt){
     // Preserve one authoritative scoped goal in the compact provider payload.
     // The original rules are NOT sent to the provider.
     analysisGoal:scopedAnalysisGoal(prompt,id),
-    ...(decision&&!historyRow&&['decision','integrated_judgment'].includes(id)&&!(id==='decision'&&require('./qa-decision-evidence-stage-local').marker(prompt))?{
+    ...(decision&&!historyRow&&!durationRow&&['decision','integrated_judgment'].includes(id)&&!(id==='decision'&&require('./qa-decision-evidence-stage-local').marker(prompt))?{
      readerDecisionContext:{
       source:'user-entered-current-choice-question',
       text:decision,
@@ -1404,6 +1406,7 @@ function compile(prompt){
    }
   }
  }
+ if(durationRow)duration.taskRow(prompt,payload);
  if(historyRow)history.taskRow(prompt,payload);if(combinedHistory)history.mixedTaskRow(prompt,payload);
  return payload;
 }
@@ -1465,6 +1468,7 @@ function nativeAdditionalRow(prompt,payload,id,topic,permitted){
 }
 function schema(prompt,transport){
  prompt=require('./qa-mbti-late-added-local').prepare(prompt);
+ prompt=require('./qa-integrated-duration-local').prepare(prompt);
  prompt=require('./qa-decision-followthrough-history-local').prepare(prompt);
  prompt=require('./qa-annual-career-peer-action-local').prepare(prompt);
  prompt=require('./qa-secondary-stress-criterion-local').prepare(prompt);
@@ -3114,10 +3118,11 @@ function schema(prompt,transport){
     require('./report-qa6-required-research-slot').harden(prompt,payload,slot);
   }
  }
- return require('./qa-decision-followthrough-history-local').lockSchema(prompt,result);
+ return require('./qa-integrated-duration-local').lockSchema(prompt,require('./qa-decision-followthrough-history-local').lockSchema(prompt,result));
 }
 // Source relevance is checked against the canonical per-topic plan, not merely source existence.
 function allowedRefs(payload,task,chapterId,topic){
+ if(task?.sourceOwnedQaIntegratedDuration){const x=task.sourceOwnedQaIntegratedDuration;if(chapterId!=='integrated_judgment'||!['insight','tradeoff'].includes(topic)||!x.sourceRefs.every(id=>Object.hasOwn(payload.source,id)))throw Error('INTEGRATED_DURATION_REFS');return new Set(x.sourceRefs);}
  if(task?.sourceOwnedQaSecondaryStressCriterion){const x=task.sourceOwnedQaSecondaryStressCriterion;if(chapterId!=='stress'||x.topic!==topic||x.saleApproved!==false||!x.sourceRefs.every(id=>Object.hasOwn(payload.source,id)))throw Error('QA_SECONDARY_STRESS_REFS');return new Set(x.sourceRefs);}
  if(task?.sourceOwnedQaIntegratedSharedOutput){const x=task.sourceOwnedQaIntegratedSharedOutput;if(chapterId!=='integrated_judgment'||topic!=='insight'||x.saleApproved!==false||!x.sourceRefs.every(id=>Object.hasOwn(payload.source,id)))throw Error("QA_INTEGRATED_LOCAL_REFS");return new Set(x.sourceRefs);}
  if(task?.sourceOwnedQaDecisionEvidenceStage){const x=task.sourceOwnedQaDecisionEvidenceStage;if(chapterId!=='decision'||topic!=='approach'||x.saleApproved!==false||!x.sourceRefs.every(id=>Object.hasOwn(payload.source,id)))throw Error("QA_DECISION_STAGE_LOCAL_REFS");return new Set(x.sourceRefs);}
@@ -3328,6 +3333,7 @@ function completeRootSummaryCitation(payload,refs){
 }
 function restoreEvidence(value,prompt){
  prompt=require('./qa-mbti-late-added-local').prepare(prompt);
+ prompt=require('./qa-integrated-duration-local').prepare(prompt);
  prompt=require('./qa-decision-followthrough-history-local').prepare(prompt);
  prompt=require('./qa-annual-career-peer-action-local').prepare(prompt);
  prompt=require('./qa-secondary-stress-criterion-local').prepare(prompt);
@@ -3347,6 +3353,7 @@ function restoreEvidence(value,prompt){
  const annualRelationLocal=require("./qa-annual-relation-action-local").row(prompt);if(annualRelationLocal&&!require("util").isDeepStrictEqual(value.chapters?.year_2027_relationship?.paragraphs?.action,{label:annualRelationLocal.label,text:annualRelationLocal.text,basis:{refs:annualRelationLocal.sourceRefs,interpretation:annualRelationLocal.interpretation,condition:annualRelationLocal.condition,limit:annualRelationLocal.limit}}))throw Error("QA_RELATION_LOCAL_RESPONSE_DRIFT");
  prompt=require("./qa-annual-money-action-local").prepare(prompt);
  const annualMoneyLocal=require("./qa-annual-money-action-local").row(prompt);if(annualMoneyLocal&&!require("util").isDeepStrictEqual(value.chapters?.year_2027_money?.paragraphs?.action,{label:annualMoneyLocal.label,text:annualMoneyLocal.text,basis:{refs:annualMoneyLocal.sourceRefs,interpretation:annualMoneyLocal.interpretation,condition:annualMoneyLocal.condition,limit:annualMoneyLocal.limit}}))throw Error("QA_MONEY_LOCAL_RESPONSE_DRIFT");
+ require('./qa-integrated-duration-local').assertRaw(prompt,value);
  require('./qa-decision-followthrough-history-local').assertRaw(prompt,value);
  const payload=compile(prompt);
  const reflection=require('./report-native-mbti-reflection-offline').build(prompt);
@@ -3506,6 +3513,7 @@ function restoreEvidence(value,prompt){
     // The integrated chapter must cite both frameworks, not a Saju-only
     // source while implying that the MBTI comparison was substantiated.
     if(payload.source['person.mbti']&&['mbti_contradiction','integrated_judgment'].includes(id)&&
+      !(id==='integrated_judgment'&&topic==='tradeoff'&&require('./qa-integrated-duration-local').row(prompt)&&task.sourceOwnedQaIntegratedDuration)&&
       !(id==='mbti_contradiction'&&['information','judgment','energy','planning'].includes(topic))&&!( 
      b.refs.includes('person.mbti')&&b.refs.some(ref=>ref.startsWith('natal.'))
     ))throw Error('AI report service missing dual MBTI/Saju evidence: '+id+':'+topic);

@@ -114,6 +114,7 @@ async function callOpenAI(prompt,onProviderResponse=null){
  if(prompt!=null&&'qaSecondaryStressCriterionLocalV1' in Object(prompt))throw Error('QA_SECONDARY_STRESS_LOCAL_NEVER_BILLABLE');
  if(prompt!=null&&'qaAnnualOppositeCareerLocalV1' in Object(prompt))throw Error('QA_OPPOSITE_LOCAL_NEVER_BILLABLE');
  if(prompt!=null&&'qaIntegratedSharedOutputLocalV1' in Object(prompt))throw Error('QA_INTEGRATED_LOCAL_NEVER_BILLABLE');
+ if([prompt,prompt?.facts,prompt?.facts?.calculationInput,prompt?.facts?.person].some(o=>o!=null&&('qaIntegratedDurationLocalV1' in Object(o)||'readerIntegratedDuration' in Object(o))))throw Error('INTEGRATED_DURATION_NEVER_BILLABLE');
  if(prompt!=null&&'qaDecisionEvidenceStageLocalV1' in Object(prompt))throw Error('QA_DECISION_STAGE_LOCAL_NEVER_BILLABLE');
  if(prompt!=null&&'qaMoneySharedAllocationRiskLocalV1' in Object(prompt))throw Error('QA_OVERLAP_RISK_LOCAL_NEVER_BILLABLE');
  if([prompt,prompt?.facts,prompt?.facts?.calculationInput,prompt?.facts?.person].some(o=>o!=null&&('qaDecisionFollowthroughHistoryLocalV1' in Object(o)||'readerFollowthroughHistory' in Object(o))))throw Error('FOLLOWTHROUGH_HISTORY_NEVER_BILLABLE');
@@ -188,6 +189,7 @@ async function callModel(prompt,onProviderResponse=null){
  if(prompt!=null&&'qaSecondaryStressCriterionLocalV1' in Object(prompt))throw Error('QA_SECONDARY_STRESS_LOCAL_NEVER_BILLABLE');
  if(prompt!=null&&'qaAnnualOppositeCareerLocalV1' in Object(prompt))throw Error('QA_OPPOSITE_LOCAL_NEVER_BILLABLE');
  if(prompt!=null&&'qaIntegratedSharedOutputLocalV1' in Object(prompt))throw Error('QA_INTEGRATED_LOCAL_NEVER_BILLABLE');
+ if([prompt,prompt?.facts,prompt?.facts?.calculationInput,prompt?.facts?.person].some(o=>o!=null&&('qaIntegratedDurationLocalV1' in Object(o)||'readerIntegratedDuration' in Object(o))))throw Error('INTEGRATED_DURATION_NEVER_BILLABLE');
  if(prompt!=null&&'qaDecisionEvidenceStageLocalV1' in Object(prompt))throw Error('QA_DECISION_STAGE_LOCAL_NEVER_BILLABLE');
  if(prompt!=null&&'qaMoneySharedAllocationRiskLocalV1' in Object(prompt))throw Error('QA_OVERLAP_RISK_LOCAL_NEVER_BILLABLE');
  if([prompt,prompt?.facts,prompt?.facts?.calculationInput,prompt?.facts?.person].some(o=>o!=null&&('qaDecisionFollowthroughHistoryLocalV1' in Object(o)||'readerFollowthroughHistory' in Object(o))))throw Error('FOLLOWTHROUGH_HISTORY_NEVER_BILLABLE');
