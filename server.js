@@ -106,6 +106,7 @@ function assertNoReaderReflectionPrompt(prompt){
 }
 async function callOpenAI(prompt,onProviderResponse=null){
  assertNoReaderReflectionPrompt(prompt);
+ if(prompt!=null&&'qaAnnualMoneyTransactionLocalV1' in Object(prompt))throw Error('ANNUAL_MONEY_TRANSACTION_NEVER_BILLABLE');
  assertNoPersonalPlanPrompt(prompt);
  if(prompt!=null&&'qaRelationshipClosenessReaderPreview' in Object(prompt))
   throw Error('QA_RELATIONSHIP_CLOSENESS_READER_PREVIEW_NEVER_BILLABLE');
@@ -179,6 +180,7 @@ if(onProviderResponse)await onProviderResponse(value,{usage:x.usage||null,model}
 return require('./report-response-decoder').decode(value,prompt)}
 async function callModel(prompt,onProviderResponse=null){
  assertNoReaderReflectionPrompt(prompt);
+ if(prompt!=null&&'qaAnnualMoneyTransactionLocalV1' in Object(prompt))throw Error('ANNUAL_MONEY_TRANSACTION_NEVER_BILLABLE');
  assertNoPersonalPlanPrompt(prompt);
  if(prompt!=null&&'qaRelationshipClosenessReaderPreview' in Object(prompt))
   throw Error('QA_RELATIONSHIP_CLOSENESS_READER_PREVIEW_NEVER_BILLABLE');

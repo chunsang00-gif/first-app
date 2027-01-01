@@ -19,6 +19,12 @@ const ordinaryExtensions=[
 ];
 const eq=require('node:util').isDeepStrictEqual;
 function inspect(prompt,payload,schema){
+ if('qaAnnualMoneyTransactionLocalV1' in Object(prompt)){
+  try{const H=require('./qa-annual-money-transaction-local'),fixed=H.markedRow(prompt,payload.source),canonical=writer.compile(prompt),header=schema.properties.chapters.properties.year_2027_money.properties,slots=header.paragraphs.properties,slot=slots.change,p=slot.properties,b=p.basis.properties,exact=(x,v)=>eq(x?.enum,[v]);
+   if(!fixed||!eq(canonical,payload)||!eq(canonical.task.chapters.year_2027_money.topics.change[H.KEY],fixed)||slot.type!=='object'||slot.anyOf||slots.action.type!=='null'||!['title','keyJudgment','mood'].every(k=>exact(header[k],fixed[k]))||!exact(p.label,fixed.label)||!exact(p.text,fixed.text)||!eq(b.refs.items.enum,fixed.sourceRefs)||b.refs.minItems!==3||b.refs.maxItems!==3||!['interpretation','condition','limit'].every(k=>exact(b[k],fixed[k])))return ['annual-money-transaction-local-schema-drift'];
+  }catch{return ['annual-money-transaction-local-scope-unverified'];}
+ }else if(Object.values(payload?.task?.chapters||{}).some(ch=>Object.values(ch.topics||{}).some(t=>'sourceOwnedQaAnnualMoneyTransaction' in t)))return ['annual-money-transaction-local-unmarked-forgery'];
+
  const history=require('./qa-decision-followthrough-history-local');
  if(history.FLAG in Object(prompt))return history.preflight(prompt,payload,schema);
  if(!('qaDecisionEvidenceStageLocalV1' in Object(prompt))&&history.unmarkedForgery(payload))return ['followthrough-history-unmarked-forgery'];
@@ -471,7 +477,7 @@ function inspect(prompt,payload,schema){
      }
     }
    }
-   if(id==='year_2027_money'&&topic==='change'&&prompt.facts?.status==='ready'){
+   if(id==='year_2027_money'&&topic==='change'&&prompt.facts?.status==='ready'&&!directive.sourceOwnedQaAnnualMoneyTransaction){
     const annual=require('./report-paid-annual-reading');
     let verified=null;
     try{verified=annual.verifiedMoneyReading(prompt.facts);}
