@@ -566,6 +566,7 @@ function compile(prompt){
  prompt=require('./qa-decision-followthrough-history-local').prepare(prompt);
  prompt=require('./qa-annual-career-peer-action-local').prepare(prompt);
  prompt=require('./qa-annual-career-handover-local').prepare(prompt);
+ prompt=require('./qa-career-growth-assessment-local').prepare(prompt);
  prompt=require('./qa-secondary-stress-criterion-local').prepare(prompt);
  prompt=require('./qa-annual-opposite-career-local').prepare(prompt);
  prompt=require('./qa-annual-money-transaction-local').prepare(prompt);
@@ -1047,7 +1048,7 @@ function compile(prompt){
     // A source-aligned editorial question is an instruction, never a
     // newly inferred fact. No calls added and first-chapter QA unchanged.
     const readerBriefs=require('./report-domain-topic-reader-brief');
-    const scopedReaderBrief=secondaryStressLocal||(chapterId==='relationship'&&topicId==='expression'&&require('./qa-relationship-expression-local').marker(prompt))?null:readerBriefs.build({
+    const scopedReaderBrief=secondaryStressLocal||(chapterId==='relationship'&&topicId==='expression'&&require('./qa-relationship-expression-local').marker(prompt))||(chapterId==='career'&&topicId==='growth'&&require('./qa-career-growth-assessment-local').marker(prompt))?null:readerBriefs.build({
      chapterId,topicId,topic,priorSections:prompt.priorSections||[],
      readerAgeBand:readerBriefs.readerAgeBand(prompt.facts),
      selectedPaidThesis:thesis
@@ -1311,8 +1312,10 @@ function compile(prompt){
   if(annualRelationLocal){const t=task.chapters.year_2027_relationship?.topics?.action; if(t?.mode!=="use-primary"||!annualRelationLocal.sourceRefs.every(id=>Object.hasOwn(source,id)))throw Error("QA_RELATION_LOCAL_TASK_DRIFT"); t.allowedSourceRefs=annualRelationLocal.sourceRefs.slice();t.citableFacts=annualRelationLocal.sourceRefs.map(id=>t.citableFacts.find(x=>x.id===id));if(t.citableFacts.some(x=>!x))throw Error("QA_RELATION_LOCAL_CITABLE");t.sourceOwnedQaAnnualRelationshipConditions=annualRelationLocal;}
   const annualCareerLocal=require('./qa-annual-career-peer-action-local').row(prompt,source);
   const careerHandoverLocal=require('./qa-annual-career-handover-local').row(prompt,source);
+  const careerGrowthAssessmentLocal=require('./qa-career-growth-assessment-local').row(prompt,source);
   if(annualCareerLocal){const t=task.chapters.year_2027_career?.topics?.action;if(t?.mode!=='use-primary'||!annualCareerLocal.sourceRefs.every(id=>Object.hasOwn(source,id)))throw Error('QA_CAREER_PEER_LOCAL_TASK_DRIFT');t.allowedSourceRefs=annualCareerLocal.sourceRefs.slice();t.citableFacts=annualCareerLocal.sourceRefs.map(id=>t.citableFacts.find(x=>x.id===id));if(t.citableFacts.some(x=>!x))throw Error('QA_CAREER_PEER_LOCAL_CITABLE');t.sourceOwnedQaAnnualCareerPeerException=annualCareerLocal;}
   if(careerHandoverLocal){const t=task.chapters.year_2027_career?.topics?.action;if(t?.mode!=='use-primary'||!careerHandoverLocal.sourceRefs.every(id=>Object.hasOwn(source,id)))throw Error('QA_CAREER_HANDOVER_TASK_DRIFT');t.allowedSourceRefs=careerHandoverLocal.sourceRefs.slice();t.citableFacts=careerHandoverLocal.sourceRefs.map(id=>t.citableFacts.find(x=>x.id===id));if(t.citableFacts.some(x=>!x))throw Error('QA_CAREER_HANDOVER_CITABLE');t.sourceOwnedQaAnnualCareerHandoverRecord=careerHandoverLocal;}
+  if(careerGrowthAssessmentLocal){const t=task.chapters.career?.topics?.growth;if(t?.mode!=='use-primary'||!careerGrowthAssessmentLocal.sourceRefs.every(id=>Object.hasOwn(source,id)))throw Error('QA_GROWTH_ASSESSMENT_TASK_DRIFT');t.allowedSourceRefs=careerGrowthAssessmentLocal.sourceRefs.slice();t.citableFacts=careerGrowthAssessmentLocal.sourceRefs.map(id=>t.citableFacts.find(x=>x.id===id));if(t.citableFacts.some(x=>!x))throw Error('QA_GROWTH_ASSESSMENT_CITABLE');t.sourceOwnedQaCareerGrowthAssessment=careerGrowthAssessmentLocal;}
   const integratedLocal=require("./qa-integrated-shared-output-local").row(prompt,source);
   if(integratedLocal){const t=task.chapters.integrated_judgment?.topics?.insight; if(t?.mode!=="use-primary"||!integratedLocal.sourceRefs.every(id=>Object.hasOwn(source,id)))throw Error("QA_INTEGRATED_LOCAL_TASK_DRIFT"); t.allowedSourceRefs=integratedLocal.sourceRefs.slice();t.citableFacts=integratedLocal.sourceRefs.map(id=>t.citableFacts.find(x=>x.id===id));if(t.citableFacts.some(x=>!x))throw Error("QA_INTEGRATED_LOCAL_CITABLE");t.sourceOwnedQaIntegratedSharedOutput=integratedLocal;}
   const decisionStageLocal=require("./qa-decision-evidence-stage-local").row(prompt,source);
@@ -1495,6 +1498,7 @@ function schema(prompt,transport){
  prompt=require('./qa-decision-followthrough-history-local').prepare(prompt);
  prompt=require('./qa-annual-career-peer-action-local').prepare(prompt);
  prompt=require('./qa-annual-career-handover-local').prepare(prompt);
+ prompt=require('./qa-career-growth-assessment-local').prepare(prompt);
  prompt=require('./qa-secondary-stress-criterion-local').prepare(prompt);
  prompt=require('./qa-annual-opposite-career-local').prepare(prompt);
  prompt=require('./qa-annual-money-transaction-local').prepare(prompt);
@@ -2108,6 +2112,12 @@ function schema(prompt,transport){
     const fixed=require('./qa-annual-career-handover-local').row(prompt,payload.source);
     if(!require('node:util').isDeepStrictEqual(fixed,task.sourceOwnedQaAnnualCareerHandoverRecord))throw Error('QA_CAREER_HANDOVER_SCHEMA_DRIFT');
     p.properties.label.enum=[fixed.label];p.properties.text.enum=[fixed.text];basis.properties.refs.items.enum=fixed.sourceRefs;basis.properties.refs.minItems=3;basis.properties.refs.maxItems=3;for(const k of ['interpretation','condition','limit'])basis.properties[k].enum=[fixed[k]];chapter.properties.paragraphs.properties[topic]=p;
+    for(const k of ['title','keyJudgment','mood'])chapter.properties[k].enum=[fixed.header[k]];
+   }
+   if(task.sourceOwnedQaCareerGrowthAssessment){
+    const fixed=require('./qa-career-growth-assessment-local').row(prompt,payload.source);
+    if(!require('node:util').isDeepStrictEqual(fixed,task.sourceOwnedQaCareerGrowthAssessment))throw Error('QA_GROWTH_ASSESSMENT_SCHEMA_DRIFT');
+    p.properties.label.enum=[fixed.label];p.properties.text.enum=[fixed.text];basis.properties.refs.items.enum=fixed.sourceRefs;basis.properties.refs.minItems=2;basis.properties.refs.maxItems=2;for(const k of ['interpretation','condition','limit'])basis.properties[k].enum=[fixed[k]];chapter.properties.paragraphs.properties[topic]=p;
     for(const k of ['title','keyJudgment','mood'])chapter.properties[k].enum=[fixed.header[k]];
    }
    if(task.sourceOwnedQaIntegratedSharedOutput){
@@ -3181,6 +3191,7 @@ function allowedRefs(payload,task,chapterId,topic){
  if(task?.sourceOwnedQaIntegratedSharedOutput){const x=task.sourceOwnedQaIntegratedSharedOutput;if(chapterId!=='integrated_judgment'||topic!=='insight'||x.saleApproved!==false||!x.sourceRefs.every(id=>Object.hasOwn(payload.source,id)))throw Error("QA_INTEGRATED_LOCAL_REFS");return new Set(x.sourceRefs);}
  if(task?.sourceOwnedQaDecisionEvidenceStage){const x=task.sourceOwnedQaDecisionEvidenceStage;if(chapterId!=='decision'||topic!=='approach'||x.saleApproved!==false||!x.sourceRefs.every(id=>Object.hasOwn(payload.source,id)))throw Error("QA_DECISION_STAGE_LOCAL_REFS");return new Set(x.sourceRefs);}
  if(task?.sourceOwnedQaAnnualCareerHandoverRecord){const x=task.sourceOwnedQaAnnualCareerHandoverRecord;if(chapterId!=='year_2027_career'||topic!=='action'||x.saleApproved!==false||!x.sourceRefs.every(id=>Object.hasOwn(payload.source,id)))throw Error('QA_CAREER_HANDOVER_REFS');return new Set(x.sourceRefs);}
+ if(task?.sourceOwnedQaCareerGrowthAssessment){const x=task.sourceOwnedQaCareerGrowthAssessment;if(chapterId!=='career'||topic!=='growth'||x.saleApproved!==false||!x.sourceRefs.every(id=>Object.hasOwn(payload.source,id)))throw Error('QA_GROWTH_ASSESSMENT_REFS');return new Set(x.sourceRefs);}
  if(task?.sourceOwnedQaRelationshipRoleConflictAlternate){const x=task.sourceOwnedQaRelationshipRoleConflictAlternate;if(chapterId!=='relationship'||topic!=='conflict'||x.saleApproved!==false||x.oldBranchClashQuestionSatisfied!==false||!x.sourceRefs.every(id=>Object.hasOwn(payload.source,id)))throw Error('QA_RELATION_ROLE_LOCAL_REFS');return new Set(x.sourceRefs);}
  if(task?.sourceOwnedQaRelationshipExpressionAlternate){const x=task.sourceOwnedQaRelationshipExpressionAlternate;if(chapterId!=='relationship'||topic!=='expression'||x.saleApproved!==false||x.patternEstablished!==false||!x.sourceRefs.every(id=>Object.hasOwn(payload.source,id)))throw Error('QA_RELATION_EXPRESSION_LOCAL_REFS');return new Set(x.sourceRefs);}
  if(task?.sourceOwnedQaMoneySharedAllocationRisk){const x=task.sourceOwnedQaMoneySharedAllocationRisk;if(chapterId!=='money'||topic!=='risk'||x.saleApproved!==false||!x.sourceRefs.every(id=>Object.hasOwn(payload.source,id)))throw Error("QA_OVERLAP_RISK_LOCAL_REFS");return new Set(x.sourceRefs);}
@@ -3394,6 +3405,7 @@ function restoreEvidence(value,prompt){
  prompt=require('./qa-decision-followthrough-history-local').prepare(prompt);
  prompt=require('./qa-annual-career-peer-action-local').prepare(prompt);
  prompt=require('./qa-annual-career-handover-local').prepare(prompt);
+ prompt=require('./qa-career-growth-assessment-local').prepare(prompt);
  prompt=require('./qa-secondary-stress-criterion-local').prepare(prompt);
  prompt=require('./qa-annual-opposite-career-local').prepare(prompt);
  prompt=require('./qa-annual-money-transaction-local').prepare(prompt);
@@ -3412,7 +3424,9 @@ function restoreEvidence(value,prompt){
  const secondaryStress=require('./qa-secondary-stress-criterion-local').rows(prompt);if(secondaryStress&&['trigger','response'].some(t=>!require('util').isDeepStrictEqual(value.chapters?.stress?.paragraphs?.[t],{label:secondaryStress[t].label,text:secondaryStress[t].text,basis:{refs:secondaryStress[t].sourceRefs,interpretation:secondaryStress[t].interpretation,condition:secondaryStress[t].condition,limit:secondaryStress[t].limit}})))throw Error('QA_SECONDARY_STRESS_RESPONSE_DRIFT');
  const annualCareerLocal=require('./qa-annual-career-peer-action-local').row(prompt);if(annualCareerLocal&&!require('node:util').isDeepStrictEqual(value.chapters?.year_2027_career?.paragraphs?.action,{label:annualCareerLocal.label,text:annualCareerLocal.text,basis:{refs:annualCareerLocal.sourceRefs,interpretation:annualCareerLocal.interpretation,condition:annualCareerLocal.condition,limit:annualCareerLocal.limit}}))throw Error('QA_CAREER_PEER_LOCAL_RESPONSE_DRIFT');
  const careerHandoverLocal=require('./qa-annual-career-handover-local').row(prompt);if(careerHandoverLocal&&!require('node:util').isDeepStrictEqual(value.chapters?.year_2027_career?.paragraphs?.action,{label:careerHandoverLocal.label,text:careerHandoverLocal.text,basis:{refs:careerHandoverLocal.sourceRefs,interpretation:careerHandoverLocal.interpretation,condition:careerHandoverLocal.condition,limit:careerHandoverLocal.limit}}))throw Error('QA_CAREER_HANDOVER_RESPONSE_DRIFT');
+ const careerGrowthAssessmentLocal=require('./qa-career-growth-assessment-local').row(prompt);if(careerGrowthAssessmentLocal&&!require('node:util').isDeepStrictEqual(value.chapters?.career?.paragraphs?.growth,{label:careerGrowthAssessmentLocal.label,text:careerGrowthAssessmentLocal.text,basis:{refs:careerGrowthAssessmentLocal.sourceRefs,interpretation:careerGrowthAssessmentLocal.interpretation,condition:careerGrowthAssessmentLocal.condition,limit:careerGrowthAssessmentLocal.limit}}))throw Error('QA_GROWTH_ASSESSMENT_RESPONSE_DRIFT');
  if(careerHandoverLocal&&!['title','keyJudgment','mood'].every(k=>value.chapters?.year_2027_career?.[k]===careerHandoverLocal.header[k]))throw Error('QA_CAREER_HANDOVER_HEADER_DRIFT');
+ if(careerGrowthAssessmentLocal&&!['title','keyJudgment','mood'].every(k=>value.chapters?.career?.[k]===careerGrowthAssessmentLocal.header[k]))throw Error('QA_GROWTH_ASSESSMENT_HEADER_DRIFT');
  prompt=require("./qa-integrated-shared-output-local").prepare(prompt);
  prompt=require("./qa-decision-evidence-stage-local").prepare(prompt);
  prompt=require("./qa-money-overlap-risk-local").prepare(prompt);

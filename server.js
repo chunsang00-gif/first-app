@@ -115,6 +115,7 @@ async function callOpenAI(prompt,onProviderResponse=null){
   throw Error('QA_RELATIONSHIP_CLOSENESS_READER_PREVIEW_NEVER_BILLABLE');
  if(prompt!=null&&'qaAnnualCareerPeerExceptionLocalV1' in Object(prompt))throw Error('QA_CAREER_PEER_LOCAL_NEVER_BILLABLE');
  if(prompt!=null&&'qaAnnualCareerHandoverRecordLocalV1' in Object(prompt))throw Error('QA_CAREER_HANDOVER_NEVER_BILLABLE');
+ if(prompt!=null&&'qaCareerGrowthAssessmentLocalV1' in Object(prompt))throw Error('QA_GROWTH_ASSESSMENT_NEVER_BILLABLE');
  if(prompt!=null&&'qaSecondaryStressCriterionLocalV1' in Object(prompt))throw Error('QA_SECONDARY_STRESS_LOCAL_NEVER_BILLABLE');
  if(prompt!=null&&'qaAnnualOppositeCareerLocalV1' in Object(prompt))throw Error('QA_OPPOSITE_LOCAL_NEVER_BILLABLE');
  if(prompt!=null&&'qaIntegratedSharedOutputLocalV1' in Object(prompt))throw Error('QA_INTEGRATED_LOCAL_NEVER_BILLABLE');
@@ -196,6 +197,7 @@ async function callModel(prompt,onProviderResponse=null){
   throw Error('QA_RELATIONSHIP_CLOSENESS_READER_PREVIEW_NEVER_BILLABLE');
  if(prompt!=null&&'qaAnnualCareerPeerExceptionLocalV1' in Object(prompt))throw Error('QA_CAREER_PEER_LOCAL_NEVER_BILLABLE');
  if(prompt!=null&&'qaAnnualCareerHandoverRecordLocalV1' in Object(prompt))throw Error('QA_CAREER_HANDOVER_NEVER_BILLABLE');
+ if(prompt!=null&&'qaCareerGrowthAssessmentLocalV1' in Object(prompt))throw Error('QA_GROWTH_ASSESSMENT_NEVER_BILLABLE');
  if(prompt!=null&&'qaSecondaryStressCriterionLocalV1' in Object(prompt))throw Error('QA_SECONDARY_STRESS_LOCAL_NEVER_BILLABLE');
  if(prompt!=null&&'qaAnnualOppositeCareerLocalV1' in Object(prompt))throw Error('QA_OPPOSITE_LOCAL_NEVER_BILLABLE');
  if(prompt!=null&&'qaIntegratedSharedOutputLocalV1' in Object(prompt))throw Error('QA_INTEGRATED_LOCAL_NEVER_BILLABLE');
