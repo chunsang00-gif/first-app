@@ -1,0 +1,307 @@
+{
+  "work65-21": {
+    "input": {
+      "calendar": "solar",
+      "birthDate": "1965-05-17",
+      "birthTime": "02:20",
+      "unknownBirthTime": false,
+      "birthCountry": "KR",
+      "birthplace": "서울",
+      "gender": "female",
+      "mbti": "ISFP",
+      "readerDecision": "기존 일을 유지할지 새로운 기술을 배울지 고민입니다."
+    },
+    "groups": {},
+    "runtimeVersion": 3,
+    "expectedRowCount": 21,
+    "expectedRows": {
+      "saju_core.temperament": "f53ed51e270840a1e1149c33f133e93c0738953837f9d1834e696e2ad0e02ea2",
+      "saju_core.strength": "9f0ef21af65fbe220b19c1b9faf2d7bdd03ee708c6a8ee715a30d82ebbde9cfc",
+      "mbti_contradiction.agreement": "e6547a000b2d657c91ca7c7b8d7e1f2e1eeea8e5a376a2d0e5e56af4a761ba93",
+      "mbti_contradiction.difference": "002d07222fd9735cb2b4d4052824e7d25c6ffd597a893854586cfd5926d185c8",
+      "mbti_contradiction.information": "30e9e5cc4ce3e5b940e62fd8f8dd867113555a6a5b0ba2824db63572d934fb59",
+      "mbti_contradiction.judgment": "57f9627047d77203456500e266a135057873d8cc7d1681a7d0d6c17545ffc75f",
+      "mbti_contradiction.energy": "c14345a5bc9181aa7ecc6db911c89e25fdae14eae07bff67bcd5cde81971c708",
+      "mbti_contradiction.planning": "958f231d6959ae08c792474320b5c336d84e79cd0b12eb98077fae6f5fbd0460",
+      "decision.approach": "43b3833b21bef97b0dddbde28c581c256e3160c82ae526cf0af5578801160512",
+      "money.earning": "b4e3b2ae26049efbd84fd84175bbc893feec78f3c5137320cbba3189e61031dc",
+      "money.spending": "1ab5cdb75839feb01f116bfacde8d48302c8aa727f9e27b59f3e7170851147a5",
+      "career.workstyle": "12f1a16c323efe83a01e131c07819b7fb0b6ee877f879508749f2624d30bec36",
+      "career.teamwork": "7857306e9a34288e747c56c28e508529d38961268c437dc9cc6fb6788d526c6e",
+      "career.growth": "ab7c5c6ba171151ad476e77f89585e218c101ca9481b20d51f9c3cbdacc3e60a",
+      "career.change": "ecd5e0de0363b3369dafc15e76ade9338422f22283574745632f269eac40085f",
+      "relationship.closeness": "7e6553c2f79c79ff0e5c1b105333009032f6484c7a9730e1ae2f19269bc72020",
+      "relationship.expression": "fa6397e5a7232b513aa966b8e0e3512eed95ab598533f5daf96cc7da6abe04ad",
+      "relationship.conflict": "a49f9b4422c7de4d81e18f41a407c614beef8c9885d59960b644de3d39c9ea5b",
+      "year_2027.change": "6a317f9e047999eab08ecb7d6d1e53152e1fb77705901b38d01ca9833988d90e",
+      "year_2027.impact": "63ea133c7f0cd42e7579cd21c56668c1f77b88b40ddb50c1840ef6e28d12f35d",
+      "year_2027_career.change": "3c6a795aafb4c214af2f0357ab5f4429656cd8e80d21c4fb532d24d46fea5005"
+    },
+    "expectedMissing": [
+      "decision.followthrough",
+      "money.risk",
+      "relationship.coordination",
+      "stress.trigger",
+      "stress.response",
+      "integrated_judgment.insight",
+      "integrated_judgment.tradeoff",
+      "year_2027.new_triad",
+      "year_2027.root_contrast",
+      "year_2027_money.change",
+      "year_2027_money.action",
+      "year_2027_career.action",
+      "year_2027_relationship.change",
+      "year_2027_relationship.action"
+    ]
+  },
+  "work65-23": {
+    "input": {
+      "calendar": "solar",
+      "birthDate": "1965-05-17",
+      "birthTime": "02:20",
+      "unknownBirthTime": false,
+      "birthCountry": "KR",
+      "birthplace": "서울",
+      "gender": "female",
+      "mbti": "ISFP",
+      "readerDecision": "기존 일을 유지할지 새로운 기술을 배울지 고민입니다."
+    },
+    "groups": {
+      "workSchedule": {
+        "scopeChoice": "confirm:workSchedule:v1",
+        "answers": {
+          "availableMinutes": "600",
+          "prepareCurrentMinutes": "360",
+          "practiceNewMinutes": "300",
+          "fixedChoice": "new"
+        }
+      }
+    },
+    "runtimeVersion": 4,
+    "expectedRowCount": 23,
+    "expectedRows": {
+      "saju_core.temperament": "c452b96417103797cfe770f1920d7f29d9eea3c8cffa022dfba15287551fd35f",
+      "saju_core.strength": "708a47424df342dfa252b3b1d28ff2d0224a71162f5304d3d8288d5914dc5d36",
+      "mbti_contradiction.agreement": "dc3a4b160825e8d96a38d7964b48216a394e35d1692b05c22d231b5ff3590e9e",
+      "mbti_contradiction.difference": "a80e0ad709ca872b3ce9b07681e03d6531e1c18e0e917a3f61db13f6a88eb6b7",
+      "mbti_contradiction.information": "3861f3a3022b1dc330791b873e1c478632ae51d9fa97fe0feeb438d6888686fb",
+      "mbti_contradiction.judgment": "05261e8c668c028653c1a8e822bd5822a2ee600b3117b0bff8495b7696d3d956",
+      "mbti_contradiction.energy": "8e5d3703e2dad7313a7f122c86999a8fdb415b5cbd2ad7765a3c350ec19defb0",
+      "mbti_contradiction.planning": "86f2e9a65ecef8b2b144c98d3347711d52868514f9050219f845b9ce08f2f5d3",
+      "decision.approach": "03c272fffc24ad6bfb87aa3dc001d37d35594184fcdac7b4b23535c8e2d9ef39",
+      "money.earning": "e02a984f84bd100e71a6a536d6543a6b4bd65edb3a7b6f987734e3dd90338b83",
+      "money.spending": "fc52c4a2095656b3ee1b6513018cfbf5411c75923660f8c19f1c2f4f12cb126c",
+      "career.workstyle": "e386ebd53525a6ce7e43a1c9f2eb366d7b3a011ad7a28bcde80ccbfc76f4177e",
+      "career.teamwork": "9204360c9d5e022182f48b069bdccb92bb5e97c783f2a1f9d44cb8572ffd78da",
+      "career.growth": "eafbfdd5eb9cc303fc7ac15ebb97f880610b1cee5e3b97d3d0270c6ac33a0193",
+      "career.change": "3a8340cfd6e73ff029ca31381c20643ccc0580a65c3b337138b6ea93250ff17c",
+      "relationship.closeness": "342c82498edfd7b6dafb7bd712fba00c8b2ec7cb27d77fb30a6e7767b9f096c8",
+      "relationship.expression": "a37e26549294bc64a8f508951135b99b32c8ef5a001250b777accd7cb3eba278",
+      "relationship.conflict": "30bcb08f05432d8136edfa238d243e7eae97597befaeb456b32b0a222443879c",
+      "integrated_judgment.insight": "9acb2a67434e6f4d2e6b66ee731bf7d9f51c967eb89dec44f9adf19363e0bfd2",
+      "integrated_judgment.tradeoff": "a08451822b1801951e954f5776a7627449b653f820e73224b6cf31977c6c079c",
+      "year_2027.change": "205bf6b78a3465377d4d9c1625d48c4982659024b33bc824d87c2f219ec844d0",
+      "year_2027.impact": "400dc69145bc91af8434ca6c60d184f8b5b459fb6fdad34517070778c5c16051",
+      "year_2027_career.change": "cbdb169db1399022e0d8f4a0738a186a449238a36fd52813b615c0d685d96394"
+    },
+    "expectedMissing": [
+      "decision.followthrough",
+      "money.risk",
+      "relationship.coordination",
+      "stress.trigger",
+      "stress.response",
+      "year_2027.new_triad",
+      "year_2027.root_contrast",
+      "year_2027_money.change",
+      "year_2027_money.action",
+      "year_2027_career.action",
+      "year_2027_relationship.change",
+      "year_2027_relationship.action"
+    ]
+  },
+  "money68-13": {
+    "input": {
+      "calendar": "solar",
+      "birthDate": "1968-09-25",
+      "birthTime": "08:20",
+      "unknownBirthTime": false,
+      "birthCountry": "KR",
+      "birthplace": "서울",
+      "gender": "male",
+      "mbti": "ISFP",
+      "readerDecision": "적금을 유지할지 대출을 상환할지 고민입니다."
+    },
+    "groups": {
+      "integratedMoney": {
+        "scopeChoice": "confirm:integratedMoney:v1",
+        "answers": {
+          "availableWon": "9000000",
+          "retainWon": "5000000",
+          "repayWon": "6000000",
+          "fixedChoice": "repay"
+        }
+      }
+    },
+    "runtimeVersion": 1,
+    "expectedRowCount": 13,
+    "expectedRows": {
+      "mbti_contradiction.agreement": "8c3db6e6d881e6db33a25f98d7b1da05ca9553266d5bd5019443eec3dfd61c0e",
+      "mbti_contradiction.information": "ae8f318a5847596ce451cb4550e8f145f689d6d93f3280ffb3a3fd578af0b6fa",
+      "mbti_contradiction.judgment": "a8d6308edb21f7a9c9f4595b42d1ec4836e6a9d981b0ef30775cf741edd0dee6",
+      "mbti_contradiction.energy": "0926c69d2d7bdfcf15bf40f4f06a14500d569912f50f5d7e2070d5cb21e8ca25",
+      "mbti_contradiction.planning": "dee4e41ee3aa7d6903e4d3c3a6fea25dcafe140b149dc06030722fee086a040d",
+      "money.earning": "934b68b32a6575180449dd57cac9242293cf05bfc5844f76fac4eba5a178a501",
+      "money.spending": "893b177845b7e7a1d68caa5e7d885af6d7fa81efc8d2f19c32ad6f4f78167549",
+      "career.workstyle": "54725d36f45bc70c3158e7a743c2b542c09cd96c1347c5bd7c7360919131215b",
+      "career.change": "4e37d16d50c2351648e83614b27ef10244065d766593c7bd9ccae72f721c688a",
+      "relationship.closeness": "3fef12bc505303b24190c3f14ddd8e066973b49bfc9337fc27e50192d473c62d",
+      "relationship.conflict": "9416aad13977c2147337fd10fe0d53834b531bd0954ebe362fbcda3521490708",
+      "year_2027.change": "0727bc90eee8c760c92a196b4f85299f167151e868e9efcfe50ea5e98c68de8a",
+      "year_2027_career.change": "dfe0a892811afaac7e39fdd1b4c22e49d0612b33f25a6d2ab993753c1f426c0a"
+    },
+    "expectedMissing": [
+      "saju_core.temperament",
+      "saju_core.strength",
+      "mbti_contradiction.difference",
+      "decision.approach",
+      "decision.followthrough",
+      "money.risk",
+      "career.teamwork",
+      "career.growth",
+      "relationship.expression",
+      "relationship.coordination",
+      "stress.trigger",
+      "stress.response",
+      "integrated_judgment.insight",
+      "integrated_judgment.tradeoff",
+      "year_2027.impact",
+      "year_2027.new_triad",
+      "year_2027.root_contrast",
+      "year_2027_money.change",
+      "year_2027_money.action",
+      "year_2027_career.action",
+      "year_2027_relationship.change",
+      "year_2027_relationship.action"
+    ]
+  },
+  "money68-16": {
+    "input": {
+      "calendar": "solar",
+      "birthDate": "1968-09-25",
+      "birthTime": "08:20",
+      "unknownBirthTime": false,
+      "birthCountry": "KR",
+      "birthplace": "서울",
+      "gender": "male",
+      "mbti": "ISFP",
+      "readerDecision": "적금을 유지할지 대출을 상환할지 고민입니다."
+    },
+    "groups": {
+      "integratedMoney": {
+        "scopeChoice": "confirm:integratedMoney:v1",
+        "answers": {
+          "availableWon": "9000000",
+          "retainWon": "5000000",
+          "repayWon": "6000000",
+          "fixedChoice": "repay"
+        }
+      }
+    },
+    "runtimeVersion": 2,
+    "expectedRowCount": 16,
+    "expectedRows": {
+      "mbti_contradiction.agreement": "498b042e74837e2388460adf540df754c055ef269cb547355e3da21e39609198",
+      "mbti_contradiction.information": "247230b9978421203dc882c7c27de02b5943b7b4127bc99b03a98f37d374cde2",
+      "mbti_contradiction.judgment": "ac10eb723901882c652a3291680cc5440675aa7430aca746ac9b4e09304bdafb",
+      "mbti_contradiction.energy": "19b997b7f56dced224b205a5e52e1ca81a99ffb06b01bc331f152e70d518bfb2",
+      "mbti_contradiction.planning": "85202422e1ab1b7fd474b1b4c1c2a8cf965f558f3104a082edde858d716257bc",
+      "decision.approach": "56bc15b0b351df3cbc62f066fa24f34b6ffae46f29ab4bf75e042827fdaaac84",
+      "money.earning": "8af83ed569718a5d9b5bbe31b67a69fb3988a4b0f40223480282ca467c713cd5",
+      "money.spending": "74737aea144e3a46c10b2742e7d4920842872da575805645e7a0ca048aa0fbf8",
+      "career.workstyle": "3883c10588fe8eb2d79074a9d05d88168be0236e04d6276b292c33d0d3525197",
+      "career.change": "5a98c16e2219b3d29be5458ed322be3fc0555bd0c1a2952e27f063fd84799cc1",
+      "relationship.closeness": "70e520bc20b6cd85d957efc7abd4bcfc3ad850336dc0a856ed49f0c750f68d79",
+      "relationship.conflict": "b18c1e83557cc57d81ac7ac7330aacc2e7920c6d8f6866449d7b116252ac4e1c",
+      "integrated_judgment.insight": "de00f92e273a20794e82a206fe8a2d8c7ee8ca358e89b4cc3ed2acfa225d110f",
+      "integrated_judgment.tradeoff": "bf7e44245fe1b8a632fed9c76c95e8c1f0b9b4fd3f4c97cb2babca31cf654eeb",
+      "year_2027.change": "77d70fcc1928f0ac4459174af69985004669625226b02f1b0e46c1c14d32aa85",
+      "year_2027_career.change": "9d48d71aafd56a70be9aef2a91136db11efc42b052858b123c2f276bc94ca497"
+    },
+    "expectedMissing": [
+      "saju_core.temperament",
+      "saju_core.strength",
+      "mbti_contradiction.difference",
+      "decision.followthrough",
+      "money.risk",
+      "career.teamwork",
+      "career.growth",
+      "relationship.expression",
+      "relationship.coordination",
+      "stress.trigger",
+      "stress.response",
+      "year_2027.impact",
+      "year_2027.new_triad",
+      "year_2027.root_contrast",
+      "year_2027_money.change",
+      "year_2027_money.action",
+      "year_2027_career.action",
+      "year_2027_relationship.change",
+      "year_2027_relationship.action"
+    ]
+  },
+  "stress62-12": {
+    "input": {
+      "calendar": "solar",
+      "birthDate": "1962-05-13",
+      "birthTime": "02:20",
+      "unknownBirthTime": false,
+      "birthCountry": "KR",
+      "birthplace": "서울",
+      "gender": "male",
+      "mbti": "ISFP",
+      "readerDecision": "기존 일을 유지할지 새로운 기술을 배울지 고민입니다."
+    },
+    "groups": {},
+    "runtimeVersion": 1,
+    "expectedRowCount": 12,
+    "expectedRows": {
+      "saju_core.temperament": "3928dbe5ba6899f601cab9df0347ca9e60f9b7ba6135c68ed179f7f88a0aeb49",
+      "mbti_contradiction.agreement": "4eb0da2cbadde7380f5d29b3fef9046b97b9e6b49e0b440a43b001768dab8189",
+      "mbti_contradiction.information": "ae8f318a5847596ce451cb4550e8f145f689d6d93f3280ffb3a3fd578af0b6fa",
+      "mbti_contradiction.judgment": "a8d6308edb21f7a9c9f4595b42d1ec4836e6a9d981b0ef30775cf741edd0dee6",
+      "mbti_contradiction.energy": "0926c69d2d7bdfcf15bf40f4f06a14500d569912f50f5d7e2070d5cb21e8ca25",
+      "mbti_contradiction.planning": "dee4e41ee3aa7d6903e4d3c3a6fea25dcafe140b149dc06030722fee086a040d",
+      "money.earning": "2e82ef39cd977dc96f51d940ca29649fca4ee17bec08ca1d331fde2a5cd5c6e8",
+      "career.workstyle": "3fa9ac86befc318e8f646a2722978f579bfcdc483d41ec687bb1f8ae2513c937",
+      "relationship.conflict": "ea8fff4afb06cb6f0b82b50df8e2670b4c7a4fa25f7a17f40a8e85d3bd792d9d",
+      "year_2027.change": "a807cd229fcec19579c549c859b531691057563e45f61cb3c76b8d6062efc3a2",
+      "year_2027.root_contrast": "60f65d90791154998331789a3f72f0869eee4861826630df7fd24ce51250fe96",
+      "year_2027_career.change": "5bd0d8d92b4a6241e8580df439e0be250bc6575da83459a261d64d9169c3ab77"
+    },
+    "expectedMissing": [
+      "saju_core.strength",
+      "mbti_contradiction.difference",
+      "decision.approach",
+      "decision.followthrough",
+      "money.spending",
+      "money.risk",
+      "career.teamwork",
+      "career.growth",
+      "career.change",
+      "relationship.closeness",
+      "relationship.expression",
+      "relationship.coordination",
+      "stress.trigger",
+      "stress.response",
+      "integrated_judgment.insight",
+      "integrated_judgment.tradeoff",
+      "year_2027.impact",
+      "year_2027.new_triad",
+      "year_2027_money.change",
+      "year_2027_money.action",
+      "year_2027_career.action",
+      "year_2027_relationship.change",
+      "year_2027_relationship.action"
+    ]
+  }
+}
