@@ -1,0 +1,7 @@
+89c5b69835c2636be4b6b80106b4618d0c399611cb21e3a7638db6a43e1b4654  ./README.md
+0b2369804bdbc10973866e831e4d2feddabb557c6a636b9df86547b924d0b2ea  ./fixtures-v7.json
+c981f21891e2953f822ba8a24d257f16149d9d425e0851c8fe05a5d8b0fa4ac4  ./overlay/qa-work65-merged-runner-editorial-v7.js
+fb4587f85d6991c807825bce178ee2d30eed11611583f20c3bf0fd16409828cb  ./overlay/report-full35-normal-third-work-assembly-editorial-v7.js
+0a876ad3632a07b0b392068c5bf9aaaf37455b25d043e5a97754dcf9b525448e  ./overlay/work65-editorial-revision-v7.json
+a5480f96cfef38b5c828c7ceb24400f575e1cbeef618721fc38b2394d9700bda  ./rehearse.sh
+997a66b3abe31e6b0ea2ad1b4c3622c93ba4a8ea5ec4a73bd57b25e0ac04413a  ./replay-v7.js
