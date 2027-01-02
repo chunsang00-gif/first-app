@@ -1,0 +1,8 @@
+qa-normal-integrated-money-current-v5.js
+qa-normal-occurrence-intake-v5.js
+qa-normal-prospective-graph-v5.js
+qa-normal-prospective-plan-v5.js
+report-full35-normal-alt-source-rows-v5.js
+report-full35-normal-assembly-v9.js
+report-full35-normal-writer-v9.js
+report-normal-reader-motif-overlay-v3.js
