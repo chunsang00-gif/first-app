@@ -1,0 +1,53 @@
+{
+  "kind": "synthetic-distinct-explicit-answer-v8",
+  "input": {
+    "birthDate": "1983-08-22",
+    "birthTime": "04:20",
+    "calendar": "solar",
+    "gender": "female",
+    "birthCountry": "KR",
+    "birthplace": "서울",
+    "mbti": "ISFP",
+    "readerDecision": "적금을 유지할지 대출을 상환할지 고민입니다.",
+    "unknownBirthTime": false
+  },
+  "groups": {
+    "integratedMoney": {
+      "scopeChoice": "confirm:integratedMoney:v1",
+      "answers": {
+        "availableWon": "10000000",
+        "retainWon": "7000000",
+        "repayWon": "5000000",
+        "fixedChoice": "retain"
+      }
+    },
+    "datedHistory": {
+      "scopeChoice": "confirm:datedHistory:v1",
+      "answers": {
+        "sameOriginalDecision": "yes",
+        "criterionSetBeforeFirstObservation": "yes",
+        "activity": "personal-journal",
+        "first.date": "2025-03-14",
+        "first.purpose": "organize-thoughts",
+        "first.criterion": "planned-reflection-entry",
+        "first.criterionStatus": "met",
+        "later.date": "2025-05-20",
+        "later.condition": "schedule-changed",
+        "later.originalCriterionStatus": "unmet",
+        "later.purposeStatus": "kept",
+        "later.methodStatus": "changed"
+      }
+    },
+    "recordAction": {
+      "scopeChoice": "confirm:recordAction:v1",
+      "answers": {
+        "sameRecord": "same-record-confirmed",
+        "internalPurpose": "separate-voluntary-internal-record-purpose-reported",
+        "publicSummaryPurpose": "separate-voluntary-public-summary-purpose-reported",
+        "safety": "confirmed",
+        "willingness": "confirmed",
+        "compatibility": "not-checked"
+      }
+    }
+  }
+}

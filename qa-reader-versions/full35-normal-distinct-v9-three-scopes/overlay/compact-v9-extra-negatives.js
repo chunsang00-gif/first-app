@@ -1,0 +1,11 @@
+'use strict';
+const A=require('node:assert/strict'),M=require('./report-full35-normal-distinct-contract-v9'),old=require('./normal-distinct-synthetic-input-v9-three-scopes.json'),fs=require('node:fs');
+const owner=Symbol('server-owner'),other=Symbol('other-owner'),input=structuredClone(old.input);let ext=0;global.fetch=()=>{ext++;throw Error('NETWORK_DENIED')};
+const i=M.beginIntake(owner,input),j=M.beginIntake(owner,input);A.equal(i.groups.length,3);A.equal(i.automaticDefaultCount,0);A.equal(j.groups.length,3);
+const build=x=>({kind:M.INTAKE_KIND,intakeId:x.intakeId,groups:Object.fromEntries(x.groups.map(g=>[g.id,{occurrenceId:g.occurrenceId,scopeChoice:old.groups[g.id].scopeChoice,answers:structuredClone(old.groups[g.id].answers)}]))});
+const c=build(i),c2=build(j),denials=[];
+function deny(name,o,x,expected){const r=M.prepareReview(o,i.intakeId,input,x);A.equal(r.code,expected,JSON.stringify(r));A.equal(r.reserveAllowed,false);denials.push({name,code:r.code})}
+for(const k of Object.keys(c.groups)){const z=structuredClone(c);delete z.groups[k];deny('missing '+k,owner,z,'MISSING_OR_UNSUPPORTED_35')}
+for(const k of ['contact','coordination','support','history','annualRelationship']){const z=structuredClone(c);z.groups[k]={occurrenceId:"0".repeat(32),scopeChoice:"unknown",answers:{}};deny('forged unused '+k,owner,z,'INVALID_EXPLICIT_CONTEXT')}
+const z=structuredClone(c);z.groups.recordAction.occurrenceId=c2.groups.recordAction.occurrenceId;deny('other intake occurrence',owner,z,'INVALID_EXPLICIT_CONTEXT');deny('cross owner',other,c,'INTAKE_OWNER_MISMATCH');
+const r=M.prepareReview(owner,i.intakeId,input,c);A.equal(r.code,'CONDITIONAL_35_ONLY');const q={reviewId:r.reviewId,reviewDigest:r.reviewDigest,input,context:c};const extra=structuredClone(c);extra.groups.contact={occurrenceId:"0".repeat(32),scopeChoice:"unknown",answers:{}};deny('forged extra revokes old review',owner,extra,'INVALID_EXPLICIT_CONTEXT');A.equal(M.preReserve(owner,q).code,'REVIEW_OWNER_OR_STALE_MISMATCH');denials.push({name:'prior review stale',code:'REVIEW_OWNER_OR_STALE_MISMATCH'});A.equal(ext,0);fs.writeFileSync('../extra-negative-v9.json',JSON.stringify({denials,ext},null,2));console.log('PASS compact extra denials '+denials.length+' / ext0');

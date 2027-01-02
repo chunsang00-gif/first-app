@@ -1,0 +1,8 @@
+c74e1f1a478c14bb369a19771f2ffa6b3125c0d4235854dd36af4412412dbd4d  ./README.md
+fc05b65848fff10f659550fd5dca344473e2edb9fd52131daea03b5358ce4abb  ./overlay/compact-v9-extra-negatives.js
+d5d2a0ddb2dc49ae292d3cef86efe7b703bed338a9e6dfc5b7d85ed2920ca28e  ./overlay/full35-normal-distinct-source-pins-v9.json
+0df8cc6c9d01e8d3ca239b8d3185c304ea55dd72d243a5ecb14c1eb7f66694f8  ./overlay/normal-distinct-synthetic-input-v9-three-scopes.json
+e7a738c8de19a6af89d1e59643df1a646b6da4a0de2983d84a85757c2c850342  ./overlay/qa-normal-distinct-full-three-runner-v9.js
+55e33232af0e69d0402d71a78471781042aa10db27209dbc4ea39cf3147a5e0c  ./overlay/report-full35-normal-distinct-contract-v9.js
+8a008b72f4a98a6119a7cedefd0860c1073c3fddbd711e11f3b95270ce8e027c  ./overlay/run-distinct-contract-portable-v9.js
+e5e8bc74ed973179af6a5b4532226c981d4845a027f78858607752110bc9ae43  ./rehearse.sh
