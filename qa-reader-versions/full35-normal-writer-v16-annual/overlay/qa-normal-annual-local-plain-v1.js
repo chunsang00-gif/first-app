@@ -1,0 +1,4 @@
+'use strict';
+const U=require('node:util');
+function plain(x,seen=new WeakSet()){if(x===null||typeof x==='string'||typeof x==='boolean'||typeof x==='number'&&Number.isFinite(x))return true;if(!x||typeof x!=='object'||U.types.isProxy(x)||seen.has(x))return false;seen.add(x);let ok;if(Array.isArray(x)){const n=Object.getOwnPropertyDescriptor(x,'length'),ks=Reflect.ownKeys(x);ok=Object.getPrototypeOf(x)===Array.prototype&&n&&Object.hasOwn(n,'value')&&n.value<=1000&&ks.length===n.value+1;for(let i=0;ok&&i<n.value;i++){const d=Object.getOwnPropertyDescriptor(x,String(i));ok=!!d&&d.enumerable&&Object.hasOwn(d,'value')&&plain(d.value,seen)}}else ok=Object.getPrototypeOf(x)===Object.prototype&&Reflect.ownKeys(x).length<=1000&&Reflect.ownKeys(x).every(k=>typeof k==='string'&&(()=>{const d=Object.getOwnPropertyDescriptor(x,k);return d?.enumerable&&Object.hasOwn(d,'value')&&plain(d.value,seen)})());seen.delete(x);return !!ok;}
+module.exports=Object.freeze({plain});

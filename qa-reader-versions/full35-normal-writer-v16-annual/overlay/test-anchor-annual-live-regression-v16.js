@@ -1,0 +1,14 @@
+'use strict';
+const A=require('assert/strict'),C=require('crypto'),h=x=>C.createHash('sha256').update(JSON.stringify(x)).digest('hex'),old=require('../baseline-ISFP-v15.json'),x=require(process.argv[2]||'../baseline-ISFP-v15.json'),a=old.result.normalDevelopmentAssembly,b=x.result.normalDevelopmentAssembly,id='year_2027.change';
+const sec=r=>r.report.sections.find(z=>z.id==='year_2027'),at=r=>sec(r).bodyTopics.indexOf('change'),t=at(b),row=b.readerProjections?.find(y=>y.receipt?.topicId===id);
+A(row,'ANNUAL_DERIVED_SOURCE_PROJECTION_NOT_ADMITTED');
+A.equal(b.actualNormalDraftChapterCount,12);A.equal(b.actualNormalDraftTopicCount,35);A.equal(x.result.verifiedDevelopmentRowCount,35);
+A(row.receipt.baseOnly&&row.receipt.developmentOnly&&!row.receipt.independentPaidValueApproved);A.equal(row.receipt.additionalTopicCount,0);
+A(row.row.text.startsWith(sec(a).body[t]+'\n\n'));A.deepEqual(row.row.basis.refs,['facts.annualTenGods','derived.normal.full35.annualMonthRoleContrast2027']);A(row.row.text.includes('10월 8일')&&row.row.text.includes('11월 8일')&&row.row.text.includes('12월 7일'));
+A.equal(x.result.actualNormalFull35Count,0);A.equal(x.result.reserveAllowed,false);A.equal(x.result.saleApproved,false);A.equal(x.ext,0);
+A.deepEqual(b.qa.errors,[]);A.deepEqual(b.qa.warnings,[]);A.deepEqual(b.fact,{errors:[],warnings:[]});A.deepEqual(b.derivedFact,{errors:[],warnings:[],verifiedDerivedSourceCount:1});
+const cp=x.result.developmentCheckpointRows.find(z=>z.topicId===id),prev=old.result.developmentCheckpointRows.find(z=>z.topicId===id);A.deepEqual(cp.row,prev.row);A.deepEqual(cp.row.basis.refs,['facts.annualTenGods']);A.equal(row.receipt.ownerCheckpointDigest,cp.checkpointDigest);A.equal(row.receipt.ownerRawDigest,cp.rawDigest);A.equal(row.receipt.ownerBasisDigest,h(cp.row.basis));for(const k of ['nativeOwnerDigest','currentNativeOwnerDigest','currentNativeTaskDigest','nativeCompiledDigest','nativeSchemaDigest','ordinarySlotDigest','acceptedGraphSlotDigest','acceptedPlanSlotBinding','acceptedPlanSourceDigest'])A.deepEqual(cp.meta[k],prev.meta[k],k);
+const all=r=>r.report.sections.flatMap(s=>s.bodyTopics.map((t,i)=>({id:s.id+'.'+t,label:s.bodyLabels[i],text:s.body[i],evidence:s.evidence[i]})));A.deepEqual(all(a).filter(z=>z.id!==id),all(b).filter(z=>z.id!==id));A.deepEqual(a.report.cover,b.report.cover);A.deepEqual(a.report.finalJudgment,b.report.finalJudgment);
+A.deepEqual(old.result.developmentCheckpointRows.map(z=>z.row),x.result.developmentCheckpointRows.map(z=>z.row));
+A.equal(b.readerProjections.length,1);
+console.log('PASS 12/35, old all35 native owner rows exact, projected other34/cover/final exact, derived fact+QA0/0, authority0, '+b.reportDigest);

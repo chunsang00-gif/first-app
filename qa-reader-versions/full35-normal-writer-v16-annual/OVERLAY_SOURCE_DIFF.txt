@@ -1,0 +1,6 @@
+qa-normal-annual-temporal-addon-v1.js
+qa-normal-annual-local-plain-v1.js
+qa-normal-anchor-live-annual-projection-v16.js
+report-normal-annual-temporal-derived-facts-v16.js
+report-full35-normal-assembly-v16-annual.js
+report-full35-normal-writer-v16-annual.js
