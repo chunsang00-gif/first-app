@@ -1,0 +1,5 @@
+qa-normal-annual-temporal-addon-v1.js
+qa-normal-distinct-live-annual-projection-v12.js
+report-normal-annual-temporal-derived-facts-v12.js
+report-full35-normal-distinct-assembly-annual-v12.js
+qa-normal-distinct-full-three-runner-annual-v12.js
