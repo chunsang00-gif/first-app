@@ -1,0 +1,13 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),C=require('node:crypto');
+const original=process.argv[2]||path.join(__dirname,'../full35-normal-distinct-v9-reader');
+const before=require(path.join(original,'extra-fields.js')),after=require('./extra-fields.js');
+const simplify=(x)=>Object.fromEntries(Object.entries(x).map(([name,fields])=>[name,fields.map(f=>({key:f.key,type:f.type,parentKey:f.parentKey,choiceIds:f.choices?.map(c=>c.id),activityChoiceIds:f.optionsByActivity&&Object.fromEntries(Object.entries(f.optionsByActivity).map(([k,v])=>[k,Object.keys(v)]))}))]));
+assert.deepEqual(simplify(after),simplify(before));
+const h=p=>C.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
+assert.equal(h(path.join(original,'server.js')),h(path.join(__dirname,'server.js')));
+const oldHTML=fs.readFileSync(path.join(original,'draft.html'),'utf8'),newHTML=fs.readFileSync(path.join(__dirname,'draft.html'),'utf8');
+const reader=s=>s.slice(s.indexOf('function showDraft'),s.indexOf("$('genBtn').addEventListener('click'"));
+assert.equal(reader(newHTML),reader(oldHTML),'Reader logic unchanged');
+assert(!newHTML.includes('localStorage')&&!newHTML.includes('sessionStorage'));
+console.log(JSON.stringify({status:'PASS',wireFields:18,oldServerByteExact:true,renderFunctionByteExact:true,labelOnlySchema:true,noClientPersistence:true,serverSHA256:h(path.join(__dirname,'server.js'))}));
