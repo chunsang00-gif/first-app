@@ -1,0 +1,16 @@
+'use strict';
+const A=require('assert/strict'),eq=require('util').isDeepStrictEqual,C=require('crypto'),F=require('./report-facts-node'),B=require('./report-fact-bindings'),I=require('./report-calculation-integrity'),G=require('./report-analysis-guidance'),L=require('./report-source-ledger');
+const h=x=>C.createHash('sha256').update(JSON.stringify(x)).digest('hex'),VERSION='qa-backup83-annual-role-inventory-structural-v1',REFS=Object.freeze(['annual.stem','annual.hidden.己','annual.hidden.丁','annual.hidden.乙','natal.year.hidden.甲','natal.day.hidden.丁','natal.day.hidden.己','natal.hour.hidden.甲']);
+function source(p){try{
+if(!require('./qa-normal-backup83-current-family').valid(p)||!I.verify(p).pass||!eq(p,F.build(p.calculationInput,2027)))return null;
+const all=B.build(p),a=all.filter(x=>x.id.startsWith('annual.')),n=all.filter(x=>x.id.startsWith('natal.')),bindings=REFS.map(x=>all.find(y=>y.id===x));
+if(bindings.some(x=>!x||x.observedBehavior!==false)||!eq(a.map(x=>[x.id,x.stem,x.tenGod]),[['annual.stem','丁','정재'],['annual.hidden.己','己','정관'],['annual.hidden.丁','丁','정재'],['annual.hidden.乙','乙','상관']]))return null;
+const roles=[...new Set(a.map(x=>x.tenGod))],novel=roles.filter(r=>!n.some(x=>x.tenGod===r)),repeat=roles.filter(r=>n.some(x=>x.tenGod===r));
+if(!eq(novel,['상관'])||!eq(repeat,['정재','정관'])||!eq(n.filter(x=>x.tenGod==='식신').map(x=>x.id),['natal.year.hidden.甲','natal.hour.hidden.甲'])||!eq(n.filter(x=>x.tenGod==='정재').map(x=>x.id),['natal.day.hidden.丁'])||!eq(n.filter(x=>x.tenGod==='정관').map(x=>x.id),['natal.day.hidden.己']))return null;
+const task=G.preflight(p).year_2027.topicTasks.impact;if(task.mode!=='use-verified-fallback'||task.evidencePresent!==false||p.facts.targetYearRelations.length!==0)return null;
+const proof={version:VERSION,bindings,fullNatalInventory:n.map(x=>[x.id,x.stem,x.tenGod]),annualOccurrences:4,annualDistinctRoles:3,novelSpecificRoles:novel,repeatedSpecificRoles:repeat,novelBroadFamily:false,ordinaryDirectImpactSatisfied:false,priorTraditionalMeaningReused:true,independentNewTraditionalProof:false,actualEffectAssessed:false,actualEventObserved:false};
+return {...proof,binding:h({packet:p,proof})}
+}catch{return null}}
+function row(p){const s=source(p);if(!s)return null;return {topic:'year_2027.impact',label:'올해의 새 풀이와 기존 풀이',text:'2027년에 새로 보이는 세부 풀이의 종류는 한 가지입니다. 기존 방식과 다른 의견을 표현하는 뜻입니다. 태어난 해와 시간에도 결과물을 만들고 표현하는 뜻이 있었으므로 표현 자체가 올해 처음 생긴 것은 아닙니다.\n\n앞에서 매달 드는 돈과 필요한 비용을 살피는 뜻으로 읽은 올해의 겉글자는 올해 안쪽에도 같은 글자로 있습니다. 태어난 날 안쪽에도 이 글자가 있습니다. 올해 안쪽의 정해진 역할을 살피는 뜻 역시 태어난 날 안쪽에 있습니다.\n\n올해의 겉과 안쪽 네 자리를 종류별로 나누면 새 세부 분류 하나와 기존 분류 두 가지입니다. 같은 글자가 두 자리에 있어도 같은 뜻은 하나로 세었습니다. 그 뜻의 영향이 더 커지거나 실제 변화가 여러 번 일어난다는 판단은 아닙니다.',basis:{refs:REFS.slice(),interpretation:'2027년 丁未의 겉 丁 정재와 안쪽 己 정관, 丁 정재, 乙 상관 네 위치는 세 가지 분류에 해당합니다. 원국 전체에서 상관은 없지만 해와 시간 안쪽에 같은 식상 범주의 甲 식신이 있습니다. 날 안쪽의 丁 정재와 己 정관은 올해에도 나타납니다. 기존 연간 재물 및 직업 풀이에서 확인한 겉글자의 뜻을 새로운 독립 근거로 중복 계산하지 않습니다.',condition:'실제 원국 전체 위치와 2027년 겉 및 안쪽 위치를 대조하여 같은 분류, 원국에 존재하는 분류, 원국에 없던 세부 분류를 구별합니다.',limit:'새 세부 분류를 새로운 큰 범주, 실제 변화, 강약, 효능 또는 사건으로 해석하지 않습니다. 기존 직접 연간 관계나 이미 설명한 역할의 뜻을 새 독립 근거로 보지 않습니다.'},provenance:{...s,developmentOnly:true,sameRunOwnershipClaimed:false,paid:false,sale:false}}}
+
+module.exports=Object.freeze({source,row,REFS,VERSION});

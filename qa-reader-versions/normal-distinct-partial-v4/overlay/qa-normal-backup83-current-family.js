@@ -1,0 +1,9 @@
+'use strict';
+const U=require('node:util'),C=require('node:crypto'),F=require('./report-facts-node'),I=require('./report-calculation-integrity'),eq=U.isDeepStrictEqual,h=x=>C.createHash('sha256').update(JSON.stringify(x)).digest('hex');
+function plain(x,seen=new WeakSet()){if(x===null||typeof x==='string'||typeof x==='boolean'||typeof x==='number'&&Number.isFinite(x))return true;if(!x||typeof x!=='object'||U.types.isProxy(x)||seen.has(x))return false;seen.add(x);let ok;if(Array.isArray(x)){const n=Object.getOwnPropertyDescriptor(x,'length'),ks=Reflect.ownKeys(x);ok=Object.getPrototypeOf(x)===Array.prototype&&n&&Object.hasOwn(n,'value')&&n.value<=1000&&ks.length===n.value+1;for(let i=0;ok&&i<n.value;i++){const d=Object.getOwnPropertyDescriptor(x,String(i));ok=!!d&&d.enumerable&&Object.hasOwn(d,'value')&&plain(d.value,seen)}}else ok=Object.getPrototypeOf(x)===Object.prototype&&Reflect.ownKeys(x).length<=1000&&Reflect.ownKeys(x).every(k=>typeof k==='string'&&(()=>{const d=Object.getOwnPropertyDescriptor(x,k);return d?.enumerable&&Object.hasOwn(d,'value')&&plain(d.value,seen)})());seen.delete(x);return !!ok;}
+function valid(p){try{
+ if(!plain(p)||p.status!=='ready'||!I.verify(p).pass||!eq(p,F.build(p.calculationInput,2027)))return false;
+ // Narrow *structural* support, not a historic packet hash or private selector.
+ const q=p.calculationInput;return q.birthCountry==='KR'&&q.calendar==='solar'&&q.unknownBirthTime===false&&q.gender==='female'&&p.person.mbti==='ISFP'&&p.person.readerDecision==='적금을 유지할지 대출을 상환할지 고민입니다.'&&p.facts.solarTermTiming.status==='resolved'&&p.facts.solarTermTiming.clockFrame==='modern-kst-jie-no-longitude-correction'&&eq(p.chart,{year:'癸亥',month:'庚申',day:'壬午',hour:'壬寅'})&&p.targetYear.pillar==='丁未'&&p.targetYear.year===2027&&p.fortune.status==='complete'&&p.fortune.activeDecadeStatus==='full-season-contained'&&p.fortune.activeDecade.pillar==='甲子';
+ }catch{return false}}
+module.exports=Object.freeze({valid,plain,h});
