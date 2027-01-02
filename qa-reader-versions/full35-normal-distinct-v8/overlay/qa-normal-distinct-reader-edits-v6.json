@@ -1,0 +1,208 @@
+{
+  "mbti_contradiction.agreement": {
+    "sourceRawDigest": "ee864cee8a1e09f844c9520a1971b6dd9428aaa95db78c326b3372dc64218897",
+    "edits": {
+      "text": [
+        [
+          "익숙하지 않은 설명이나 새로운 배움의 방법에 주목합니다.",
+          "처음 접하는 내용이나 새로운 배움의 방법에 주목합니다."
+        ],
+        [
+          "사주와 MBTI가 실제 성격에서 일치하는지, 어떤 선택을 했는지는 이 풀이로 알 수 없습니다.",
+          "여기서는 낯선 도구를 배우는 상황을 가정해 본 것입니다. 행사에 참여했다거나 성격 유형과 사주가 실제로 일치한다고 확인한 것은 아닙니다."
+        ]
+      ]
+    },
+    "projectedDigest": "11099559de775cd930257d7679251124e7b249870dfe3cff87827b6bddac0586"
+  },
+  "mbti_contradiction.difference": {
+    "sourceRawDigest": "edbb465ac37d2c283be2aff1b31b40c00542f827a5dfff9defa7fb73506e095e",
+    "edits": {
+      "label": [
+        [
+          "P인데 참고값이 63인 이유",
+          "계획 방식과 계산 참고값은 다릅니다"
+        ]
+      ]
+    },
+    "projectedDigest": "801506c2d199c535e4bdf0ae12f53eeeaa0c3e5c7692a631f30f2e50ef8439b0"
+  },
+  "mbti_contradiction.judgment": {
+    "sourceRawDigest": "460050d6a368d7a01e47241f3406249c8c2648744c3cd62f8375072b6bda0988",
+    "edits": {
+      "text": [
+        [
+          "논리적 판단 능력을",
+          "판단의 정확도를"
+        ]
+      ]
+    },
+    "projectedDigest": "6803298c7be6fb46db5503262c6398744bd246597ad32c55bbac4c3409eef5dd"
+  },
+  "money.earning": {
+    "sourceRawDigest": "ab8c1c80c2e64a3c183b22589c72ffb22d663c64b526a0d023b10adfd7626be7",
+    "edits": {
+      "text": [
+        [
+          "반대로 비용을 정확히 알아도 사진의 분량과 제출 날짜, 받을 돈이 정해지지 않으면 다음 일을 계속할 수 있을지 알 수 없습니다.",
+          "반대로 비용이 명확해도 사진의 분량과 제출 날짜, 받을 돈이 정해져 있지 않다면 다음 일을 준비할 조건을 따로 채워야 합니다."
+        ],
+        [
+          "실제로 수입이나 재산이 늘지, 거래가 성공할지, 어느 쪽의 영향이 더 큰지는 이 풀이만으로 알 수 없습니다.",
+          "이 상황은 수입이 늘거나 거래가 성사된다는 예측이 아니라, 한 번 일을 마친 뒤 다음 일에 필요한 비용이 남는지를 살피는 예입니다. 두 뜻의 실제 영향도 비교해 판정하지 않았습니다."
+        ]
+      ]
+    },
+    "projectedDigest": "06a05be02d73d925a1774a55b4812406bdef6b4ff8ff688e2a52ec0c44ee044d"
+  },
+  "money.spending": {
+    "sourceRawDigest": "53bad5689e5aacadf02e4c78d1cce4b8c12066adabdb473c6a9055ff3667fc67",
+    "edits": {
+      "text": [
+        [
+          "이 풀이만으로 어느 쪽이 더 유리한지 정할 수는 없습니다.",
+          "두 상품의 조건을 직접 비교하기 전에는 어느 쪽이 유리한지 판정하지 않습니다."
+        ]
+      ]
+    },
+    "projectedDigest": "aab481ef03d54498632da15ac265df5d7e0e791b30faf8ded2d93490dafe4dfb"
+  },
+  "money.risk": {
+    "sourceRawDigest": "25b1084709555159f7b06577b5c6ceaf001952515b93ff7d1d0c826f94e027eb",
+    "edits": {
+      "label": [
+        [
+          "돈의 드나듦을 판단할 수 없는 배치",
+          "출생월의 관계와 돈의 관계는 다릅니다"
+        ]
+      ],
+      "text": [
+        [
+          "서로 마주 본다고 설명했습니다.",
+          "서로 마주 보는 배치를 살폈습니다."
+        ],
+        [
+          "그 배치를 근거로 돈의 드나듦을 말할 수는 없습니다.",
+          "이 특정 배치를 돈의 드나듦을 예측하는 자료로 쓰지 않습니다."
+        ]
+      ]
+    },
+    "projectedDigest": "1f3e4e59f905e6b92017dcc526ddb6904a19da5208326ab4d9ab790b50c00add"
+  },
+  "relationship.closeness": {
+    "sourceRawDigest": "1c71c4af0cbf35b1497f64ebd8c3ec1e8165cc9583f5f59bd89d5c7d52810f88",
+    "edits": {
+      "text": [
+        [
+          "실제 관계나 상대의 마음을 알 수는 없습니다.",
+          "여기서 정리한 것은 여행 준비에서 나눌 비용과 맡을 일을 구별하는 방법이며 실제 상대의 마음을 판단한 내용이 아닙니다."
+        ]
+      ]
+    },
+    "projectedDigest": "9d4ea897647caf11a0260c00f1884b3e142d9ebeb722fd01e38aa8675ae449c5"
+  },
+  "relationship.expression": {
+    "sourceRawDigest": "95cc1721d41305c79ea5ccc837a071f9899950188b19608bedadf548fa39914a",
+    "edits": {
+      "text": [
+        [
+          "고맙다는 뜻을 전하는 것과 부탁이 갑작스러워 불편하다는 뜻을 전하는 일은 별개입니다. 고맙다고 말했더라도 불편함도 전했는지는 알 수 없고, 불편함을 표현했다고 상대의 부탁이 줄었다는 뜻도 아닙니다.",
+          "“함께하자고 해 줘서 고마워. 그런데 갑자기 맡기에는 어려워.”처럼 말할 수도 있습니다. 고마웠지만 지금 맡기 어렵다는 두 가지 뜻을 함께 전하는 예입니다. 불편한 점을 말한다고 해서 상대의 부탁이 줄어든다는 약속은 아닙니다."
+        ],
+        [
+          "이 계산만으로 실제 감정이나 상대에게 어떤 표현을 했는지 알 수는 없습니다.",
+          "이 관계를 실제 대화의 감정이나 표현을 알아낸 결과로 보지는 않습니다."
+        ]
+      ]
+    },
+    "projectedDigest": "a75512e6039e8dadad926e42d58a645322ec111064d294e158ef15b8b625b1a8"
+  },
+  "relationship.conflict": {
+    "sourceRawDigest": "7f9d443baf0adc1c4c80245b17a4321d232566cb8efa216a506b5eed3e9aefe0",
+    "edits": {
+      "text": [
+        [
+          "전통 계산에서는 앞의 뜻이 뒤의 뜻에 제한을 두는 관계로 읽습니다.",
+          "전통 계산에서는 같은 몫을 원하는 뜻이 꾸준히 관리하는 뜻에 제한을 두는 방향으로 읽습니다."
+        ]
+      ]
+    },
+    "projectedDigest": "d0e918595ea3813528f4b8ecfc7ee8c1ceee32332c0cde499daabf6929275050"
+  },
+  "relationship.coordination": {
+    "sourceRawDigest": "79089136909e628a160ede49871d06c8ea2a6c0f16ab9083d7924c597c2f9da0",
+    "edits": {
+      "text": [
+        [
+          "전통 계산에서는 앞의 뜻이 뒤의 뜻에 제한을 두는 관계로 읽습니다.",
+          "전통 관계표에서는 맡은 일을 정하는 뜻이 함께하려는 뜻에 제한을 두는 방향입니다."
+        ]
+      ]
+    },
+    "projectedDigest": "236cdc309a0ac87bf6a21b7c5e2126c32a24389cedeedbcbca9bc3dd89e41d99"
+  },
+  "stress.response": {
+    "sourceRawDigest": "0ca44cbe26f7dc9f4e72d49e35d74e65ea5bc177e325b2b6e6b0f43881f32718",
+    "edits": {
+      "text": [
+        [
+          "다만 이 배치가 있다는 이유로 실제 급한 부탁에 어떻게 답하시는지, 부담이 줄었는지를 알 수는 없습니다.",
+          "급한 부탁을 받았다는 사실이나 부담이 줄었다는 사실을 알아낸 것이 아니라, 기한과 수정할 내용을 따로 묻는 가상의 예입니다."
+        ]
+      ]
+    },
+    "projectedDigest": "7a1aa61cda23942b57dd85affdf3b719b34b3ef5f0a1180d41b7b6c7f3c314c5"
+  },
+  "integrated_judgment.insight": {
+    "sourceRawDigest": "309d8c97b42ef0fd73a75c843e005aea17e7726d62ff3a4058338a7aaaab898c",
+    "edits": {
+      "text": [
+        [
+          "앞의 금전 풀이에서는 꾸준히 관리할 돈과 따로 마련할 돈을 구별했고, 성격 유형 풀이에서는 결정을 정리하는 방식을 설명했습니다.",
+          "앞의 금전 풀이에서는 꾸준히 관리할 돈과 따로 마련할 돈을 구별했고, 입력한 성격 유형에는 계획을 바꿀 여지를 남기려는 선호가 담겨 있습니다."
+        ]
+      ]
+    },
+    "projectedDigest": "583fefd35a369e5f71686c07b2e9b14dca6fbf30e5dd9f08e033a6499b44b9fb"
+  },
+  "year_2027_career.action": {
+    "sourceRawDigest": "6d5dc82175f4496d0f7f7e1a29aee788aaab136a55e9deb82bd1485b2c2fbba1",
+    "edits": {
+      "text": [
+        [
+          "앞의 공부 자료 풀이가 필요한 자료를 다시 열람할 수 있는 조건이라면, 이 항목은 가상의 작업 변경에서 무엇이 아직 제안이고 무엇이 적용하기로 정한 지시인지 묻는 항목입니다.",
+          "앞의 직업 풀이에서는 오래 할 일과 올해 작업 방식에 관한 의견을 나누었고, 필요한 자료를 다시 열 수 있는지도 살폈습니다. 여기서는 가상의 작업 변경 중 무엇이 아직 제안이고 무엇이 적용하기로 정한 지시인지 묻습니다."
+        ]
+      ]
+    },
+    "projectedDigest": "6592ab59669fd1cff3e1e62449197e7429af154f311bdc6f7329fc538eea43c0"
+  },
+  "year_2027_relationship.change": {
+    "sourceRawDigest": "84e52c0d60b5db6429082ddb42333d86fd170e7866bf488eb4ca7daf9fb4f3dc",
+    "edits": {
+      "text": [
+        [
+          "2019-06-11 04:20:00부터 2029-06-11 04:20:00 직전까지",
+          "2019년 6월 11일 오전 4시 20분부터 2029년 6월 11일 오전 4시 20분 직전까지"
+        ],
+        [
+          "어느 관계가 더 강한지 또는 실제 만남이나 이별이 일어날지는 이 계산으로 알 수 없습니다.",
+          "두 배치 중 어느 쪽이 강하다고 판정하지 않으며, 실제 만남이나 이별을 예고하는 자료로 쓰지 않습니다."
+        ]
+      ]
+    },
+    "projectedDigest": "31574ad3c1d9ed7c9a8f9c87575bc855258bff9656fe239ee22bdacae383672c"
+  },
+  "year_2027_relationship.action": {
+    "sourceRawDigest": "d0e3e943fc9e18001102aa8a161f712754c96950abe39f920dd16502b976230f",
+    "edits": {
+      "text": [
+        [
+          "실제 어떤 내용에 동의했는지, 공개할 권한이 있는지는 이 풀이로 알 수 없습니다.",
+          "지금 정리한 것은 두 사용 목적의 조건을 함께 지킬 수 있는지에 관한 답변입니다. 실제 동의 내용이나 공개 권한을 확인한 것은 아닙니다."
+        ]
+      ]
+    },
+    "projectedDigest": "5dad88e468596fd32a2f15e1b1f83de9fe894b6f368c8fc21b53fff95b36298f"
+  }
+}

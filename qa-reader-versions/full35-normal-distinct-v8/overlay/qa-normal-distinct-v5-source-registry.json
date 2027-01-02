@@ -1,0 +1,93 @@
+{
+  "career.growth": {
+    "module": "qa-normal-distinct-career-growth-source-v5",
+    "owners": {
+      "saju_core.strength": [
+        "natal.month.stem",
+        "natal.month.hidden.庚"
+      ],
+      "career.workstyle": [
+        "natal.month.stem"
+      ]
+    }
+  },
+  "career.change": {
+    "module": "qa-normal-distinct-career-change-source-v5",
+    "owners": {
+      "year_2027.impact": [
+        "annual.hidden.乙",
+        "natal.year.hidden.甲",
+        "natal.hour.hidden.甲"
+      ],
+      "year_2027_relationship.change": [
+        "fortune.activeDecade"
+      ]
+    }
+  },
+  "relationship.conflict": {
+    "module": "qa-normal-distinct-conflict-source-v5",
+    "owners": {
+      "career.teamwork": [
+        "natal.year.stem"
+      ],
+      "relationship.closeness": [
+        "natal.day.hidden.丁"
+      ],
+      "money.risk": [
+        "facts.natalClashes"
+      ]
+    }
+  },
+  "relationship.coordination": {
+    "module": "qa-normal-distinct-coordination-source-v5",
+    "owners": {
+      "relationship.closeness": [
+        "natal.day.hidden.己"
+      ],
+      "career.teamwork": [
+        "natal.year.hidden.壬"
+      ],
+      "saju_core.strength": [
+        "facts.natalBranchRelations"
+      ]
+    }
+  },
+  "stress.response": {
+    "module": "qa-normal-distinct-stress-response-source-v5",
+    "owners": {
+      "relationship.expression": [
+        "natal.hour.hidden.戊"
+      ],
+      "career.workstyle": [
+        "natal.month.stem"
+      ],
+      "stress.trigger": [
+        "natal.day.hidden.己",
+        "natal.month.hidden.戊"
+      ]
+    }
+  },
+  "year_2027_career.action": {
+    "module": "qa-normal-distinct-annual-career-action-source-v5",
+    "call": "packet-only",
+    "owners": {
+      "career.workstyle": [
+        "natal.month.stem",
+        "natal.year.hidden.甲"
+      ],
+      "year_2027.impact": [
+        "annual.hidden.乙",
+        "annual.hidden.己",
+        "natal.day.hidden.己"
+      ],
+      "year_2027_career.change": [
+        "annual.stem",
+        "natal.month.stem"
+      ],
+      "career.change": [
+        "fortune.activeDecade",
+        "annual.hidden.乙"
+      ]
+    }
+  }
+}

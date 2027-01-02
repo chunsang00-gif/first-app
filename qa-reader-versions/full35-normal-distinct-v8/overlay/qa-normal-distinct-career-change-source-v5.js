@@ -1,0 +1,15 @@
+'use strict';
+// Separate period comparison, not a forecast of a job change.
+const A=require('node:assert/strict'),eq=require('node:util').isDeepStrictEqual,F=require('./report-facts-node'),I=require('./report-calculation-integrity'),B=require('./report-fact-bindings'),G=require('./report-analysis-guidance'),RP=require('./report-reader-policy'),Family=require('./qa-normal-backup83-current-family'),h=Family.h;
+const CTX='backup83-career-long-plan-specific-revision-v1',REFS=Object.freeze(['fortune.activeDecade','natal.year.hidden.甲','natal.hour.hidden.甲','annual.hidden.乙']);
+function source(p){try{
+ if(!Family.valid(p)||!I.verify(p).pass||!eq(F.build(p.calculationInput,2027),p))return null;
+ const f=p.fortune,d=f.activeDecade,s=f.source,bs=B.build(p),rows=REFS.slice(1).map(k=>bs.find(x=>x.id===k)),task=G.preflight(p).career.topicTasks.change;
+ if(f.status!=='complete'||f.activeDecadeStatus!=='full-season-contained'||s.selectionPolicy!=='kst-civil-sect1-full-ipchun-v1'||s.targetSeasonStartLocal!=='2027-02-04 10:46:18'||s.targetSeasonEndLocalExclusive!=='2028-02-04 16:31:13'||d.pillar!=='甲子'||d.stemTenGod!=='식신'||d.startLocal!=='2019-06-11 04:20:00'||d.endLocalExclusive!=='2029-06-11 04:20:00'||!eq(f.decades.filter(x=>x.startLocal<=s.targetSeasonStartLocal&&x.endLocalExclusive>=s.targetSeasonEndLocalExclusive),[d]))return null;
+ if(!eq(rows.map(x=>[x.position,x.stem,x.tenGod,x.observedBehavior]),[['연지','甲','식신',false],['시지','甲','식신',false],['2027년 지지 지장간','乙','상관',false]])||bs.some(x=>x.id.startsWith('natal.')&&x.tenGod==='상관')||task.mode!=='state-limits'||task.evidencePresent!==false||task.allowedSourceRefs.length)return null;
+ return {kind:CTX,refs:REFS.slice(),rows,period:d,season:s,packetBinding:h(p),sameBroadFamily:true,natalRoleRepeated:true,annualSpecificRoleNovel:true,ordinaryChangeLiteralSatisfied:false,actualWorkChangeAssessed:false,newIndependentTraditionalMechanism:false,saleApproved:false};
+ }catch{return null}}
+function row(p,c){if(c!==CTX)return null;const s=source(p);if(!s)return null;
+ const r={label:'오래 이어 갈 일과 올해 바꿔 볼 방식',text:'오랫동안 어떤 결과물을 맡아 만드는 일과 그 결과물을 만드는 절차를 바꾸자는 의견은 구별할 수 있습니다. 예를 들어 몇 해 동안 같은 종류의 자료를 만들기로 했는데 올해 검토 순서를 바꾸자는 의견이 나왔다고 가정해 봅시다. 자료를 만든다는 역할을 그만두는 일과, 같은 역할 안에서 검토 순서만 논의하는 일은 다릅니다.\n\n2027년을 포함하는 긴 기간의 겉글자는 결과물을 만들고 표현하는 뜻이며 태어난 해와 시간의 안쪽에도 같은 글자가 있습니다. 반면 2027년 안쪽에는 기존 방식에 대해 다른 의견을 표현하는 세부 뜻이 있습니다. 뒤의 올해 풀이에서도 구별할 두 종류는 표현이라는 큰 범주 안에 속하지만 서로 같은 세부 종류는 아닙니다. 오래 이어 갈 일의 방향과 특정 작업 방식에 대한 의견을 따로 살피는 질문으로 읽을 수 있습니다. 실제 맡은 일이나 직업의 변경이 예정되어 있다는 뜻은 아닙니다.',basis:{refs:REFS.slice(),interpretation:'현재 대운 겉 甲 식신은 연지·시지 안쪽 甲 식신과 동일 분류이며, 세운 안쪽 乙 상관은 원국에 없는 세부 분류의 식상 범주입니다. 올해 역할 풀이에서 이미 대조한 분류와 같은 관계이며 새 독립 기전이 아닙니다. 일이 바뀐다는 예측 대신 장기간의 생산·표현 범위와 한 해의 기존 방식에 대한 반응을 구별합니다.',condition:'검증된 2019년 6월 11일 4시 20분부터 2029년 6월 11일 4시 20분 직전 기간에 2027년 입춘 범위가 전부 포함됩니다. 동일 업무 역할의 유지 여부와 그 안의 검토 절차 제안이라는 가상의 비교이며 실제 업무 상황을 알려 받은 것은 아닙니다.',limit:'이직·퇴사·승진·독립·직업 성과, 변경 시기, 실제 의견이나 권한, 유불리를 예측하지 않습니다. 같은 역할의 반복을 힘이나 경력의 증가로 판단하지 않습니다.'},proof:s};
+ A.deepEqual(RP.errors([r.label,r.text]),[]); return r}
+module.exports=Object.freeze({CTX,REFS,source,row});
