@@ -1,0 +1,160 @@
+{
+  "input": {
+    "calendar": "solar",
+    "birthDate": "1965-05-17",
+    "birthTime": "02:20",
+    "unknownBirthTime": false,
+    "birthCountry": "KR",
+    "birthplace": "서울",
+    "gender": "female",
+    "mbti": "ISFP",
+    "readerDecision": "기존 일을 유지할지 새로운 기술을 배울지 고민입니다."
+  },
+  "groups": {
+    "workSchedule": {
+      "scopeChoice": "confirm:workSchedule:v1",
+      "answers": {
+        "availableMinutes": "600",
+        "prepareCurrentMinutes": "360",
+        "practiceNewMinutes": "300",
+        "fixedChoice": "new"
+      }
+    },
+    "decisionHistory": {
+      "scopeChoice": "confirm:decisionHistory:v5",
+      "answers": {
+        "separateFromCurrentBuyer": "yes",
+        "sameOriginalDecision": "yes",
+        "criterionSetBeforeFirstObservation": "yes",
+        "activity": "garden-care",
+        "firstDate": "2025-03-12",
+        "firstPurpose": "regular-care",
+        "firstCriterion": "planned-care-record",
+        "firstCriterionStatus": "met",
+        "laterDate": "2025-05-24",
+        "laterCondition": "schedule-changed",
+        "laterOriginalCriterionStatus": "unmet",
+        "laterPurposeStatus": "kept",
+        "laterMethodStatus": "changed"
+      }
+    },
+    "annualMoneyPlan": {
+      "scopeChoice": "confirm:annualMoneyPlan:v1",
+      "answers": {
+        "availableWon": "1000000",
+        "quoteWon": "850000",
+        "feeStatus": "separate-known",
+        "extraWon": "220000"
+      }
+    },
+    "stressRequest": {
+      "scopeChoice": "confirm:stressRequest:v1",
+      "answers": {
+        "requestType": "new-request",
+        "overlap": "overlap",
+        "offeredScope": "part",
+        "responseChoice": "scope-only"
+      }
+    },
+    "relationHandoff": {
+      "scopeChoice": "confirm:relationHandoff:v1",
+      "answers": {
+        "recipientDesignated": "yes",
+        "handoffTimeSpecified": "no"
+      }
+    },
+    "annualRelationPlan": {
+      "scopeChoice": "confirm:annualRelationPlan:v1",
+      "answers": {
+        "originalPairIncludedInPlan": "yes",
+        "additionalParticipantInSamePlan": "no"
+      }
+    },
+    "annualRecordAction": {
+      "scopeChoice": "confirm:annualRecordAction:v1",
+      "answers": {
+        "internalPurposeVoluntarilyChosen": "yes",
+        "publicSummaryPurposeVoluntarilyChosen": "yes",
+        "safetySelfReported": "yes",
+        "willingnessSelfReported": "yes",
+        "compatibility": "not-checked"
+      }
+    }
+  },
+  "expectedOld23": {
+    "saju_core.temperament": "a81892dc91e29ba1928c1887bdd0470268fd7057595c351fec266b5e2f503c31",
+    "saju_core.strength": "e64947cbcbccaaf76040965f53d3811bcd8f9e79c27262e852ad4cc2b5251816",
+    "mbti_contradiction.agreement": "46d886d729390964b6285a2b1c13704674571c73e8d4c9ff801c3fcfeefeb46e",
+    "mbti_contradiction.difference": "80ebb32d7c9832269afffaf89e020aa35dcc1c170acb2628f60da53b1952d320",
+    "mbti_contradiction.information": "484a754e1e7ecb3bd240e0d4207462c5d57218bd9faad946525e7c0d5407c371",
+    "mbti_contradiction.judgment": "9a425ea79e2ba83fec98746ee1cbe88728e5d2621656cac973be10e25f01fe05",
+    "mbti_contradiction.energy": "ca99c4ae97fe79e05b013be306169a2d4aecac418ee9eddcc504c0728fb579a4",
+    "mbti_contradiction.planning": "3d59cbea71a65729d35dbd594d003ff90066e5a187fb3b0ac9ced1f8dbc71d85",
+    "decision.approach": "c3ffdabc960bada8fa1bb341064ec205ea9e8860ba33be99a797af25a1934615",
+    "money.earning": "956899ea21e8db4449e639cd199e6cb72a5da2c2242717ff6f187baf50fd914e",
+    "money.spending": "f11bc1c5e30ce9c6d55a6fd1b1523445205a6305fe0f0c3413d43a92dd014539",
+    "career.workstyle": "a9e2218d37157c40a2b0d6de3cf0498cdf81e422571aad38c0aa4a4e8f07af5f",
+    "career.teamwork": "c7adeddcf63f33ac27e1ac11d64b2584c5e35c5eb20125ef5eee9c0ee53d733a",
+    "career.growth": "b9a0640bfa955101535dade23f481909c2010fdd8eef7d06e69e3362b0a5fdc7",
+    "career.change": "7cdfa6b390a023fa48a602d1a14040111d5e74997a8db4940ea3e0c2e6effe2b",
+    "relationship.closeness": "8b195413a0a664217d7effaf346b5c7b910ee6dc2906df3f3abf655d1b5864d7",
+    "relationship.expression": "2506cd27092eb609711370b93b90be86f0965870fb8d28c347623e1f49ba8fbd",
+    "relationship.conflict": "4b6e41316f511ff858d8243f162ed9611d0fceb0b37038fff5afae40ba1d9fa9",
+    "integrated_judgment.insight": "db3efcf428eef6b2bc5c93e4a63a433400d2507fd106379911723fb8da4fc571",
+    "integrated_judgment.tradeoff": "0aadd98529da1db978833191fc365cdb82c156d947332c2a08a0fa2f6f7dc06f",
+    "year_2027.change": "9a4eb90e26f0c77b5731593f7b3dbfa2ef8a4f39cf4bffc68ff3d30661c722ff",
+    "year_2027.impact": "504c0cf2a513b31f8b3133e05ad4aee536a4259dd799e29f1279f6aa13a206b9",
+    "year_2027_career.change": "7f6ee562a622ee99f6708c3045fdb72aff43c4c81c4a975b5ce6556f7f6be63c"
+  },
+  "expectedFinal": {
+    "actualRows": 35,
+    "rows": {
+      "saju_core.temperament": "a81892dc91e29ba1928c1887bdd0470268fd7057595c351fec266b5e2f503c31",
+      "saju_core.strength": "e64947cbcbccaaf76040965f53d3811bcd8f9e79c27262e852ad4cc2b5251816",
+      "mbti_contradiction.agreement": "46d886d729390964b6285a2b1c13704674571c73e8d4c9ff801c3fcfeefeb46e",
+      "mbti_contradiction.difference": "80ebb32d7c9832269afffaf89e020aa35dcc1c170acb2628f60da53b1952d320",
+      "mbti_contradiction.information": "484a754e1e7ecb3bd240e0d4207462c5d57218bd9faad946525e7c0d5407c371",
+      "mbti_contradiction.judgment": "9a425ea79e2ba83fec98746ee1cbe88728e5d2621656cac973be10e25f01fe05",
+      "mbti_contradiction.energy": "ca99c4ae97fe79e05b013be306169a2d4aecac418ee9eddcc504c0728fb579a4",
+      "mbti_contradiction.planning": "3d59cbea71a65729d35dbd594d003ff90066e5a187fb3b0ac9ced1f8dbc71d85",
+      "decision.approach": "c3ffdabc960bada8fa1bb341064ec205ea9e8860ba33be99a797af25a1934615",
+      "decision.followthrough": "e277fd6deb6bf56165b5d1b9a22f4196b2e8db0210bc58189535c9371fb0fda6",
+      "money.earning": "956899ea21e8db4449e639cd199e6cb72a5da2c2242717ff6f187baf50fd914e",
+      "money.spending": "f11bc1c5e30ce9c6d55a6fd1b1523445205a6305fe0f0c3413d43a92dd014539",
+      "money.risk": "6f56ed480d7cd19b47f0787b9f7007388e127bf8f5b05707a235df735d63665f",
+      "career.workstyle": "a9e2218d37157c40a2b0d6de3cf0498cdf81e422571aad38c0aa4a4e8f07af5f",
+      "career.teamwork": "c7adeddcf63f33ac27e1ac11d64b2584c5e35c5eb20125ef5eee9c0ee53d733a",
+      "career.growth": "b9a0640bfa955101535dade23f481909c2010fdd8eef7d06e69e3362b0a5fdc7",
+      "career.change": "7cdfa6b390a023fa48a602d1a14040111d5e74997a8db4940ea3e0c2e6effe2b",
+      "relationship.closeness": "8b195413a0a664217d7effaf346b5c7b910ee6dc2906df3f3abf655d1b5864d7",
+      "relationship.expression": "2506cd27092eb609711370b93b90be86f0965870fb8d28c347623e1f49ba8fbd",
+      "relationship.conflict": "4b6e41316f511ff858d8243f162ed9611d0fceb0b37038fff5afae40ba1d9fa9",
+      "relationship.coordination": "b84ce52a2d27b2de2ce57739222085a489670bc85c73cc80241a9df5db9b22f7",
+      "stress.trigger": "535a063d8c9977afb4fcb14e17c0a548b40b8132e1a0b6513aeeeb22a23105e4",
+      "stress.response": "4244bc05106ad30853ef7232753407a228bcb01bc85b1eec2395082dd8f1576a",
+      "integrated_judgment.insight": "db3efcf428eef6b2bc5c93e4a63a433400d2507fd106379911723fb8da4fc571",
+      "integrated_judgment.tradeoff": "0aadd98529da1db978833191fc365cdb82c156d947332c2a08a0fa2f6f7dc06f",
+      "year_2027.change": "9a4eb90e26f0c77b5731593f7b3dbfa2ef8a4f39cf4bffc68ff3d30661c722ff",
+      "year_2027.impact": "504c0cf2a513b31f8b3133e05ad4aee536a4259dd799e29f1279f6aa13a206b9",
+      "year_2027.new_triad": "b358cc7ca5698ef4ce7387eb1bf6086bd031687acfd82f5af0acd9ab8100f728",
+      "year_2027.root_contrast": "d2c648d34cee7fab3cd2652fac9755a0ae1ce18ea28f9ea3028866696592755b",
+      "year_2027_money.change": "e7c5f9607b06bfafed279897b96951916ab9b0f072790c1dfa8b72700dcd2940",
+      "year_2027_money.action": "4e4fbc90c20213f44fde11d68ea8439e0ceea9bd31b8177c4e2d6e038bdd4573",
+      "year_2027_career.change": "7f6ee562a622ee99f6708c3045fdb72aff43c4c81c4a975b5ce6556f7f6be63c",
+      "year_2027_career.action": "0082eec0770ac3c1860f2341e72fea2eb75ccd40d4a15f1d16c8d662036dbb62",
+      "year_2027_relationship.change": "d6322b134b0be037c9b94b9a0bad500e945b77a003fb7c1497eaca5ecbb4b7a1",
+      "year_2027_relationship.action": "2a3795c2a33b3bee65aabf9eba91fae689b43169d37c37e0f46c1068ad3eb056"
+    },
+    "readerDigest": "8bbbe04b5d45be92b65bcdf8803c2f1ed4a6facf73f78e8c01bddbf93b9bdd7a",
+    "qa": {
+      "pass": true,
+      "errors": [],
+      "warnings": [],
+      "issues": []
+    },
+    "fact": {
+      "errors": [],
+      "warnings": []
+    }
+  }
+}
