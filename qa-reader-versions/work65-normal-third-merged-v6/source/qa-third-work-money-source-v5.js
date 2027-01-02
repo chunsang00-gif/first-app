@@ -1,0 +1,58 @@
+'use strict';
+// Current alternate source-only money questions; old literal routes not satisfied.
+const A=require('node:assert/strict'),C=require('node:crypto'),eq=require('node:util').isDeepStrictEqual,F=require('./report-facts-node'),B=require('./report-fact-bindings'),G=require('./report-analysis-guidance'),O=require('./report-native-mbti-difference-omission'),W=require('./report-generation-request'),Wire=require('./report-wire'),Pre=require('./report-provider-preflight'),Schema=require('./report-schema.json'),Family=require('./qa-third-current-family-v1'),Plain=require('./qa-normal-backup83-current-family').plain,Reader=require('./report-reader-policy'),Intake=require('./qa-third-work-money-intake-v5'),h=x=>C.createHash('sha256').update(JSON.stringify(x)).digest('hex');
+const ids=['money.risk','year_2027_money.change','year_2027_money.action'],riskRefs=['facts.natalClashes','natal.month.hidden.丙','natal.month.hidden.戊','natal.month.hidden.庚','natal.day.hidden.乙'],changeRefs=['annual.hidden.乙','natal.year.stem','natal.day.hidden.乙','annual.stem'],one=o=>Array.isArray(o?.enum)&&o.enum.length===1?o.enum[0]:undefined;
+function valid(p){return Family.valid(p)&&eq(p.chart,{year:'乙巳',month:'辛巳',day:'辛未',hour:'己丑'})}
+const get=(p,ref)=>B.build(p).find(a=>a.id===ref)??ref.split('.').reduce((a,k)=>a?.[k],p);
+function ev(p,refs){return refs.map(ref=>{const a=get(p,ref);A(a!==undefined);return {ref,digest:h(a)}})}
+const nativeCache=new WeakMap();
+function nativeCompile(p,ids){const key=ids.join(','),binding=h(p),cached=nativeCache.get(p);if(cached?.binding===binding&&cached.groups.has(key))return cached.groups.get(key);const ord=O.ordinaryPlan(p,G.preflight(p)),q={stage:'body',facts:p,requestedSections:ids,analysisGuidance:{...G.forRequest(ids,p.person.mbti),editorialBlueprint:Object.fromEntries(ids.map(id=>[id,ord[id]]))}};
+ if(ids[0]==='money'){q.paidCompactDomainContext=true;if(require('./report-native-buyer-spending').qualify(q))q.paidNativeBuyerSpending=true;for(const [id,flag] of [['money','paidNativeEarningReader'],['career','paidNativeWorkstyleReader']])if(require('./report-native-domain-readers').qualify(q,id))q[flag]=true;if(require('./report-native-nonbuyer-money-reader').qualify(q))q.paidNativeNonbuyerMoneyReader=true;if(require('./report-native-career-growth-reader').qualify(q))q.paidNativeCareerGrowthReader=true;}
+ if(ids[0]==='relationship'){q.paidCompactDomainContext=true;if(require('./report-native-relationship-pair').qualify(q))q.paidNativeRelationshipPairReader=true;if(require('./report-native-relationship-expression').qualify(q))q.paidNativeRelationshipExpressionReader=true;if(require('./report-native-relationship-singleton-reader').qualify(q))q.paidNativeRelationshipSingletonReader=true;}
+ if(ids[0]==='year_2027'){q.paidAnnualNatalRepeat=true;if(require('./report-native-annual-reader').qualify(q))q.paidNativeAnnualChangeReader=true;}
+ const c=W.compile(q),schema=W.schema(q,Wire.schemaFor(q,Schema));require('./report-instruction-audit').assertTransport(q,c);if(Pre.inspect(q,c,schema).length)return null;const result={c,schema,ord},groups=cached?.binding===binding?cached.groups:new Map();groups.set(key,result);nativeCache.set(p,{binding,groups});return result;}
+function owner(p,g,id,expected){try{
+ const [ch,t]=id.split('.'),slot=g.slots.find(x=>x.id===id);if(slot?.selectedSourceKind!=='ordinary-eligible-only'||slot.actualDeliveryVerified!==false||slot.actualCurrentRunOwnerVerified!==false)return null;
+ const n=nativeCompile(p,ch==='money'?['money','career']:[ch]);if(!n)return null;const task=n.c.task.chapters[ch].topics[t],sp=n.schema.properties.chapters.properties[ch].properties.paragraphs.properties[t],leaf=sp?.anyOf?.find(x=>x.type==='object')?.properties||sp?.properties,b=leaf?.basis?.properties;if(!b)return null;
+ const allowed=b.refs.items.enum,proofs=Object.entries(task).filter(([k,v])=>k.startsWith('sourceOwned')&&v&&typeof v==='object'),native=proofs.find(([k,v])=>k==='sourceOwnedBuyerSpendingReader'||k.startsWith('sourceOwnedNative')||k==='sourceOwnedDecadeCareer')?.[1]||null;
+ let refs=null,raw=null;if(Array.isArray(native?.sourceRefs)&&native.sourceRefs.length&&native.sourceRefs.every(x=>allowed.includes(x)))refs=native.sourceRefs.slice();else if(allowed.length===1||b.refs.minItems===allowed.length&&b.refs.maxItems===allowed.length)refs=allowed.slice();
+ const label=one(leaf.label),text=one(leaf.text),interpretation=one(b.interpretation),condition=one(b.condition),limit=one(b.limit);
+ if(refs&&[label,text,interpretation,condition,limit].every(x=>typeof x==='string'&&x.trim()))raw={label,text,basis:{refs,interpretation,condition,limit}};
+ if(!raw)raw=require('./qa-third-work65-native-current-v3').row(p,id,slot,task,leaf);
+ if(!raw||!eq(raw.basis.refs,expected)||!expected.every(ref=>allowed.includes(ref)&&eq(slot.ordinary.sourceEvidence.find(x=>x.ref===ref),ev(p,[ref])[0])))return null;
+ return {topicId:id,refs:expected.slice(),ordinaryTaskDigest:h(n.ord[ch].topicTasks[t]),currentNativeOwnerDigest:h({id,label:raw.label,text:raw.text,basis:raw.basis}),currentNativeTaskDigest:h(task),...(native?{nativeOwnerDigest:h(native)}:{}),actualRunOwnershipVerified:false};
+ }catch{return null}}
+function source(p,id,ctx,g){try{
+ if(!valid(p)||!Plain(g)||!ids.includes(id)||g.slots?.length!==35)return null;
+ const guide=G.preflight(p),risk=guide.money.topicTasks.risk,annual=guide.year_2027_money.topicTasks,ledger=B.build(p),cl=p.facts.natalClashes,month=ledger.filter(x=>x.id.startsWith('natal.month.hidden.')),wealth=get(p,'natal.day.hidden.乙');
+ if(risk.mode!=='state-limits'||risk.evidencePresent!==false||risk.allowedSourceRefs.length||annual.change.mode!=='state-limits'||annual.action.mode!=='state-limits'||annual.change.allowedSourceRefs.length||annual.action.allowedSourceRefs.length)return null;
+ if(id===ids[0]){
+ if(!eq(cl.map(x=>[x.positions,x.branches]),[[['day','hour'],'未丑']])||[...p.chart.month][1]!=='巳'||!eq(month.map(x=>[x.stem,x.tenGod,x.observedBehavior]),[['丙','정관',false],['戊','정인',false],['庚','겁재',false]])||wealth.tenGod!=='편재'||wealth.observedBehavior!==false||p.facts.stemConnections.exposure.find(x=>x.hiddenId===wealth.id)?.exactExposure!==true)return null;
+ const owners=[owner(p,g,'relationship.conflict',['facts.natalClashes']),owner(p,g,'money.spending',['natal.year.stem','natal.day.hidden.乙'])];if(owners.some(x=>!x))return null;
+ const raw={label:'이 배치만으로는 돈을 잃을지 알 수 없습니다',text:'태어난 날과 시간을 나타내는 양과 소가 서로 마주 보는 배치는 실제 출생표에 있습니다. 전통 사주에서 돈을 쌓아 두는 자리를 살필 때 소와 양의 배치도 비교하지만, 여기서 검토하는 방법은 태어난 달이 그 배치에 들어 있고 그 달 안쪽에 돈이나 물건을 마련하는 뜻의 글자가 있는지를 함께 봅니다.\n\n이 사주에서 태어난 달은 뱀을 나타냅니다. 달 안쪽에는 정해 둔 역할, 설명을 받아 배우는 일, 다른 사람과 나누는 일을 살피는 글자가 있습니다. 돈이나 물건을 마련하는 뜻은 날 안쪽에 있지만, 월 안쪽의 조건을 대신하지는 않습니다. 따라서 이 전통 풀이가 요구하는 태어난 달의 두 조건이 모두 맞지 않습니다.\n\n돈을 잃지 않는다는 뜻도 아닙니다. 예를 들어 모임의 비용을 먼저 대신 낼 상황이라면 내가 부담할 금액과 나중에 돌려받기로 한 금액을 따로 적어 보는 편이 좋습니다. 사주보다 실제 정산 조건을 확인할 문제입니다.',basis:{refs:riskRefs.slice(),interpretation:'출생일 未와 출생시간 丑의 창고 충은 실제 존재하나 출생월 巳가 그 상대에 속하지 않고 월지 지장간 丙 정관, 戊 정인, 庚 겁재에는 재성이 없습니다. 일지 乙 편재는 월 조건을 대신하지 않으며 기존 관계 풀이 충을 새 충으로 세지 않습니다.',condition:'월 안쪽 재성 존재 및 출생월이 辰戌 또는 丑未 충 한쪽에 포함되는 조건을 따로 검토합니다. 가상의 공동 비용 선납에서는 실제 부담액과 합의한 반환액을 구별합니다.',limit:'이 방법의 월 조건 미충족을 금융 위험 없음, 손실 회피, 투자 안전 혹은 실제 정산 결과로 해석하지 않습니다.'}};
+ if(Reader.errors([raw.label,raw.text]).length)return null;
+ return {raw,owners,proof:{actualStoragePair:true,storagePairPositions:['day','hour'],monthParticipates:false,monthWealthPresent:false,dayWealthNotSubstitute:true,existingClashReused:true,literalRiskSatisfied:false,actualRiskPredicted:false,actualLossPredicted:false}};
+ }
+ const atoms=changeRefs.map(ref=>get(p,ref));
+ if(!eq(atoms.map(x=>[x.stem,x.tenGod,x.position,x.layer,x.observedBehavior]),[['乙','편재','2027년 지지 지장간','세운 지장간',false],['乙','편재','연간','천간',false],['乙','편재','일지','지장간',false],['丁','편관','2027년 천간','세운 천간',false]])||p.targetYear.year!==2027||p.targetYear.pillar!=='丁未'||p.facts.annualTenGods.stemTenGod!=='편관'||!eq(p.facts.annualTenGods.hiddenStems.filter(x=>x.tenGod==='편재'),[{stem:'乙',tenGod:'편재'}]))return null;
+ const owners=[owner(p,g,'money.spending',['natal.year.stem','natal.day.hidden.乙']),owner(p,g,'money.earning',['natal.hour.hidden.癸','natal.year.stem']),owner(p,g,'year_2027.change',['facts.annualTenGods'])];if(owners.some(x=>!x))return null;
+ if(id===ids[1]){
+ const raw={label:'2027년에 마련해 둔 돈과 앞으로 받을 돈',text:'2027년의 사주 안쪽에는 출생표에서 이미 살핀 돈과 물건을 마련하는 뜻의 글자가 한 번 더 나타납니다. 태어난 해의 겉글자와 날의 안쪽 글자에도 같은 글자가 있습니다. 올해라는 위치가 하나 더해진 것이지, 돈과 관련된 전통 분류가 새로 생긴 것은 아닙니다. 올해 겉글자는 별도로 뜻밖의 요구에 대응하는 분류에 해당합니다.\n\n가령 2027년에 쓸 돈을 준비한다면, 이미 따로 모아 둔 돈과 아직 받을 예정인 돈을 구별할 수 있습니다. 앞으로 받을 것으로 생각한 돈은 실제로 들어오기 전에는 준비가 끝난 돈과 같지 않습니다. 올해의 자원 풀이에 맞춰 살펴볼 하나의 질문이지, 돈이 들어올 기회가 생기거나 기존 수입 외에 새 소득을 얻는다는 예측은 아닙니다.',basis:{refs:changeRefs.slice(),interpretation:'세운 지장간 乙 편재와 연간 乙, 일지 지장간 乙은 동일 분류이고 출생 및 연도 위치만 다릅니다. 세운 겉 丁은 편관이며 금전 분류가 아닙니다. 기존 소비·수입 원천과 일반 연도 풀이의 범위를 구별합니다.',condition:'이미 마련한 자원과 아직 들어올 예정인 자원을 구별하는 가상의 미래 자금 계획입니다.',limit:'새 분류, 실제 수입원, 돈의 증가, 유리한 시기, 거래 성사나 입금 결과를 판단하지 않습니다.'}};
+ if(Reader.errors([raw.label,raw.text]).length)return null;
+ return {raw,owners,proof:{annualHiddenSameGlyph:true,annualNewRole:false,annualVisibleMoney:false,sourceReuseDisclosed:true,positionOnly:true,actualIncomePredicted:false}};
+ }
+ // Alternate action is separate typed data only. It must be explicitly supplied.
+ const d=ctx?.annualMoneyPlan,calc=arithmetic(d);if(!calc)return null;
+ const fmt=x=>BigInt(x).toLocaleString('en-US')+'원',a=BigInt(calc.available),q=BigInt(calc.quote),total=calc.total===null?null:BigInt(calc.total),gap=calc.difference===null?null:BigInt(calc.difference);
+ const quoted='가전제품 교체를 검토하는 계획이라고 답하셨습니다. 마련해 둔 금액은 '+fmt(a)+', 견적 금액은 '+fmt(q)+'이라고 입력하셨습니다.';
+ const detail=d.feeStatus==='included'?'배송·설치 비용도 견적에 포함된다고 답하셨으므로 입력한 합계는 '+fmt(total)+'입니다.':d.feeStatus==='separate-known'?'배송·설치 비용이 별도로 '+fmt(calc.extra)+'이라고 답하셨으므로 입력한 합계는 '+fmt(total)+'입니다.':'배송·설치 비용이 포함됐는지 아직 확인하지 않았다고 답하셨습니다. 따라서 총액은 아직 알 수 없습니다.';
+ const diff=gap===null?(a<q?'견적 금액만으로도 준비한 금액보다 '+fmt(q-a)+'이 많습니다.':'견적 금액을 빼면 '+fmt(a-q)+'이 남지만, 아직 확인하지 않은 비용까지 감당할 수 있다는 뜻은 아닙니다.') : gap<0n?'입력한 합계는 마련한 돈보다 '+fmt(-gap)+'이 많습니다.':gap===0n?'입력한 금액을 모두 적용하면 남는 돈은 없습니다.':'입력한 합계를 빼면 '+fmt(gap)+'이 남습니다.';
+ const raw={label:'구매를 정하기 전에 견적의 전체 비용 확인',text:quoted+'\n\n'+detail+' '+diff+'\n\n이는 앞의 2027년 전통 풀이로 돈의 흐름을 알아낸 것이 아니라, 이 계획에 대해 직접 답하신 숫자와 비용 포함 여부를 계산한 내용입니다. 견적이 실제 최종 청구액인지 확인하지 않았고 아직 구매했다고 판단하지 않습니다.',basis:{refs:[],interpretation:'별도로 동의한 한 건의 가전제품 교체 예정 견적에서 가용 금액과 견적 금액, 배송·설치 비용 포함 여부를 직접 입력해 합계와 잔액을 계산합니다. 미확인 추가 비용은 0원이 아닙니다.',condition:'같은 구매 계획의 준비금과 견적 금액, 배송·설치 비용의 확인 상태를 본인이 직접 입력합니다. 해당 답변만 계산하며 연도 풀이와 금액 예측을 구별합니다.',limit:'실제 계약, 가격 확인, 구매, 지급, 수입, 재산, 손익 또는 구매 적합성을 확인하거나 예측하지 않습니다.'}};
+ if(Reader.errors([raw.label,raw.text]).length)return null;
+ return {raw,owners:[],proof:{explicitTypedOnly:true,noAmountFromNatal:true,unknownCostIsNotZero:true,actualPurchaseObserved:false},arithmetic:calc};
+ }catch{return null}}
+function arithmetic(d){try{if(!d||d.kind!==Intake.moneyKind||d.scope!==Intake.moneyScope||!eq(Intake.moneyContext({occurrenceId:'aa'.repeat(16),scopeChoice:Intake.moneyChoice,answers:Object.fromEntries(Intake.moneyKeys.map(k=>[k,d[k]]))}),d))return null;
+ const a=BigInt(d.availableWon),q=BigInt(d.quoteWon),e=d.feeStatus==='not-confirmed'?null:BigInt(d.extraWon),total=e===null?null:q+e;
+ return{available:a.toString(),quote:q.toString(),extra:e===null?null:e.toString(),total:total===null?null:total.toString(),difference:total===null?null:(a-total).toString(),feeStatus:d.feeStatus};
+ }catch{return null}}
+module.exports=Object.freeze({ids,source,owner,ev,arithmetic,valid});
