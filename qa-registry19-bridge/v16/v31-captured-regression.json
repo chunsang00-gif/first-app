@@ -1,0 +1,1503 @@
+{
+  "artifact": {
+    "kind": "qa-registry19-current-private-generation-v15-all-six",
+    "status": "READY_PRIVATE_DEV_NOT_NORMAL",
+    "packetBinding": "a015ec6e57a63f47e98ac59585ab90a31264471a92270cee467372fac33df652",
+    "rawOccurrenceResponseDigest": "74f8be32d410524c32c32b05f9b115591f48aa046d510b4647c59250f9c1a35e",
+    "intakeProjectionDigest": "f0e3b433f1d97b2e8bba61799ef7b7d6c68b88832288ed78f99657809b367143",
+    "occurrenceBindingsDigest": "0a052828b7288a7bc8892b184264a964ff11a93192d9f38a377da7187ffd1b0e",
+    "explicitOccurrenceIdsAndScopesBound": true,
+    "automaticDefaultCount": 0,
+    "readerAnswerLeafCount": 24,
+    "sourceOnlyConflictTypedEntryAbsent": true,
+    "sourceOnlyConflictActualStatusInferred": false,
+    "sourceOnlyTeamworkTypedEntryAbsent": true,
+    "sourceOnlyTeamworkActualStatusInferred": false,
+    "sourceOnlyApproachTypedEntryAbsent": true,
+    "sourceOnlyApproachActualStatusInferred": false,
+    "compactFollowthroughCurrentOwnerVerified": true,
+    "compactHistoryComplete": false,
+    "sourceOnlyGrowthTypedEntryAbsent": true,
+    "sourceOnlyGrowthActualStatusInferred": false,
+    "sourceOnlyAnnualMoneyTypedEntryAbsent": true,
+    "sourceOnlyAnnualMoneyActualStatusInferred": false,
+    "sourceOnlyExpressionTypedEntryAbsent": true,
+    "sourceOnlyExpressionActualStatusInferred": false,
+    "sourceOnlyRiskInferredReaderStatus": false,
+    "sourceOnlyRiskTypedEntryAbsent": true,
+    "sourceOnlyMbtiDatedEntryAbsent": true,
+    "sourceOnlyMbtiPastTestInferred": false,
+    "sourceOnlyStressHandoverTypedEntryAbsent": true,
+    "sourceOnlyStressHandoverStatusInferred": false,
+    "combinedNaturalCurrentOwnerBindingsVerified": true,
+    "combinedNaturalAdmissionDigest": "93b88e624552ae942271c36ea7bdb1a5f409a11f194ea88a23fb6bd57943ef46",
+    "checkpointGroups": [
+      [
+        "saju_core"
+      ],
+      [
+        "mbti_contradiction"
+      ],
+      [
+        "money",
+        "career"
+      ],
+      [
+        "relationship"
+      ],
+      [
+        "year_2027"
+      ],
+      [
+        "year_2027_career"
+      ],
+      [
+        "stress"
+      ],
+      [
+        "decision"
+      ],
+      [
+        "year_2027_money"
+      ],
+      [
+        "integrated_judgment"
+      ],
+      [
+        "year_2027_relationship"
+      ]
+    ],
+    "checkpointTamperDenials": 8,
+    "ownerLedgerDigest": "0cb4c6f9fe8625612531c987eaa7306bbdd9dfbdbe026853200e9faa7a3c0aad",
+    "registryPlanDigest": "0d4d00566ddb736631a9bdcee7a9f394775c428de4b06b57ac7e16e70cb2e093",
+    "citationGraphDigest": "88657c093ca30d8e9faea3e901a9042dc813cda082e79cf6dc838f4a23270e5e",
+    "dynamicVisibleCitationRefsChecked": true,
+    "compiledAuthorTransport": [
+      {
+        "compiled": "2c6be05198573451db7607e93417d456421e19d9551be011291295bffe20cd6c",
+        "schema": "649f5140901178a8f1ef381923fbd6d541be283bd28295d5826c68aa160dff85",
+        "raw": "e8798f6f05611df3bf47cd88f4172d6c831447f9b38b85c8d86dd8debacf8678"
+      },
+      {
+        "compiled": "2f66e7d595223f81773368ed612e7b6f1f9668f68f3e2ce36d5d49952ef2795b",
+        "schema": "63b59eee0ce8619ce341fc0bd718508a2cc5d1a732026b41ac0ea982470467e6",
+        "raw": "1df521e2a5d6f5c49afa827f8b9b286da5dadb0c1d6745221b39a6e002b6aebf"
+      },
+      {
+        "compiled": "c4bbef9e72c8757b711fd9c63bd982aa87d668c4d9401dcf55d5552d0a10da28",
+        "schema": "fb7b8cf65c031a95f8f4f89e47d8c621575e357197c6471d8bcb34afe3202f87",
+        "raw": "1dacd9c8a735e2586410bf54f2710b88b485b6e78100aeb55c885fe3f7d86d49"
+      },
+      {
+        "compiled": "14ab884bd55d591291a10b999d4f95ddf8bc1d5668196499f2bef68ddc4ab61f",
+        "schema": "64894a621b1e893324739c856fcb5394bc7e14dc948651e4b0fa86c340de600a",
+        "raw": "10978d98b3caf099897f47ba5d819f1bef967ec971146a339714bd0a85d2204f"
+      },
+      {
+        "compiled": "3953bae0e7231c85f593dcb588de00b16aaeaf05dd88f5c0c42f8d7dd05f4108",
+        "schema": "1057fbe2b2e93fd890706f9671eba372dcc0134a3679799be4bd73906f220949",
+        "raw": "6db448f3d0c6b5de6578b3f847a90f6c18c4851a03790dad0806c12dbb9e630c"
+      },
+      {
+        "compiled": "140572cd7360d2205475b99c33d038a64e2a04c3f6dddae7f01c1e76f3777e83",
+        "schema": "38e31ac43b6af09f9a5313ee6ead7fc17ec117bf22f4a94ac150d94ba9cc7547",
+        "raw": "b9e7a161b7a4eed55e86d035432ac2e0097a1c87e2c5f6625ea805025a84082d"
+      },
+      {
+        "compiled": "7d54ac7be873aedc6abb7696f1d3b862c357d86853a87f3fae455e88f4406049",
+        "schema": "bb9135d3c24f0eadb6470ce17428f4736c1f3c5eafff71a6aca791f3788b51a8",
+        "raw": "289f809912cd5c696817dbc71575d40a571e2f92485c4995446856b994c5731c"
+      }
+    ],
+    "checkpointDigests": [
+      "afe762a2e29197036029d7bc26a3504ca4a9ec65e57c38b87700750aeb1cb641",
+      "b6baba3dd22d7f7786956895bf8c0025ea4e9199a4a6312f45483552df390a83",
+      "33aee5f6b5c5e627d06234939408daf1bff084ad4e481ab8cb8a1e54dbf906a3",
+      "85d8280b50d4782874cf48e6a237f2b549920659f3c7a282dd137b6049e772df",
+      "d1d24f6c7cce6bf0e22f6d0d87d437fc413ca28bfcad596448562c6ff01bc4d4",
+      "645b1d33e29d20062e3057ab7aa81d726cd163795245b5540cc1ec237d2e1ca6",
+      "c0b575ffb7143769e6de9377b068c7425aedab9e61d75d7f78131c05b2f5a26e",
+      "b202aa5b375cc8c2a27f225700be1be9e147241df0bc39a1a8ecca1c39b0d399",
+      "90c98a18a0842e9213b5d5db8f245bbebdd361dc1dd9134e3e07ed7db278f79e",
+      "e957000bc85655dc3c18334f13a7d5df1c75afeaa6bc0480ee6f79770960dd31",
+      "50f160ed1d966bdef316922574529ae85cb1881950825dd21951a3df4fc09d2f"
+    ],
+    "actualPrivateReportDigest": "b515a09351c8d806d8621e20e2feba27132e1547c27eae0f0f8ff828e48d2126",
+    "actualPrivate35Rows": [
+      {
+        "id": "saju_core.temperament",
+        "currentCheckpointIndex": 0,
+        "bodyDigest": "29f2eeed7fb97eed95596dbc98bbcb90d58835104099ca702e21a5ee722241b1",
+        "evidenceDigest": "b122400c626d5ece5402ea979a5a72f2d32186c8c6580a4b8b0cef937c73603f",
+        "refs": [
+          "natal.hour.stem",
+          "natal.hour.hidden.癸"
+        ],
+        "prospective": false,
+        "registryBinding": null,
+        "explicitContext": null,
+        "occurrenceBinding": null,
+        "checkedOwners": [],
+        "checkedOwnerLedgerDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "ownerProof": "current-private-engine-and-checkpoint",
+        "admissionKey": null,
+        "oldLiteralSatisfied": null
+      },
+      {
+        "id": "saju_core.strength",
+        "currentCheckpointIndex": 0,
+        "bodyDigest": "6e73c711ae773f26d1742c4eba76da655af1d6a134c75260951d52fcce2560fc",
+        "evidenceDigest": "83e718a975f10ae2d56d6de610bd669dd32f699d13b8dbe98e8e916d7051738f",
+        "refs": [
+          "natal.month.stem",
+          "natal.month.hidden.甲",
+          "facts.seasonalEvidence",
+          "facts.qiEvidence"
+        ],
+        "prospective": false,
+        "registryBinding": null,
+        "explicitContext": null,
+        "occurrenceBinding": null,
+        "checkedOwners": [],
+        "checkedOwnerLedgerDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "ownerProof": "current-private-engine-and-checkpoint",
+        "admissionKey": null,
+        "oldLiteralSatisfied": null
+      },
+      {
+        "id": "mbti_contradiction.agreement",
+        "currentCheckpointIndex": 1,
+        "bodyDigest": "5bba50e094850eadf88e3f05a306d56eedf87d52eaf40f8b44f7e47e4573ae63",
+        "evidenceDigest": "37f9be57de6395d37617482cdff197c3754710ddf12e8df960fda7de28a2fead",
+        "refs": [
+          "person.mbti",
+          "natal.month.stem"
+        ],
+        "prospective": false,
+        "registryBinding": null,
+        "explicitContext": null,
+        "occurrenceBinding": null,
+        "checkedOwners": [],
+        "checkedOwnerLedgerDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "ownerProof": "current-private-engine-and-checkpoint",
+        "admissionKey": null,
+        "oldLiteralSatisfied": null
+      },
+      {
+        "id": "mbti_contradiction.difference",
+        "currentCheckpointIndex": 1,
+        "bodyDigest": "346e13e49a05ab409905f423abd940041581fcc5359f68802d9eafe8f410bf33",
+        "evidenceDigest": "30ce3dbc7932f33f5e55b5805ba6c27e498ad3c5fff81dc0398bbb286d1bbcc2",
+        "refs": [
+          "person.mbti"
+        ],
+        "prospective": true,
+        "registryBinding": "bdf812223f5d8f4cd3b104fa7542789c68c2e7bc3a451b816a453655b80f288b",
+        "explicitContext": null,
+        "occurrenceBinding": null,
+        "checkedOwners": [
+          {
+            "id": "saju_core.temperament",
+            "checkpointIndex": 0,
+            "bodyDigest": "29f2eeed7fb97eed95596dbc98bbcb90d58835104099ca702e21a5ee722241b1",
+            "evidenceDigest": "b122400c626d5ece5402ea979a5a72f2d32186c8c6580a4b8b0cef937c73603f",
+            "refs": [
+              "natal.hour.stem",
+              "natal.hour.hidden.癸"
+            ],
+            "requiredRefs": [],
+            "relation": "prior-checkpoint",
+            "sourceBinding": null
+          },
+          {
+            "id": "saju_core.strength",
+            "checkpointIndex": 0,
+            "bodyDigest": "6e73c711ae773f26d1742c4eba76da655af1d6a134c75260951d52fcce2560fc",
+            "evidenceDigest": "83e718a975f10ae2d56d6de610bd669dd32f699d13b8dbe98e8e916d7051738f",
+            "refs": [
+              "natal.month.stem",
+              "natal.month.hidden.甲",
+              "facts.seasonalEvidence",
+              "facts.qiEvidence"
+            ],
+            "requiredRefs": [],
+            "relation": "prior-checkpoint",
+            "sourceBinding": null
+          }
+        ],
+        "checkedOwnerLedgerDigest": "f38c04cb15d23cc65eb6efef9970238c0fcf08097895c12e05a6530694cd231e",
+        "ownerProof": "current-private-engine-and-dedicated-admission",
+        "admissionKey": "mbtiCurrentReferenceAdmission",
+        "oldLiteralSatisfied": false
+      },
+      {
+        "id": "mbti_contradiction.information",
+        "currentCheckpointIndex": 1,
+        "bodyDigest": "9ceae5ca7a404c16f81b928cd0e6d857d00498d8927641b4ee56981ae1a51b05",
+        "evidenceDigest": "86b02ab1c05f2acd47f7e804be2da85bd25dd1c5ee2b9e5d5f452e855e885865",
+        "refs": [
+          "person.mbti"
+        ],
+        "prospective": false,
+        "registryBinding": null,
+        "explicitContext": null,
+        "occurrenceBinding": null,
+        "checkedOwners": [],
+        "checkedOwnerLedgerDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "ownerProof": "current-private-engine-and-checkpoint",
+        "admissionKey": null,
+        "oldLiteralSatisfied": null
+      },
+      {
+        "id": "mbti_contradiction.judgment",
+        "currentCheckpointIndex": 1,
+        "bodyDigest": "286e37ed083b44fd8d6c542a923b5a4155044276db1e41699a75c6dbf4fe95af",
+        "evidenceDigest": "f194ab0aa7e843d2a1a2b92ba6753fc2f182d50cfa03ad2008de51156d4dd87b",
+        "refs": [
+          "person.mbti"
+        ],
+        "prospective": false,
+        "registryBinding": null,
+        "explicitContext": null,
+        "occurrenceBinding": null,
+        "checkedOwners": [],
+        "checkedOwnerLedgerDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "ownerProof": "current-private-engine-and-checkpoint",
+        "admissionKey": null,
+        "oldLiteralSatisfied": null
+      },
+      {
+        "id": "mbti_contradiction.energy",
+        "currentCheckpointIndex": 1,
+        "bodyDigest": "ee4f82ceeeeaeef6d20bdb74bf159f529d08b994204a5f99a2ef422aa974b6d0",
+        "evidenceDigest": "18e663d78b9e004fd84eaffde6cedbb3b67045120ec2a1b0933566800b4ac291",
+        "refs": [
+          "person.mbti"
+        ],
+        "prospective": false,
+        "registryBinding": null,
+        "explicitContext": null,
+        "occurrenceBinding": null,
+        "checkedOwners": [],
+        "checkedOwnerLedgerDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "ownerProof": "current-private-engine-and-checkpoint",
+        "admissionKey": null,
+        "oldLiteralSatisfied": null
+      },
+      {
+        "id": "mbti_contradiction.planning",
+        "currentCheckpointIndex": 1,
+        "bodyDigest": "a6132c88087e914479e4671cf8d1289259798b2a59baa4f6de59085b1ecfa7f0",
+        "evidenceDigest": "9382dcb6f17b4d0755a9cbb4f62cb2ee3da6be653ebec3797c6c2ea16e8e4168",
+        "refs": [
+          "person.mbti"
+        ],
+        "prospective": false,
+        "registryBinding": null,
+        "explicitContext": null,
+        "occurrenceBinding": null,
+        "checkedOwners": [],
+        "checkedOwnerLedgerDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "ownerProof": "current-private-engine-and-checkpoint",
+        "admissionKey": null,
+        "oldLiteralSatisfied": null
+      },
+      {
+        "id": "decision.approach",
+        "currentCheckpointIndex": 7,
+        "bodyDigest": "73749ba38388b6f24cc338d4ebf0b8bbd5f369aabc696205d3c4d1c36ab2e428",
+        "evidenceDigest": "77ca77dad8b8d23a549cd426b6333b407c980e862b2568125f84271f0247d64b",
+        "refs": [
+          "natal.month.hidden.丙",
+          "natal.hour.hidden.辛",
+          "natal.year.hidden.壬"
+        ],
+        "prospective": true,
+        "registryBinding": "e962a8a5bfd56a04f1d2939d7278b1b846c436494bdc15875a442af5b0eb3c17",
+        "explicitContext": null,
+        "occurrenceBinding": null,
+        "checkedOwners": [
+          {
+            "id": "career.workstyle",
+            "checkpointIndex": 2,
+            "bodyDigest": "dabb7f58ae8a71a7935400d1ec3a866934739f913e44d49963b2d26a00ab3d97",
+            "evidenceDigest": "83a533706a0b8044f032037d5540f385ebd2d5c1b10ace0057dacfda4570a6d3",
+            "refs": [
+              "natal.month.hidden.丙",
+              "natal.hour.hidden.辛"
+            ],
+            "requiredRefs": [
+              "natal.month.hidden.丙",
+              "natal.hour.hidden.辛"
+            ],
+            "relation": "prior-checkpoint",
+            "sourceBinding": null
+          },
+          {
+            "id": "money.earning",
+            "checkpointIndex": 2,
+            "bodyDigest": "05a3e5cb310a408b02514ded48a37aeff67002f1fa89a8ced2e331faaf02e6ad",
+            "evidenceDigest": "177524699069176b8734f8c13da4f8137a4737b26074f7e360859d7274ebf224",
+            "refs": [
+              "natal.hour.hidden.辛",
+              "natal.year.hidden.壬",
+              "natal.hour.hidden.癸"
+            ],
+            "requiredRefs": [
+              "natal.hour.hidden.辛",
+              "natal.year.hidden.壬"
+            ],
+            "relation": "prior-checkpoint",
+            "sourceBinding": null
+          },
+          {
+            "id": "money.spending",
+            "checkpointIndex": 2,
+            "bodyDigest": "dab0558161abfbf77c8a3fccf373ca8356bb5be00e72831ebf819381bd9214ec",
+            "evidenceDigest": "103c4e57a95aeb0bf8789a621299d2f27c402c133754b4894a517c018c695a4b",
+            "refs": [
+              "natal.year.hidden.壬",
+              "natal.hour.hidden.癸"
+            ],
+            "requiredRefs": [
+              "natal.year.hidden.壬",
+              "natal.hour.hidden.癸"
+            ],
+            "relation": "prior-checkpoint",
+            "sourceBinding": null
+          }
+        ],
+        "checkedOwnerLedgerDigest": "a5968ef665fc098251e564b54ebdf780d14f706d76d2bca1c55e33041672ff79",
+        "ownerProof": "current-private-engine-and-dedicated-admission",
+        "admissionKey": "sourceOnlyApproachAdmission",
+        "oldLiteralSatisfied": false
+      },
+      {
+        "id": "decision.followthrough",
+        "currentCheckpointIndex": 7,
+        "bodyDigest": "2368335651d9d4bfeb8d8efdfc0ea6f46571c736c3dfece410649811f0cd759b",
+        "evidenceDigest": "5f343fe9b85f7985d50e3c21174e5898788b0ba4ec6ccd6e145ae1f8ccde3366",
+        "refs": [],
+        "prospective": true,
+        "registryBinding": "015744e40827fe1a60bbe634fdcd852860f631c7a01e8867003a3aba1ca8d72b",
+        "explicitContext": "history",
+        "occurrenceBinding": "926d9fe99a54ed252f96a596f63b781ea025e554dadcf296910cc57a31ca3405",
+        "checkedOwners": [
+          {
+            "id": "decision.approach",
+            "checkpointIndex": 7,
+            "bodyDigest": "73749ba38388b6f24cc338d4ebf0b8bbd5f369aabc696205d3c4d1c36ab2e428",
+            "evidenceDigest": "77ca77dad8b8d23a549cd426b6333b407c980e862b2568125f84271f0247d64b",
+            "refs": [
+              "natal.month.hidden.丙",
+              "natal.hour.hidden.辛",
+              "natal.year.hidden.壬"
+            ],
+            "requiredRefs": [],
+            "relation": "same-atomic-group",
+            "sourceBinding": "05e04e58b73291f8869d09bc2886963c358e20deba61d9d5bd250fc8d1eba425"
+          }
+        ],
+        "checkedOwnerLedgerDigest": "6ce953a216a98140b46bc3231d85042ae9f74837ccd5a21092d7118716d986f4",
+        "ownerProof": "current-private-engine-and-dedicated-admission",
+        "admissionKey": "compactFollowthroughAdmission",
+        "oldLiteralSatisfied": false
+      },
+      {
+        "id": "money.earning",
+        "currentCheckpointIndex": 2,
+        "bodyDigest": "05a3e5cb310a408b02514ded48a37aeff67002f1fa89a8ced2e331faaf02e6ad",
+        "evidenceDigest": "177524699069176b8734f8c13da4f8137a4737b26074f7e360859d7274ebf224",
+        "refs": [
+          "natal.hour.hidden.辛",
+          "natal.year.hidden.壬",
+          "natal.hour.hidden.癸"
+        ],
+        "prospective": false,
+        "registryBinding": null,
+        "explicitContext": null,
+        "occurrenceBinding": null,
+        "checkedOwners": [],
+        "checkedOwnerLedgerDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "ownerProof": "current-private-engine-and-checkpoint",
+        "admissionKey": null,
+        "oldLiteralSatisfied": null
+      },
+      {
+        "id": "money.spending",
+        "currentCheckpointIndex": 2,
+        "bodyDigest": "dab0558161abfbf77c8a3fccf373ca8356bb5be00e72831ebf819381bd9214ec",
+        "evidenceDigest": "103c4e57a95aeb0bf8789a621299d2f27c402c133754b4894a517c018c695a4b",
+        "refs": [
+          "natal.year.hidden.壬",
+          "natal.hour.hidden.癸"
+        ],
+        "prospective": false,
+        "registryBinding": null,
+        "explicitContext": null,
+        "occurrenceBinding": null,
+        "checkedOwners": [],
+        "checkedOwnerLedgerDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "ownerProof": "current-private-engine-and-checkpoint",
+        "admissionKey": null,
+        "oldLiteralSatisfied": null
+      },
+      {
+        "id": "money.risk",
+        "currentCheckpointIndex": 2,
+        "bodyDigest": "6f72d3ec913c3f7e7fafa27585e6479df8d10c9c286acbbaa4aebe7fd662fef9",
+        "evidenceDigest": "e91a8db881db1450a615231ed6d0ad115ee3e9c2fb5733d41df49cc5193022ed",
+        "refs": [
+          "natal.month.stem",
+          "natal.hour.hidden.癸"
+        ],
+        "prospective": true,
+        "registryBinding": "3c9ee39c47153f04e503bd6be9b08d02c81a4446c052c869f8e11159245d65f8",
+        "explicitContext": null,
+        "occurrenceBinding": null,
+        "checkedOwners": [
+          {
+            "id": "saju_core.strength",
+            "checkpointIndex": 0,
+            "bodyDigest": "6e73c711ae773f26d1742c4eba76da655af1d6a134c75260951d52fcce2560fc",
+            "evidenceDigest": "83e718a975f10ae2d56d6de610bd669dd32f699d13b8dbe98e8e916d7051738f",
+            "refs": [
+              "natal.month.stem",
+              "natal.month.hidden.甲",
+              "facts.seasonalEvidence",
+              "facts.qiEvidence"
+            ],
+            "requiredRefs": [
+              "natal.month.stem",
+              "natal.month.hidden.甲"
+            ],
+            "relation": "prior-checkpoint",
+            "sourceBinding": null
+          },
+          {
+            "id": "money.spending",
+            "checkpointIndex": 2,
+            "bodyDigest": "dab0558161abfbf77c8a3fccf373ca8356bb5be00e72831ebf819381bd9214ec",
+            "evidenceDigest": "103c4e57a95aeb0bf8789a621299d2f27c402c133754b4894a517c018c695a4b",
+            "refs": [
+              "natal.year.hidden.壬",
+              "natal.hour.hidden.癸"
+            ],
+            "requiredRefs": [
+              "natal.year.hidden.壬",
+              "natal.hour.hidden.癸"
+            ],
+            "relation": "same-atomic-group",
+            "sourceBinding": null
+          }
+        ],
+        "checkedOwnerLedgerDigest": "709512466319969f73de4930d86e023e724e357b0cfa7a5d23c1be05d8daaa8f",
+        "ownerProof": "current-private-engine-and-dedicated-admission",
+        "admissionKey": "sourceOnlyRiskAdmission",
+        "oldLiteralSatisfied": false
+      },
+      {
+        "id": "career.workstyle",
+        "currentCheckpointIndex": 2,
+        "bodyDigest": "dabb7f58ae8a71a7935400d1ec3a866934739f913e44d49963b2d26a00ab3d97",
+        "evidenceDigest": "83a533706a0b8044f032037d5540f385ebd2d5c1b10ace0057dacfda4570a6d3",
+        "refs": [
+          "natal.month.hidden.丙",
+          "natal.hour.hidden.辛"
+        ],
+        "prospective": false,
+        "registryBinding": null,
+        "explicitContext": null,
+        "occurrenceBinding": null,
+        "checkedOwners": [],
+        "checkedOwnerLedgerDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "ownerProof": "current-private-engine-and-checkpoint",
+        "admissionKey": null,
+        "oldLiteralSatisfied": null
+      },
+      {
+        "id": "career.teamwork",
+        "currentCheckpointIndex": 2,
+        "bodyDigest": "6a752c2109ab66e5d12161d16c76250066c0383b9672d7714518d2bd8d03c1b1",
+        "evidenceDigest": "ceaf96769cafc5b77ad04fde12bc0ba6eeb978ba179826e7da3d1daf6e1687e9",
+        "refs": [
+          "natal.month.stem",
+          "natal.month.hidden.戊",
+          "natal.hour.hidden.己"
+        ],
+        "prospective": true,
+        "registryBinding": "0b4bcbc8ebf50409060468196540449251595890d1e9f74ad6c7002f79597a38",
+        "explicitContext": null,
+        "occurrenceBinding": null,
+        "checkedOwners": [
+          {
+            "id": "saju_core.strength",
+            "checkpointIndex": 0,
+            "bodyDigest": "6e73c711ae773f26d1742c4eba76da655af1d6a134c75260951d52fcce2560fc",
+            "evidenceDigest": "83e718a975f10ae2d56d6de610bd669dd32f699d13b8dbe98e8e916d7051738f",
+            "refs": [
+              "natal.month.stem",
+              "natal.month.hidden.甲",
+              "facts.seasonalEvidence",
+              "facts.qiEvidence"
+            ],
+            "requiredRefs": [
+              "natal.month.stem"
+            ],
+            "relation": "prior-checkpoint",
+            "sourceBinding": null
+          },
+          {
+            "id": "mbti_contradiction.agreement",
+            "checkpointIndex": 1,
+            "bodyDigest": "5bba50e094850eadf88e3f05a306d56eedf87d52eaf40f8b44f7e47e4573ae63",
+            "evidenceDigest": "37f9be57de6395d37617482cdff197c3754710ddf12e8df960fda7de28a2fead",
+            "refs": [
+              "person.mbti",
+              "natal.month.stem"
+            ],
+            "requiredRefs": [
+              "natal.month.stem"
+            ],
+            "relation": "prior-checkpoint",
+            "sourceBinding": null
+          }
+        ],
+        "checkedOwnerLedgerDigest": "057e78fb7283ff199be1825daf58a570828cdb38e722350fc4b517fb3e65ce7a",
+        "ownerProof": "current-private-engine-and-dedicated-admission",
+        "admissionKey": "sourceOnlyTeamworkAdmission",
+        "oldLiteralSatisfied": false
+      },
+      {
+        "id": "career.growth",
+        "currentCheckpointIndex": 2,
+        "bodyDigest": "54b16175ce98e7d773e178730de64961420817e837f125bc19a87ae3c9812981",
+        "evidenceDigest": "053dfaf994df4f6398ef76ed3f5e08e2a21859af0f23d21517bf4b1e91d7c050",
+        "refs": [
+          "natal.month.hidden.甲",
+          "natal.month.hidden.丙"
+        ],
+        "prospective": true,
+        "registryBinding": "290c5088b32121fffa93c281cb33ffacbd1ac0c4590eac47d87fa599d0e84da9",
+        "explicitContext": null,
+        "occurrenceBinding": null,
+        "checkedOwners": [
+          {
+            "id": "saju_core.strength",
+            "checkpointIndex": 0,
+            "bodyDigest": "6e73c711ae773f26d1742c4eba76da655af1d6a134c75260951d52fcce2560fc",
+            "evidenceDigest": "83e718a975f10ae2d56d6de610bd669dd32f699d13b8dbe98e8e916d7051738f",
+            "refs": [
+              "natal.month.stem",
+              "natal.month.hidden.甲",
+              "facts.seasonalEvidence",
+              "facts.qiEvidence"
+            ],
+            "requiredRefs": [
+              "natal.month.hidden.甲"
+            ],
+            "relation": "prior-checkpoint",
+            "sourceBinding": null
+          },
+          {
+            "id": "career.workstyle",
+            "checkpointIndex": 2,
+            "bodyDigest": "dabb7f58ae8a71a7935400d1ec3a866934739f913e44d49963b2d26a00ab3d97",
+            "evidenceDigest": "83a533706a0b8044f032037d5540f385ebd2d5c1b10ace0057dacfda4570a6d3",
+            "refs": [
+              "natal.month.hidden.丙",
+              "natal.hour.hidden.辛"
+            ],
+            "requiredRefs": [
+              "natal.month.hidden.丙"
+            ],
+            "relation": "same-atomic-group",
+            "sourceBinding": null
+          }
+        ],
+        "checkedOwnerLedgerDigest": "68df7880b235a7e95bbc83b538510bd9b2bde6b9bf68f9d1504893a68f9c4aa5",
+        "ownerProof": "current-private-engine-and-dedicated-admission",
+        "admissionKey": "sourceOnlyGrowthAdmission",
+        "oldLiteralSatisfied": false
+      },
+      {
+        "id": "career.change",
+        "currentCheckpointIndex": 2,
+        "bodyDigest": "2b26782eaab64a107e124ddaa346954cb93ff3e1e6ede7c1068b4705e33e4551",
+        "evidenceDigest": "dd233df3077f0e672f1c8186244d57ecdb67eef9e36073df2fbe32ef61c8768f",
+        "refs": [
+          "fortune.activeDecade",
+          "natal.year.hidden.甲"
+        ],
+        "prospective": false,
+        "registryBinding": null,
+        "explicitContext": null,
+        "occurrenceBinding": null,
+        "checkedOwners": [],
+        "checkedOwnerLedgerDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "ownerProof": "current-private-engine-and-checkpoint",
+        "admissionKey": null,
+        "oldLiteralSatisfied": null
+      },
+      {
+        "id": "relationship.closeness",
+        "currentCheckpointIndex": 3,
+        "bodyDigest": "5907d1128b80870ad3076e545fc6312dbb6147566afcae395138f021508f95f5",
+        "evidenceDigest": "355b84fd312fd692268fb61a82357b10aeac674067cdf40e39acc2b8f6635c20",
+        "refs": [
+          "natal.day.hidden.乙"
+        ],
+        "prospective": false,
+        "registryBinding": null,
+        "explicitContext": null,
+        "occurrenceBinding": null,
+        "checkedOwners": [],
+        "checkedOwnerLedgerDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "ownerProof": "current-private-engine-and-checkpoint",
+        "admissionKey": null,
+        "oldLiteralSatisfied": null
+      },
+      {
+        "id": "relationship.expression",
+        "currentCheckpointIndex": 3,
+        "bodyDigest": "e0d7d94e9ec911332d75a8cc456edecb4c9d51d297772f058099b48dfdaf1f32",
+        "evidenceDigest": "6a1c350f9a6c61960a3eeb813a3fe6a97d7a1a970646b2555ed87b1da2aa82dd",
+        "refs": [
+          "natal.hour.hidden.辛",
+          "natal.day.hidden.乙"
+        ],
+        "prospective": true,
+        "registryBinding": "23bf7712e194427b86d1283cc20b4f236d2e831dc3bfc33c06f65fffec2253f7",
+        "explicitContext": null,
+        "occurrenceBinding": null,
+        "checkedOwners": [
+          {
+            "id": "career.workstyle",
+            "checkpointIndex": 2,
+            "bodyDigest": "dabb7f58ae8a71a7935400d1ec3a866934739f913e44d49963b2d26a00ab3d97",
+            "evidenceDigest": "83a533706a0b8044f032037d5540f385ebd2d5c1b10ace0057dacfda4570a6d3",
+            "refs": [
+              "natal.month.hidden.丙",
+              "natal.hour.hidden.辛"
+            ],
+            "requiredRefs": [
+              "natal.hour.hidden.辛"
+            ],
+            "relation": "prior-checkpoint",
+            "sourceBinding": null
+          },
+          {
+            "id": "relationship.closeness",
+            "checkpointIndex": 3,
+            "bodyDigest": "5907d1128b80870ad3076e545fc6312dbb6147566afcae395138f021508f95f5",
+            "evidenceDigest": "355b84fd312fd692268fb61a82357b10aeac674067cdf40e39acc2b8f6635c20",
+            "refs": [
+              "natal.day.hidden.乙"
+            ],
+            "requiredRefs": [
+              "natal.day.hidden.乙"
+            ],
+            "relation": "same-atomic-group",
+            "sourceBinding": null
+          }
+        ],
+        "checkedOwnerLedgerDigest": "22f7fbc1b25482e7b925209350d54f5c1eaae827e9651fb5711a7287029775d5",
+        "ownerProof": "current-private-engine-and-dedicated-admission",
+        "admissionKey": "sourceOnlyExpressionAdmission",
+        "oldLiteralSatisfied": false
+      },
+      {
+        "id": "relationship.conflict",
+        "currentCheckpointIndex": 3,
+        "bodyDigest": "68f635f69a233757240d9d50dcff0d130a182c0dc0063bf11f6e4c2003d8bca6",
+        "evidenceDigest": "ee21daceff95595d0b9f91e9cf086585f137e84abe2bf470fe6e0468cb87faf8",
+        "refs": [
+          "natal.day.hidden.乙",
+          "natal.month.stem"
+        ],
+        "prospective": true,
+        "registryBinding": "7917a99e96a046d49ad3013ae93be335b81a252dc99b9df45e4da311c21c9191",
+        "explicitContext": null,
+        "occurrenceBinding": null,
+        "checkedOwners": [
+          {
+            "id": "relationship.closeness",
+            "checkpointIndex": 3,
+            "bodyDigest": "5907d1128b80870ad3076e545fc6312dbb6147566afcae395138f021508f95f5",
+            "evidenceDigest": "355b84fd312fd692268fb61a82357b10aeac674067cdf40e39acc2b8f6635c20",
+            "refs": [
+              "natal.day.hidden.乙"
+            ],
+            "requiredRefs": [
+              "natal.day.hidden.乙"
+            ],
+            "relation": "same-atomic-group",
+            "sourceBinding": null
+          },
+          {
+            "id": "saju_core.strength",
+            "checkpointIndex": 0,
+            "bodyDigest": "6e73c711ae773f26d1742c4eba76da655af1d6a134c75260951d52fcce2560fc",
+            "evidenceDigest": "83e718a975f10ae2d56d6de610bd669dd32f699d13b8dbe98e8e916d7051738f",
+            "refs": [
+              "natal.month.stem",
+              "natal.month.hidden.甲",
+              "facts.seasonalEvidence",
+              "facts.qiEvidence"
+            ],
+            "requiredRefs": [
+              "natal.month.stem",
+              "natal.month.hidden.甲"
+            ],
+            "relation": "prior-checkpoint",
+            "sourceBinding": null
+          }
+        ],
+        "checkedOwnerLedgerDigest": "7c6504af25339f3a032f708c6aff4c503782d43d7528b619b7b493486944b413",
+        "ownerProof": "current-private-engine-and-dedicated-admission",
+        "admissionKey": "sourceOnlyConflictAdmission",
+        "oldLiteralSatisfied": false
+      },
+      {
+        "id": "relationship.coordination",
+        "currentCheckpointIndex": 3,
+        "bodyDigest": "42894fc779811d6f3e81133169d0c3d4f2e4580bd716c94303802b6671cbc0aa",
+        "evidenceDigest": "664c1a13218d79503555db5bdc09b2171a9e4225ead7abea30e4551149d474f4",
+        "refs": [
+          "facts.natalBranchRelations"
+        ],
+        "prospective": true,
+        "registryBinding": "c3fec82a5ea25dd9aee8a3643b88326c232c075ae1a3c19e364cb987da5bb12d",
+        "explicitContext": "coordination",
+        "occurrenceBinding": "22cf55218822f72bc07122308069f35cb64077966fb3d1afc2b1ec3f57826d14",
+        "checkedOwners": [],
+        "checkedOwnerLedgerDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "ownerProof": "current-private-engine-and-dedicated-admission",
+        "admissionKey": "relationshipCoordinationAlternateAdmission",
+        "oldLiteralSatisfied": false
+      },
+      {
+        "id": "stress.trigger",
+        "currentCheckpointIndex": 6,
+        "bodyDigest": "540b119c91d0fef1fee812f20cae8fc33a812da5758622c1958e3fb0b2121e2e",
+        "evidenceDigest": "8af36d22d2618cc98d08fb70d21d7e93821da0fa0a85cdf10e1befc9ce2dafdc",
+        "refs": [
+          "natal.year.hidden.甲",
+          "natal.year.stem"
+        ],
+        "prospective": true,
+        "registryBinding": "9b7c60a5a1df02826d291af28628093ddd50b550009d08e2af0a11711ff924b2",
+        "explicitContext": null,
+        "occurrenceBinding": null,
+        "checkedOwners": [
+          {
+            "id": "career.change",
+            "checkpointIndex": 2,
+            "bodyDigest": "2b26782eaab64a107e124ddaa346954cb93ff3e1e6ede7c1068b4705e33e4551",
+            "evidenceDigest": "dd233df3077f0e672f1c8186244d57ecdb67eef9e36073df2fbe32ef61c8768f",
+            "refs": [
+              "fortune.activeDecade",
+              "natal.year.hidden.甲"
+            ],
+            "requiredRefs": [
+              "natal.year.hidden.甲"
+            ],
+            "relation": "prior-checkpoint",
+            "sourceBinding": null
+          },
+          {
+            "id": "career.workstyle",
+            "checkpointIndex": 2,
+            "bodyDigest": "dabb7f58ae8a71a7935400d1ec3a866934739f913e44d49963b2d26a00ab3d97",
+            "evidenceDigest": "83a533706a0b8044f032037d5540f385ebd2d5c1b10ace0057dacfda4570a6d3",
+            "refs": [
+              "natal.month.hidden.丙",
+              "natal.hour.hidden.辛"
+            ],
+            "requiredRefs": [
+              "natal.month.hidden.丙"
+            ],
+            "relation": "prior-checkpoint",
+            "sourceBinding": null
+          },
+          {
+            "id": "money.spending",
+            "checkpointIndex": 2,
+            "bodyDigest": "dab0558161abfbf77c8a3fccf373ca8356bb5be00e72831ebf819381bd9214ec",
+            "evidenceDigest": "103c4e57a95aeb0bf8789a621299d2f27c402c133754b4894a517c018c695a4b",
+            "refs": [
+              "natal.year.hidden.壬",
+              "natal.hour.hidden.癸"
+            ],
+            "requiredRefs": [
+              "natal.year.hidden.壬",
+              "natal.hour.hidden.癸"
+            ],
+            "relation": "prior-checkpoint",
+            "sourceBinding": null
+          }
+        ],
+        "checkedOwnerLedgerDigest": "d905926368c5b115eda1989e55825593b5ea1799bdafb5771f35f03f2e08ac1f",
+        "ownerProof": "current-private-engine-and-dedicated-admission",
+        "admissionKey": "sourceOnlyStressAdmission",
+        "oldLiteralSatisfied": false
+      },
+      {
+        "id": "stress.response",
+        "currentCheckpointIndex": 6,
+        "bodyDigest": "b8207514b3f59b8b41e92295b175c7f4a9fa3181788a904c32c208eb0093153c",
+        "evidenceDigest": "8292022099c890c449adc1067b904cce22d190a7f8daa1f109d634e68ee4af28",
+        "refs": [
+          "natal.year.stem",
+          "natal.month.hidden.丙"
+        ],
+        "prospective": true,
+        "registryBinding": "0939982d2dbd54aeb1510608e8865c8d6abace09730bd532550365ebb1a883b1",
+        "explicitContext": null,
+        "occurrenceBinding": null,
+        "checkedOwners": [
+          {
+            "id": "career.change",
+            "checkpointIndex": 2,
+            "bodyDigest": "2b26782eaab64a107e124ddaa346954cb93ff3e1e6ede7c1068b4705e33e4551",
+            "evidenceDigest": "dd233df3077f0e672f1c8186244d57ecdb67eef9e36073df2fbe32ef61c8768f",
+            "refs": [
+              "fortune.activeDecade",
+              "natal.year.hidden.甲"
+            ],
+            "requiredRefs": [
+              "natal.year.hidden.甲"
+            ],
+            "relation": "prior-checkpoint",
+            "sourceBinding": null
+          },
+          {
+            "id": "career.workstyle",
+            "checkpointIndex": 2,
+            "bodyDigest": "dabb7f58ae8a71a7935400d1ec3a866934739f913e44d49963b2d26a00ab3d97",
+            "evidenceDigest": "83a533706a0b8044f032037d5540f385ebd2d5c1b10ace0057dacfda4570a6d3",
+            "refs": [
+              "natal.month.hidden.丙",
+              "natal.hour.hidden.辛"
+            ],
+            "requiredRefs": [
+              "natal.month.hidden.丙"
+            ],
+            "relation": "prior-checkpoint",
+            "sourceBinding": null
+          },
+          {
+            "id": "money.spending",
+            "checkpointIndex": 2,
+            "bodyDigest": "dab0558161abfbf77c8a3fccf373ca8356bb5be00e72831ebf819381bd9214ec",
+            "evidenceDigest": "103c4e57a95aeb0bf8789a621299d2f27c402c133754b4894a517c018c695a4b",
+            "refs": [
+              "natal.year.hidden.壬",
+              "natal.hour.hidden.癸"
+            ],
+            "requiredRefs": [
+              "natal.year.hidden.壬",
+              "natal.hour.hidden.癸"
+            ],
+            "relation": "prior-checkpoint",
+            "sourceBinding": null
+          }
+        ],
+        "checkedOwnerLedgerDigest": "d905926368c5b115eda1989e55825593b5ea1799bdafb5771f35f03f2e08ac1f",
+        "ownerProof": "current-private-engine-and-dedicated-admission",
+        "admissionKey": "sourceOnlyStressAdmission",
+        "oldLiteralSatisfied": false
+      },
+      {
+        "id": "integrated_judgment.insight",
+        "currentCheckpointIndex": 9,
+        "bodyDigest": "9ce9eda2dcd5efd8d3702897fe582c156ded62aee6b13cdcdba85868da7e5040",
+        "evidenceDigest": "ee24df125d37859e838b91f5dac8e9c112402895b907eec34fcc6850fcb7a70a",
+        "refs": [
+          "natal.year.hidden.壬",
+          "natal.hour.hidden.癸",
+          "person.mbti"
+        ],
+        "prospective": true,
+        "registryBinding": "3b74acc2a0a16698c5042b6391be240f14cd15d440ddbde6b6753519e8657589",
+        "explicitContext": "integratedMoney",
+        "occurrenceBinding": "29265d72e4474d640109626c27b1aba41dca3d56cfb436a74c56e0f8c3475253",
+        "checkedOwners": [
+          {
+            "id": "money.spending",
+            "checkpointIndex": 2,
+            "bodyDigest": "dab0558161abfbf77c8a3fccf373ca8356bb5be00e72831ebf819381bd9214ec",
+            "evidenceDigest": "103c4e57a95aeb0bf8789a621299d2f27c402c133754b4894a517c018c695a4b",
+            "refs": [
+              "natal.year.hidden.壬",
+              "natal.hour.hidden.癸"
+            ],
+            "requiredRefs": [
+              "natal.year.hidden.壬",
+              "natal.hour.hidden.癸"
+            ],
+            "relation": "prior-checkpoint",
+            "sourceBinding": null
+          },
+          {
+            "id": "mbti_contradiction.planning",
+            "checkpointIndex": 1,
+            "bodyDigest": "a6132c88087e914479e4671cf8d1289259798b2a59baa4f6de59085b1ecfa7f0",
+            "evidenceDigest": "9382dcb6f17b4d0755a9cbb4f62cb2ee3da6be653ebec3797c6c2ea16e8e4168",
+            "refs": [
+              "person.mbti"
+            ],
+            "requiredRefs": [
+              "person.mbti"
+            ],
+            "relation": "prior-checkpoint",
+            "sourceBinding": null
+          }
+        ],
+        "checkedOwnerLedgerDigest": "123dbcad2bd3a00a3ed54769cb53acbcbd27ddb09486e695711d3d0d1de49a5c",
+        "ownerProof": "current-private-engine-and-dedicated-admission",
+        "admissionKey": "integratedMoneyAdmission",
+        "oldLiteralSatisfied": false
+      },
+      {
+        "id": "integrated_judgment.tradeoff",
+        "currentCheckpointIndex": 9,
+        "bodyDigest": "80361ff6f3685ce872ae97d4b35c2fe18e7c8473d5a1898bc21abd9632f5f6be",
+        "evidenceDigest": "b75440089aaebce36c37a8ffc98fe0f87a759fb84d41a75d7cbbef94a42e2252",
+        "refs": [],
+        "prospective": true,
+        "registryBinding": "7917eb756231389212f7ec791c146981eea1312799892814a5c9f36ff7d807ea",
+        "explicitContext": "integratedMoney",
+        "occurrenceBinding": "29265d72e4474d640109626c27b1aba41dca3d56cfb436a74c56e0f8c3475253",
+        "checkedOwners": [
+          {
+            "id": "integrated_judgment.insight",
+            "checkpointIndex": 9,
+            "bodyDigest": "9ce9eda2dcd5efd8d3702897fe582c156ded62aee6b13cdcdba85868da7e5040",
+            "evidenceDigest": "ee24df125d37859e838b91f5dac8e9c112402895b907eec34fcc6850fcb7a70a",
+            "refs": [
+              "natal.year.hidden.壬",
+              "natal.hour.hidden.癸",
+              "person.mbti"
+            ],
+            "requiredRefs": [],
+            "relation": "same-atomic-group",
+            "sourceBinding": "ea0dfdab32da5f0c29d1c0b9d7a3546ac8c3d5045301fd6417b82a07de8f6d89"
+          }
+        ],
+        "checkedOwnerLedgerDigest": "2f774b83faeb886711cb2720b34eefb74a6c7a72b5b11c394029693fed058ae7",
+        "ownerProof": "current-private-engine-and-dedicated-admission",
+        "admissionKey": "integratedMoneyAdmission",
+        "oldLiteralSatisfied": false
+      },
+      {
+        "id": "year_2027.change",
+        "currentCheckpointIndex": 4,
+        "bodyDigest": "db1a2a143478d09a4b084ec1928b6cc4715e57f52d82652d922822aab1b8331e",
+        "evidenceDigest": "c977ca3d54facbcd867248622d96181d5e6ac44f6f3e658776f7e6df4b883b9f",
+        "refs": [
+          "facts.annualTenGods"
+        ],
+        "prospective": false,
+        "registryBinding": null,
+        "explicitContext": null,
+        "occurrenceBinding": null,
+        "checkedOwners": [],
+        "checkedOwnerLedgerDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "ownerProof": "current-private-engine-and-checkpoint",
+        "admissionKey": null,
+        "oldLiteralSatisfied": null
+      },
+      {
+        "id": "year_2027.impact",
+        "currentCheckpointIndex": 4,
+        "bodyDigest": "6a10e381ef200620efc8261b0345e848ae47a453fdc8b841e6a8a6afc3c90f2d",
+        "evidenceDigest": "f0ac510abe43bdb76a420cba44b0d820246f4fc7d5d3c7bd2b2a9c7045da26f3",
+        "refs": [
+          "annual.stem",
+          "annual.hidden.己",
+          "annual.hidden.丁",
+          "annual.hidden.乙",
+          "natal.hour.hidden.己",
+          "natal.year.stem",
+          "natal.day.hidden.乙",
+          "natal.hour.stem",
+          "natal.day.stem",
+          "natal.month.hidden.丙"
+        ],
+        "prospective": true,
+        "registryBinding": "532107c86299bcb0c752baff90b4299b09a2f8ac31ac600bf70063c5a49f90f7",
+        "explicitContext": null,
+        "occurrenceBinding": null,
+        "checkedOwners": [
+          {
+            "id": "year_2027_career.change",
+            "checkpointIndex": 5,
+            "bodyDigest": "bec6b242ed56202993976220a3ad6ea165eb8e40a5ee5f6f69ad94fe1d8ecefb",
+            "evidenceDigest": "63d2611592d0dc644233d54ac3b2cbb4cecab8fa8d378e4ffca61f94add028bd",
+            "refs": [
+              "annual.stem",
+              "natal.month.hidden.丙"
+            ],
+            "requiredRefs": [
+              "annual.stem",
+              "natal.month.hidden.丙"
+            ],
+            "relation": "deferred-final-career-owner-verified",
+            "sourceBinding": null
+          }
+        ],
+        "checkedOwnerLedgerDigest": "8475c44aa4b415e42a1ca134370428fd81134a2e34bcbb5c290e1589ac18bc32",
+        "ownerProof": "current-private-engine-and-dedicated-admission",
+        "admissionKey": "annualImpactInventoryAdmission",
+        "oldLiteralSatisfied": false
+      },
+      {
+        "id": "year_2027.new_triad",
+        "currentCheckpointIndex": 4,
+        "bodyDigest": "cc581348064f306d9318d885ce2ce75ecfd2ad10c8a5638d56272d104f39a6df",
+        "evidenceDigest": "4de44322102dba169a3f4da138cccbea19344d69b6337f115daaec3e83862b94",
+        "refs": [
+          "facts.targetYearBranchRelations"
+        ],
+        "prospective": false,
+        "registryBinding": null,
+        "explicitContext": null,
+        "occurrenceBinding": null,
+        "checkedOwners": [],
+        "checkedOwnerLedgerDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "ownerProof": "current-private-engine-and-checkpoint",
+        "admissionKey": null,
+        "oldLiteralSatisfied": null
+      },
+      {
+        "id": "year_2027.root_contrast",
+        "currentCheckpointIndex": 4,
+        "bodyDigest": "4822bc6a591b3ad6a09c3be1fd3973f41478b5e0f53869b92558f28e63b67d65",
+        "evidenceDigest": "95b51452c09f07b2756afb5dbe12d795be78e8d5145b80bc8e427d013a67a9ee",
+        "refs": [
+          "facts.rootConditions"
+        ],
+        "prospective": false,
+        "registryBinding": null,
+        "explicitContext": null,
+        "occurrenceBinding": null,
+        "checkedOwners": [],
+        "checkedOwnerLedgerDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "ownerProof": "current-private-engine-and-checkpoint",
+        "admissionKey": null,
+        "oldLiteralSatisfied": null
+      },
+      {
+        "id": "year_2027_money.change",
+        "currentCheckpointIndex": 8,
+        "bodyDigest": "86865a939f22207d94f18d086ff97c09403fa81e718b5c8023eb68e8ba5f8269",
+        "evidenceDigest": "f20a2857b8fa1a7aa1dacd6c82a266bcb62ca29f235a6ef673f413b5bb932a80",
+        "refs": [
+          "annual.stem",
+          "natal.hour.hidden.辛",
+          "natal.year.hidden.壬"
+        ],
+        "prospective": true,
+        "registryBinding": "7a5c793bfd69912ee22400b4f912046a6224909177a33ab7be8f5811fbe46be2",
+        "explicitContext": null,
+        "occurrenceBinding": null,
+        "checkedOwners": [
+          {
+            "id": "year_2027_career.change",
+            "checkpointIndex": 5,
+            "bodyDigest": "bec6b242ed56202993976220a3ad6ea165eb8e40a5ee5f6f69ad94fe1d8ecefb",
+            "evidenceDigest": "63d2611592d0dc644233d54ac3b2cbb4cecab8fa8d378e4ffca61f94add028bd",
+            "refs": [
+              "annual.stem",
+              "natal.month.hidden.丙"
+            ],
+            "requiredRefs": [
+              "annual.stem",
+              "natal.month.hidden.丙"
+            ],
+            "relation": "prior-checkpoint",
+            "sourceBinding": null
+          },
+          {
+            "id": "money.earning",
+            "checkpointIndex": 2,
+            "bodyDigest": "05a3e5cb310a408b02514ded48a37aeff67002f1fa89a8ced2e331faaf02e6ad",
+            "evidenceDigest": "177524699069176b8734f8c13da4f8137a4737b26074f7e360859d7274ebf224",
+            "refs": [
+              "natal.hour.hidden.辛",
+              "natal.year.hidden.壬",
+              "natal.hour.hidden.癸"
+            ],
+            "requiredRefs": [
+              "natal.hour.hidden.辛",
+              "natal.year.hidden.壬"
+            ],
+            "relation": "prior-checkpoint",
+            "sourceBinding": null
+          },
+          {
+            "id": "decision.approach",
+            "checkpointIndex": 7,
+            "bodyDigest": "73749ba38388b6f24cc338d4ebf0b8bbd5f369aabc696205d3c4d1c36ab2e428",
+            "evidenceDigest": "77ca77dad8b8d23a549cd426b6333b407c980e862b2568125f84271f0247d64b",
+            "refs": [
+              "natal.month.hidden.丙",
+              "natal.hour.hidden.辛",
+              "natal.year.hidden.壬"
+            ],
+            "requiredRefs": [
+              "natal.month.hidden.丙",
+              "natal.hour.hidden.辛",
+              "natal.year.hidden.壬"
+            ],
+            "relation": "prior-checkpoint",
+            "sourceBinding": "e962a8a5bfd56a04f1d2939d7278b1b846c436494bdc15875a442af5b0eb3c17"
+          }
+        ],
+        "checkedOwnerLedgerDigest": "7664ca7d5cb8f32963876dd2c8b6f8aa2541ce270ec0a2402d420cdbcd517a08",
+        "ownerProof": "current-private-engine-and-dedicated-admission",
+        "admissionKey": "sourceOnlyAnnualMoneyAdmission",
+        "oldLiteralSatisfied": false
+      },
+      {
+        "id": "year_2027_money.action",
+        "currentCheckpointIndex": 8,
+        "bodyDigest": "53a8278858934d2df2bfecfc89566c035f0a2d3b128c2af8680050af664a86ce",
+        "evidenceDigest": "c85610f9777216d88bb74050ddd4eba92bd983343a234b34dae04612ef6cf529",
+        "refs": [
+          "annual.hidden.己",
+          "natal.hour.hidden.癸",
+          "fortune.activeDecade"
+        ],
+        "prospective": true,
+        "registryBinding": "6efeaebf0dc8a8f547ec2c462ba4d4547255a11ae9ded534e6a40671b3f5ffe5",
+        "explicitContext": "support",
+        "occurrenceBinding": "528bf53e679326346ca4a4e99b1938771c677e426b380b36483894d10425a045",
+        "checkedOwners": [
+          {
+            "id": "year_2027_money.change",
+            "checkpointIndex": 8,
+            "bodyDigest": "86865a939f22207d94f18d086ff97c09403fa81e718b5c8023eb68e8ba5f8269",
+            "evidenceDigest": "f20a2857b8fa1a7aa1dacd6c82a266bcb62ca29f235a6ef673f413b5bb932a80",
+            "refs": [
+              "annual.stem",
+              "natal.hour.hidden.辛",
+              "natal.year.hidden.壬"
+            ],
+            "relation": "same-atomic-group",
+            "prospective": true
+          },
+          {
+            "id": "money.risk",
+            "checkpointIndex": 2,
+            "bodyDigest": "6f72d3ec913c3f7e7fafa27585e6479df8d10c9c286acbbaa4aebe7fd662fef9",
+            "evidenceDigest": "e91a8db881db1450a615231ed6d0ad115ee3e9c2fb5733d41df49cc5193022ed",
+            "refs": [
+              "natal.month.stem",
+              "natal.hour.hidden.癸"
+            ],
+            "relation": "prior-checkpoint",
+            "prospective": true
+          },
+          {
+            "id": "saju_core.temperament",
+            "checkpointIndex": 0,
+            "bodyDigest": "29f2eeed7fb97eed95596dbc98bbcb90d58835104099ca702e21a5ee722241b1",
+            "evidenceDigest": "b122400c626d5ece5402ea979a5a72f2d32186c8c6580a4b8b0cef937c73603f",
+            "refs": [
+              "natal.hour.stem",
+              "natal.hour.hidden.癸"
+            ],
+            "relation": "prior-checkpoint",
+            "prospective": false
+          },
+          {
+            "id": "year_2027_career.action",
+            "checkpointIndex": 5,
+            "bodyDigest": "9bd7e9dabe4621e7caa34e508a043b73554b8b62913f0c2d73cb56c5ac2b4740",
+            "evidenceDigest": "e36d27a2603b5b9923b16a221da22860fccd3754ee62eb6237e5f84b41040f9b",
+            "refs": [
+              "fortune.activeDecade",
+              "annual.stem",
+              "natal.hour.hidden.己"
+            ],
+            "relation": "prior-checkpoint",
+            "prospective": true
+          },
+          {
+            "id": "year_2027.impact",
+            "checkpointIndex": 4,
+            "bodyDigest": "6a10e381ef200620efc8261b0345e848ae47a453fdc8b841e6a8a6afc3c90f2d",
+            "evidenceDigest": "f0ac510abe43bdb76a420cba44b0d820246f4fc7d5d3c7bd2b2a9c7045da26f3",
+            "refs": [
+              "annual.stem",
+              "annual.hidden.己",
+              "annual.hidden.丁",
+              "annual.hidden.乙",
+              "natal.hour.hidden.己",
+              "natal.year.stem",
+              "natal.day.hidden.乙",
+              "natal.hour.stem",
+              "natal.day.stem",
+              "natal.month.hidden.丙"
+            ],
+            "relation": "prior-checkpoint",
+            "prospective": true
+          }
+        ],
+        "checkedOwnerLedgerDigest": "ebc96c4e907ffb7af6dd7cb5978e09321f8520e6843f9678f15b5a4ac427d47b",
+        "ownerProof": "current-private-engine-and-dedicated-admission",
+        "admissionKey": "annualMoneySupportAdmission",
+        "oldLiteralSatisfied": false
+      },
+      {
+        "id": "year_2027_career.change",
+        "currentCheckpointIndex": 5,
+        "bodyDigest": "bec6b242ed56202993976220a3ad6ea165eb8e40a5ee5f6f69ad94fe1d8ecefb",
+        "evidenceDigest": "63d2611592d0dc644233d54ac3b2cbb4cecab8fa8d378e4ffca61f94add028bd",
+        "refs": [
+          "annual.stem",
+          "natal.month.hidden.丙"
+        ],
+        "prospective": false,
+        "registryBinding": null,
+        "explicitContext": null,
+        "occurrenceBinding": null,
+        "checkedOwners": [],
+        "checkedOwnerLedgerDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "ownerProof": "current-private-engine-and-checkpoint",
+        "admissionKey": null,
+        "oldLiteralSatisfied": null
+      },
+      {
+        "id": "year_2027_career.action",
+        "currentCheckpointIndex": 5,
+        "bodyDigest": "9bd7e9dabe4621e7caa34e508a043b73554b8b62913f0c2d73cb56c5ac2b4740",
+        "evidenceDigest": "e36d27a2603b5b9923b16a221da22860fccd3754ee62eb6237e5f84b41040f9b",
+        "refs": [
+          "fortune.activeDecade",
+          "annual.stem",
+          "natal.hour.hidden.己"
+        ],
+        "prospective": true,
+        "registryBinding": "1db38c0f72b45e155a498f6296826109786fe0751fdd8264728301ae8ac1909f",
+        "explicitContext": null,
+        "occurrenceBinding": null,
+        "checkedOwners": [
+          {
+            "id": "career.change",
+            "checkpointIndex": 2,
+            "bodyDigest": "2b26782eaab64a107e124ddaa346954cb93ff3e1e6ede7c1068b4705e33e4551",
+            "evidenceDigest": "dd233df3077f0e672f1c8186244d57ecdb67eef9e36073df2fbe32ef61c8768f",
+            "refs": [
+              "fortune.activeDecade",
+              "natal.year.hidden.甲"
+            ],
+            "requiredRefs": [
+              "fortune.activeDecade"
+            ],
+            "relation": "prior-checkpoint",
+            "sourceBinding": null
+          },
+          {
+            "id": "year_2027_career.change",
+            "checkpointIndex": 5,
+            "bodyDigest": "bec6b242ed56202993976220a3ad6ea165eb8e40a5ee5f6f69ad94fe1d8ecefb",
+            "evidenceDigest": "63d2611592d0dc644233d54ac3b2cbb4cecab8fa8d378e4ffca61f94add028bd",
+            "refs": [
+              "annual.stem",
+              "natal.month.hidden.丙"
+            ],
+            "requiredRefs": [
+              "annual.stem",
+              "natal.month.hidden.丙"
+            ],
+            "relation": "same-atomic-group",
+            "sourceBinding": null
+          }
+        ],
+        "checkedOwnerLedgerDigest": "d2a41bf95f55a17fdaeb429e19a2e0c00477709104c2c567b374ce8bc2123df4",
+        "ownerProof": "current-private-engine-and-dedicated-admission",
+        "admissionKey": "sourceOnlyHandoverAdmission",
+        "oldLiteralSatisfied": false
+      },
+      {
+        "id": "year_2027_relationship.change",
+        "currentCheckpointIndex": 10,
+        "bodyDigest": "60bc01e6fa87975e5d396669a8a2770b7a2d50269164d05888ac233eb038900e",
+        "evidenceDigest": "cfd6261f5cf2bd726ee20c185f39f1be4c5a1beb37a02272f1837cbf81f9b4c0",
+        "refs": [
+          "facts.targetYearBranchRelations",
+          "facts.targetYearBranchContext.annualContext.day"
+        ],
+        "prospective": true,
+        "registryBinding": "ee26d5bd72344f9bc3e054842d131366b4dd5b10d09d788eab1477cfbf90e4de",
+        "explicitContext": "annualRelationship",
+        "occurrenceBinding": "a0ccee538590b28f8b89f7bf665bd014d139128a48d0f401aa1493632b0d0c04",
+        "checkedOwners": [
+          {
+            "id": "year_2027.new_triad",
+            "checkpointIndex": 4,
+            "bodyDigest": "cc581348064f306d9318d885ce2ce75ecfd2ad10c8a5638d56272d104f39a6df",
+            "evidenceDigest": "4de44322102dba169a3f4da138cccbea19344d69b6337f115daaec3e83862b94",
+            "refs": [
+              "facts.targetYearBranchRelations"
+            ],
+            "requiredRefs": [
+              "facts.targetYearBranchRelations"
+            ],
+            "relation": "prior-checkpoint",
+            "sourceBinding": null
+          }
+        ],
+        "checkedOwnerLedgerDigest": "40ed9c09e50aaf804a0f0d060c3261855490a2b6861a92ba8886c16d4ad2eaf7",
+        "ownerProof": "current-private-engine-and-dedicated-admission",
+        "admissionKey": "annualRelationshipGroupPlanAlternateAdmission",
+        "oldLiteralSatisfied": false
+      },
+      {
+        "id": "year_2027_relationship.action",
+        "currentCheckpointIndex": 10,
+        "bodyDigest": "3b5a33d82483ffba0d7e84fd52c0cc97901b89d29301f97a7db2301c5930dcee",
+        "evidenceDigest": "4ef113e1a6f715a6d97b13b48b0d31d56388f690fa182022145e9fcdf5f8d944",
+        "refs": [
+          "annual.hidden.己",
+          "natal.hour.hidden.辛"
+        ],
+        "prospective": true,
+        "registryBinding": "25ab20cc028f52e87cd5be46411e50b8c3d08d896c1576e56ef56e650733f8e0",
+        "explicitContext": "contact",
+        "occurrenceBinding": "437d6f6e121ea57792804692cc27ac533118414f966eeaee79fda12486a18c79",
+        "checkedOwners": [
+          {
+            "id": "year_2027_relationship.change",
+            "checkpointIndex": 10,
+            "bodyDigest": "60bc01e6fa87975e5d396669a8a2770b7a2d50269164d05888ac233eb038900e",
+            "evidenceDigest": "cfd6261f5cf2bd726ee20c185f39f1be4c5a1beb37a02272f1837cbf81f9b4c0",
+            "refs": [
+              "facts.targetYearBranchRelations",
+              "facts.targetYearBranchContext.annualContext.day"
+            ],
+            "relation": "same-atomic-group",
+            "prospective": true
+          },
+          {
+            "id": "year_2027.impact",
+            "checkpointIndex": 4,
+            "bodyDigest": "6a10e381ef200620efc8261b0345e848ae47a453fdc8b841e6a8a6afc3c90f2d",
+            "evidenceDigest": "f0ac510abe43bdb76a420cba44b0d820246f4fc7d5d3c7bd2b2a9c7045da26f3",
+            "refs": [
+              "annual.stem",
+              "annual.hidden.己",
+              "annual.hidden.丁",
+              "annual.hidden.乙",
+              "natal.hour.hidden.己",
+              "natal.year.stem",
+              "natal.day.hidden.乙",
+              "natal.hour.stem",
+              "natal.day.stem",
+              "natal.month.hidden.丙"
+            ],
+            "relation": "prior-checkpoint",
+            "prospective": true
+          },
+          {
+            "id": "year_2027_money.action",
+            "checkpointIndex": 8,
+            "bodyDigest": "53a8278858934d2df2bfecfc89566c035f0a2d3b128c2af8680050af664a86ce",
+            "evidenceDigest": "c85610f9777216d88bb74050ddd4eba92bd983343a234b34dae04612ef6cf529",
+            "refs": [
+              "annual.hidden.己",
+              "natal.hour.hidden.癸",
+              "fortune.activeDecade"
+            ],
+            "relation": "prior-checkpoint",
+            "prospective": true
+          },
+          {
+            "id": "career.workstyle",
+            "checkpointIndex": 2,
+            "bodyDigest": "dabb7f58ae8a71a7935400d1ec3a866934739f913e44d49963b2d26a00ab3d97",
+            "evidenceDigest": "83a533706a0b8044f032037d5540f385ebd2d5c1b10ace0057dacfda4570a6d3",
+            "refs": [
+              "natal.month.hidden.丙",
+              "natal.hour.hidden.辛"
+            ],
+            "relation": "prior-checkpoint",
+            "prospective": false
+          },
+          {
+            "id": "decision.approach",
+            "checkpointIndex": 7,
+            "bodyDigest": "73749ba38388b6f24cc338d4ebf0b8bbd5f369aabc696205d3c4d1c36ab2e428",
+            "evidenceDigest": "77ca77dad8b8d23a549cd426b6333b407c980e862b2568125f84271f0247d64b",
+            "refs": [
+              "natal.month.hidden.丙",
+              "natal.hour.hidden.辛",
+              "natal.year.hidden.壬"
+            ],
+            "relation": "prior-checkpoint",
+            "prospective": true
+          },
+          {
+            "id": "money.earning",
+            "checkpointIndex": 2,
+            "bodyDigest": "05a3e5cb310a408b02514ded48a37aeff67002f1fa89a8ced2e331faaf02e6ad",
+            "evidenceDigest": "177524699069176b8734f8c13da4f8137a4737b26074f7e360859d7274ebf224",
+            "refs": [
+              "natal.hour.hidden.辛",
+              "natal.year.hidden.壬",
+              "natal.hour.hidden.癸"
+            ],
+            "relation": "prior-checkpoint",
+            "prospective": false
+          },
+          {
+            "id": "relationship.expression",
+            "checkpointIndex": 3,
+            "bodyDigest": "e0d7d94e9ec911332d75a8cc456edecb4c9d51d297772f058099b48dfdaf1f32",
+            "evidenceDigest": "6a1c350f9a6c61960a3eeb813a3fe6a97d7a1a970646b2555ed87b1da2aa82dd",
+            "refs": [
+              "natal.hour.hidden.辛",
+              "natal.day.hidden.乙"
+            ],
+            "relation": "prior-checkpoint",
+            "prospective": true
+          },
+          {
+            "id": "year_2027_money.change",
+            "checkpointIndex": 8,
+            "bodyDigest": "86865a939f22207d94f18d086ff97c09403fa81e718b5c8023eb68e8ba5f8269",
+            "evidenceDigest": "f20a2857b8fa1a7aa1dacd6c82a266bcb62ca29f235a6ef673f413b5bb932a80",
+            "refs": [
+              "annual.stem",
+              "natal.hour.hidden.辛",
+              "natal.year.hidden.壬"
+            ],
+            "relation": "prior-checkpoint",
+            "prospective": true
+          }
+        ],
+        "checkedOwnerLedgerDigest": "40cb5a75c4888c9becce634162718ed26945915a1836f6aabca8d6ff73721925",
+        "ownerProof": "current-private-engine-and-dedicated-admission",
+        "admissionKey": "annualRelationshipContactPurposeAdmission",
+        "oldLiteralSatisfied": false
+      }
+    ],
+    "actualPrivateChapterCount": 12,
+    "actualPrivateTopicCount": 35,
+    "prospective19": 19,
+    "allActualPrivateRowsCurrent": true,
+    "verifiedCurrentPrivateOwnerOnly": true,
+    "normalCompilerEntryUsed": false,
+    "actualNormalReportCount": 0,
+    "full35Admitted": false,
+    "independentPaidValueApproved": false,
+    "saleApproved": false,
+    "provider": 0,
+    "merchant": 0
+  },
+  "network": 0,
+  "privateOnly": true
+}

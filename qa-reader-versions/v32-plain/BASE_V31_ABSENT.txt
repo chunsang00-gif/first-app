@@ -1,0 +1,1 @@
+qa-plain-reader-v32.js

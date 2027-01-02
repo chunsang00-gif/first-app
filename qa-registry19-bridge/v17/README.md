@@ -1,0 +1,4 @@
+# v17 exact private bridge source/captured input
+Source freeze 50b4018d8e7dc78741f8f470a2d33a07314541d2953befca8e18e64f0441abaf; previous source comparison and browser capture only, no normal/paid. Current actual generated fresh.
+
+Run `bash qa-registry19-bridge/v17/rehearse.sh REPOSITORY NEW_SCRATCH_ROOT`. Fresh isolated source actual workstyle V32, plain V32 and combined V33, prior V31 exact preserved. V32 workstyle genuine captured24 actual b57fe7c2/report4bbc2210 and live current additive owner audit; V33 genuine captured24 actual cb652762/report39ca6c16 and combined current owner audit, all47 live owner entries, unchanged raw/source plan/graph and evidence across V32/V33, only three plain body changes. Plain V32 separate canonical audited report but no standalone genuine browser capture exists in prior frozen lane; not claimed. Exact old V31 regression only, no archive current owner. No external provider/merchant, production/normal/paid. 
